@@ -98,7 +98,7 @@ A fake is dumb on purpose. It returns what the test sets up. It fills no ids and
 | [Cat.Commands](../Cat.Commands/README.md) | `Cat.UnitTesting.Commands` fakes `ICatCommandProcessor`. It references the abstractions only. |
 | [Cat.Decorators](../Cat.Decorators/README.md) | `Cat.UnitTesting.NUnit` records the decorators that a module adds. It references the abstractions only. |
 | [Cat.EventAggregators](../Cat.EventAggregators/README.md) | `Cat.UnitTesting.EventAggregators` fakes `ICatEventAggregator` and implements `ICatHandleEvent<T>`. It references the abstractions only. |
-| [Cat.Messaging](../Cat.Messaging/README.md) | `Cat.UnitTesting.Messaging` fakes `ICatMessageSender`. It references the abstractions only. |
+| [Cat.Messaging](../Cat.Messaging/README.md) | `Cat.UnitTesting.Messaging` fakes `ICatMessageSender` and `ICatSystemMessageSender`. It references `Cat.Messaging` too, for the checks the real sender runs. |
 | [Cat.Users](../Cat.Users/README.md) | `Cat.UnitTesting.Users` implements `ICatUser` and `ICatUserAccessor`. It references the abstractions only. |
 | [Cat.ServiceRequests](../Cat.ServiceRequests/README.md) | `Cat.UnitTesting.ServiceRequests` fakes `ICatServiceRequestProcessor`. It references the abstractions only. |
 | [Cat.Queries](../Cat.Queries/README.md) | `Cat.UnitTesting.Queries` fakes `ICatQueryProcessor`. It references the abstractions only. |
@@ -194,7 +194,7 @@ To test code that only publishes, give it a `FakeEventAggregator`. It records `P
 
 ### Fake the message sender
 
-`FakeMessageSender` of `Cat.UnitTesting.Messaging` takes the place of `ICatMessageSender`. It records every published event and every sent command in `Sent`, in order, with the time the caller asked to send it at. `Of<T>()` filters by message class, or by `ICatEventMessage` or `ICatCommandMessage`. It sends nothing.
+`FakeMessageSender` of `Cat.UnitTesting.Messaging` takes the place of `ICatMessageSender` and of `ICatSystemMessageSender`. It records every published event and every sent command in `Sent`, in order, with the time the caller asked to send it at. `Of<T>()` filters by message class, or by `ICatEventMessage` or `ICatCommandMessage`. It sends nothing.
 
 ```csharp
 using Cat.UnitTesting.Messaging;
@@ -206,6 +206,18 @@ await handler.HandleAsync(request);
 Assert.That(sender.Of<OrderPlaced>().Single().OrderId, Is.EqualTo(orderId));
 Assert.That(sender.Sent.Single().ScheduledAt, Is.Null);
 ```
+
+Give the same instance to a class that injects `ICatSystemMessageSender`. `AsSystem` on a `SentMessage` tells which interface sent it, so a test can check that a worker sends as the system:
+
+```csharp
+var worker = new StockCleanupWorker((ICatSystemMessageSender)sender);
+
+await worker.RunAsync();
+
+Assert.That(sender.Sent.Single().AsSystem, Is.True);
+```
+
+The fake runs the same checks as the real sender, with `CatMessageChecks` of `Cat.Messaging`. A message with an empty `MessageId`, a value type, or a message for a queue with sessions without a `SessionId` throws an `ArgumentException` in the test, as it would in production. Nothing is recorded then.
 
 ### Assert on a response
 

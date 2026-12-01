@@ -46,6 +46,7 @@ The outbox is optional. With it, a message is saved in the same `SaveChanges` as
 - [Usage](#usage)
   - [Declare a message](#declare-a-message)
   - [Register the module](#register-the-module)
+  - [Connect with a managed identity](#connect-with-a-managed-identity)
   - [Send a message](#send-a-message)
   - [Send the token of the caller](#send-the-token-of-the-caller)
   - [Send the culture of the caller](#send-the-culture-of-the-caller)
@@ -122,6 +123,8 @@ What the sender checks:
 - **A `MessageId`.** The sender throws an `ArgumentException` that names the message type when `MessageId` is `Guid.Empty`. The bus would drop every such message after the first one as a duplicate.
 - **The same message twice.** Sending one instance twice is not an error. The bus drops the second one on purpose, so a retry is safe.
 
+The checks live in the public class `CatMessageChecks`, with the check of a session in [Names and sessions](#names-and-sessions). Your own sender or fake can call `CatMessageChecks.Check(message)`, so it fails for the same reasons. `FakeMessageSender` of `Cat.UnitTesting.Messaging` does.
+
 ### Register the module
 
 Register the module, a transport, and nothing else:
@@ -136,6 +139,28 @@ builder.Services.AddCatMessagingAzureServiceBus(options =>
 ```
 
 The module serializes with System.Text.Json and sets the content type to `application/json`. It does not support another serializer.
+
+The options are checked when the host starts. They need a connection string, or a namespace with a credential, see [Connect with a managed identity](#connect-with-a-managed-identity). An empty connection string stops the service at start, not at the first send.
+
+To build the clients yourself, register your own `ServiceBusClient` and `ServiceBusAdministrationClient` before `AddCatMessagingAzureServiceBus`. The module keeps them and skips the check of the options.
+
+### Connect with a managed identity
+
+Leave `ConnectionString` empty and set `FullyQualifiedNamespace` and `Credential`. The client that sends and the administration client that creates the queues and topics both use them. The module does not reference `Azure.Identity`, so add that package and pass your own credential:
+
+```csharp
+using Azure.Identity;
+
+builder.Services.AddCatMessagingAzureServiceBus(options =>
+{
+    options.FullyQualifiedNamespace = "my-namespace.servicebus.windows.net";
+    options.Credential = new DefaultAzureCredential();
+});
+```
+
+- The identity needs the role `Azure Service Bus Data Sender` to send. The topology helper and the dead letter metric need `Azure Service Bus Data Owner`, because they manage the entities.
+- When both are set, the connection string wins.
+- An `AdministrationConnectionString` still wins for the administration client, so the emulator keeps working.
 
 ### Send a message
 
