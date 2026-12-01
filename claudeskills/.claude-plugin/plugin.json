@@ -1,6 +1,6 @@
 {
   "name": "cat",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Skills for developers who use the Clean Architecture Toolkit: add a command, a query, an endpoint, a message handler and more, with the conventions of the toolkit.",
   "author": {
     "name": "Gert Marginet"
