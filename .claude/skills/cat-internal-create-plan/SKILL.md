@@ -93,8 +93,9 @@ Use this when an answer or a decision changes more than one plan, and when a mod
 - `Header`: The header of the plan, filled by the `cat-internal-create-header` skill.
 - `TemplateSkill`: Points to this skill. The text in it is how Claude finds every plan that was made with this template.
 - `FirstStableVersion`: One line that says whether the item has reached its first stable version. It is `**First stable version:** not reached` or `**First stable version:** reached`.
-  - A new plan says `not reached`.
-  - Only the owner decides that the first stable version is reached. Claude never changes the line on its own.
+  - A new plan for a module that already exists in `modules/` says `reached`. The module was built and released before, so its plan holds new work on a stable module. The owner decided this on 2026-12-01.
+  - Any other new plan says `not reached`, such as the plan of a future module.
+  - Only the owner decides that the first stable version of a future module is reached. Claude never changes the line on its own.
   - It drives the status badge in the repo overview when the plan has no fix phase: `not reached` gives Building, `reached` gives Extending. The `cat-internal-verify-docs` skill checks it.
   - When the plan goes, the item becomes Stable, see the `cat-internal-create-readme` skill.
 - `Phases`: A list of all the phases of the plan.
