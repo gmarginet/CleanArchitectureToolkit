@@ -28,6 +28,7 @@ Skills are small instruction sets for tasks we repeat in this repo. Claude loads
 | [cat-internal-create-template](cat-internal-create-template/SKILL.md) | Create a new template and the skill that uses it, from two skeletons. | `/cat-internal-create-template Cat.Report a module report` |
 | [cat-internal-verify-site](cat-internal-verify-site/SKILL.md) | Crawl the published site for broken links. Only on request. | `/cat-internal-verify-site --external` |
 | [cat-internal-create-module](cat-internal-create-module/SKILL.md) | Start a new module with projects, tests, readme and table row. | `/cat-internal-create-module Cat.Localizations` |
+| [cat-internal-review-module](cat-internal-review-module/SKILL.md) | Review one module with a fresh eye, as a developer who uses it, and write the findings as open questions in its plan. | `/cat-internal-review-module Cat.Outbox` |
 
 ## Adding or changing a skill
 - A skill is a folder in `.claude/skills/` with a `SKILL.md`. The front matter holds the `name`, a `description` that says when to use it, and optionally an `argument-hint`.

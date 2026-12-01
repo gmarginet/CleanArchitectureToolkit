@@ -103,6 +103,7 @@ Use the skill for the task and do not do its steps by hand.
 | Module readme | `cat-internal-create-module-readme` |
 | Demo readme, demo drawing | `cat-internal-create-demo-readme` |
 | New module | `cat-internal-create-module` |
+| Review of a module, findings into its plan | `cat-internal-review-module` |
 | Demo project or folder | `cat-internal-create-demo-unit` |
 | Header of a template file | `cat-internal-create-header` |
 | New template | `cat-internal-create-template` |
