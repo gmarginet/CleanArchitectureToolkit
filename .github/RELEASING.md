@@ -62,7 +62,7 @@ nuget.org only unlists. A package stays available for an exact version reference
 A pre-release, an alpha or an rc, can be tagged on `development`. A stable version goes through `master`.
 
 1. Check that the last run of the build workflow on `development` is green.
-2. For a stable version, open a pull request from `development` to `master`. Wait for its checks, then merge it with a merge commit and not a squash. The release notes are built from `git log --no-merges`, so they need the single commits.
+2. For a stable version, open a pull request from `development` to `master`. List the issues it closes in its body, see [Issues](#issues). Wait for its checks, then merge it with a merge commit and not a squash. The release notes are built from `git log --no-merges`, so they need the single commits.
 3. Create the tag on the commit to release, on `master` for a stable version: `git tag v1.1.0`.
 4. Push the tag: `git push origin v1.1.0`. Pushing is the owner's step.
 5. Watch the workflow. After the release job the packages are on nuget.org, and the release is on the homepage.
@@ -72,9 +72,17 @@ A pre-release, an alpha or an rc, can be tagged on `development`. A stable versi
 Use this when `development` holds unfinished work and a fix of the released version can not wait.
 
 1. Start a branch from `master`: `git switch -c bugfix/<name> origin/master`. Fix, commit and push it.
-2. Open a pull request into `master`. Wait for its checks and merge it with a merge commit.
+2. Open a pull request into `master`, with `Fixes #N` in its body when the fix closes an issue. Wait for its checks and merge it with a merge commit.
 3. Tag the patch release on `master`, such as `v1.1.1`, and push the tag. Alpha or rc tags of the fix can sit on the bugfix branch, because only a stable tag needs `master`.
 4. Open a second pull request from `master` into `development`, so the tags and the fix are on both lines. MinVer needs the tags to be reachable from the branch it builds.
+
+## Issues
+
+A GitHub issue follows the work in two ways:
+- **Commits.** Every commit of the work mentions the issue, such as `#3`. After the push, GitHub shows the commit in the timeline of the issue.
+- **Closing.** The pull request into `master` lists `Fixes #3` in its body, one line for each issue. GitHub links the pull request to the issue and closes the issue when the pull request is merged. It works only for a merge into `master`, the default branch, so `Fixes #3` in a commit on `development` closes nothing.
+
+A pre-release tagged on `development` has no pull request. Close its issues by hand, or leave them open until the stable version.
 
 ## The ruleset on master
 
