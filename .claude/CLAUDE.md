@@ -28,6 +28,9 @@ The `Test` target always runs the `Release` build, so `--configuration=Debug` on
 ## Working with the owner
 - The owner decides design. Propose options with their costs and a recommendation with the reason, and do not decide on your own. Write down only what the owner decided. Open points go in the plan as open questions.
 - CAT is a toolbox. A developer picks the modules and the projects they want, and a module never forces another one on them.
+- The demo is only a showcase of one way to work with the modules. The modules are mainly used in other projects. Build, review and fix a module, and plan its changes, for the developers who use it there.
+  - Check what a developer meets: their own implementation of an abstraction, code first and database first (the templates in `templates/`), the defaults after an upgrade, the developer skills in `claudeskills/` and the module readme.
+  - The demo comes last, as one more place that uses the module.
 - A module splits into an `Abstractions` project, the implementation and optional parts such as decorators. The core of a service only references abstractions.
 - Modules never depend on Aspire or on the demo `ServiceDefaults`.
 - Sharing the `Contracts` project of a service is the developer's choice, not a rule.
@@ -36,6 +39,7 @@ The `Test` target always runs the `Release` build, so `--configuration=Debug` on
 - A test project targets `net10.0;net11.0` when every project it references does. `dotnet cake --target=Test` runs both. Only a `net11.0` build writes the namespaces pages.
 - A shared abstraction lives in the `Abstractions` project of the module that owns it, such as `ICatUser` in `Cat.Users.Abstractions`.
 - SQL Server code in a module gets a PostgreSQL counterpart with the same API, such as `Cat.Dapper.SqlServer` and `Cat.Dapper.PostgreSQL`. Plan both together. A feature that PostgreSQL does not have, such as temporal tables, stays SQL Server only, and the plan says why.
+- Every PostgreSQL script in `templates/`, such as the one of `cat-outbox-table`, upgrades an existing database by itself: `CREATE TABLE IF NOT EXISTS`, then `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` for each column added later, and `IF NOT EXISTS` for an index or a table. The scripts are plain SQL that a developer runs again with `psql`. The SQL Server files need no `ALTER`, because the SQL project writes it at deploy. Until `v1.0.0` a change only goes into the `CREATE` statements, because only the demo uses the scripts. The owner decided this on 2026-12-01, for issue #3.
 - Database code in a module gets an integration test on a real database in `integrationtests/`, with the containers of `Cat.IntegrationTesting`. Check this when you plan or add database code. Code that only holds a `DbContext` or a session needs none. Run them with `dotnet cake --target=IntegrationTest`. It needs Docker.
 - End a task with a short report, and leave out a part that is empty:
   - **Done:** one line per change, grouped by topic. Name the files or commits, do not repeat the diff.
