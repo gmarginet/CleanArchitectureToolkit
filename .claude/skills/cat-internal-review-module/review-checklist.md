@@ -42,6 +42,14 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Is there a metric or a trace a developer can alert on? Does the readme name it?
 - Is a secret, a token or the data of a user written to a log?
 
+## Security
+- Is a token or a key checked before the module trusts what it says? Can a call get through with no token, an expired one, or one for another audience?
+- Does every endpoint or handler that needs a role or a permission check it, also the admin and support endpoints?
+- Can one user read or change the data of another user, or of another tenant, such as through an id in the route or a cache key without the user?
+- Does the module trust a claim, a user id or a tenant from a header or a message that a caller can set?
+- Does a worker or a background job run with a user it should not have, or with no user where one is needed?
+- Can input reach raw SQL, a file path or a URL without a check?
+
 ## Configuration
 - Is an option validated at startup? Does a validation rule block a setup that works? Is a value that breaks the module, such as zero, let through?
 - Are the defaults safe for a developer who sets nothing?
@@ -79,4 +87,5 @@ Where a class came from, so the owner can see why it is here.
 - Several instances: issue #3, two instances of a service sent the same outbox rows.
 - Failure handling, an item accepted but never saved: the first review of `Cat.Outbox` on 2026-12-01, a message sent after the last `SaveChanges` of its scope was dropped.
 - Growth and resources, a fixed top speed: the first review of `Cat.Outbox` on 2026-12-01, the sender waited `PollInterval` after every batch, also a full one.
+- Security: the owner asked for it on 2026-12-01, before the reviews of `Cat.Users` and `Cat.Api.Gateway`. The checklist only asked about secrets in logs.
 - Configuration, a validation rule that blocks a working setup: the outbox options on 2026-12-01, a poll interval longer than the default retry delay stopped the service from starting.
