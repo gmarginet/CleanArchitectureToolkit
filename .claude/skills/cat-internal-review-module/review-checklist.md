@@ -19,6 +19,21 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Does the module promise "exactly once", "at least once" or "in order"? Is that promise true under a crash, a retry and two instances?
 - Can a developer's handler run twice for the same item, and does the readme say so?
 
+## Thread safety inside one process
+- Does a singleton or a static hold a plain `Dictionary`, a `List` or a counter that two requests can change at the same time?
+- Does the code block on async work with `.Result`, `.Wait()` or `GetAwaiter().GetResult()`?
+- Can an `AsyncLocal`, such as the current user, leak from one request or job into the next?
+
+## Transactions and repeated side effects
+- Does the module open, join or commit a transaction that the developer does not expect, such as a commit before the handler is done?
+- Does a retry run a side effect again, such as an email, a payment, a call to another service or a message?
+- Does work that must succeed together, such as two stores or a context and a Dapper call, run in one transaction?
+
+## Data that outlives a deploy
+- Can the new version read what the old version wrote: a message on the bus, an outbox row, saga state, a cache entry?
+- Does a rename of a property, a type or an enum value break a message in flight or a saga that still waits?
+- Is a type name, an enum number or a format stored that the developer cannot see and could change by accident?
+
 ## Time
 - Does the code use `TimeProvider` or the database clock where it compares times across instances?
 - Are times `DateTimeOffset` in UTC?
@@ -35,6 +50,7 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Does a background worker wait between rounds even when a round was full? That puts a fixed top speed on the whole service.
 - Are scopes, connections and contexts disposed?
 - Do the queries of the module have the indexes they need?
+- Does the module do costly work on every call that it could do once, such as reflection, compiling an expression or building a serializer?
 
 ## Observability
 - Does a log of a failure name the item, such as its id, so a developer can find it?
@@ -49,6 +65,16 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Does the module trust a claim, a user id or a tenant from a header or a message that a caller can set?
 - Does a worker or a background job run with a user it should not have, or with no user where one is needed?
 - Can input reach raw SQL, a file path or a URL without a check?
+
+## Registration and lifetimes
+- Does a registration call replace or remove a service of the developer without saying so in the XML doc and the readme?
+- Does it register a service twice, with `Add` where `TryAdd` fits, so a second call or the developer's own registration gives a surprise?
+- Does a singleton hold a scoped service, such as a `DbContext` or the current user?
+- Does the result depend on the order of the `Add...` calls, and does the readme name that order?
+
+## Culture and casing
+- Does the code format or parse a number or a date with the culture of the machine, where it should use the invariant culture?
+- Are names compared with the right casing, such as queue and topic names, header keys, claims and routes?
 
 ## Configuration
 - Is an option validated at startup? Does a validation rule block a setup that works? Is a value that breaks the module, such as zero, let through?
@@ -73,6 +99,7 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Do the unit tests cover the failure paths, not only the happy path?
 - Do the integration tests cover each database the module supports?
 - Is there a test for the behavior the readme promises, such as the order or the retry?
+- Does a fake or an in-memory version, in `Cat.UnitTesting` or in the tests of the module, follow the same rules as the real implementation? A fake that is kinder than the real one lets the tests of a developer pass while production fails.
 
 ## Documents and developer skills
 - Does every code example in the module readme compile against the current API?
@@ -87,5 +114,6 @@ Where a class came from, so the owner can see why it is here.
 - Several instances: issue #3, two instances of a service sent the same outbox rows.
 - Failure handling, an item accepted but never saved: the first review of `Cat.Outbox` on 2026-12-01, a message sent after the last `SaveChanges` of its scope was dropped.
 - Growth and resources, a fixed top speed: the first review of `Cat.Outbox` on 2026-12-01, the sender waited `PollInterval` after every batch, also a full one.
+- Thread safety, transactions, data that outlives a deploy, registration, culture, cost per call and fakes: added by the owner on 2026-12-01 before the first group of reviews. `AddCatOutbox` removes the sink of the developer, and the outbox needed a thread safe counter for `CreatedAt`.
 - Security: the owner asked for it on 2026-12-01, before the reviews of `Cat.Users` and `Cat.Api.Gateway`. The checklist only asked about secrets in logs.
 - Configuration, a validation rule that blocks a working setup: the outbox options on 2026-12-01, a poll interval longer than the default retry delay stopped the service from starting.
