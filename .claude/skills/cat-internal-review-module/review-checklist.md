@@ -33,6 +33,7 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Can the new version read what the old version wrote: a message on the bus, an outbox row, saga state, a cache entry?
 - Does a rename of a property, a type or an enum value break a message in flight or a saga that still waits?
 - Is a type name, an enum number or a format stored that the developer cannot see and could change by accident?
+- Does the module turn a type, a setting or a value into an outside name, such as a queue, a topic, a subscription, a cache key or a stored type name? Can two different things get the same name, so they share it without an error?
 
 ## Time
 - Does the code use `TimeProvider` or the database clock where it compares times across instances?
@@ -65,6 +66,7 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Does the module trust a claim, a user id or a tenant from a header or a message that a caller can set?
 - Does a worker or a background job run with a user it should not have, or with no user where one is needed?
 - Can input reach raw SQL, a file path or a URL without a check?
+- Is a token taken at one moment and checked at a later one, such as when a message waits in an outbox, a retry or saga state? Can it expire in between, and what does a developer do with the item then?
 
 ## Registration and lifetimes
 - Does a registration call replace or remove a service of the developer without saying so in the XML doc and the readme?
@@ -117,3 +119,5 @@ Where a class came from, so the owner can see why it is here.
 - Thread safety, transactions, data that outlives a deploy, registration, culture, cost per call and fakes: added by the owner on 2026-12-01 before the first group of reviews. `AddCatOutbox` removes the sink of the developer, and the outbox needed a thread safe counter for `CreatedAt`.
 - Security: the owner asked for it on 2026-12-01, before the reviews of `Cat.Users` and `Cat.Api.Gateway`. The checklist only asked about secrets in logs.
 - Configuration, a validation rule that blocks a working setup: the outbox options on 2026-12-01, a poll interval longer than the default retry delay stopped the service from starting.
+- Data that outlives a deploy, two things that get one outside name: the first review of `Cat.Messaging` on 2026-12-01. Two message types with the same class name in two services shared one topic, and the receiver read the other message with empty values.
+- Security, a token taken at send time and checked at delivery: the first review of `Cat.Messaging` on 2026-12-01. An outbox row sent after a long outage of the bus carries an expired user token and is dead lettered.
