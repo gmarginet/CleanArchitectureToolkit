@@ -17,7 +17,7 @@ A message leaves the service. An event goes to every subscriber of a topic, and 
 2. Add `Cat.Messaging.Abstractions` to `Contracts` when it is missing. See `cat-add-module`. The template needs it.
 3. Run `dotnet new cat-message --help`, then run the template. `--Kind` picks event or command. It writes the message in `Contracts`, so the receiving service can share it.
 4. Register `Cat.Messaging` in the service when it is not there, with the Azure Service Bus package, as "Register the module" says. The connection string `messaging` comes from the AppHost or the settings.
-5. Send the message from the handler that causes it, with the sender of the module, as "Send a message" shows. When the service has the outbox, send through it, so the message and the data change commit together. See `cat-add-outbox`.
+5. Send the message from the handler that causes it, with the sender of the module, as "Send a message" shows. When the service has the outbox, send through it, so the message and the data change commit together. See `cat-add-outbox`. With the outbox on, send before the last `SaveChanges` of the scope. A handler on Dapper, or one that only publishes, must save the context of the outbox after the send, or the message is never sent. The chapter "Where to send from" in the readme of `Cat.Outbox` explains it.
 6. The queues and topics are created by a deployment step or a tool, not at start. The chapter "Create the queues and topics" shows how. In development the emulator is enough.
 7. Run `dotnet build` and `dotnet test`. Fix what fails.
 8. Say what to do next: the receiving service uses `cat-add-message-handler`.
