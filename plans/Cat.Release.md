@@ -117,11 +117,11 @@ Show the docs of the `development` branch on the GitHub Pages site, next to the 
 - `check-links.mjs` follows a switch link and lists a 404 behind it apart, not as broken. The skill `cat-internal-verify-site` says so.
 - `jekyll-theme/README.md`, `CLAUDE.md` and `.github/RELEASING.md` describe the preview.
 - The environment `github-pages` allows a deployment from `master` and `development` since 2026-12-01. Claude added `development` with the GitHub CLI at the request of the owner.
+- Pull request #4 brought the site commit to `master` on 2026-12-01, ahead of the next release, so a push to `master` also builds the preview. Pull request #5 merges `master` back into `development`.
+- The live site was checked after both runs: the banner, the `noindex` tag, the GitHub link to `development`, the switch both ways and the 404 page under `/next/`.
 
 #### Left
-- A push to `development` runs the new `pages.yml`. A push to `master` runs the old one until the next release pull request, and that build drops the preview. The released docs get the switch and the 404 page with that merge too.
-- Check the first run: both builds, the banner, the switch both ways, the 404 page under `/next/` and the `noindex` tag. The site was not built locally, because Docker was off and no Ruby was installed.
-- Then the owner runs `/cat-internal-verify-site`.
+- The owner runs `/cat-internal-verify-site`.
 
 #### Facts to keep in mind
 - A build of both branches runs Jekyll twice, so a build takes about twice as long.
