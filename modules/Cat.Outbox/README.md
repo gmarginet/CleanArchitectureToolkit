@@ -43,6 +43,7 @@ The module plugs into `Cat.Messaging` through the sink seam `ICatOutgoingMessage
 - [Dependencies](#dependencies)
 - [Usage](#usage)
   - [Turn the outbox on](#turn-the-outbox-on)
+  - [Where to send from](#where-to-send-from)
   - [When a message cannot be sent](#when-a-message-cannot-be-sent)
   - [Send a failed message again](#send-a-failed-message-again)
   - [Run several instances](#run-several-instances)
@@ -119,6 +120,16 @@ What to know:
 - A message that fails does not block the outbox. It holds back only the messages of its own queue or topic and session, and gives up after a while. See [When a message cannot be sent](#when-a-message-cannot-be-sent).
 - **Growth.** The sender never deletes a sent or a failed row. See [Clean the outbox](#clean-the-outbox).
 
+### Where to send from
+
+With the outbox on, `ICatMessageSender` only adds a row to the context. The row reaches the table with the next `SaveChanges` of the same scope. So send before the last `SaveChanges` of the scope, not after it.
+
+- **A command handler on EF Core.** Send the message, then save. The command handler of `Cat.EFCore` saves at the end, so a send in the handler is safe.
+- **A handler on Dapper, or a handler that only publishes.** Nothing saves the context, so the message is never stored and never sent. Call `SaveChangesAsync` on the context of the outbox after the send, or send without the outbox.
+- **Code that runs after the save.** A message sent there waits for a save that never comes.
+
+When a scope ends with outbox rows that were added and not saved, the EF Core store logs a warning with the `MessageId` and the `EntityName` of each row. That is right when the request failed, because the work the message describes did not happen either. Otherwise the warning shows a message that was sent too late, so watch for it in your first test run.
+
 ### When a message cannot be sent
 
 The transport can refuse a message. The topic may not exist yet, the message may be too large, or the bus may be down. The outbox cannot tell an outage from a message that will never go, so it handles both the same way:
@@ -144,6 +155,8 @@ builder.Services.AddCatOutbox(options =>
 ```
 
 What to know:
+- **The order of a key.** The sender sends the rows of one key in the order they were added. The rows of one request keep that order, also when they are saved in one `SaveChanges`. Two requests whose transactions overlap can go out in either order, because their order was never fixed.
+- **The settings are checked at startup.** `MaxAttempts` is `null` or at least 1, `BatchSize` is at least 1, and `PollInterval`, `MaxRetryDelay` and `LeaseDuration` are longer than zero. A wrong value stops the service with an `OptionsValidationException`.
 - **Why `PerEntitySession` is the default.** Service Bus keeps the order inside a session, not over queues and topics. So a receiver can never count on an order over two queues or topics, and `Global` only adds blocking. Choose `Global` only when one process reads several of your queues and topics and needs them in the order you sent them.
 - **A failed row lets the others go.** Once a row is failed, the rows behind it are sent, so the failed message loses its place in the order.
 - **Never give up.** Set `MaxAttempts` to `null` when a receiver breaks if one message is skipped, such as a projection that needs every event in order. The row keeps trying with the same waits and holds back its key until it goes.
@@ -212,7 +225,8 @@ What to know:
 - **Only sent rows.** `DeleteOlderThanAsync` deletes the rows with a `SentAt` before the time limit. A row that is pending or failed stays, however old it is.
 - **Failed rows only when you decide.** Nothing deletes a failed row by itself. Call `DeleteFailedOlderThanAsync` after the time you give your support team to look. A failed row keeps its token, so this is also how you stop keeping it.
 - **How long a row must live.** A sent row only helps you find a message that went missing. Keep it as long as you want that trace, and know that its token stays in the table for as long as the row does.
-- **It runs at once.** The method deletes the rows right away, with its own statement, and does not wait for a `SaveChanges`. Call it from a scope of its own, such as a job or a worker.
+- **It runs at once.** The method deletes the rows right away and does not wait for a `SaveChanges`. Call it from a scope of its own, such as a job or a worker.
+- **A big table.** The EF Core store deletes at most 1000 rows per statement, until none are left, and returns the total. So the first run after months does not run past the command timeout, and the inserts of your handlers wait only a moment.
 - **Your own job.** You schedule the call. Any scheduler works, and `Cat.Scheduling` can run it, but the module does not need it.
 - **Other stores.** A store of your own implements the method too.
 
@@ -230,7 +244,7 @@ What to know:
 
 The version after `1.0.0-rc.2` adds the failed state, the order scope and the lease. Do these steps when you upgrade.
 
-**The tables.** `CatOutbox` gets the columns `AttemptCount`, `NextAttemptAt`, `FailedAt` and `LastError` and an index on `EntityName`, `SessionId` and `CreatedAt`. The new table `CatOutboxLease` holds the lease.
+**The tables.** `CatOutbox` gets the columns `AttemptCount`, `NextAttemptAt`, `FailedAt` and `LastError`, an index on `EntityName`, `SessionId` and `CreatedAt`, and an index on `FailedAt`. The new table `CatOutboxLease` holds the lease.
 - Code first: add a migration.
 - Database first on SQL Server: run `dotnet new cat-outbox-table --Database SqlServer --force` in the folder of the solution and deploy the SQL project. The SQL project writes the `ALTER` statements itself.
 - Database first on PostgreSQL: run `dotnet new cat-outbox-table --Database PostgreSQL --force`. Run `Scripts/CatOutboxLease.sql` with `psql`, and run these statements on the existing table:
@@ -241,6 +255,7 @@ ALTER TABLE "CatOutbox" ADD COLUMN IF NOT EXISTS "NextAttemptAt" timestamp with 
 ALTER TABLE "CatOutbox" ADD COLUMN IF NOT EXISTS "FailedAt" timestamp with time zone NULL;
 ALTER TABLE "CatOutbox" ADD COLUMN IF NOT EXISTS "LastError" varchar(2000) NULL;
 CREATE INDEX IF NOT EXISTS "IX_CatOutbox_EntityName_SessionId_CreatedAt" ON "CatOutbox" ("EntityName", "SessionId", "CreatedAt");
+CREATE INDEX IF NOT EXISTS "IX_CatOutbox_FailedAt" ON "CatOutbox" ("FailedAt");
 ```
 
 **The behavior.**

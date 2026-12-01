@@ -31,7 +31,8 @@
 Background service that sends the pending messages of the outbox to the transport\.
 A message is marked as sent after the transport accepted it, so a crash in between sends it twice, never zero times\.
 A receiver must handle a message more than once, and duplicate detection of the bus helps with the same message ID\.
-Only the instance that holds the lease of the store sends, so several instances of a service do not send the same row\.
+Only the instance that holds the lease of the store sends, so in normal work several instances of a service do not send the same row\.
+A send that takes longer than [LeaseDuration](CatOutboxOptions.LeaseDuration.md 'Cat\.Outbox\.CatOutboxOptions\.LeaseDuration') lets another instance take the lease over, and then a row can go twice too\.
 
 ```csharp
 internal sealed class OutboxSender : Microsoft.Extensions.Hosting.BackgroundService

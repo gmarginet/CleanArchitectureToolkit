@@ -19,4 +19,8 @@
         <ProjectReference Include="..\Cat.Outbox\Cat.Outbox.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+        <InternalsVisibleTo Include="Cat.Outbox.Tests" />
+    </ItemGroup>
+
 </Project>

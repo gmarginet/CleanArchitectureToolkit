@@ -3,6 +3,8 @@ using System.Text.Json;
 using Cat.Messaging.Abstractions;
 using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Cat.Outbox.EFCore;
 
@@ -10,23 +12,60 @@ namespace Cat.Outbox.EFCore;
 /// <see cref="ICatOutboxStore"/> on a <c>DbContext</c> of the service.
 /// </summary>
 /// <typeparam name="TDbContext">The context that holds the outbox tables, see <see cref="ModelBuilderExtensions.AddCatOutbox"/>.</typeparam>
-internal sealed class EfCoreOutboxStore<TDbContext> : ICatOutboxStore
+internal sealed class EfCoreOutboxStore<TDbContext> : ICatOutboxStore, IDisposable
     where TDbContext : DbContext
 {
     private const string DiagnosticIdProperty = "Diagnostic-Id";
+
+    /// <summary>
+    /// The most rows that one statement of the cleanup deletes.
+    /// </summary>
+    internal const int DeleteChunkSize = 1000;
 
     // A time long gone. A released lease gets it, so any sender can take the lease at once.
     private static readonly DateTimeOffset ReleasedAt = new(2000, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
     private readonly TDbContext _dbContext;
+    private readonly ILogger _logger;
 
     /// <summary>
     /// Creates the store.
     /// </summary>
     /// <param name="dbContext">The context of the current scope. The command handler uses the same one.</param>
-    public EfCoreOutboxStore(TDbContext dbContext)
+    /// <param name="logger">Logs the messages that the scope added and never saved. Without logging nothing is logged.</param>
+    public EfCoreOutboxStore(TDbContext dbContext, ILogger<EfCoreOutboxStore<TDbContext>>? logger = null)
     {
         _dbContext = dbContext;
+        _logger = logger ?? (ILogger)NullLogger.Instance;
+    }
+
+    /// <summary>
+    /// Logs a warning for every outbox row that the scope added and did not save. Such a message is never sent.
+    /// The scope disposes the store before the context the store depends on, so the context still knows the rows.
+    /// </summary>
+    public void Dispose()
+    {
+        List<CatOutboxMessage> unsaved;
+        try
+        {
+            unsaved = _dbContext.ChangeTracker.Entries<CatOutboxMessage>()
+                .Where(entry => entry.State == EntityState.Added)
+                .Select(entry => entry.Entity)
+                .ToList();
+        }
+        catch (ObjectDisposedException)
+        {
+            // Someone disposed the context first. Then the rows cannot be checked any more.
+            return;
+        }
+
+        foreach (var row in unsaved)
+        {
+            _logger.LogWarning(
+                "The outbox message {MessageId} for {EntityName} was never saved, so it is not sent. That is right when the request failed. " +
+                "Otherwise the message was sent after the last SaveChanges of the scope.",
+                row.MessageId, row.EntityName);
+        }
     }
 
     private DbSet<CatOutboxMessage> Messages => _dbContext.Set<CatOutboxMessage>();
@@ -37,7 +76,7 @@ internal sealed class EfCoreOutboxStore<TDbContext> : ICatOutboxStore
         Messages.Add(new CatOutboxMessage
         {
             Id = Guid.NewGuid(),
-            CreatedAt = DateTimeOffset.UtcNow,
+            CreatedAt = OutboxCreatedAt.Next(DateTimeOffset.UtcNow),
             EntityName = message.EntityName,
             Kind = message.Kind,
             Body = message.Body,
@@ -220,14 +259,30 @@ internal sealed class EfCoreOutboxStore<TDbContext> : ICatOutboxStore
     public Task<int> DeleteOlderThanAsync(DateTimeOffset sentBefore, CancellationToken cancellationToken = default)
     {
         var limit = sentBefore.ToUniversalTime();
-        return Messages.Where(row => row.SentAt < limit).ExecuteDeleteAsync(cancellationToken);
+        return DeleteInChunksAsync(Messages.Where(row => row.SentAt < limit).OrderBy(row => row.SentAt), cancellationToken);
     }
 
     /// <inheritdoc />
     public Task<int> DeleteFailedOlderThanAsync(DateTimeOffset failedBefore, CancellationToken cancellationToken = default)
     {
         var limit = failedBefore.ToUniversalTime();
-        return Messages.Where(row => row.FailedAt < limit).ExecuteDeleteAsync(cancellationToken);
+        return DeleteInChunksAsync(Messages.Where(row => row.FailedAt < limit).OrderBy(row => row.FailedAt), cancellationToken);
+    }
+
+    // One DELETE of every old row can run past the command timeout on a big table and roll back, every run again.
+    // Small chunks each end quickly, and they block the inserts of the command handlers only for a moment.
+    private static async Task<int> DeleteInChunksAsync(IQueryable<CatOutboxMessage> rows, CancellationToken cancellationToken)
+    {
+        var total = 0;
+        while (true)
+        {
+            var deleted = await rows.Take(DeleteChunkSize).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            total += deleted;
+            if (deleted < DeleteChunkSize)
+            {
+                return total;
+            }
+        }
     }
 
     /// <inheritdoc />

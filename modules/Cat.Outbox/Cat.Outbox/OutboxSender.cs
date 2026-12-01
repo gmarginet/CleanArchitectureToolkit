@@ -15,7 +15,8 @@ namespace Cat.Outbox;
 /// Background service that sends the pending messages of the outbox to the transport.
 /// A message is marked as sent after the transport accepted it, so a crash in between sends it twice, never zero times.
 /// A receiver must handle a message more than once, and duplicate detection of the bus helps with the same message ID.
-/// Only the instance that holds the lease of the store sends, so several instances of a service do not send the same row.
+/// Only the instance that holds the lease of the store sends, so in normal work several instances of a service do not send the same row.
+/// A send that takes longer than <see cref="CatOutboxOptions.LeaseDuration"/> lets another instance take the lease over, and then a row can go twice too.
 /// </summary>
 internal sealed class OutboxSender : BackgroundService
 {
@@ -116,8 +117,8 @@ internal sealed class OutboxSender : BackgroundService
             {
                 await store.MarkFailedAsync(item.Id, item.ReadError, _timeProvider.GetUtcNow(), cancellationToken).ConfigureAwait(false);
                 _logger.LogError(
-                    "The outbox row {OutboxId} cannot be read and is marked as failed. Trying again cannot fix it. Error: {Error}",
-                    item.Id, item.ReadError);
+                    "The outbox row {OutboxId} with message {MessageId} for {EntityName} cannot be read and is marked as failed. Trying again cannot fix it. Error: {Error}",
+                    item.Id, item.Message.MessageId, item.Message.EntityName, item.ReadError);
                 CatOutboxTelemetry.RecordMessage(item.Message.EntityName, CatOutboxTelemetry.StatusFailed);
                 continue;
             }

@@ -98,6 +98,35 @@ public partial class EfCoreStoreIntegrationTests
     }
 
     [Test]
+    public async Task Outbox_ManyRowsInOneSave_ComeBackInTheOrderTheyWereAdded()
+    {
+        // EF Core inserts these rows in one batch, in the order of their key. The sender sends the rows of one entity and session
+        // in the order of CreatedAt, so each row must get a later CreatedAt than the row added before it, also after the database rounds it.
+        var subjects = Enumerable.Range(0, 40).Select(number => $"step.{number:D2}").ToList();
+        await InScopeAsync(async services =>
+        {
+            var store = services.GetRequiredService<ICatOutboxStore>();
+            foreach (var subject in subjects)
+            {
+                var message = NewMessage(subject);
+                message.SessionId = "order-1";
+                await store.AddAsync(message);
+            }
+        }, save: true);
+
+        await InScopeAsync(async services =>
+        {
+            var rows = await services.GetRequiredService<StoreDbContext>().Set<CatOutboxMessage>()
+                .OrderBy(row => row.CreatedAt).ToListAsync();
+            Assert.That(rows.Select(row => row.Subject), Is.EqualTo(subjects));
+            Assert.That(rows.Select(row => row.CreatedAt).Distinct().Count(), Is.EqualTo(subjects.Count));
+
+            var pending = await PendingAsync(services.GetRequiredService<ICatOutboxStore>(), maxCount: 50);
+            Assert.That(pending.Select(item => item.Message.Subject), Is.EqualTo(subjects));
+        });
+    }
+
+    [Test]
     public async Task Outbox_AddThenGetPending_ReturnsTheMessageWithItsContent()
     {
         var message = NewMessage("order.placed");
@@ -408,6 +437,33 @@ public partial class EfCoreStoreIntegrationTests
 
         Assert.That(retried, Is.EqualTo(2));
         Assert.That(await PendingIdsAsync(CatOutboxOrderScope.PerEntitySession), Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public async Task Outbox_DeleteOlderThanAndDeleteFailed_WithMoreRowsThanOneChunk_DeleteThemAll()
+    {
+        // The store deletes 1000 rows per statement, so 2500 old sent rows take three statements.
+        var now = DateTimeOffset.UtcNow;
+        var oldSent = Enumerable.Range(0, 2500).Select(_ => NewRow(Guid.NewGuid(), now.AddDays(-100), now.AddDays(-100))).ToArray();
+        var oldFailed = Enumerable.Range(0, 1200).Select(_ => NewRow(Guid.NewGuid(), now.AddDays(-100), null, failedAt: now.AddDays(-100))).ToArray();
+        var kept = Guid.NewGuid();
+        await AddRowsAsync([.. oldSent, .. oldFailed, NewRow(kept, now.AddDays(-1), now.AddDays(-1))]);
+
+        int deletedSent = 0, deletedFailed = 0;
+        await InScopeAsync(async services =>
+        {
+            var store = services.GetRequiredService<ICatOutboxStore>();
+            deletedSent = await store.DeleteOlderThanAsync(now.AddDays(-30));
+            deletedFailed = await store.DeleteFailedOlderThanAsync(now.AddDays(-30));
+        });
+
+        Assert.That(deletedSent, Is.EqualTo(2500));
+        Assert.That(deletedFailed, Is.EqualTo(1200));
+        await InScopeAsync(async services =>
+        {
+            var left = await services.GetRequiredService<StoreDbContext>().Set<CatOutboxMessage>().Select(row => row.Id).ToListAsync();
+            Assert.That(left, Is.EqualTo(new[] { kept }));
+        });
     }
 
     [Test]

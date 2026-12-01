@@ -29,7 +29,8 @@
 ## CatOutboxLease Class
 
 The lease of the outbox sender, as one row of the table `CatOutboxLease`\.
-Only the instance that holds the lease sends, so several instances of a service never send the same row\.
+Only the instance that holds the lease sends, so in normal work several instances of a service do not send the same row\.
+A row can still go twice after a crash, or when one send takes longer than the lease, so the receiver handles a message more than once\.
 
 ```csharp
 public class CatOutboxLease

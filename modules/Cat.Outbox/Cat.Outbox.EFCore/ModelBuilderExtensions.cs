@@ -29,6 +29,8 @@ public static class ModelBuilderExtensions
             entity.HasIndex(row => new { row.SentAt, row.CreatedAt });
             // The pending query looks for an older row of the same entity and session, see GetPendingAsync of the store.
             entity.HasIndex(row => new { row.EntityName, row.SessionId, row.CreatedAt });
+            // GetFailedAsync and the cleanup of failed rows look for rows by the time they failed.
+            entity.HasIndex(row => row.FailedAt);
         });
 
         modelBuilder.Entity<CatOutboxLease>(entity =>

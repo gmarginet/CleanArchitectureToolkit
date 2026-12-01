@@ -26,10 +26,13 @@ P:Cat.Outbox.EFCore.CatOutboxMessage.PropertiesJson|CatOutboxMessage.PropertiesJ
 P:Cat.Outbox.EFCore.CatOutboxMessage.TraceParent|CatOutboxMessage.TraceParent.md|TraceParent
 T:Cat.Outbox.EFCore.CatOutboxMessage|CatOutboxMessage.md|CatOutboxMessage
 F:Cat.Outbox.EFCore.EfCoreOutboxStore`1.DiagnosticIdProperty|EfCoreOutboxStore_TDbContext_.DiagnosticIdProperty.md|DiagnosticIdProperty
+F:Cat.Outbox.EFCore.EfCoreOutboxStore`1.DeleteChunkSize|EfCoreOutboxStore_TDbContext_.DeleteChunkSize.md|DeleteChunkSize
 F:Cat.Outbox.EFCore.EfCoreOutboxStore`1.ReleasedAt|EfCoreOutboxStore_TDbContext_.ReleasedAt.md|ReleasedAt
 F:Cat.Outbox.EFCore.EfCoreOutboxStore`1._dbContext|EfCoreOutboxStore_TDbContext_._dbContext.md|_dbContext
+F:Cat.Outbox.EFCore.EfCoreOutboxStore`1._logger|EfCoreOutboxStore_TDbContext_._logger.md|_logger
 P:Cat.Outbox.EFCore.EfCoreOutboxStore`1.Messages|EfCoreOutboxStore_TDbContext_.Messages.md|Messages
-M:Cat.Outbox.EFCore.EfCoreOutboxStore`1.#ctor(`0)|EfCoreOutboxStore_TDbContext_..ctor.33XNLYWYXE4DAPDQ5P6VZDCW7.md|EfCoreOutboxStore(TDbContext)
+M:Cat.Outbox.EFCore.EfCoreOutboxStore`1.#ctor(`0,Microsoft.Extensions.Logging.ILogger{Cat.Outbox.EFCore.EfCoreOutboxStore{`0}})|EfCoreOutboxStore_TDbContext_..ctor.8SLLNFRMVIOFGQJTGG4TMQBY1.md|EfCoreOutboxStore(TDbContext, ILogger<EfCoreOutboxStore<TDbContext>>)
+M:Cat.Outbox.EFCore.EfCoreOutboxStore`1.Dispose|EfCoreOutboxStore_TDbContext_.Dispose().md|Dispose()
 M:Cat.Outbox.EFCore.EfCoreOutboxStore`1.AddAsync(Cat.Messaging.Abstractions.CatOutgoingMessage,System.Threading.CancellationToken)|EfCoreOutboxStore_TDbContext_.AddAsync.HT2EO1HIC3AJRPB40QLF0OS99.md|AddAsync(CatOutgoingMessage, CancellationToken)
 M:Cat.Outbox.EFCore.EfCoreOutboxStore`1.GetPendingAsync(System.Int32,Cat.Outbox.Abstractions.CatOutboxOrderScope,System.DateTimeOffset,System.Threading.CancellationToken)|EfCoreOutboxStore_TDbContext_.GetPendingAsync.MUV17TH31NN0F6U84ER2MMPY1.md|GetPendingAsync(int, CatOutboxOrderScope, DateTimeOffset, CancellationToken)
 M:Cat.Outbox.EFCore.EfCoreOutboxStore`1.ToItem(Cat.Outbox.EFCore.CatOutboxMessage)|EfCoreOutboxStore_TDbContext_.ToItem.BXEZCCBN0RWDAXVSNDHFEJ6KB.md|ToItem(CatOutboxMessage)
@@ -45,11 +48,16 @@ M:Cat.Outbox.EFCore.EfCoreOutboxStore`1.RetryAllFailedAsync(System.Threading.Can
 M:Cat.Outbox.EFCore.EfCoreOutboxStore`1.RetryAsync(System.Linq.IQueryable{Cat.Outbox.EFCore.CatOutboxMessage},System.Threading.CancellationToken)|EfCoreOutboxStore_TDbContext_.RetryAsync.XCSSZI4Z0OUVZKZEXGFENUETB.md|RetryAsync(IQueryable<CatOutboxMessage>, CancellationToken)
 M:Cat.Outbox.EFCore.EfCoreOutboxStore`1.DeleteOlderThanAsync(System.DateTimeOffset,System.Threading.CancellationToken)|EfCoreOutboxStore_TDbContext_.DeleteOlderThanAsync.3LIVI73XW5QKKG1K5MPBP9AVC.md|DeleteOlderThanAsync(DateTimeOffset, CancellationToken)
 M:Cat.Outbox.EFCore.EfCoreOutboxStore`1.DeleteFailedOlderThanAsync(System.DateTimeOffset,System.Threading.CancellationToken)|EfCoreOutboxStore_TDbContext_.DeleteFailedOlderThanAsync.9AEY06DWUMIBW2FL8VXBI0WMC.md|DeleteFailedOlderThanAsync(DateTimeOffset, CancellationToken)
+M:Cat.Outbox.EFCore.EfCoreOutboxStore`1.DeleteInChunksAsync(System.Linq.IQueryable{Cat.Outbox.EFCore.CatOutboxMessage},System.Threading.CancellationToken)|EfCoreOutboxStore_TDbContext_.DeleteInChunksAsync.4JZN80HK5ZTJQQWP7SSPUXJU2.md|DeleteInChunksAsync(IQueryable<CatOutboxMessage>, CancellationToken)
 M:Cat.Outbox.EFCore.EfCoreOutboxStore`1.TryAcquireLeaseAsync(System.String,System.TimeSpan,System.Threading.CancellationToken)|EfCoreOutboxStore_TDbContext_.TryAcquireLeaseAsync.ZT5MJ6KT8607UXI1NRN935M0D.md|TryAcquireLeaseAsync(string, TimeSpan, CancellationToken)
 M:Cat.Outbox.EFCore.EfCoreOutboxStore`1.ReleaseLeaseAsync(System.String,System.Threading.CancellationToken)|EfCoreOutboxStore_TDbContext_.ReleaseLeaseAsync.1R3W9P7H39QGKQAB09WPOCX88.md|ReleaseLeaseAsync(string, CancellationToken)
 T:Cat.Outbox.EFCore.EfCoreOutboxStore`1|EfCoreOutboxStore_TDbContext_.md|EfCoreOutboxStore<TDbContext>
 M:Cat.Outbox.EFCore.ModelBuilderExtensions.AddCatOutbox(Microsoft.EntityFrameworkCore.ModelBuilder)|ModelBuilderExtensions.AddCatOutbox.4MBVYQYL34QU6L00E6KOBZ401.md|AddCatOutbox(this ModelBuilder)
 T:Cat.Outbox.EFCore.ModelBuilderExtensions|ModelBuilderExtensions.md|ModelBuilderExtensions
+F:Cat.Outbox.EFCore.OutboxCreatedAt.TicksPerMicrosecond|OutboxCreatedAt.TicksPerMicrosecond.md|TicksPerMicrosecond
+F:Cat.Outbox.EFCore.OutboxCreatedAt._lastTicks|OutboxCreatedAt._lastTicks.md|_lastTicks
+M:Cat.Outbox.EFCore.OutboxCreatedAt.Next(System.DateTimeOffset)|OutboxCreatedAt.Next.PLWLH992T2H3ESK7TC0YDIJV3.md|Next(DateTimeOffset)
+T:Cat.Outbox.EFCore.OutboxCreatedAt|OutboxCreatedAt.md|OutboxCreatedAt
 M:Cat.Outbox.EFCore.Extensions.ServiceCollectionExtensions.AddCatOutboxEfCore``1(Microsoft.Extensions.DependencyInjection.IServiceCollection)|ServiceCollectionExtensions.AddCatOutboxEfCore.4KLZ0TAFRG4RLC55CG1CM8G44.md|AddCatOutboxEfCore<TDbContext>(this IServiceCollection)
 N:Cat.Outbox.EFCore.Extensions|Cat.Outbox.EFCore.Extensions.md|Cat.Outbox.EFCore.Extensions
 T:Cat.Outbox.EFCore.Extensions.ServiceCollectionExtensions|ServiceCollectionExtensions.md|ServiceCollectionExtensions

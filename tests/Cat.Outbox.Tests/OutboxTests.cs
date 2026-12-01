@@ -3,6 +3,7 @@ using Cat.Messaging.Extensions;
 using Cat.Outbox.Abstractions;
 using Cat.Outbox.Extensions;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
@@ -176,13 +177,18 @@ public class OutboxTests
         var broken = _store.Add("orders", subject: "o1");
         broken.ReadError = "System.Text.Json.JsonException: broken";
         _store.Add("orders", subject: "o2");
-        var outboxSender = CreateOutboxSender();
+        var logger = new ListLogger<OutboxSender>();
+        var outboxSender = CreateOutboxSender(logger: logger);
 
         await outboxSender.SendPendingAsync(CancellationToken.None);
 
         Assert.That(broken.FailedAt, Is.EqualTo(Start));
         Assert.That(broken.LastError, Is.EqualTo("System.Text.Json.JsonException: broken"));
         Assert.That(_transport.Tried.Select(m => m.Subject), Is.EqualTo(new[] { "o2" }));
+        var error = logger.Lines.Single(line => line.Level == LogLevel.Error);
+        Assert.That(error.Text, Does.Contain(broken.Id.ToString()));
+        Assert.That(error.Text, Does.Contain(broken.Message.MessageId.ToString()));
+        Assert.That(error.Text, Does.Contain("orders"));
     }
 
     [Test]
@@ -260,6 +266,23 @@ public class OutboxTests
         Assert.Throws<OptionsValidationException>(() => _ = provider.GetRequiredService<IOptions<CatOutboxOptions>>().Value);
     }
 
+    [TestCase(0, 120)]
+    [TestCase(-1, 120)]
+    [TestCase(300, 0)]
+    [TestCase(300, -1)]
+    public void AddCatOutbox_RejectsAMaxRetryDelayOrLeaseDurationOfZeroOrLess(int maxRetryDelaySeconds, int leaseDurationSeconds)
+    {
+        var services = new ServiceCollection();
+        services.AddCatOutbox(options =>
+        {
+            options.MaxRetryDelay = TimeSpan.FromSeconds(maxRetryDelaySeconds);
+            options.LeaseDuration = TimeSpan.FromSeconds(leaseDurationSeconds);
+        });
+        using var provider = services.BuildServiceProvider();
+
+        Assert.Throws<OptionsValidationException>(() => _ = provider.GetRequiredService<IOptions<CatOutboxOptions>>().Value);
+    }
+
     [Test]
     public void AddCatOutbox_AcceptsAPollIntervalLongerThanTheOtherDefaults()
     {
@@ -279,6 +302,29 @@ public class OutboxTests
     }
 
     [Test]
+    public void OutboxCreatedAt_WithTheSameClockTime_GivesWholeMicrosecondsThatAlwaysGoUp()
+    {
+        // A time far ahead, so the counter that other tests share does not hold a later time.
+        var now = new DateTimeOffset(2999, 1, 1, 8, 0, 0, TimeSpan.Zero).AddTicks(7);
+
+        var times = Enumerable.Range(0, 5).Select(_ => Cat.Outbox.EFCore.OutboxCreatedAt.Next(now)).ToList();
+
+        Assert.That(times, Is.Ordered.Ascending);
+        Assert.That(times.Distinct().Count(), Is.EqualTo(5));
+        Assert.That(times.All(time => time.UtcTicks % 10 == 0), Is.True);
+        Assert.That(times[1] - times[0], Is.EqualTo(TimeSpan.FromTicks(10)));
+    }
+
+    [Test]
+    public void OutboxCreatedAt_WithALaterClockTime_FollowsTheClock()
+    {
+        var first = Cat.Outbox.EFCore.OutboxCreatedAt.Next(new DateTimeOffset(3000, 1, 1, 8, 0, 0, TimeSpan.Zero));
+        var later = Cat.Outbox.EFCore.OutboxCreatedAt.Next(new DateTimeOffset(3000, 1, 1, 9, 0, 0, TimeSpan.Zero));
+
+        Assert.That(later - first, Is.EqualTo(TimeSpan.FromHours(1)));
+    }
+
+    [Test]
     public void CatOutboxOptions_HaveTheDecidedDefaults()
     {
         var options = new CatOutboxOptions();
@@ -289,12 +335,27 @@ public class OutboxTests
         Assert.That(options.LeaseDuration, Is.EqualTo(TimeSpan.FromMinutes(2)));
     }
 
-    private OutboxSender CreateOutboxSender(Action<CatOutboxOptions>? configure = null)
+    private OutboxSender CreateOutboxSender(Action<CatOutboxOptions>? configure = null, ILogger<OutboxSender>? logger = null)
     {
         var options = new CatOutboxOptions();
         configure?.Invoke(options);
         return new OutboxSender(_provider.GetRequiredService<IServiceScopeFactory>(), Options.Create(options), _time,
-            NullLogger<OutboxSender>.Instance);
+            logger ?? NullLogger<OutboxSender>.Instance);
+    }
+
+    /// <summary>
+    /// A logger that keeps every line, so a test can check what was logged.
+    /// </summary>
+    private sealed class ListLogger<T> : ILogger<T>
+    {
+        public List<(LogLevel Level, string Text)> Lines { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter) => Lines.Add((logLevel, formatter(state, exception)));
     }
 
     /// <summary>
@@ -314,7 +375,7 @@ public class OutboxTests
             {
                 Id = Guid.NewGuid(),
                 CreatedAt = Start.AddTicks(Items.Count),
-                Message = new CatOutgoingMessage { EntityName = entityName, Subject = subject, SessionId = sessionId }
+                Message = new CatOutgoingMessage { EntityName = entityName, Subject = subject, SessionId = sessionId, MessageId = Guid.NewGuid() }
             };
             Items.Add(item);
             return item;

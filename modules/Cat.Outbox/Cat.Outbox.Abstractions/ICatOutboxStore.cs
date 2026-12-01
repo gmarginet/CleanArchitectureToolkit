@@ -112,7 +112,9 @@ public interface ICatOutboxStore
     public Task<int> DeleteFailedOlderThanAsync(DateTimeOffset failedBefore, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Takes or renews the lease of the sender. Only the holder of the lease sends, so several instances of a service never send the same row.
+    /// Takes or renews the lease of the sender. Only the holder of the lease sends, so in normal work several instances of a service do not send the same row.
+    /// A row can still go twice: after a crash between the send and <see cref="MarkSentAsync"/>, or when one send takes longer than the lease
+    /// and another instance takes it over. The receiver handles that, such as with an inbox.
     /// The lease is free when nobody holds it or when it ran out.
     /// </summary>
     /// <param name="holder">The name of this sender. It is the same for every call of one sender.</param>

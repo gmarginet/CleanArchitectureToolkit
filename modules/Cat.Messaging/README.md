@@ -294,9 +294,9 @@ The metric is the gauge `cat.messaging.dead_letters` on the meter `Cat.Messaging
 
 Publish from the command handler. It saves the data and sends the message in one place, and with the outbox the two are one unit.
 
-A service request handler may publish too. It is not recommended.
+A service request handler may publish too. It is not recommended. With the outbox on, a message it sends after the last `SaveChanges` of the scope is never sent.
 
-An event subscriber of `Cat.EventAggregators` can also bridge an in-process event to the bus. Use it when you do not need the guarantee of the outbox. The outbox row is only safe when the subscriber runs inside the same unit of work as the command handler.
+An event subscriber of `Cat.EventAggregators` can also bridge an in-process event to the bus. With the outbox on, it must run before the last `SaveChanges` of the scope, or its message is never stored and never sent. See [Where to send from](../Cat.Outbox/README.md#where-to-send-from).
 
 ### The emulator
 

@@ -24,19 +24,23 @@
 
 # Code Reference  
   
-##### >> [Cat\.Outbox\.EFCore Assembly](index.md 'index') >> [Cat\.Outbox\.EFCore Namespace](Cat.Outbox.EFCore.md 'Cat\.Outbox\.EFCore') >> [EfCoreOutboxStore&lt;TDbContext&gt; Class](EfCoreOutboxStore_TDbContext_.md 'Cat\.Outbox\.EFCore\.EfCoreOutboxStore\<TDbContext\>')
+##### >> [Cat\.Outbox\.EFCore Assembly](index.md 'index') >> [Cat\.Outbox\.EFCore Namespace](Cat.Outbox.EFCore.md 'Cat\.Outbox\.EFCore') >> [OutboxCreatedAt Class](OutboxCreatedAt.md 'Cat\.Outbox\.EFCore\.OutboxCreatedAt')
 
-## EfCoreOutboxStore\(TDbContext\) Constructor
+## OutboxCreatedAt\.Next\(DateTimeOffset\) Method
 
-Creates the store\.
+Returns [now](OutboxCreatedAt.Next.PLWLH992T2H3ESK7TC0YDIJV3.md#Cat.Outbox.EFCore.OutboxCreatedAt.Next(System.DateTimeOffset).now 'Cat\.Outbox\.EFCore\.OutboxCreatedAt\.Next\(System\.DateTimeOffset\)\.now') cut to a whole microsecond in UTC, or one microsecond after the last time it returned when that is later\.
 
 ```csharp
-public EfCoreOutboxStore(TDbContext dbContext);
+public static System.DateTimeOffset Next(System.DateTimeOffset now);
 ```
 #### Parameters
 
-<a name='Cat.Outbox.EFCore.EfCoreOutboxStore_TDbContext_.EfCoreOutboxStore(TDbContext).dbContext'></a>
+<a name='Cat.Outbox.EFCore.OutboxCreatedAt.Next(System.DateTimeOffset).now'></a>
 
-`dbContext` [TDbContext](EfCoreOutboxStore_TDbContext_.md#Cat.Outbox.EFCore.EfCoreOutboxStore_TDbContext_.TDbContext 'Cat\.Outbox\.EFCore\.EfCoreOutboxStore\<TDbContext\>\.TDbContext')
+`now` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
 
-The context of the current scope\. The command handler uses the same one\.
+The time of the clock\.
+
+#### Returns
+[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')  
+The time for the new row\.
