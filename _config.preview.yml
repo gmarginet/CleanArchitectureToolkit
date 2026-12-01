@@ -1,0 +1,4 @@
+# Added on top of _config.yml when .github/workflows/pages.yml builds the preview of the development branch.
+# The theme then shows the banner, writes the noindex tag and points the GitHub button to the branch.
+cat_preview: true
+github_branch: development
