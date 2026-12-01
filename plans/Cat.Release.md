@@ -69,9 +69,10 @@ Work on a `development` branch, so the code on `master` is always the code of th
 #### Built
 - `build.yml` runs for a push and a pull request on `master` and `development`, and has the step "Check that a stable tag sits on master" in the release job. `pages.yml` still builds from `master` only.
 - `CLAUDE.md` and `.github/RELEASING.md` describe the branches, the release by pull request, the urgent fix and the ruleset.
+- The `development` branch and the ruleset "Protect master" exist since 2026-11-25. Claude made them with the GitHub CLI at the request of the owner. The ruleset requires a pull request with no approvals, the checks "Run the integration tests" and "Publish CAT nuget packages", and blocks force pushes and deletions. The repository admin can bypass it.
+- Pull request #2 from `development` to `master` was merged on 2026-11-25 with the ruleset in place and both checks green.
 
 #### Left
-- The `development` branch and the ruleset "Protect master" exist since 2026-11-25. Claude made them with the GitHub CLI at the request of the owner. The ruleset requires a pull request with no approvals, the checks "Run the integration tests" and "Publish CAT nuget packages", and blocks force pushes and deletions. The repository admin can bypass it. Test it with the first pull request from `development` to `master`.
 - Test the stable tag check with a real run, and test that the trusted publishing policy on nuget.org accepts a tag on `development`. The policy is bound to the workflow file `build.yml`, which is an assumption, and a pre-release tag on `development` is the test.
 - When the phase is done, update the readme of the repository if it should describe the branches. Then remove this phase, and the plan when the owner agrees.
 
