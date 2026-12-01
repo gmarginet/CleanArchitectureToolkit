@@ -19,6 +19,8 @@
     --quote-border: rgba(0, 122, 204, 0.5);
     --button-bg: #0e639c;
     --button-hover: #1177bb;
+    --preview-bg: rgba(204, 167, 0, 0.12);
+    --preview-border: rgba(204, 167, 0, 0.5);
 }
 
 * {
@@ -44,9 +46,42 @@ body {
     display: flex;
     justify-content: flex-end;
     align-items: center;
+    gap: 8px;
     padding: 6px 16px;
     background: var(--bar-bg);
     border-bottom: 1px solid var(--bar-border);
+}
+
+/* Switch between the released docs and the preview of the development branch */
+.switch-button {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 13px;
+    border: 1px solid var(--button-bg);
+    border-radius: 2px;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 20px;
+    text-decoration: none;
+}
+
+.switch-button:hover {
+    border-color: var(--button-hover);
+    color: #ffffff;
+    text-decoration: none;
+}
+
+/* Banner on every page of the preview */
+.preview-banner {
+    padding: 8px 16px;
+    background: var(--preview-bg);
+    border-bottom: 1px solid var(--preview-border);
+    font-size: 13px;
+    text-align: center;
+}
+
+.preview-banner code {
+    color: var(--code);
 }
 
 .github-button {
@@ -69,6 +104,7 @@ body {
 }
 
 .github-button:focus-visible,
+.switch-button:focus-visible,
 a:focus-visible {
     outline: 1px solid #007fd4;
     outline-offset: 1px;

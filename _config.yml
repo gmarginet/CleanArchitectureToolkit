@@ -4,6 +4,8 @@ github_url: https://github.com/gmarginet/CleanArchitectureToolkit
 # It is the own proxy of the owner, which passes the count on to GoatCounter, so blockers do not stop it.
 # To send to GoatCounter directly, set goatcounter to the site code instead, such as cat-toolkit.
 goatcounter_endpoint: https://s.marginet.be/h/cat
+# The path of the preview of the development branch. It must match PREVIEW_PATH in .github/workflows/pages.yml.
+preview_path: /next
 title: Clean Architecture Toolkit for .NET
 description: Clean Architecture Toolkit is a clean, modular architecture foundation for .NET applications. It embraces SOLID principles and focuses on maintainability, testability, and scalability through clear boundaries and pluggable design.
 markdown: kramdown
