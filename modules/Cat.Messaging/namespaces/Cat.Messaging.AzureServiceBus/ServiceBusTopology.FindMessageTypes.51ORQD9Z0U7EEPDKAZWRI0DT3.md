@@ -28,7 +28,8 @@
 
 ## ServiceBusTopology\.FindMessageTypes\(IEnumerable\<Assembly\>\) Method
 
-Finds the concrete message types\. Two types with the same name give one entity\.
+Finds the concrete message types\. A value type is found too, so [PlanEntities\(IEnumerable&lt;Type&gt;, ICatMessageNameResolver\)](ServiceBusTopology.PlanEntities.DH5QEJTQP7IHA5CIH58SX62W6.md 'Cat\.Messaging\.AzureServiceBus\.ServiceBusTopology\.PlanEntities\(System\.Collections\.Generic\.IEnumerable\<System\.Type\>, Cat\.Messaging\.Abstractions\.ICatMessageNameResolver\)') can report it\.
+Two types with the same name on the bus give one entity\.
 
 ```csharp
 internal static System.Collections.Generic.IEnumerable<System.Type> FindMessageTypes(System.Collections.Generic.IEnumerable<System.Reflection.Assembly> assemblies);

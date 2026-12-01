@@ -1,4 +1,5 @@
 using System.Reflection;
+using Azure.Messaging.ServiceBus;
 using Azure.Messaging.ServiceBus.Administration;
 using Cat.Messaging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -31,37 +32,80 @@ internal sealed class ServiceBusTopology : ICatServiceBusTopology
     /// <inheritdoc />
     public async Task<IReadOnlyList<string>> EnsureTopologyAsync(IEnumerable<Assembly> assemblies, CancellationToken cancellationToken = default)
     {
+        var entities = PlanEntities(FindMessageTypes(assemblies), _nameResolver);
         var created = new List<string>();
 
-        foreach (var type in FindMessageTypes(assemblies))
+        foreach (var entity in entities)
         {
-            var name = _nameResolver.GetName(type);
-
-            if (_nameResolver.GetKind(type) == CatMessageKind.Command)
+            try
             {
-                if (await _admin.QueueExistsAsync(name, cancellationToken))
+                if (entity.Kind == CatMessageKind.Command)
                 {
-                    continue;
-                }
+                    if (await _admin.QueueExistsAsync(entity.Name, cancellationToken))
+                    {
+                        continue;
+                    }
 
-                await _admin.CreateQueueAsync(
-                    BuildQueueOptions(name, _nameResolver.RequiresSession(type), _options.Value.ConfigureQueue),
-                    cancellationToken);
-                created.Add($"queue:{name}");
+                    await _admin.CreateQueueAsync(
+                        BuildQueueOptions(entity.Name, entity.RequiresSession, _options.Value.ConfigureQueue),
+                        cancellationToken);
+                    created.Add($"queue:{entity.Name}");
+                }
+                else
+                {
+                    if (await _admin.TopicExistsAsync(entity.Name, cancellationToken))
+                    {
+                        continue;
+                    }
+
+                    await _admin.CreateTopicAsync(BuildTopicOptions(entity.Name, _options.Value.ConfigureTopic), cancellationToken);
+                    created.Add($"topic:{entity.Name}");
+                }
             }
-            else
+            catch (ServiceBusException exception) when (exception.Reason == ServiceBusFailureReason.MessagingEntityAlreadyExists)
             {
-                if (await _admin.TopicExistsAsync(name, cancellationToken))
-                {
-                    continue;
-                }
-
-                await _admin.CreateTopicAsync(BuildTopicOptions(name, _options.Value.ConfigureTopic), cancellationToken);
-                created.Add($"topic:{name}");
+                // Another deploy made it between the check and the create. It exists, so it counts as skipped.
             }
         }
 
         return created;
+    }
+
+    /// <summary>
+    /// Works out the queue or topic of every message type before the first call to the bus, so a bad type never leaves
+    /// the topology half made. Throws one error that names every bad type.
+    /// </summary>
+    internal static IReadOnlyList<PlannedEntity> PlanEntities(IEnumerable<Type> messageTypes, ICatMessageNameResolver nameResolver)
+    {
+        var entities = new List<PlannedEntity>();
+        var problems = new List<string>();
+
+        foreach (var type in messageTypes)
+        {
+            if (type.IsValueType)
+            {
+                problems.Add($"{type.FullName} is a value type. A message is a class, records included.");
+                continue;
+            }
+
+            try
+            {
+                entities.Add(new PlannedEntity(nameResolver.GetName(type), nameResolver.GetKind(type), nameResolver.RequiresSession(type)));
+            }
+            catch (ArgumentException exception)
+            {
+                problems.Add(exception.Message);
+            }
+        }
+
+        if (problems.Count > 0)
+        {
+            throw new InvalidOperationException(
+                "Some message types cannot get a queue or topic, so nothing was created:" + Environment.NewLine + "- " +
+                string.Join(Environment.NewLine + "- ", problems));
+        }
+
+        return entities;
     }
 
     /// <summary>
@@ -89,16 +133,22 @@ internal sealed class ServiceBusTopology : ICatServiceBusTopology
     }
 
     /// <summary>
-    /// Finds the concrete message types. Two types with the same name give one entity.
+    /// Finds the concrete message types. A value type is found too, so <see cref="PlanEntities"/> can report it.
+    /// Two types with the same name on the bus give one entity.
     /// </summary>
     internal static IEnumerable<Type> FindMessageTypes(IEnumerable<Assembly> assemblies)
     {
         return assemblies
             .SelectMany(GetTypesSafely)
-            .Where(type => type is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false }
+            .Where(type => (type.IsClass || type.IsValueType) && type is { IsAbstract: false, IsGenericTypeDefinition: false }
                            && (typeof(ICatEventMessage).IsAssignableFrom(type) || typeof(ICatCommandMessage).IsAssignableFrom(type)))
             .Distinct();
     }
+
+    /// <summary>
+    /// A queue or topic that <see cref="EnsureTopologyAsync"/> makes when it does not exist.
+    /// </summary>
+    internal sealed record PlannedEntity(string Name, CatMessageKind Kind, bool RequiresSession);
 
     private static IEnumerable<Type> GetTypesSafely(Assembly assembly)
     {

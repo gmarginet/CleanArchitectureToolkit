@@ -30,6 +30,7 @@
 
 Creates a queue for every command message and a topic for every event in the assemblies, and skips what exists\.
 A subscription belongs to the receiving service, so this method does not create subscriptions\.
+All message types are checked before the first call to the bus\. An entity that another deploy made in the meantime counts as skipped\.
 
 ```csharp
 System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string>> EnsureTopologyAsync(System.Collections.Generic.IEnumerable<System.Reflection.Assembly> assemblies, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
@@ -51,3 +52,9 @@ Token to cancel the work\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The names of the entities that were created, as `queue:Name` or `topic:Name`\.
+
+#### Exceptions
+
+[System\.InvalidOperationException](https://learn.microsoft.com/en-us/dotnet/api/system.invalidoperationexception 'System\.InvalidOperationException')  
+A message type cannot get a queue or topic, such as a type that is both an event and a command, or a value type\.
+The error names every bad type, and nothing is created\.
