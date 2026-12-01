@@ -43,8 +43,14 @@ The module plugs into `Cat.Messaging` through the sink seam `ICatOutgoingMessage
 - [Dependencies](#dependencies)
 - [Usage](#usage)
   - [Turn the outbox on](#turn-the-outbox-on)
+  - [When a message cannot be sent](#when-a-message-cannot-be-sent)
+  - [Send a failed message again](#send-a-failed-message-again)
+  - [Run several instances](#run-several-instances)
+  - [Count failed messages](#count-failed-messages)
   - [Clean the outbox](#clean-the-outbox)
   - [Keep the trace of the caller](#keep-the-trace-of-the-caller)
+  - [Upgrade from 1.0.0-rc.2](#upgrade-from-100-rc2)
+  - [Tests](#tests)
 
 ## NuGet packages
 <!-- region start: NuGet-->
@@ -63,9 +69,9 @@ The module plugs into `Cat.Messaging` through the sink seam `ICatOutgoingMessage
 
 | Namespace | What it holds |
 |-----------|---------------|
-| [Cat.Outbox.Abstractions](namespaces/Cat.Outbox.Abstractions/index.md) | The contract of the outbox store and the item it hands to the sender. |
-| [Cat.Outbox](namespaces/Cat.Outbox/index.md) | The sink, the background sender and the options. |
-| [Cat.Outbox.EFCore](namespaces/Cat.Outbox.EFCore/index.md) | The outbox table and store for EF Core. |
+| [Cat.Outbox.Abstractions](namespaces/Cat.Outbox.Abstractions/index.md) | The contract of the outbox store, the items it hands out and the order scope. |
+| [Cat.Outbox](namespaces/Cat.Outbox/index.md) | The sink, the background sender, the options and the meter. |
+| [Cat.Outbox.EFCore](namespaces/Cat.Outbox.EFCore/index.md) | The outbox tables and store for EF Core. |
 
 <!-- region end: Namespaces-->
 
@@ -105,26 +111,106 @@ builder.Services.AddCatOutboxEfCore<OrdersDbContext>();
 builder.Services.AddCatOutbox(options => options.PollInterval = TimeSpan.FromSeconds(2));
 ```
 
-Add a migration afterwards, so the `CatOutbox` table exists. Your code does not change: `ICatMessageSender` now stores the message, and your own `SaveChanges` saves it with the entities.
+Add a migration afterwards, so the tables `CatOutbox` and `CatOutboxLease` exist. A database first service gets them from the template item `cat-outbox-table` of `gmarginet.Cat.Templates`. Your code does not change: `ICatMessageSender` now stores the message, and your own `SaveChanges` saves it with the entities.
 
 What to know:
 - The sender marks a message as sent only after the bus accepted it. A crash in between sends the message twice, never zero times. A receiver must handle a message more than once.
 - A scheduled message keeps its `scheduledAt` in the outbox and goes to the bus when the sender picks it up.
-- The sender stops at the first message that fails, so the order of the others is kept.
-- **Growth.** The sender never deletes a sent row. See [Clean the outbox](#clean-the-outbox).
+- A message that fails does not block the outbox. It holds back only the messages of its own queue or topic and session, and gives up after a while. See [When a message cannot be sent](#when-a-message-cannot-be-sent).
+- **Growth.** The sender never deletes a sent or a failed row. See [Clean the outbox](#clean-the-outbox).
+
+### When a message cannot be sent
+
+The transport can refuse a message. The topic may not exist yet, the message may be too large, or the bus may be down. The outbox cannot tell an outage from a message that will never go, so it handles both the same way:
+1. The sender records the failed try in the row: `AttemptCount` goes up, `LastError` holds the type and the message of the error, and `NextAttemptAt` holds the time of the next try.
+2. The wait before the next try starts at `PollInterval` and doubles after every try, up to `MaxRetryDelay`: 5, 10, 20, 40 seconds and so on, then 5 minutes.
+3. After `MaxAttempts` tries the sender marks the row as failed with `FailedAt` and stops trying it. With the defaults, that is after about 45 minutes. A failed row stays in the table until you send it again or delete it.
+
+While a message waits for its next try, it holds back the messages behind it with the same key, so their order is kept. `OrderScope` decides the key:
+
+| `OrderScope` | A failing message holds back |
+|--------------|------------------------------|
+| `PerEntitySession` (default) | The messages of the same queue or topic and the same session. A message with no session is held back by the messages of its queue or topic with no session. |
+| `Global` | Every message of the outbox. |
+| `None` | Nothing. Even the messages of one session can pass each other. |
+
+```csharp
+builder.Services.AddCatOutbox(options =>
+{
+    options.OrderScope = CatOutboxOrderScope.PerEntitySession;
+    options.MaxAttempts = 15;
+    options.MaxRetryDelay = TimeSpan.FromMinutes(5);
+});
+```
+
+What to know:
+- **Why `PerEntitySession` is the default.** Service Bus keeps the order inside a session, not over queues and topics. So a receiver can never count on an order over two queues or topics, and `Global` only adds blocking. Choose `Global` only when one process reads several of your queues and topics and needs them in the order you sent them.
+- **A failed row lets the others go.** Once a row is failed, the rows behind it are sent, so the failed message loses its place in the order.
+- **Never give up.** Set `MaxAttempts` to `null` when a receiver breaks if one message is skipped, such as a projection that needs every event in order. The row keeps trying with the same waits and holds back its key until it goes.
+- **A row that cannot be read** fails at once, without a wait. An example is broken JSON in `PropertiesJson` after a change by hand. Trying again cannot fix it.
+- **Sagas.** With the default `OrderScope`, a failing request of a saga does not hold back its timeout message, because the timeout goes to another queue. The saga times out as it should. With `Global` the timeout waits behind the request.
+- **The log.** A failed try is a warning and a failed row is an error. Both name the `Id` of the row, the `MessageId` and the `EntityName`, and hold the exception.
+
+### Send a failed message again
+
+`ICatOutboxStore` lists the failed rows and sends them again. You can build an admin endpoint or a support screen on it without knowing the table:
+
+```csharp
+app.MapGet("/admin/outbox/failed", (ICatOutboxStore store) => store.GetFailedAsync(100));
+app.MapPost("/admin/outbox/{id}/retry", (Guid id, ICatOutboxStore store) => store.RetryFailedAsync(id));
+app.MapPost("/admin/outbox/retry-all", (ICatOutboxStore store) => store.RetryAllFailedAsync());
+```
+
+What to know:
+- **What a retry does.** It clears `FailedAt`, `AttemptCount` and `NextAttemptAt`, so the row is pending again and gets all its tries again. It runs at once, with its own statement.
+- **After an outage.** An outage longer than the time of all tries leaves a failed row for every queue or topic that sent something. `RetryAllFailedAsync` sends them all again with one call.
+- **Protect the endpoints.** A failed row holds the whole message, and `LastError` can name your queues and topics.
+- **Without code.** An operator can do the same with SQL. On SQL Server:
+
+```sql
+UPDATE dbo.CatOutbox SET FailedAt = NULL, AttemptCount = 0, NextAttemptAt = NULL WHERE FailedAt IS NOT NULL;
+```
+
+  On PostgreSQL:
+
+```sql
+UPDATE "CatOutbox" SET "FailedAt" = NULL, "AttemptCount" = 0, "NextAttemptAt" = NULL WHERE "FailedAt" IS NOT NULL;
+```
+
+### Run several instances
+
+Only one instance of a service sends at a time. The sender holds a lease in the table `CatOutboxLease` and renews it before every message. Another instance that finds the lease taken sends nothing in that round.
+
+What to know:
+- **Taking over.** An instance that stops gives the lease back, and another instance takes over in its next round. An instance that crashes keeps the lease until it runs out, after `LeaseDuration`, 2 minutes by default.
+- **Keep `LeaseDuration` longer than one send.** The Service Bus SDK waits up to a minute for a try and retries a few times. When the lease runs out during a send, another instance starts, and the message of that send can go out twice.
+- **The clock of the database** decides when a lease runs out, so instances whose clocks drift apart cannot both hold it.
+- **One sender per service.** All messages of a service go through one instance. Add instances for the work of your service, not for the outbox.
+
+### Count failed messages
+
+The sender counts the messages it handled on the meter `Cat.Outbox`. The counter `cat.outbox.messages` has the tags `entity` and `status`, where the status is `sent`, `retried` or `failed`. Add the meter to your OpenTelemetry setup and alert when the `failed` count goes up:
+
+```csharp
+builder.Services.AddOpenTelemetry().WithMetrics(metrics => metrics.AddMeter(CatOutboxTelemetry.SourceName));
+```
+
+The module needs no telemetry module for it. With `Cat.Telemetry`, add the name to its callbacks as for any other meter.
 
 ### Clean the outbox
 
 The table grows by one row for every message. A row holds the whole message, with its body and its token, so it is bigger than an inbox row. The module does not delete rows by itself, so you run a job that does.
 
-`ICatOutboxStore` of `Cat.Outbox.Abstractions` has a method for it:
+`ICatOutboxStore` of `Cat.Outbox.Abstractions` has a method for the sent rows and one for the failed rows:
 
 ```csharp
 var deleted = await outboxStore.DeleteOlderThanAsync(DateTimeOffset.UtcNow.AddDays(-30), cancellationToken);
+var deletedFailed = await outboxStore.DeleteFailedOlderThanAsync(DateTimeOffset.UtcNow.AddDays(-90), cancellationToken);
 ```
 
 What to know:
-- **Only sent rows.** The method deletes the rows with a `SentAt` before the time limit. A row that is not sent yet stays, however old it is.
+- **Only sent rows.** `DeleteOlderThanAsync` deletes the rows with a `SentAt` before the time limit. A row that is pending or failed stays, however old it is.
+- **Failed rows only when you decide.** Nothing deletes a failed row by itself. Call `DeleteFailedOlderThanAsync` after the time you give your support team to look. A failed row keeps its token, so this is also how you stop keeping it.
 - **How long a row must live.** A sent row only helps you find a message that went missing. Keep it as long as you want that trace, and know that its token stays in the table for as long as the row does.
 - **It runs at once.** The method deletes the rows right away, with its own statement, and does not wait for a `SaveChanges`. Call it from a scope of its own, such as a job or a worker.
 - **Your own job.** You schedule the call. Any scheduler works, and `Cat.Scheduling` can run it, but the module does not need it.
@@ -139,6 +225,36 @@ What to know:
 - **No activity, no property.** A message stored with no running activity gets no `Diagnostic-Id`, and the Service Bus SDK puts its own on it.
 - **Your own `Diagnostic-Id` wins.** The store never replaces a `Diagnostic-Id` that you put in the properties of the message.
 - **Without the outbox.** `Cat.Messaging` leaves the trace to the Service Bus SDK, as before.
+
+### Upgrade from 1.0.0-rc.2
+
+The version after `1.0.0-rc.2` adds the failed state, the order scope and the lease. Do these steps when you upgrade.
+
+**The tables.** `CatOutbox` gets the columns `AttemptCount`, `NextAttemptAt`, `FailedAt` and `LastError` and an index on `EntityName`, `SessionId` and `CreatedAt`. The new table `CatOutboxLease` holds the lease.
+- Code first: add a migration.
+- Database first on SQL Server: run `dotnet new cat-outbox-table --Database SqlServer --force` in the folder of the solution and deploy the SQL project. The SQL project writes the `ALTER` statements itself.
+- Database first on PostgreSQL: run `dotnet new cat-outbox-table --Database PostgreSQL --force`. Run `Scripts/CatOutboxLease.sql` with `psql`, and run these statements on the existing table:
+
+```sql
+ALTER TABLE "CatOutbox" ADD COLUMN IF NOT EXISTS "AttemptCount" integer NOT NULL DEFAULT 0;
+ALTER TABLE "CatOutbox" ADD COLUMN IF NOT EXISTS "NextAttemptAt" timestamp with time zone NULL;
+ALTER TABLE "CatOutbox" ADD COLUMN IF NOT EXISTS "FailedAt" timestamp with time zone NULL;
+ALTER TABLE "CatOutbox" ADD COLUMN IF NOT EXISTS "LastError" varchar(2000) NULL;
+CREATE INDEX IF NOT EXISTS "IX_CatOutbox_EntityName_SessionId_CreatedAt" ON "CatOutbox" ("EntityName", "SessionId", "CreatedAt");
+```
+
+**The behavior.**
+- The default `OrderScope` is `PerEntitySession`. Before, one failing message held back every message. Set `Global` to keep that.
+- A message is marked as failed after 15 tries. Before, it was tried forever. Set `MaxAttempts` to `null` to keep that.
+
+**A store of your own.** `ICatOutboxStore` changed, so a store you wrote no longer compiles. The compiler shows what is missing:
+- `GetPendingAsync` gets the order scope and the current time. Leave out a row whose `NextAttemptAt` is later than now, and a row with an older pending row of the same key that failed at least once. Fill `AttemptCount` of the item, and fill `ReadError` instead of throwing when a row cannot be read.
+- `RecordFailedAttemptAsync` and `MarkFailedAsync` record a failed try and a failed row.
+- `GetFailedAsync`, `RetryFailedAsync`, `RetryAllFailedAsync` and `DeleteFailedOlderThanAsync` serve the failed rows.
+- `TryAcquireLeaseAsync` and `ReleaseLeaseAsync` hold the lease. Without a lease that works, several instances send the same rows.
+
+The EF Core store in `Cat.Outbox.EFCore` is the example to follow.
+
 ### Tests
 
 Two kinds of test cover a handler that sends a message.
