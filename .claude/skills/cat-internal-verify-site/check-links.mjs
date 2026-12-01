@@ -23,15 +23,23 @@ const switchMisses = new Set();
 const externals = new Set();
 const checked = new Set();
 
+// GitHub Pages answers 503 or 429 when the crawl goes too fast. Those get a retry after a short wait,
+// so throttling does not show up as a broken link.
+const retryStatuses = new Set([429, 503]);
+const attempts = 5;
+
 async function get(url, options = {}) {
-  for (let i = 0; i < 3; i++) {
+  let last = { status: 0, headers: new Headers(), text: async () => '' };
+  for (let i = 0; i < attempts; i++) {
+    if (i > 0) await new Promise((resolve) => setTimeout(resolve, 1000 * i));
     try {
-      return await fetch(url, { redirect: 'follow', ...options });
+      last = await fetch(url, { redirect: 'follow', ...options });
+      if (!retryStatuses.has(last.status)) return last;
     } catch {
-      // Retry, then fall through to a fake failed response.
+      // Retry, then fall through to the last answer or a fake failed response.
     }
   }
-  return { status: 0, headers: new Headers(), text: async () => '' };
+  return last;
 }
 
 async function loadPage(url) {

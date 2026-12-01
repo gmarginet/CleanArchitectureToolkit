@@ -31,5 +31,6 @@ A real broken link in the preview is reported, while the work is still on `devel
 
 ## Notes
 - Anchors count both `id="..."` and `name="..."`.
+- GitHub Pages answers 503 or 429 when the crawl goes too fast. The script retries those a few times with a growing wait. A 503 that is still in the report after that is worth a second look with a single request before you call it broken.
 - With `--external` the script skips learn.microsoft.com API pages and shields.io badges.
 - If everything is fine, say so in one line.
