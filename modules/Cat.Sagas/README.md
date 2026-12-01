@@ -287,7 +287,10 @@ builder.Services.AddCatEventProcessor(builder.Configuration, processor => proces
     .Receive<CatSagaTimeout>());
 ```
 
+A call to `AddCatEventProcessor` adds its message types to the calls before it, so the saga can declare its answers and its timeout in an extension file of its own, next to the handlers of the service. A message type that two calls declare stops the start.
+
 Things to know:
+- **Keep the timeout below `MaxScheduleDelay`.** With `Cat.EventProcessor.Authorization`, the timeout carries the token of the system that `CatMessageSender` gives a scheduled message. The receiver accepts it up to `CatMessageAuthorizationOptions.MaxScheduleDelay` after it expired, 7 days by default. A longer timeout is dead lettered as `Unauthorized`, so raise the setting for a longer wait.
 - **The bus cannot cancel a scheduled message.** An answer that arrives in time leaves the timeout on the bus. The dispatcher finds no open wait for it and ignores it.
 - **The instance keeps a list of open waits.** The `Waits` column holds one entry per open wait, with the step name, a wait id, the answer type and the time limit. A timeout carries the wait id, and it only fires that wait. A late timeout of an earlier step never fires the wait that follows.
 - **Waits can run side by side.** In a `Parallel` step every waiting branch has its own entry. An answer finds its wait by the answer type, so a second wait for the same answer type in the same moment is a `Conflict`.

@@ -212,7 +212,7 @@ public class RequestTokenProvider(IHttpContextAccessor accessor, ISystemTokenSou
 }
 ```
 
-A message with a scheduled time asks for `CatTokenSubject.System`, because a token of a user is expired when the bus delivers the message. The system token must be one that the receiving service accepts. The receiver skips the lifetime check for a scheduled message, see `Cat.EventProcessor`. The sender passes what the handler needs in the message, because the user is not known there. The token stays in the message, so it is in the queue and in the outbox table. Use short lived tokens.
+A message with a scheduled time asks for `CatTokenSubject.System`, because a token of a user is expired when the bus delivers the message. The system token must be one that the receiving service accepts. The receiver accepts the token of a scheduled message up to `MaxScheduleDelay` after it expired, 7 days by default, see `Cat.EventProcessor`. The sender passes what the handler needs in the message, because the user is not known there. The token stays in the message, so it is in the queue and in the outbox table. Use short lived tokens.
 
 When the provider gives no token:
 - **For `CatTokenSubject.CurrentUser`.** Null or an empty string sends the message without a token, such as a message sent outside a request.

@@ -201,7 +201,7 @@ A message carries a token too, because a message arrives without a request. The 
 - A message that Orders sends while a user places an order carries the token of that user. Without a user request, such as the timeout of a saga, Orders asks Keycloak for a client credentials token of the client `cat-demo-orders`.
 - The payment provider has no login. Orders sends an API key in the `Authorization` header of the call, and the key is a secret parameter of the AppHost.
 - Inventory sends its messages, such as the nightly low stock report, with a token of its own, from the client `cat-demo-inventory`.
-- Orders, Inventory and Notifications accept a message only from a logged in caller, with `Cat.EventProcessor.Authorization`. The receiver skips the lifetime check for a scheduled message, because the token of a scheduled message is made when it is sent and is expired when the bus delivers it.
+- Orders, Inventory and Notifications accept a message only from a logged in caller, with `Cat.EventProcessor.Authorization`. The receiver accepts the token of a scheduled message up to 7 days after it expired, the default `MaxScheduleDelay`, because the token is made when the message is sent and is expired when the bus delivers it. The timeout of the order saga stays far below that.
 - The token sits in the queue and in the outbox table for as long as the message does. The demo uses short lived tokens.
 
 In the code:
