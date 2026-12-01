@@ -109,8 +109,21 @@ Show the docs of the `development` branch on the GitHub Pages site, next to the 
 - Question 5: the site gets an own `404.html` in the style of the site, with links to the home page of the released docs and of the preview. GitHub Pages serves only the `404.html` at the root of the site, also for a missing page under `/next/`, so one page serves both sides. It is built from `master`. It catches an old link, a typo and a click on the switch for a page that the other side does not have. The owner chose this on 2026-12-01.
 - Question 6: the skill `cat-internal-verify-site` crawls the released docs and the preview. The link of the switch gets a marker, such as a `data-version-switch` attribute. `check-links.mjs` still follows it to reach `/next/`, but does not report a 404 behind it, because that 404 is on purpose. A real broken link in the preview is reported while the work is still on `development`. The skill says so. The owner chose this on 2026-12-01.
 
+#### Built
+- `pages.yml` runs on a push to `master` and `development`. It checks out both branches, builds `master` into `_site` and `development` into `_site/next` with `_config.preview.yml` on top, and deploys both as one artifact.
+- `_config.yml` has `preview_path: /next`. `_config.preview.yml` sets `cat_preview` and `github_branch: development`.
+- The theme shows the switch next to the GitHub button, and on the preview the banner, the `noindex` tag and the GitHub link to `development`. The switch and the link in the banner carry `data-version-switch`.
+- `404.html` in the root of the repository, with links to both home pages and no switch.
+- `check-links.mjs` follows a switch link and lists a 404 behind it apart, not as broken. The skill `cat-internal-verify-site` says so.
+- `jekyll-theme/README.md`, `CLAUDE.md` and `.github/RELEASING.md` describe the preview.
+- The environment `github-pages` allows a deployment from `master` and `development` since 2026-12-01. Claude added `development` with the GitHub CLI at the request of the owner.
+
+#### Left
+- A push to `development` runs the new `pages.yml`. A push to `master` runs the old one until the next release pull request, and that build drops the preview. The released docs get the switch and the 404 page with that merge too.
+- Check the first run: both builds, the banner, the switch both ways, the 404 page under `/next/` and the `noindex` tag. The site was not built locally, because Docker was off and no Ruby was installed.
+- Then the owner runs `/cat-internal-verify-site`.
+
 #### Facts to keep in mind
-- `pages.yml` builds the site with Jekyll from `master` only today, with the theme `cat-theme` from `jekyll-theme/`.
 - A build of both branches runs Jekyll twice, so a build takes about twice as long.
 - `check-links.mjs` starts at `https://cat.marginet.be/` and follows every link on the same domain, so it reaches the preview through the switch by itself.
 <!-- region end: PhaseDescription-->
