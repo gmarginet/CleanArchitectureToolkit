@@ -13,7 +13,7 @@ Scope
 Errors
 - A relative link or image points to a file or folder that does not exist, or the case of the path is wrong.
   The published site runs on Linux, where case matters.
-- The repo overview table of the readme does not match the repository. Every module folder and every plan has a row. A row that is not built has the New badge and links to its plan. A built row with a plan has the Building badge, or the Growing badge when the plan says `**First stable version:** reached`. A built row without a plan has the Stable badge. Every plan has that line, and a plan that is not built says `not reached`. The rows are in order: modules, the demo, then tooling, each sorted by name. A Stable row has an empty Phases cell. Every other row has one line `[A (B): C](./plans/File.md#phase-A)` for each phase of its plan, ordered by C. A is the phase number, B is the number of open questions of the phase, and C is its priority, a whole number that is unique in the table.
+- The repo overview table of the readme does not match the repository. Every module folder and every plan has a row. A row that is not built has the New badge and links to its plan. A built row with a plan has the Bug Fixing badge when a phase says `**Kind:** fix`, else the Building badge, or the Extending badge when the plan says `**First stable version:** reached`. A built row without a plan has the Stable badge. Every plan has that line, and a plan that is not built says `not reached`. Every phase has the line `**Kind:** feature` or `**Kind:** fix`. The rows are in order: modules, the demo, then tooling, each sorted by name. A Stable row has an empty Phases cell. Every other row has one line `[A (B): C](./plans/File.md#phase-A)` for each phase of its plan, ordered by C. A is the phase number, B is the number of open questions of the phase, and C is its priority, a whole number that is unique in the table.
 - A link in the `Needs` chapter of a plan points to another plan without a phase anchor such as `#phase-1`.
 - A link points to an anchor that no heading of the target markdown file has.
 - A code fence is not closed.
@@ -242,6 +242,19 @@ if (-not $Path -or $Path -like '*plans*') {
     }
 }
 
+# Returns the phases of a plan with their kind, from the line "**Kind:** feature" or "**Kind:** fix".
+# A phase without that line gets $null.
+function Get-PlanPhaseKinds([string]$file) {
+    $kinds = [ordered]@{}
+    $current = $null
+    foreach ($line in [System.IO.File]::ReadAllLines($file)) {
+        if ($line -match '^<!-- region start: Phase (\d+)-->$') { $current = $Matches[1]; $kinds[$current] = $null; continue }
+        if ($line -match '^<!-- region end: Phase (\d+)-->$') { $current = $null; continue }
+        if ($null -ne $current -and $line -match '^\*\*Kind:\*\* (\S+)\s*$') { $kinds[$current] = $Matches[1] }
+    }
+    return $kinds
+}
+
 # Returns the phases of a plan with their number of open questions.
 # A question or a sub question is open when it has no answer and no sub question below it.
 function Get-PlanPhases([string]$file) {
@@ -341,12 +354,18 @@ if (Test-Path $readmeFile) {
             }
             if ($firstStable -eq 'reached' -and -not $built) { $errors.Add("plans\${plan}: $name is not built, so the first stable version cannot be reached.") }
         }
+        # A phase of kind fix makes the status Bug Fixing. The loop over the plans below checks the kind lines.
+        $hasFix = $hasPlan -and ((Get-PlanPhaseKinds (Join-Path $plansRoot $plan)).Values -contains 'fix')
         if (-not $built) {
             if (-not $hasPlan) { $errors.Add("README.md repo overview: $name is not built and has no plan plans\$plan.") }
             if ($row.Badge -notlike "*badge/status-New-*](#$anchor)*") { $errors.Add("README.md repo overview: $name is not built. Its badge must be New and link to #$anchor.") }
         } elseif ($hasPlan) {
-            $word = if ($firstStable -eq 'reached') { 'Growing' } else { 'Building' }
-            if ($row.Badge -notlike "*badge/status-$word-*](#$anchor)*") { $errors.Add("README.md repo overview: $name has a plan that says the first stable version is $firstStable. Its badge must be $word and link to #$anchor.") }
+            # Bug Fixing wins over Building, and Building over Extending.
+            if ($hasFix) { $word = 'Bug Fixing'; $reason = 'a phase of kind fix' }
+            elseif ($firstStable -eq 'reached') { $word = 'Extending'; $reason = 'the first stable version reached and no fix phase' }
+            else { $word = 'Building'; $reason = 'the first stable version not reached and no fix phase' }
+            $badgeWord = $word.Replace(' ', '%20')
+            if ($row.Badge -notlike "*badge/status-$badgeWord-*](#$anchor)*") { $errors.Add("README.md repo overview: $name has a plan with $reason. Its badge must be $word and link to #$anchor.") }
         } else {
             if ($row.Badge -notlike "*badge/status-Stable-*](#$anchor)*") { $errors.Add("README.md repo overview: $name has no plan. Its badge must be Stable and link to #$anchor.") }
         }
@@ -394,6 +413,11 @@ if (Test-Path $readmeFile) {
     }
     foreach ($plan in $planFiles) {
         $name = [System.IO.Path]::GetFileNameWithoutExtension($plan)
+        # Every phase says whether it adds a feature or fixes a bug.
+        $kinds = Get-PlanPhaseKinds (Join-Path $plansRoot $plan)
+        foreach ($phase in $kinds.Keys) {
+            if ($kinds[$phase] -notin 'feature', 'fix') { $errors.Add("plans\${plan}: phase $phase needs the line '**Kind:** feature' or '**Kind:** fix' below its heading.") }
+        }
         # A plan that says <!-- no overview row--> covers the whole repository and has no row.
         if ([System.IO.File]::ReadAllText((Join-Path $plansRoot $plan)) -match '(?m)^<!-- no overview row-->\s*$') { continue }
         if (-not $seen.ContainsKey($name)) { $errors.Add("plans\${plan}: $name has no row in the repo overview of the readme.") }

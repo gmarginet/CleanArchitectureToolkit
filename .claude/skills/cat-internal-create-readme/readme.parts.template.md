@@ -22,9 +22,13 @@
 [![Building](https://img.shields.io/badge/status-Building-orange)](#[[Anchor]])
 <!-- ==================== template end: BuildingBadge ====================-->
 
-<!-- ==================== template start: GrowingBadge ====================-->
-[![Growing](https://img.shields.io/badge/status-Growing-yellowgreen)](#[[Anchor]])
-<!-- ==================== template end: GrowingBadge ====================-->
+<!-- ==================== template start: BugFixingBadge ====================-->
+[![Bug Fixing](https://img.shields.io/badge/status-Bug%20Fixing-red)](#[[Anchor]])
+<!-- ==================== template end: BugFixingBadge ====================-->
+
+<!-- ==================== template start: ExtendingBadge ====================-->
+[![Extending](https://img.shields.io/badge/status-Extending-yellowgreen)](#[[Anchor]])
+<!-- ==================== template end: ExtendingBadge ====================-->
 
 <!-- ==================== template start: StableBadge ====================-->
 [![Stable](https://img.shields.io/badge/status-Stable-green)](#[[Anchor]])

@@ -51,7 +51,7 @@ Read these before you write, and search them for the module name:
 ## Where a module plan is linked
 Every plan is linked from the readme, and from nowhere else. A plan without a row is the exception, see the last point.
 - Every plan has a row in the repo overview table of the readme. The plan file is the name of the row plus `.md`, such as `Cat.Demo.md` for the row `Cat.Demo`.
-- An item that is not built yet has the New badge. A built item with a plan has the Building badge, or the Growing badge when its first stable version is reached (see the `FirstStableVersion` region). The badge links to the plan in all three cases. The `cat-internal-create-readme` skill covers the table.
+- An item that is not built yet has the New badge. A built item with a plan has the Bug Fixing badge when a phase has the kind `fix`. Otherwise it has the Building badge, or the Extending badge when its first stable version is reached (see the `FirstStableVersion` region). The `cat-internal-create-readme` skill covers the table and the badges.
 - A change to a plan, an answered open question and a finished build can change the lines of the `Phases` column in the repo overview. Recalculate them with the `cat-internal-create-readme` skill.
 - When a future module is started with the `cat-internal-create-module` skill, its row changes from New to Building and gets a Readme badge and a Read more link to the module readme.
 - Keep the plan until the module has done everything in it and the owner agrees that it can go. When the plan goes, remove its link from the readme too.
@@ -71,6 +71,12 @@ Use this when an answer or a decision changes more than one plan, and when a mod
 - A new phase is always added at the end of the file.
 - When Claude adds a phase, it also adds its `PhaseListLine` to the `Phases` region.
 - Removing a phase removes its line in the `Phases` region.
+- Every phase has a kind, in the line `**Kind:**` below its heading:
+  - `fix`: the phase fixes a bug or an issue, such as a GitHub issue or a finding of a review.
+  - `feature`: the phase adds or changes what the item does.
+  - A phase that holds both is split into a fix phase and a feature phase.
+  - A fix phase makes the status Bug Fixing, and ranks above the feature phases, see the `cat-internal-create-readme` skill.
+  - When the kind is not clear, it is an open question.
 
 ## Building a phase
 - When the owner asks Claude to build the next phase of a plan, Claude first double-checks that everything is clear and answered in that phase.
@@ -89,7 +95,7 @@ Use this when an answer or a decision changes more than one plan, and when a mod
 - `FirstStableVersion`: One line that says whether the item has reached its first stable version. It is `**First stable version:** not reached` or `**First stable version:** reached`.
   - A new plan says `not reached`.
   - Only the owner decides that the first stable version is reached. Claude never changes the line on its own.
-  - It drives the status badge in the repo overview: `not reached` gives Building, `reached` gives Growing. The `cat-internal-verify-docs` skill checks it.
+  - It drives the status badge in the repo overview when the plan has no fix phase: `not reached` gives Building, `reached` gives Extending. The `cat-internal-verify-docs` skill checks it.
   - When the plan goes, the item becomes Stable, see the `cat-internal-create-readme` skill.
 - `Phases`: A list of all the phases of the plan.
   - The region starts with the line `<!-- no toc -->`. It comes from the template. Always copy it into a plan and never remove it. It stops editor plugins from generating a full table of contents when the owner edits the file.
@@ -122,6 +128,7 @@ Use this when the owner changes `plan.template.md` or `plan.parts.template.md` a
 - [[PlanName]]: The name of the plan.
   - For a module plan that is the module name, for the demo plan that is Cat.Demo, and so on.
   - The plan file is named after the plan, such as `Cat.Localizations.md` or `Cat.Demo.md`.
+- [[PhaseKind]]: The kind of a phase, `feature` or `fix`. See [Phases](#phases).
 - [[PhaseNumber]]: The number of a phase.
   - It is a unique number within the plan file.
   - This number never changes, so even if a phase gets deleted after it gets built, all following phases keep their number.

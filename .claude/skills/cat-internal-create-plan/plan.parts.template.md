@@ -6,6 +6,8 @@
 <!-- region start: Phase [[PhaseNumber]]-->
 ## Phase [[PhaseNumber]]
 
+**Kind:** [[PhaseKind]]
+
 ### Description
 <!-- region start: PhaseDescription-->
 <!-- region end: PhaseDescription-->

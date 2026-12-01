@@ -53,12 +53,15 @@ Name column: the name is plain text, `[[Name]]`, and not a link. The anchor sits
 
 Type badge: the `TypeBadge` template, with the type of the row. It comes first in the `Description` cell. It links to the anchor of the row, for every row.
 
-Status badge, from three facts: is the item built, does it still have a plan in `plans/`, and does the plan say that the first stable version is reached. The plan says it in the line `**First stable version:**` of its `FirstStableVersion` region. The status badge comes after the type badge.
-Every status badge links to the anchor of the row. The plan is linked from the phase number in the three phase columns.
-- Not built: the `NewBadge` template.
-- Built, the plan file exists and the first stable version is not reached: the `BuildingBadge` template. Breaking changes are possible.
-- Built, the plan file exists and the first stable version is reached: the `GrowingBadge` template. The item is stable, and the plan holds extra features. Breaking changes are not expected.
-- Built, and no plan file: the `StableBadge` template.
+Status badge, from four facts: is the item built, does it still have a plan in `plans/`, does a phase of the plan have the kind `fix`, and does the plan say that the first stable version is reached. A phase says its kind in the line `**Kind:**` below its heading. The plan says the first stable version in the line `**First stable version:**` of its `FirstStableVersion` region. The status badge comes after the type badge.
+Every status badge links to the anchor of the row. The plan is linked from the phase number in the three phase columns. The first rule that fits wins:
+1. Not built: the `NewBadge` template.
+2. Built, and a phase of the plan has the kind `fix`: the `BugFixingBadge` template. A known bug is the first thing a developer needs to see, also before the first stable version.
+3. Built, the plan file exists and the first stable version is not reached: the `BuildingBadge` template. Breaking changes are possible.
+4. Built, the plan file exists and the first stable version is reached: the `ExtendingBadge` template. The item is stable, and the plan holds new features. Breaking changes are not expected.
+5. Built, and no plan file: the `StableBadge` template.
+
+When the last fix phase is built and removed, the badge falls back to rule 3, 4 or 5 by itself.
 - The owner decides when the first stable version is reached. Change the line in the plan and the badge together.
 
 Readme badge and read more link: a row of a built item gets the `ReadmeBadge` template after the status badge, and the `ReadMoreLink` template at the end of the description. Both link to the readme of the item: `./modules/[[Name]]/README.md` for a module and `./demo/README.md` for `Cat.Demo`. A row of an item that is not built has neither, because there is no readme to open. Leave the placeholders out and keep no stray space.
@@ -99,7 +102,7 @@ Use this when the owner changes the template and asks to update the readme.
 - [[ReadmePath]]: The path of the readme of a built item, `./modules/[[Name]]/README.md` or `./demo/README.md`.
 - [[Type]]: `Module`, `Demo` or `Tooling`.
 - [[TypeBadge]]: The TypeBadge template.
-- [[StatusBadge]]: The `NewBadge`, `BuildingBadge`, `GrowingBadge` or `StableBadge` template.
+- [[StatusBadge]]: The `NewBadge`, `BugFixingBadge`, `BuildingBadge`, `ExtendingBadge` or `StableBadge` template.
 - [[ReadmeBadge]]: The `ReadmeBadge` template. Empty for an item that is not built.
 - [[ReadMoreLink]]: The `ReadMoreLink` template. Empty for an item that is not built.
 - [[Priorities]], [[PhaseLinks]], [[OpenQuestions]]: The three phase columns, one line for each phase, joined with `<br>`, see [phases-column.md](phases-column.md). Empty for a stable item.

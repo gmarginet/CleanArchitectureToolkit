@@ -14,6 +14,7 @@ The phases are three columns without a header, with one line for each phase in t
 ## Ranking
 - A plan with the line `<!-- no overview row-->` has no row and no priority. Its phases are built first, so every phase in the table ranks after them.
 - A phase that another phase needs ranks above it. Only the needs written in the `Needs` chapter of a phase count.
+- Then a phase with the kind `fix` ranks above every phase with the kind `feature`. A bug in a module that developers use comes before new features.
 - Then the phase with fewer open questions comes first.
 - On a tie, the phase that an earlier phase of the demo needs comes first.
 - On a tie that is still open, the phase of the item that ranks higher in the table today keeps its place. For a new phase, use the alphabetical order of the name of the item.

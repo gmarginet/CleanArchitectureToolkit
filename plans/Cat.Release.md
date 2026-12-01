@@ -45,6 +45,8 @@
 <!-- region start: Phase 3-->
 ## Phase 3
 
+**Kind:** feature
+
 ### Description
 <!-- region start: PhaseDescription-->
 Work on a `development` branch, so the code on `master` is always the code of the last release. Until the first stable version, that is the last release candidate.
