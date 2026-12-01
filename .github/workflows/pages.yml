@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - development
   workflow_dispatch:
 
 permissions:
@@ -19,22 +20,53 @@ jobs:
   build:
     name: Build GitHub Pages
     runs-on: ubuntu-latest
+    env:
+      # The path of the preview. It must match preview_path in _config.yml.
+      PREVIEW_PATH: /next
     steps:
-      - name: Checkout
+      # The released docs come from master and the preview from development, whatever branch was pushed.
+      - name: Checkout master
         uses: actions/checkout@v7
+        with:
+          ref: master
+          path: released
 
-      - name: Install Ruby
+      - name: Checkout development
+        uses: actions/checkout@v7
+        with:
+          ref: development
+          path: preview
+
+      - name: Install Ruby for master
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
           bundler-cache: true
+          working-directory: released
+
+      - name: Install Ruby for development
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: preview
 
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@v6
 
-      - name: Build site
-        run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"
+      # This build goes first, because Jekyll empties its destination folder.
+      - name: Build the released docs
+        working-directory: released
+        run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}" --destination ../_site
+        env:
+          JEKYLL_ENV: production
+          JEKYLL_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PAGES_REPO_NWO: ${{ github.repository }}
+
+      - name: Build the preview
+        working-directory: preview
+        run: bundle exec jekyll build --config _config.yml,_config.preview.yml --baseurl "${{ steps.pages.outputs.base_path }}${PREVIEW_PATH}" --destination "../_site${PREVIEW_PATH}"
         env:
           JEKYLL_ENV: production
           JEKYLL_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
