@@ -16,7 +16,7 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261121092202_AddOutboxTraceParent";
+    public override string LastMigrationId => "20261201095028_AddOutboxFailedStateAndLease";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -267,7 +267,7 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Payment", "dbo");
             });
 
-        modelBuilder.Entity("Cat.EventProcessor.Inbox.EFCore.CatInboxMessage", b =>
+        modelBuilder.Entity("Cat.Inbox.EFCore.CatInboxMessage", b =>
             {
                 b.Property<string>("MessageId")
                     .HasMaxLength(128)
@@ -286,11 +286,33 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("CatInbox");
             });
 
+        modelBuilder.Entity("Cat.Outbox.EFCore.CatOutboxLease", b =>
+            {
+                b.Property<string>("Name")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("Holder")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.HasKey("Name");
+
+                b.ToTable("CatOutboxLease");
+            });
+
         modelBuilder.Entity("Cat.Outbox.EFCore.CatOutboxMessage", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("AttemptCount")
+                    .HasColumnType("int");
 
                 b.Property<byte[]>("Body")
                     .IsRequired()
@@ -312,11 +334,21 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(260)
                     .HasColumnType("nvarchar(260)");
 
+                b.Property<DateTimeOffset?>("FailedAt")
+                    .HasColumnType("datetimeoffset");
+
                 b.Property<int>("Kind")
                     .HasColumnType("int");
 
+                b.Property<string>("LastError")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
                 b.Property<Guid>("MessageId")
                     .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTimeOffset?>("NextAttemptAt")
+                    .HasColumnType("datetimeoffset");
 
                 b.Property<string>("PropertiesJson")
                     .HasColumnType("nvarchar(max)");
@@ -343,6 +375,8 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("SentAt", "CreatedAt");
+
+                b.HasIndex("EntityName", "SessionId", "CreatedAt");
 
                 b.ToTable("CatOutbox");
             });
