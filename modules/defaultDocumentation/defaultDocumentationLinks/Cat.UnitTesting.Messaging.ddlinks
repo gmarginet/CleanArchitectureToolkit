@@ -4,9 +4,13 @@ M:Cat.UnitTesting.Messaging.FakeMessageSender.Of``1|FakeMessageSender.Of_T_().md
 M:Cat.UnitTesting.Messaging.FakeMessageSender.Reset|FakeMessageSender.Reset().md|Reset()
 M:Cat.UnitTesting.Messaging.FakeMessageSender.PublishAsync(Cat.Messaging.Abstractions.ICatEventMessage,System.Nullable{System.DateTimeOffset},System.Threading.CancellationToken)|FakeMessageSender.PublishAsync.B569Z7QN0GV3R2YOO0X4YLJP9.md|PublishAsync(ICatEventMessage, Nullable<DateTimeOffset>, CancellationToken)
 M:Cat.UnitTesting.Messaging.FakeMessageSender.SendAsync(Cat.Messaging.Abstractions.ICatCommandMessage,System.Nullable{System.DateTimeOffset},System.Threading.CancellationToken)|FakeMessageSender.SendAsync.2ULEX7TKFDLVR0XUKBX2EPF4F.md|SendAsync(ICatCommandMessage, Nullable<DateTimeOffset>, CancellationToken)
+M:Cat.UnitTesting.Messaging.FakeMessageSender.Cat#Messaging#Abstractions#ICatSystemMessageSender#PublishAsync(Cat.Messaging.Abstractions.ICatEventMessage,System.Nullable{System.DateTimeOffset},System.Threading.CancellationToken)|FakeMessageSender.Cat.Messaging.Abstractions.ICatSystemMessageSender.PublishAsync.DIJRYX7VKKNE7JELLEB5BSWRC.md|Cat.Messaging.Abstractions.ICatSystemMessageSender.PublishAsync(ICatEventMessage, Nullable<DateTimeOffset>, CancellationToken)
+M:Cat.UnitTesting.Messaging.FakeMessageSender.Cat#Messaging#Abstractions#ICatSystemMessageSender#SendAsync(Cat.Messaging.Abstractions.ICatCommandMessage,System.Nullable{System.DateTimeOffset},System.Threading.CancellationToken)|FakeMessageSender.Cat.Messaging.Abstractions.ICatSystemMessageSender.SendAsync.JX7L2HOKNKY4Q76UIR0OSKZ29.md|Cat.Messaging.Abstractions.ICatSystemMessageSender.SendAsync(ICatCommandMessage, Nullable<DateTimeOffset>, CancellationToken)
+M:Cat.UnitTesting.Messaging.FakeMessageSender.Record(Cat.Messaging.Abstractions.ICatMessage,System.Nullable{System.DateTimeOffset},System.Boolean)|FakeMessageSender.Record.QYH5NV7R96YNMJ3YVFMDMPAG4.md|Record(ICatMessage, Nullable<DateTimeOffset>, bool)
 N:Cat.UnitTesting.Messaging|Cat.UnitTesting.Messaging.md|Cat.UnitTesting.Messaging
 T:Cat.UnitTesting.Messaging.FakeMessageSender|FakeMessageSender.md|FakeMessageSender
+P:Cat.UnitTesting.Messaging.SentMessage.AsSystem|SentMessage.AsSystem.md|AsSystem
 P:Cat.UnitTesting.Messaging.SentMessage.Message|SentMessage.Message.md|Message
 P:Cat.UnitTesting.Messaging.SentMessage.ScheduledAt|SentMessage.ScheduledAt.md|ScheduledAt
-M:Cat.UnitTesting.Messaging.SentMessage.#ctor(Cat.Messaging.Abstractions.ICatMessage,System.Nullable{System.DateTimeOffset})|SentMessage..ctor.M2UF4L1OXMBJJ7SUQBQZDM5AE.md|SentMessage(ICatMessage, Nullable<DateTimeOffset>)
+M:Cat.UnitTesting.Messaging.SentMessage.#ctor(Cat.Messaging.Abstractions.ICatMessage,System.Nullable{System.DateTimeOffset},System.Boolean)|SentMessage..ctor.GZ79QUL1OAS6GB8HH988A3RH6.md|SentMessage(ICatMessage, Nullable<DateTimeOffset>, bool)
 T:Cat.UnitTesting.Messaging.SentMessage|SentMessage.md|SentMessage

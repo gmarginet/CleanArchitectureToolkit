@@ -54,4 +54,49 @@ public class FakeMessageSenderTests
 
         Assert.That(sender.Sent, Is.Empty);
     }
+
+    [Test]
+    public async Task SystemSender_ShouldRecordThatTheSystemSentTheMessage()
+    {
+        var sender = new FakeMessageSender();
+        ICatSystemMessageSender system = sender;
+
+        await sender.PublishAsync(new OrderPlaced());
+        await system.SendAsync(new SendMail());
+        await system.PublishAsync(new OrderPlaced());
+
+        Assert.That(sender.Sent.Select(item => item.AsSystem), Is.EqualTo(new[] { false, true, true }));
+    }
+
+    [Test]
+    public async Task PublishAsync_ShouldThrowForAnEmptyMessageIdAsTheRealSenderDoes()
+    {
+        var sender = new FakeMessageSender();
+
+        await Assert.ThrowsAsync<ArgumentException>(() => sender.PublishAsync(new OrderPlaced { MessageId = Guid.Empty }));
+        Assert.That(sender.Sent, Is.Empty);
+    }
+
+    [Test]
+    public async Task SendAsync_ShouldThrowForASessionQueueWithoutASessionIdAsTheRealSenderDoes()
+    {
+        var sender = new FakeMessageSender();
+
+        await Assert.ThrowsAsync<ArgumentException>(() => sender.SendAsync(new ShipStep { SessionId = "" }));
+        Assert.That(sender.Sent, Is.Empty);
+    }
+
+    [Test]
+    public async Task SendAsync_ShouldThrowForANullMessage()
+    {
+        var sender = new FakeMessageSender();
+
+        await Assert.ThrowsAsync<ArgumentNullException>(() => sender.SendAsync(null!));
+    }
+
+    [CatMessage(RequiresSession = true)]
+    private sealed class ShipStep : CatCommandMessage, ICatSessionMessage
+    {
+        public string SessionId { get; set; } = string.Empty;
+    }
 }

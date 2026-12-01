@@ -53,8 +53,7 @@ internal abstract class CatMessageSenderBase
         }
 
         var messageType = message.GetType();
-        var requiresSession = _nameResolver.RequiresSession(messageType);
-        CheckMessage(message, messageType, requiresSession);
+        CatMessageChecks.Check(message, _nameResolver.RequiresSession(messageType));
 
         var name = _nameResolver.GetName(messageType);
 
@@ -98,32 +97,6 @@ internal abstract class CatMessageSenderBase
         }
 
         await _sink.AcceptAsync(outgoing, cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Checks the message before it is accepted, so a mistake fails in the code that sends it and not later at the bus.
-    /// </summary>
-    private static void CheckMessage(ICatMessage message, Type messageType, bool requiresSession)
-    {
-        if (messageType.IsValueType)
-        {
-            throw new ArgumentException(
-                $"The message {messageType.FullName} is a value type. A message is a class, records included.", nameof(message));
-        }
-
-        // The bus drops a message with a message ID it has seen, so every message with an empty ID after the first one would get lost.
-        if (message.MessageId == Guid.Empty)
-        {
-            throw new ArgumentException(
-                $"The message {messageType.FullName} has an empty MessageId. The bus would drop it as a duplicate.", nameof(message));
-        }
-
-        if (requiresSession && string.IsNullOrEmpty((message as ICatSessionMessage)?.SessionId))
-        {
-            throw new ArgumentException(
-                $"The message {messageType.FullName} goes to a queue with sessions, so it needs a SessionId. " +
-                "Implement ICatSessionMessage and set SessionId.", nameof(message));
-        }
     }
 
     /// <summary>

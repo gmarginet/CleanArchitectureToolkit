@@ -13,6 +13,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\..\Cat.Messaging\Cat.Messaging.Abstractions\Cat.Messaging.Abstractions.csproj" />
+      <ProjectReference Include="..\..\Cat.Messaging\Cat.Messaging\Cat.Messaging.csproj" />
     </ItemGroup>
 
 </Project>

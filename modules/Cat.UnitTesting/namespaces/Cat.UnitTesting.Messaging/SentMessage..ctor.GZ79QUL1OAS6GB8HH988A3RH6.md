@@ -26,23 +26,29 @@
   
 ##### >> [Cat\.UnitTesting\.Messaging Assembly](index.md 'index') >> [Cat\.UnitTesting\.Messaging Namespace](Cat.UnitTesting.Messaging.md 'Cat\.UnitTesting\.Messaging') >> [SentMessage Class](SentMessage.md 'Cat\.UnitTesting\.Messaging\.SentMessage')
 
-## SentMessage\(ICatMessage, Nullable\<DateTimeOffset\>\) Constructor
+## SentMessage\(ICatMessage, Nullable\<DateTimeOffset\>, bool\) Constructor
 
 Creates a record of one message\.
 
 ```csharp
-public SentMessage(Cat.Messaging.Abstractions.ICatMessage message, System.Nullable<System.DateTimeOffset> scheduledAt);
+public SentMessage(Cat.Messaging.Abstractions.ICatMessage message, System.Nullable<System.DateTimeOffset> scheduledAt, bool asSystem=false);
 ```
 #### Parameters
 
-<a name='Cat.UnitTesting.Messaging.SentMessage.SentMessage(Cat.Messaging.Abstractions.ICatMessage,System.Nullable_System.DateTimeOffset_).message'></a>
+<a name='Cat.UnitTesting.Messaging.SentMessage.SentMessage(Cat.Messaging.Abstractions.ICatMessage,System.Nullable_System.DateTimeOffset_,bool).message'></a>
 
 `message` [ICatMessage](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatMessage.md 'Cat\.Messaging\.Abstractions\.ICatMessage')
 
 The event or command message\.
 
-<a name='Cat.UnitTesting.Messaging.SentMessage.SentMessage(Cat.Messaging.Abstractions.ICatMessage,System.Nullable_System.DateTimeOffset_).scheduledAt'></a>
+<a name='Cat.UnitTesting.Messaging.SentMessage.SentMessage(Cat.Messaging.Abstractions.ICatMessage,System.Nullable_System.DateTimeOffset_,bool).scheduledAt'></a>
 
 `scheduledAt` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
 The time the caller asked to send it at, or `null` for now\.
+
+<a name='Cat.UnitTesting.Messaging.SentMessage.SentMessage(Cat.Messaging.Abstractions.ICatMessage,System.Nullable_System.DateTimeOffset_,bool).asSystem'></a>
+
+`asSystem` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether it came in through [ICatSystemMessageSender](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatSystemMessageSender.md 'Cat\.Messaging\.Abstractions\.ICatSystemMessageSender')\.

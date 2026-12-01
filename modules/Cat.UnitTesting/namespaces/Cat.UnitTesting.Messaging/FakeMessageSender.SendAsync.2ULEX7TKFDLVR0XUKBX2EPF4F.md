@@ -28,7 +28,7 @@
 
 ## FakeMessageSender\.SendAsync\(ICatCommandMessage, Nullable\<DateTimeOffset\>, CancellationToken\) Method
 
-Sends a command message to its queue\.
+Records a command message as [ICatMessageSender](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatMessageSender.md 'Cat\.Messaging\.Abstractions\.ICatMessageSender')\. Throws as the real sender does for a message that fails [CatMessageChecks](../../../Cat.Messaging/namespaces/Cat.Messaging/CatMessageChecks.md 'Cat\.Messaging\.CatMessageChecks')\.
 
 ```csharp
 public System.Threading.Tasks.Task SendAsync(Cat.Messaging.Abstractions.ICatCommandMessage message, System.Nullable<System.DateTimeOffset> scheduledAt=null, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
@@ -39,22 +39,22 @@ public System.Threading.Tasks.Task SendAsync(Cat.Messaging.Abstractions.ICatComm
 
 `message` [ICatCommandMessage](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatCommandMessage.md 'Cat\.Messaging\.Abstractions\.ICatCommandMessage')
 
-The command message to send\.
+The command message\.
 
 <a name='Cat.UnitTesting.Messaging.FakeMessageSender.SendAsync(Cat.Messaging.Abstractions.ICatCommandMessage,System.Nullable_System.DateTimeOffset_,System.Threading.CancellationToken).scheduledAt'></a>
 
 `scheduledAt` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
-The moment the bus must deliver the message\. Null means as soon as possible\.
+The time the caller asked to send it at, or `null` for now\.
 
 <a name='Cat.UnitTesting.Messaging.FakeMessageSender.SendAsync(Cat.Messaging.Abstractions.ICatCommandMessage,System.Nullable_System.DateTimeOffset_,System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
-Token to cancel the work\.
+Not used\.
 
-Implements [SendAsync\(ICatCommandMessage, Nullable&lt;DateTimeOffset&gt;, CancellationToken\)](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatMessageSender.SendAsync.OVZEFSEJM5EVI7JZG3U8EL09B.md 'Cat\.Messaging\.Abstractions\.ICatMessageSender\.SendAsync\(Cat\.Messaging\.Abstractions\.ICatCommandMessage,System\.Nullable\{System\.DateTimeOffset\},System\.Threading\.CancellationToken\)')
+Implements [SendAsync\(ICatCommandMessage, Nullable&lt;DateTimeOffset&gt;, CancellationToken\)](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatSystemMessageSender.SendAsync.9G0NIHIR9HV3IFGD3MQNJRI47.md 'Cat\.Messaging\.Abstractions\.ICatSystemMessageSender\.SendAsync\(Cat\.Messaging\.Abstractions\.ICatCommandMessage,System\.Nullable\{System\.DateTimeOffset\},System\.Threading\.CancellationToken\)'), [SendAsync\(ICatCommandMessage, Nullable&lt;DateTimeOffset&gt;, CancellationToken\)](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatMessageSender.SendAsync.OVZEFSEJM5EVI7JZG3U8EL09B.md 'Cat\.Messaging\.Abstractions\.ICatMessageSender\.SendAsync\(Cat\.Messaging\.Abstractions\.ICatCommandMessage,System\.Nullable\{System\.DateTimeOffset\},System\.Threading\.CancellationToken\)')
 
 #### Returns
 [System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
-A task that completes when the message is sent, or stored when the outbox is on\.
+A completed task\.

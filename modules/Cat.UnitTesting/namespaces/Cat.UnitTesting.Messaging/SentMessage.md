@@ -38,9 +38,10 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Constructors | |
 | :--- | :--- |
-| [SentMessage\(ICatMessage, Nullable&lt;DateTimeOffset&gt;\)](SentMessage..ctor.M2UF4L1OXMBJJ7SUQBQZDM5AE.md 'Cat\.UnitTesting\.Messaging\.SentMessage\.SentMessage\(Cat\.Messaging\.Abstractions\.ICatMessage, System\.Nullable\<System\.DateTimeOffset\>\)') | Creates a record of one message\. |
+| [SentMessage\(ICatMessage, Nullable&lt;DateTimeOffset&gt;, bool\)](SentMessage..ctor.GZ79QUL1OAS6GB8HH988A3RH6.md 'Cat\.UnitTesting\.Messaging\.SentMessage\.SentMessage\(Cat\.Messaging\.Abstractions\.ICatMessage, System\.Nullable\<System\.DateTimeOffset\>, bool\)') | Creates a record of one message\. |
 
 | Properties | |
 | :--- | :--- |
+| [AsSystem](SentMessage.AsSystem.md 'Cat\.UnitTesting\.Messaging\.SentMessage\.AsSystem') | Whether the message came in through [ICatSystemMessageSender](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatSystemMessageSender.md 'Cat\.Messaging\.Abstractions\.ICatSystemMessageSender'), so it would carry the token of the system\. False for [ICatMessageSender](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatMessageSender.md 'Cat\.Messaging\.Abstractions\.ICatMessageSender')\. |
 | [Message](SentMessage.Message.md 'Cat\.UnitTesting\.Messaging\.SentMessage\.Message') | The event or command message\. |
 | [ScheduledAt](SentMessage.ScheduledAt.md 'Cat\.UnitTesting\.Messaging\.SentMessage\.ScheduledAt') | The time the caller asked to send it at, or `null` for now\. |
