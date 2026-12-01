@@ -29,8 +29,8 @@
 ## CatServiceBusOptions\.AdministrationConnectionString Property
 
 The connection string for the administration client, which creates the queues, topics and subscriptions\.
-Leave it empty to use [ConnectionString](CatServiceBusOptions.ConnectionString.md 'Cat\.Messaging\.AzureServiceBus\.CatServiceBusOptions\.ConnectionString')\. The emulator needs its own, because it answers
-management calls on a different port than the messages\.
+Leave it empty to use [ConnectionString](CatServiceBusOptions.ConnectionString.md 'Cat\.Messaging\.AzureServiceBus\.CatServiceBusOptions\.ConnectionString'), or the credential when that is empty too\. The emulator needs its own,
+because it answers management calls on a different port than the messages\.
 
 ```csharp
 public string AdministrationConnectionString { get; set; }

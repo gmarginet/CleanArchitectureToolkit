@@ -29,6 +29,7 @@
 ## CatServiceBusOptions\.ConnectionString Property
 
 The connection string of the namespace, for the real service and for the emulator\.
+Leave it empty to connect with [FullyQualifiedNamespace](CatServiceBusOptions.FullyQualifiedNamespace.md 'Cat\.Messaging\.AzureServiceBus\.CatServiceBusOptions\.FullyQualifiedNamespace') and [Credential](CatServiceBusOptions.Credential.md 'Cat\.Messaging\.AzureServiceBus\.CatServiceBusOptions\.Credential')\.
 
 ```csharp
 public string ConnectionString { get; set; }

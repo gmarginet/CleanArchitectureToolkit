@@ -31,6 +31,9 @@
 Registers the Azure Service Bus transport, and the helper that creates the queues and topics on request\.
 Nothing is created at startup\. Call [EnsureTopologyAsync\(IEnumerable&lt;Assembly&gt;, CancellationToken\)](ICatServiceBusTopology.EnsureTopologyAsync.BIVLHFG4Y7114YB5ZHKJ7MEBE.md 'Cat\.Messaging\.AzureServiceBus\.ICatServiceBusTopology\.EnsureTopologyAsync\(System\.Collections\.Generic\.IEnumerable\<System\.Reflection\.Assembly\>, System\.Threading\.CancellationToken\)') when you want the entities\.
 The administration client connects only when it is used, so a service that never creates entities needs no manage right\.
+The options are checked when the host starts: they need a connection string, or a namespace with a credential\.
+To use your own clients, register your [Azure\.Messaging\.ServiceBus\.ServiceBusClient](https://learn.microsoft.com/en-us/dotnet/api/azure.messaging.servicebus.servicebusclient 'Azure\.Messaging\.ServiceBus\.ServiceBusClient') and [Azure\.Messaging\.ServiceBus\.Administration\.ServiceBusAdministrationClient](https://learn.microsoft.com/en-us/dotnet/api/azure.messaging.servicebus.administration.servicebusadministrationclient 'Azure\.Messaging\.ServiceBus\.Administration\.ServiceBusAdministrationClient')
+before this call\. The module then keeps them and skips the check\.
 
 ```csharp
 public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddCatMessagingAzureServiceBus(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<Cat.Messaging.AzureServiceBus.CatServiceBusOptions> configure);
@@ -47,7 +50,7 @@ The service collection to add to\.
 
 `configure` [System\.Action&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')[CatServiceBusOptions](CatServiceBusOptions.md 'Cat\.Messaging\.AzureServiceBus\.CatServiceBusOptions')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')
 
-Sets the connection string, and the optional callbacks that change the options of the SDK\.
+Sets the connection, and the optional callbacks that change the options of the SDK\.
 
 #### Returns
 [Microsoft\.Extensions\.DependencyInjection\.IServiceCollection](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.iservicecollection 'Microsoft\.Extensions\.DependencyInjection\.IServiceCollection')  
