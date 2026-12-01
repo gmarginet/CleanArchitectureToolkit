@@ -10,7 +10,8 @@ namespace Cat.EventProcessor.Authorization;
 /// <summary>
 /// Validates the token of a message with the JWT bearer options of the service, the same way the HTTP side does,
 /// with one difference: the lifetime is checked against the time the bus received the message, not against the clock now.
-/// A scheduled message may carry a token that expired up to <see cref="CatMessageAuthorizationOptions.MaxScheduleDelay"/> before it arrived.
+/// A scheduled message may carry a token that expired up to <see cref="CatMessageAuthorizationOptions.MaxScheduleDelay"/> before it arrived,
+/// and any other message one that expired up to <see cref="CatMessageAuthorizationOptions.ExpiredTokenGrace"/> before it arrived.
 /// </summary>
 internal sealed class CatMessageTokenValidator
 {
@@ -52,7 +53,8 @@ internal sealed class CatMessageTokenValidator
 
         // The token of a scheduled message was made when it was sent and is expired when the bus delivers it, so it may be older,
         // but only up to MaxScheduleDelay. The sender sets the scheduled time, so without a limit any copied token would pass forever.
-        var allowedAge = message.IsScheduled ? _options.Value.MaxScheduleDelay : TimeSpan.Zero;
+        // A message that is not scheduled may carry a token that expired a little before it arrived, such as one the outbox sent late.
+        var allowedAge = message.IsScheduled ? _options.Value.MaxScheduleDelay : _options.Value.ExpiredTokenGrace;
         parameters.LifetimeValidator = (notBefore, expires, _, validation) =>
             IsAlive(notBefore, expires, arrival.UtcDateTime, validation.ClockSkew, allowedAge);
 

@@ -30,7 +30,8 @@
 
 Validates the token of a message with the JWT bearer options of the service, the same way the HTTP side does,
 with one difference: the lifetime is checked against the time the bus received the message, not against the clock now\.
-A scheduled message may carry a token that expired up to [MaxScheduleDelay](CatMessageAuthorizationOptions.MaxScheduleDelay.md 'Cat\.EventProcessor\.Authorization\.CatMessageAuthorizationOptions\.MaxScheduleDelay') before it arrived\.
+A scheduled message may carry a token that expired up to [MaxScheduleDelay](CatMessageAuthorizationOptions.MaxScheduleDelay.md 'Cat\.EventProcessor\.Authorization\.CatMessageAuthorizationOptions\.MaxScheduleDelay') before it arrived,
+and any other message one that expired up to [ExpiredTokenGrace](CatMessageAuthorizationOptions.ExpiredTokenGrace.md 'Cat\.EventProcessor\.Authorization\.CatMessageAuthorizationOptions\.ExpiredTokenGrace') before it arrived\.
 
 ```csharp
 internal sealed class CatMessageTokenValidator

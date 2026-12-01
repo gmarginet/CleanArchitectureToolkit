@@ -206,15 +206,37 @@ public class AuthorizationTests
     }
 
     [Test]
-    public async Task Lifetime_ATokenThatHadExpiredWhenTheBusReceivedTheMessageIsRejected()
+    public async Task Lifetime_ATokenThatHadExpiredLongerThanTheGraceWhenTheBusReceivedTheMessageIsRejected()
     {
         using var provider = Build(options => options.Policy = "PriceAdmin");
-        var expires = DateTime.UtcNow.AddHours(-1);
+        var expires = DateTime.UtcNow.AddHours(-2);
 
         var result = await ReceiveAsync(provider, MessageOf(TokenOf(["admin"], expires), enqueued: DateTimeOffset.UtcNow));
 
         Assert.That(result.Settlement, Is.EqualTo(CatSettlement.DeadLetter));
         Assert.That(result.Reason, Is.EqualTo("Unauthorized"));
+    }
+
+    [Test]
+    public async Task Lifetime_ATokenThatExpiredWithinTheGrace_SoTheOutboxSentItLate_Passes()
+    {
+        using var provider = Build(options => options.Policy = "PriceAdmin");
+        var expires = DateTime.UtcNow.AddMinutes(-40);
+
+        var result = await ReceiveAsync(provider, MessageOf(TokenOf(["admin"], expires), enqueued: DateTimeOffset.UtcNow));
+
+        Assert.That(result.Settlement, Is.EqualTo(CatSettlement.Complete));
+    }
+
+    [Test]
+    public async Task Lifetime_AGraceOfZeroChecksTheLifetimeStrictly()
+    {
+        using var provider = Build(options => options.Policy = "PriceAdmin", authorization => authorization.ExpiredTokenGrace = TimeSpan.Zero);
+        var expires = DateTime.UtcNow.AddMinutes(-5);
+
+        var result = await ReceiveAsync(provider, MessageOf(TokenOf(["admin"], expires), enqueued: DateTimeOffset.UtcNow));
+
+        Assert.That(result.Settlement, Is.EqualTo(CatSettlement.DeadLetter));
     }
 
     [Test]

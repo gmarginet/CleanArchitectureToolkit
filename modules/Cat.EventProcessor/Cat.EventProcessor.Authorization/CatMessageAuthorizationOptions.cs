@@ -21,6 +21,15 @@ public class CatMessageAuthorizationOptions
     public TimeSpan MaxScheduleDelay { get; set; } = TimeSpan.FromDays(7);
 
     /// <summary>
+    /// How long after its expiry the token of a message that is not scheduled is still accepted. The default is 1 hour.
+    /// The outbox sends a message after the commit, and after an outage it can send a message whose token expired in between.
+    /// Within the grace such a message is handled, after it a message is dead lettered as <c>Unauthorized</c>.
+    /// The roles come from the token, so a role that was taken away still works in a message for up to the grace.
+    /// Set it to <see cref="TimeSpan.Zero"/> to check the lifetime strictly.
+    /// </summary>
+    public TimeSpan ExpiredTokenGrace { get; set; } = TimeSpan.FromHours(1);
+
+    /// <summary>
     /// When true, the receiver denies a message type that has no policy and no rule. The default is false, so a service keeps working
     /// while its message types get their rules. The listener logs the message types without a rule at startup either way.
     /// A message type that is open on purpose sets <see cref="Cat.EventProcessor.Abstractions.CatReceiveOptions.AllowAnonymous"/>.

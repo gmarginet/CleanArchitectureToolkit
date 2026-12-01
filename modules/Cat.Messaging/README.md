@@ -218,7 +218,7 @@ When the provider gives no token:
 - **For `CatTokenSubject.CurrentUser`.** Null or an empty string sends the message without a token, such as a message sent outside a request.
 - **For `CatTokenSubject.System`.** Null or an empty string makes the sender throw an `InvalidOperationException` that names the message type. The message would otherwise run as the anonymous user. This covers `ICatSystemMessageSender` and a scheduled message of `ICatMessageSender`.
 
-The token of the user is taken when the message is accepted. With the outbox, the row can be sent later, after a crash or an outage up to about an hour later. The receiver checks the lifetime of the token against the time the bus got the message, so a message that the outbox sends after the token expired is dead lettered as `Unauthorized`. Resubmitting the dead letter does not help, because it keeps the expired token. Send the work again with a fresh token instead.
+The token of the user is taken when the message is accepted. With the outbox, the row can be sent later, after a crash or an outage up to about an hour later. The receiver checks the lifetime of the token against the time the bus got the message, with a grace of 1 hour by default, `ExpiredTokenGrace` of `Cat.EventProcessor`. A message that the outbox sends longer than the grace after the token expired is dead lettered as `Unauthorized`. Resubmitting the dead letter does not help, because it keeps the expired token. Send the work again with a fresh token instead.
 
 ### Send the culture of the caller
 

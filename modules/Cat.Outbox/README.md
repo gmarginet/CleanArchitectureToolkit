@@ -177,7 +177,7 @@ app.MapPost("/admin/outbox/retry-all", (ICatOutboxStore store) => store.RetryAll
 What to know:
 - **What a retry does.** It clears `FailedAt`, `AttemptCount` and `NextAttemptAt`, so the row is pending again and gets all its tries again. It runs at once, with its own statement.
 - **After an outage.** An outage longer than the time of all tries leaves a failed row for every queue or topic that sent something. `RetryAllFailedAsync` sends them all again with one call.
-- **An expired token.** A row keeps the token of the user from the moment the message was accepted. A row that is sent after that token expired, after an outage or a retry, reaches the receiver with an expired token, and the receiver dead letters it as `Unauthorized`. Resubmitting the dead letter does not help, because it keeps the expired token. Send the work again with a fresh token instead.
+- **An expired token.** A row keeps the token of the user from the moment the message was accepted. A row that is sent after that token expired, after an outage or a retry, reaches the receiver with an expired token. The receiver of `Cat.EventProcessor` still accepts it for `ExpiredTokenGrace`, 1 hour by default, so a short outage does no harm. Only after a longer outage does the receiver dead letter it as `Unauthorized`. Resubmitting the dead letter does not help, because it keeps the expired token. Send the work again with a fresh token instead.
 - **Protect the endpoints.** A failed row holds the whole message, and `LastError` can name your queues and topics.
 - **Without code.** An operator can do the same with SQL. On SQL Server:
 
