@@ -11,6 +11,7 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Does one failing item fail the whole batch, or only itself?
 - Can an item that cannot be read, such as broken JSON, stop the module?
 - Is an exception swallowed without a log, or does it end a background loop for good?
+- Can the module accept an item into a unit of work that nothing ever saves, so the item is lost without an error or a log?
 
 ## Several instances and concurrency
 - What happens when two instances of the service run the same background work?
@@ -31,6 +32,7 @@ When a review or a bug report finds a class of failure that is not here, add it,
 ## Growth and resources
 - Does a table, a cache or a list grow forever? Is there a cleanup, and does the readme and the developer skill set it up?
 - Is a batch, a query or a buffer unbounded?
+- Does a background worker wait between rounds even when a round was full? That puts a fixed top speed on the whole service.
 - Are scopes, connections and contexts disposed?
 - Do the queries of the module have the indexes they need?
 
@@ -75,4 +77,6 @@ When a review or a bug report finds a class of failure that is not here, add it,
 Where a class came from, so the owner can see why it is here.
 - Failure handling, one bad item blocks the rest: issue #3, the outbox stopped at the first message that failed.
 - Several instances: issue #3, two instances of a service sent the same outbox rows.
+- Failure handling, an item accepted but never saved: the first review of `Cat.Outbox` on 2026-12-01, a message sent after the last `SaveChanges` of its scope was dropped.
+- Growth and resources, a fixed top speed: the first review of `Cat.Outbox` on 2026-12-01, the sender waited `PollInterval` after every batch, also a full one.
 - Configuration, a validation rule that blocks a working setup: the outbox options on 2026-12-01, a poll interval longer than the default retry delay stopped the service from starting.
