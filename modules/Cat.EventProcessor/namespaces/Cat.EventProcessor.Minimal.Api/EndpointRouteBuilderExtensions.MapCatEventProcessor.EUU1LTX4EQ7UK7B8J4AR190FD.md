@@ -30,6 +30,7 @@
 
 Maps `GET /dev/event-processor`, which lists the declared message types, and `POST /dev/event-processor/{messageType}`,
 which takes the JSON of a message and runs it through the same pipeline as a real message\.
+`{messageType}` is the class name of the message type, or its [ConfigurationName](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/CatReceiveOptions.ConfigurationName.md 'Cat\.EventProcessor\.Abstractions\.CatReceiveOptions\.ConfigurationName'), in any casing\.
 The endpoints exist only in the Development environment\. In any other environment nothing is mapped\.
 The result says what the broker would do with the message, but nothing is settled, because there is no real message\.
 The `Authorization` header of the request becomes the token of the message, so a message type with an authorization rule can be tried

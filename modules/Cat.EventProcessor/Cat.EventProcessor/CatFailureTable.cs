@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using Cat.EventProcessor.Abstractions;
 using Cat.Responses.Abstractions;
@@ -26,9 +28,7 @@ internal static class CatFailureTable
         }
 
         var responseTypeName = response.Type.GetType().Name;
-        var settlement = options.FailureOverrides.TryGetValue(responseTypeName, out var overridden)
-            ? overridden
-            : DefaultFor(response.Type);
+        var settlement = FindOverride(options, responseTypeName) ?? DefaultFor(response.Type);
 
         var codes = string.Join(", ", response.ErrorList.Select(error => error.Code));
         var messages = string.Join(" | ", response.ErrorList.Select(error => $"{error.Code}: {error.Message}"));
@@ -37,6 +37,42 @@ internal static class CatFailureTable
             ? new CatSettlementResult(CatSettlement.Complete)
             : new CatSettlementResult(settlement, string.IsNullOrEmpty(codes) ? responseTypeName : codes, messages);
     }
+
+    /// <summary>
+    /// Finds the override of a response type, in any casing. It searches the keys itself, because the dictionary can come
+    /// from code with a comparer that respects the casing, while the keys of the configuration ignore it.
+    /// </summary>
+    private static CatSettlement? FindOverride(CatReceiveOptions options, string responseTypeName)
+    {
+        foreach (var pair in options.FailureOverrides)
+        {
+            if (string.Equals(pair.Key, responseTypeName, StringComparison.OrdinalIgnoreCase))
+            {
+                return pair.Value;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Gives the keys of the overrides that name no failure type of the toolkit, such as a typo or a success type.
+    /// They are ignored, unless a key names a failure type of the developer.
+    /// </summary>
+    /// <param name="options">The settings of one message type.</param>
+    /// <returns>The keys that name no known failure type.</returns>
+    public static IReadOnlyList<string> UnknownOverrideKeys(CatReceiveOptions options)
+    {
+        return options.FailureOverrides.Keys
+            .Where(key => !KnownFailureNames.Contains(key, StringComparer.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    private static readonly string[] KnownFailureNames = typeof(CatResponseType.Failed)
+        .GetNestedTypes(System.Reflection.BindingFlags.Public)
+        .Where(type => typeof(CatResponseType.Failed).IsAssignableFrom(type))
+        .Select(type => type.Name)
+        .ToArray();
 
     private static CatSettlement DefaultFor(CatResponseType type)
     {

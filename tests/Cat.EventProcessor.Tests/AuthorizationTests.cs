@@ -218,14 +218,67 @@ public class AuthorizationTests
     }
 
     [Test]
-    public async Task Scheduled_AnExpiredTokenPassesBecauseTheLifetimeIsSkipped()
+    public async Task Scheduled_ATokenThatExpiredWithinMaxScheduleDelayPasses()
     {
         using var provider = Build(options => options.Policy = "PriceAdmin");
-        var expires = DateTime.UtcNow.AddHours(-1);
+        var expires = DateTime.UtcNow.AddDays(-6);
 
         var result = await ReceiveAsync(provider, MessageOf(TokenOf(["admin"], expires), enqueued: DateTimeOffset.UtcNow, scheduled: true));
 
         Assert.That(result.Settlement, Is.EqualTo(CatSettlement.Complete));
+    }
+
+    [Test]
+    public async Task Scheduled_ATokenThatExpiredBeforeMaxScheduleDelayIsRejected_SoAnOldCopyCannotBeReplayed()
+    {
+        using var provider = Build(options => options.Policy = "PriceAdmin");
+        var expires = DateTime.UtcNow.AddDays(-8);
+
+        var result = await ReceiveAsync(provider, MessageOf(TokenOf(["admin"], expires), enqueued: DateTimeOffset.UtcNow, scheduled: true));
+
+        Assert.That(result.Settlement, Is.EqualTo(CatSettlement.DeadLetter));
+        Assert.That(result.Reason, Is.EqualTo("Unauthorized"));
+        Assert.That(_processor.SeenRequest, Is.Null);
+    }
+
+    [Test]
+    public async Task Scheduled_MaxScheduleDelayCanBeChanged()
+    {
+        using var provider = Build(options => options.Policy = "PriceAdmin", authorization => authorization.MaxScheduleDelay = TimeSpan.FromHours(1));
+        var expires = DateTime.UtcNow.AddHours(-2);
+
+        var result = await ReceiveAsync(provider, MessageOf(TokenOf(["admin"], expires), enqueued: DateTimeOffset.UtcNow, scheduled: true));
+
+        Assert.That(result.Settlement, Is.EqualTo(CatSettlement.DeadLetter));
+    }
+
+    [Test]
+    public async Task StartupCheck_StopsTheStartWhenTheJwtBearerOptionsCannotValidateAToken()
+    {
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        services.AddLogging();
+        services.AddCatEventProcessor(new ConfigurationBuilder().Build(), builder => builder.Receive<OrderPlaced>());
+        services.AddCatEventProcessorAuthorization();
+        using var provider = services.BuildServiceProvider();
+        var check = provider.GetServices<IHostedService>().Single(service => service is AuthorizationStartupCheck);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => check.StartAsync(CancellationToken.None));
+
+        Assert.That(exception!.Message, Does.Contain("Bearer").And.Contain("AddJwtBearer"));
+    }
+
+    [Test]
+    public void StartupCheck_PassesForOptionsThatAWorkerOnlyConfigures()
+    {
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        services.AddLogging();
+        services.AddCatEventProcessor(new ConfigurationBuilder().Build(), builder => builder.Receive<OrderPlaced>());
+        services.Configure<JwtBearerOptions>("Bearer", options => options.Authority = Issuer);
+        services.AddCatEventProcessorAuthorization();
+        using var provider = services.BuildServiceProvider();
+        var check = provider.GetServices<IHostedService>().Single(service => service is AuthorizationStartupCheck);
+
+        Assert.That(async () => await check.StartAsync(CancellationToken.None), Throws.Nothing);
     }
 
     [Test]
@@ -409,7 +462,8 @@ public class AuthorizationTests
         });
         var logger = new CapturingLogger();
         var check = new AuthorizationStartupCheck(provider.GetRequiredService<ICatReceiveRegistry>(),
-            provider.GetRequiredService<Microsoft.AspNetCore.Authorization.IAuthorizationPolicyProvider>(), logger);
+            provider.GetRequiredService<Microsoft.AspNetCore.Authorization.IAuthorizationPolicyProvider>(),
+            provider.GetRequiredService<IOptionsMonitor<JwtBearerOptions>>(), provider.GetRequiredService<IOptions<CatMessageAuthorizationOptions>>(), logger);
 
         await check.StartAsync(CancellationToken.None);
 
@@ -422,7 +476,8 @@ public class AuthorizationTests
         using var provider = Build(options => options.AllowAnonymous = true);
         var logger = new CapturingLogger();
         var check = new AuthorizationStartupCheck(provider.GetRequiredService<ICatReceiveRegistry>(),
-            provider.GetRequiredService<Microsoft.AspNetCore.Authorization.IAuthorizationPolicyProvider>(), logger);
+            provider.GetRequiredService<Microsoft.AspNetCore.Authorization.IAuthorizationPolicyProvider>(),
+            provider.GetRequiredService<IOptionsMonitor<JwtBearerOptions>>(), provider.GetRequiredService<IOptions<CatMessageAuthorizationOptions>>(), logger);
 
         await check.StartAsync(CancellationToken.None);
 
@@ -476,6 +531,8 @@ public class AuthorizationTests
         public Task<bool> WasHandledAsync(string messageId, CancellationToken cancellationToken = default) => Task.FromResult(false);
 
         public void MarkHandled(string messageId, string messageType) => Added.Add((messageId, messageType));
+
+        public Task SavePendingAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
     /// <summary>

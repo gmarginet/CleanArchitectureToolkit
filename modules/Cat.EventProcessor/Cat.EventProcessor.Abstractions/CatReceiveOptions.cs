@@ -8,6 +8,13 @@ namespace Cat.EventProcessor.Abstractions;
 public class CatReceiveOptions
 {
     /// <summary>
+    /// The name of the message type in the configuration, the development endpoint and the logs. Null means the class name.
+    /// Set it in code when two message types the service receives have the same class name in two namespaces,
+    /// such as <c>PaymentStatusChanged</c>, because they would share one configuration section. The start stops when such a clash has no name.
+    /// </summary>
+    public string? ConfigurationName { get; set; }
+
+    /// <summary>
     /// How many messages of this type are handled at the same time. Null means the default of the bus.
     /// </summary>
     public int? MaxConcurrentCalls { get; set; }
@@ -47,7 +54,9 @@ public class CatReceiveOptions
 
     /// <summary>
     /// Overrides the failure table for this message type. The key is the name of the response type,
-    /// such as <c>NotFound</c> or <c>InternalServerError</c>. The value is what to do with the message.
+    /// such as <c>NotFound</c> or <c>InternalServerError</c>, in any casing. The value is what to do with the message.
+    /// The listener logs a warning at startup for a key that names no failure type of the toolkit, because it is ignored
+    /// unless it names a failure type of your own.
     /// </summary>
     public IDictionary<string, CatSettlement> FailureOverrides { get; set; } = new Dictionary<string, CatSettlement>();
 }

@@ -21,18 +21,44 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ICatReceiveRegistry _registry;
     private readonly CatMessageCultureOptions _cultureOptions;
+    private readonly ILogger<CatMessageReceiver>? _logger;
 
     /// <summary>
-    /// Creates the receiver.
+    /// Creates the receiver, and logs a warning for an override of the failure table that names no failure type of the toolkit.
+    /// The listener creates the receiver when the host starts, so the warning shows in the startup log.
     /// </summary>
     /// <param name="scopeFactory">Opens a scope per message, because the service request processor is scoped.</param>
     /// <param name="registry">Holds the settings of the declared message types.</param>
     /// <param name="cultureOptions">Tells whether the culture of the sender is applied.</param>
-    public CatMessageReceiver(IServiceScopeFactory scopeFactory, ICatReceiveRegistry registry, CatMessageCultureOptions cultureOptions)
+    /// <param name="logger">Logs an exception of a handler. Null when the service registers no logging.</param>
+    public CatMessageReceiver(IServiceScopeFactory scopeFactory, ICatReceiveRegistry registry, CatMessageCultureOptions cultureOptions,
+        ILogger<CatMessageReceiver>? logger = null)
     {
         _scopeFactory = scopeFactory;
         _registry = registry;
         _cultureOptions = cultureOptions;
+        _logger = logger;
+
+        WarnAboutUnknownOverrides();
+    }
+
+    private void WarnAboutUnknownOverrides()
+    {
+        if (_logger == null)
+        {
+            return;
+        }
+
+        foreach (var registration in _registry.Registrations)
+        {
+            var unknown = CatFailureTable.UnknownOverrideKeys(registration.Options);
+            if (unknown.Count > 0)
+            {
+                _logger.LogWarning(
+                    "FailureOverrides of {MessageType} has keys that name no failure type of the toolkit: {Keys}. They are ignored, unless they name a failure type of your own.",
+                    registration.ConfigurationName, string.Join(", ", unknown));
+            }
+        }
     }
 
     /// <inheritdoc />
@@ -49,9 +75,11 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
         {
             request = JsonSerializer.Deserialize(message.Body, messageType, JsonOptions);
         }
-        catch (JsonException exception)
+        catch (Exception exception)
         {
-            return new CatSettlementResult(CatSettlement.DeadLetter, "InvalidMessage", exception.Message);
+            // Not only a JsonException: the reader throws a NotSupportedException for a type it cannot build, and a setter of the message
+            // class can throw anything. None of them gets better with a retry, so the message goes to the dead letter queue with the reason.
+            return new CatSettlementResult(CatSettlement.DeadLetter, "InvalidMessage", $"{exception.GetType().Name}: {exception.Message}");
         }
 
         if (request is not ICatServiceRequest serviceRequest)
@@ -60,10 +88,11 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
                 $"The body is not a {messageType.Name}, or the type is not a service request.");
         }
 
-        var options = FindOptions(messageType);
+        var registration = FindRegistration(messageType);
+        var options = registration.Options;
 
         // The handling joins the trace of the sender, through the Diagnostic-Id of the message, whatever the broker is.
-        using var activity = CatEventProcessorTelemetry.StartReceive(messageType.Name, message);
+        using var activity = CatEventProcessorTelemetry.StartReceive(registration.ConfigurationName, message);
         using var context = CatMessageContext.Begin(message.MessageId, message.DeliveryCount);
         using var scope = _scopeFactory.CreateScope();
 
@@ -94,20 +123,29 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
                 ? scope.ServiceProvider.GetRequiredService<ICatServiceRequestProcessor>()
                 : null;
 
+            ICatHandledMessages? inbox = null;
             if (options.UseInbox && !string.IsNullOrEmpty(message.MessageId))
             {
-                var store = scope.ServiceProvider.GetRequiredService<ICatHandledMessages>();
-                if (await store.WasHandledAsync(message.MessageId, cancellationToken).ConfigureAwait(false))
+                inbox = scope.ServiceProvider.GetRequiredService<ICatHandledMessages>();
+                if (await inbox.WasHandledAsync(message.MessageId, cancellationToken).ConfigureAwait(false))
                 {
                     return new CatSettlementResult(CatSettlement.Complete);
                 }
 
-                store.MarkHandled(message.MessageId, messageType.Name);
+                inbox.MarkHandled(message.MessageId, messageType.Name);
             }
 
             var response = currentScopeProcessor != null
                 ? await currentScopeProcessor.ProcessInCurrentScopeAsync(serviceRequest, cancellationToken).ConfigureAwait(false)
                 : await processor!.ProcessAsync(serviceRequest, cancellationToken).ConfigureAwait(false);
+
+            // A handler that saves nothing, such as one that only sends a mail, leaves the row unsaved, so a repeat would run it again.
+            // Only after a success: a save after a failure would also write the changes the handler left unsaved on purpose.
+            if (inbox != null && response.IsSucceeded)
+            {
+                await inbox.SavePendingAsync(cancellationToken).ConfigureAwait(false);
+            }
+
             return CatFailureTable.Settle(response, options);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -116,6 +154,9 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
         }
         catch (Exception exception)
         {
+            _logger?.LogWarning(exception,
+                "The handler of {MessageType} {MessageId} threw on delivery {DeliveryCount}",
+                registration.ConfigurationName, message.MessageId, message.DeliveryCount);
             return new CatSettlementResult(CatSettlement.Abandon, exception.GetType().Name, exception.Message);
         }
     }
@@ -131,16 +172,16 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
             new[] { new KeyValuePair<string, object>("CorrelationId", message.CorrelationId) });
     }
 
-    private CatReceiveOptions FindOptions(Type messageType)
+    private CatReceiveRegistration FindRegistration(Type messageType)
     {
         foreach (var registration in _registry.Registrations)
         {
             if (registration.MessageType == messageType)
             {
-                return registration.Options;
+                return registration;
             }
         }
 
-        return new CatReceiveOptions();
+        return new CatReceiveRegistration(messageType, new CatReceiveOptions());
     }
 }

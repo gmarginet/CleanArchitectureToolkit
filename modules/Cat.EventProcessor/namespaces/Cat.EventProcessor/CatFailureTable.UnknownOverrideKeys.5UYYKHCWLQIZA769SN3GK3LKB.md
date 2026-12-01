@@ -24,18 +24,24 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [CatMessageReceiver Class](CatMessageReceiver.md 'Cat\.EventProcessor\.CatMessageReceiver')
+##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [CatFailureTable Class](CatFailureTable.md 'Cat\.EventProcessor\.CatFailureTable')
 
-## CatMessageReceiver\.FindOptions\(Type\) Method
+## CatFailureTable\.UnknownOverrideKeys\(CatReceiveOptions\) Method
+
+Gives the keys of the overrides that name no failure type of the toolkit, such as a typo or a success type\.
+They are ignored, unless a key names a failure type of the developer\.
 
 ```csharp
-private Cat.EventProcessor.Abstractions.CatReceiveOptions FindOptions(System.Type messageType);
+public static System.Collections.Generic.IReadOnlyList<string> UnknownOverrideKeys(Cat.EventProcessor.Abstractions.CatReceiveOptions options);
 ```
 #### Parameters
 
-<a name='Cat.EventProcessor.CatMessageReceiver.FindOptions(System.Type).messageType'></a>
+<a name='Cat.EventProcessor.CatFailureTable.UnknownOverrideKeys(Cat.EventProcessor.Abstractions.CatReceiveOptions).options'></a>
 
-`messageType` [System\.Type](https://learn.microsoft.com/en-us/dotnet/api/system.type 'System\.Type')
+`options` [CatReceiveOptions](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/CatReceiveOptions.md 'Cat\.EventProcessor\.Abstractions\.CatReceiveOptions')
+
+The settings of one message type\.
 
 #### Returns
-[CatReceiveOptions](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/CatReceiveOptions.md 'Cat\.EventProcessor\.Abstractions\.CatReceiveOptions')
+[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')  
+The keys that name no known failure type\.

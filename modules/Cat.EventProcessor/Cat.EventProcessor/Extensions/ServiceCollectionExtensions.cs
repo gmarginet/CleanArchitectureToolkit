@@ -13,7 +13,8 @@ public static class ServiceCollectionExtensions
 {
     /// <summary>
     /// The configuration section that holds the settings per message type, in the form
-    /// <c>CatEventProcessor:Messages:OrderPlaced:MaxConcurrentCalls</c>.
+    /// <c>CatEventProcessor:Messages:OrderPlaced:MaxConcurrentCalls</c>. The name of a message type is its class name,
+    /// or <see cref="CatReceiveOptions.ConfigurationName"/> when that is set.
     /// </summary>
     public const string ConfigurationSectionName = "CatEventProcessor:Messages";
 
@@ -21,12 +22,17 @@ public static class ServiceCollectionExtensions
     /// Registers the receiver and the message types the service receives.
     /// The message types come from the code. The settings per message type come from the code too,
     /// and the configuration wins, so whoever runs the service can change a setting without a build.
+    /// A second call adds its message types to the first, so a saga can declare its answers in a file of its own.
+    /// A message type that two calls declare throws, and so do two calls that disagree on <see cref="CatEventProcessorBuilder.ApplySenderCulture"/>,
+    /// because that is one setting for the whole service.
     /// Register a broker too, such as <c>Cat.EventProcessor.AzureServiceBus</c>, and the service request module.
     /// </summary>
     /// <param name="services">The service collection to add to.</param>
     /// <param name="configuration">The configuration of the service.</param>
     /// <param name="declare">Declares the message types.</param>
     /// <returns>The same service collection, so calls can be chained.</returns>
+    /// <exception cref="InvalidOperationException">A message type is declared twice, two message types share a configuration name,
+    /// or two calls disagree on the culture of the sender.</exception>
     public static IServiceCollection AddCatEventProcessor(this IServiceCollection services,
         IConfiguration configuration,
         Action<CatEventProcessorBuilder> declare)
@@ -36,13 +42,39 @@ public static class ServiceCollectionExtensions
 
         foreach (var registration in builder.Registrations)
         {
-            configuration.GetSection(ConfigurationSectionName).GetSection(registration.MessageType.Name).Bind(registration.Options);
+            configuration.GetSection(ConfigurationSectionName).GetSection(registration.ConfigurationName).Bind(registration.Options);
         }
 
-        services.AddSingleton<ICatReceiveRegistry>(new ReceiveRegistry(builder.Registrations));
-        services.AddSingleton(new CatMessageCultureOptions { ApplySenderCulture = builder.SenderCultureApplied });
+        var registry = FindInstance<ReceiveRegistry>(services);
+        var culture = FindInstance<CatMessageCultureOptions>(services);
+        if (registry == null)
+        {
+            registry = new ReceiveRegistry();
+            services.AddSingleton<ICatReceiveRegistry>(registry);
+            services.AddSingleton(new CatMessageCultureOptions { ApplySenderCulture = builder.SenderCultureApplied });
+        }
+        else if (culture != null && culture.ApplySenderCulture != builder.SenderCultureApplied)
+        {
+            throw new InvalidOperationException(
+                "Two calls of AddCatEventProcessor disagree on ApplySenderCulture. It is one setting for the whole service, so call it in every call or in none.");
+        }
+
+        registry.Add(builder.Registrations);
         services.TryAddSingleton<ICatMessageReceiver, CatMessageReceiver>();
 
         return services;
+    }
+
+    private static T? FindInstance<T>(IServiceCollection services) where T : class
+    {
+        foreach (var descriptor in services)
+        {
+            if (!descriptor.IsKeyedService && descriptor.ImplementationInstance is T instance)
+            {
+                return instance;
+            }
+        }
+
+        return null;
     }
 }

@@ -10,6 +10,7 @@ namespace Cat.EventProcessor.Authorization;
 /// <summary>
 /// Validates the token of a message with the JWT bearer options of the service, the same way the HTTP side does,
 /// with one difference: the lifetime is checked against the time the bus received the message, not against the clock now.
+/// A scheduled message may carry a token that expired up to <see cref="CatMessageAuthorizationOptions.MaxScheduleDelay"/> before it arrived.
 /// </summary>
 internal sealed class CatMessageTokenValidator
 {
@@ -46,19 +47,14 @@ internal sealed class CatMessageTokenValidator
         // The roles come from the claim of Cat.Users, so a role policy and ICatUser.IsInRole read the same claim.
         parameters.RoleClaimType = _usersOptions.Value.RoleClaimType;
 
-        if (message.IsScheduled)
-        {
-            // The token of a scheduled message was made when it was sent and is expired when the bus delivers it.
-            // The signature, the issuer and the audience are still checked.
-            parameters.ValidateLifetime = false;
-        }
-        else
-        {
-            var arrival = message.EnqueuedTime ?? DateTimeOffset.UtcNow;
-            parameters.ValidateLifetime = true;
-            parameters.LifetimeValidator = (notBefore, expires, _, validation) =>
-                IsAlive(notBefore, expires, arrival.UtcDateTime, validation.ClockSkew);
-        }
+        var arrival = message.EnqueuedTime ?? DateTimeOffset.UtcNow;
+        parameters.ValidateLifetime = true;
+
+        // The token of a scheduled message was made when it was sent and is expired when the bus delivers it, so it may be older,
+        // but only up to MaxScheduleDelay. The sender sets the scheduled time, so without a limit any copied token would pass forever.
+        var allowedAge = message.IsScheduled ? _options.Value.MaxScheduleDelay : TimeSpan.Zero;
+        parameters.LifetimeValidator = (notBefore, expires, _, validation) =>
+            IsAlive(notBefore, expires, arrival.UtcDateTime, validation.ClockSkew, allowedAge);
 
         string failure = "No token handler accepted the token.";
         foreach (var handler in jwt.TokenHandlers)
@@ -75,9 +71,9 @@ internal sealed class CatMessageTokenValidator
         return (null, failure);
     }
 
-    private static bool IsAlive(DateTime? notBefore, DateTime? expires, DateTime arrival, TimeSpan skew)
+    private static bool IsAlive(DateTime? notBefore, DateTime? expires, DateTime arrival, TimeSpan skew, TimeSpan allowedAge)
     {
-        if (expires.HasValue && expires.Value.ToUniversalTime() + skew < arrival)
+        if (expires.HasValue && expires.Value.ToUniversalTime() + skew + allowedAge < arrival)
         {
             return false;
         }

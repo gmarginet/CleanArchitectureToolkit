@@ -41,17 +41,19 @@ Implements [ICatMessageReceiver](../../../Cat.EventProcessor/namespaces/Cat.Even
 
 | Constructors | |
 | :--- | :--- |
-| [CatMessageReceiver\(IServiceScopeFactory, ICatReceiveRegistry, CatMessageCultureOptions\)](CatMessageReceiver..ctor.HAOUBR3GWAJ4B44GPAEL1A1P7.md 'Cat\.EventProcessor\.CatMessageReceiver\.CatMessageReceiver\(Microsoft\.Extensions\.DependencyInjection\.IServiceScopeFactory, Cat\.EventProcessor\.Abstractions\.ICatReceiveRegistry, Cat\.EventProcessor\.CatMessageCultureOptions\)') | Creates the receiver\. |
+| [CatMessageReceiver\(IServiceScopeFactory, ICatReceiveRegistry, CatMessageCultureOptions, ILogger&lt;CatMessageReceiver&gt;\)](CatMessageReceiver..ctor.8G00TQLVKUHB6GE8PJUTQ30H5.md 'Cat\.EventProcessor\.CatMessageReceiver\.CatMessageReceiver\(Microsoft\.Extensions\.DependencyInjection\.IServiceScopeFactory, Cat\.EventProcessor\.Abstractions\.ICatReceiveRegistry, Cat\.EventProcessor\.CatMessageCultureOptions, Microsoft\.Extensions\.Logging\.ILogger\<Cat\.EventProcessor\.CatMessageReceiver\>\)') | Creates the receiver, and logs a warning for an override of the failure table that names no failure type of the toolkit\. The listener creates the receiver when the host starts, so the warning shows in the startup log\. |
 
 | Fields | |
 | :--- | :--- |
 | [JsonOptions](CatMessageReceiver.JsonOptions.md 'Cat\.EventProcessor\.CatMessageReceiver\.JsonOptions') | |
 | [\_cultureOptions](CatMessageReceiver._cultureOptions.md 'Cat\.EventProcessor\.CatMessageReceiver\.\_cultureOptions') | |
+| [\_logger](CatMessageReceiver._logger.md 'Cat\.EventProcessor\.CatMessageReceiver\.\_logger') | |
 | [\_registry](CatMessageReceiver._registry.md 'Cat\.EventProcessor\.CatMessageReceiver\.\_registry') | |
 | [\_scopeFactory](CatMessageReceiver._scopeFactory.md 'Cat\.EventProcessor\.CatMessageReceiver\.\_scopeFactory') | |
 
 | Methods | |
 | :--- | :--- |
 | [BeginLogScope\(IServiceProvider, CatIncomingMessage\)](CatMessageReceiver.BeginLogScope.J2OE4YR6HPJIP5OB9NT5AJBCC.md 'Cat\.EventProcessor\.CatMessageReceiver\.BeginLogScope\(System\.IServiceProvider, Cat\.EventProcessor\.Abstractions\.CatIncomingMessage\)') | |
-| [FindOptions\(Type\)](CatMessageReceiver.FindOptions.8TDFTR0NF9XO6ODARQMCYSZW1.md 'Cat\.EventProcessor\.CatMessageReceiver\.FindOptions\(System\.Type\)') | |
+| [FindRegistration\(Type\)](CatMessageReceiver.FindRegistration.JR9P15DDBMKOSN3B1M0QVMUF2.md 'Cat\.EventProcessor\.CatMessageReceiver\.FindRegistration\(System\.Type\)') | |
 | [ReceiveAsync\(Type, CatIncomingMessage, CancellationToken\)](CatMessageReceiver.ReceiveAsync.TZBJRK81OY0USJ9WUK29A6AZ9.md 'Cat\.EventProcessor\.CatMessageReceiver\.ReceiveAsync\(System\.Type, Cat\.EventProcessor\.Abstractions\.CatIncomingMessage, System\.Threading\.CancellationToken\)') | Handles one message\. It never throws for a failure of the handler\. It returns a result instead\. |
+| [WarnAboutUnknownOverrides\(\)](CatMessageReceiver.WarnAboutUnknownOverrides().md 'Cat\.EventProcessor\.CatMessageReceiver\.WarnAboutUnknownOverrides\(\)') | |

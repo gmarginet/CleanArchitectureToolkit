@@ -8,6 +8,7 @@ F:Cat.Inbox.EFCore.EfCoreInboxStore`1._dbContext|EfCoreInboxStore_TDbContext_._d
 M:Cat.Inbox.EFCore.EfCoreInboxStore`1.#ctor(`0)|EfCoreInboxStore_TDbContext_..ctor.3NDP0LCS64OG6ENCMLJ8E9S0F.md|EfCoreInboxStore(TDbContext)
 M:Cat.Inbox.EFCore.EfCoreInboxStore`1.ExistsAsync(System.String,System.Threading.CancellationToken)|EfCoreInboxStore_TDbContext_.ExistsAsync.M8IPLW4QKNSR7KJUJ5UH2QKF1.md|ExistsAsync(string, CancellationToken)
 M:Cat.Inbox.EFCore.EfCoreInboxStore`1.Add(System.String,System.String)|EfCoreInboxStore_TDbContext_.Add.8520AR5FQZLUJWHGWT5HKWALE.md|Add(string, string)
+M:Cat.Inbox.EFCore.EfCoreInboxStore`1.SavePendingAsync(System.Threading.CancellationToken)|EfCoreInboxStore_TDbContext_.SavePendingAsync.AZPNZZ0790L4NL6HUWKL14DB4.md|SavePendingAsync(CancellationToken)
 M:Cat.Inbox.EFCore.EfCoreInboxStore`1.DeleteOlderThanAsync(System.DateTimeOffset,System.Threading.CancellationToken)|EfCoreInboxStore_TDbContext_.DeleteOlderThanAsync.T3H8ACNC0L2Q4VN44IF79SNQ3.md|DeleteOlderThanAsync(DateTimeOffset, CancellationToken)
 T:Cat.Inbox.EFCore.EfCoreInboxStore`1|EfCoreInboxStore_TDbContext_.md|EfCoreInboxStore<TDbContext>
 M:Cat.Inbox.EFCore.ModelBuilderExtensions.AddCatInbox(Microsoft.EntityFrameworkCore.ModelBuilder)|ModelBuilderExtensions.AddCatInbox.63AAC2LQWDZDZ9K1VLGFR1HHB.md|AddCatInbox(this ModelBuilder)

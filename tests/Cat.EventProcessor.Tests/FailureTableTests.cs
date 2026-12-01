@@ -37,6 +37,28 @@ public class FailureTableTests
     }
 
     [Test]
+    public void Settle_FindsAnOverrideInAnyCasing()
+    {
+        var options = new CatReceiveOptions();
+        options.FailureOverrides["notFound"] = CatSettlement.Complete;
+
+        var result = CatFailureTable.Settle(CatResponse.NotFound(Error), options);
+
+        Assert.That(result.Settlement, Is.EqualTo(CatSettlement.Complete));
+    }
+
+    [Test]
+    public void UnknownOverrideKeys_NamesATypoAndASuccessTypeButNotAKnownFailure()
+    {
+        var options = new CatReceiveOptions();
+        options.FailureOverrides["notfound"] = CatSettlement.Complete;
+        options.FailureOverrides["NotFond"] = CatSettlement.Complete;
+        options.FailureOverrides["Ok"] = CatSettlement.DeadLetter;
+
+        Assert.That(CatFailureTable.UnknownOverrideKeys(options), Is.EquivalentTo(new[] { "NotFond", "Ok" }));
+    }
+
+    [Test]
     public void Settle_LetsTheOptionsOverrideTheTable()
     {
         var options = new CatReceiveOptions();

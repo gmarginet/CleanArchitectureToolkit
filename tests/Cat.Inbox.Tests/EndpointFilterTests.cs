@@ -234,6 +234,13 @@ public class EndpointFilterTests
             _pending.Clear();
         }
 
+        public Task<bool> SavePendingAsync(CancellationToken cancellationToken = default)
+        {
+            var any = _pending.Count > 0;
+            SaveAdded();
+            return Task.FromResult(any);
+        }
+
         public Task<int> DeleteOlderThanAsync(DateTimeOffset handledBefore, CancellationToken cancellationToken = default) => Task.FromResult(0);
     }
 

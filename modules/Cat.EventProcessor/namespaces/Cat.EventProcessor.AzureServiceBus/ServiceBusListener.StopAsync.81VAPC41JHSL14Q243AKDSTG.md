@@ -28,7 +28,9 @@
 
 ## ServiceBusListener\.StopAsync\(CancellationToken\) Method
 
-Stops taking new messages and waits for the messages that are running\.
+Stops taking new messages and lets the running messages finish\. The SDK cancels the token of a running handler as soon as
+the stop starts, so the handlers get a token of their own, which is cancelled only when the host runs out of shutdown time\.
+A handler that is cancelled then has its message abandoned, so another instance takes it at once\.
 
 ```csharp
 public System.Threading.Tasks.Task StopAsync(System.Threading.CancellationToken cancellationToken);
@@ -39,7 +41,7 @@ public System.Threading.Tasks.Task StopAsync(System.Threading.CancellationToken 
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
-Token that stops the waiting\.
+Token of the host, cancelled when the shutdown time runs out\.
 
 Implements [StopAsync\(CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.hosting.ihostedservice.stopasync#microsoft-extensions-hosting-ihostedservice-stopasync(system-threading-cancellationtoken) 'Microsoft\.Extensions\.Hosting\.IHostedService\.StopAsync\(System\.Threading\.CancellationToken\)')
 

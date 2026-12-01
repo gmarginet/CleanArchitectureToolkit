@@ -28,6 +28,7 @@ P:Cat.EventProcessor.Abstractions.CatMessageContextData.MessageId|CatMessageCont
 P:Cat.EventProcessor.Abstractions.CatMessageContextData.DeliveryCount|CatMessageContextData.DeliveryCount.md|DeliveryCount
 M:Cat.EventProcessor.Abstractions.CatMessageContextData.#ctor(System.String,System.Int32)|CatMessageContextData..ctor.P9CX3E3OM944GPBH8K1DZ8659.md|CatMessageContextData(string, int)
 T:Cat.EventProcessor.Abstractions.CatMessageContextData|CatMessageContextData.md|CatMessageContextData
+P:Cat.EventProcessor.Abstractions.CatReceiveOptions.ConfigurationName|CatReceiveOptions.ConfigurationName.md|ConfigurationName
 P:Cat.EventProcessor.Abstractions.CatReceiveOptions.MaxConcurrentCalls|CatReceiveOptions.MaxConcurrentCalls.md|MaxConcurrentCalls
 P:Cat.EventProcessor.Abstractions.CatReceiveOptions.UseInbox|CatReceiveOptions.UseInbox.md|UseInbox
 P:Cat.EventProcessor.Abstractions.CatReceiveOptions.Policy|CatReceiveOptions.Policy.md|Policy
@@ -38,6 +39,7 @@ P:Cat.EventProcessor.Abstractions.CatReceiveOptions.FailureOverrides|CatReceiveO
 T:Cat.EventProcessor.Abstractions.CatReceiveOptions|CatReceiveOptions.md|CatReceiveOptions
 P:Cat.EventProcessor.Abstractions.CatReceiveRegistration.MessageType|CatReceiveRegistration.MessageType.md|MessageType
 P:Cat.EventProcessor.Abstractions.CatReceiveRegistration.Options|CatReceiveRegistration.Options.md|Options
+P:Cat.EventProcessor.Abstractions.CatReceiveRegistration.ConfigurationName|CatReceiveRegistration.ConfigurationName.md|ConfigurationName
 M:Cat.EventProcessor.Abstractions.CatReceiveRegistration.#ctor(System.Type,Cat.EventProcessor.Abstractions.CatReceiveOptions)|CatReceiveRegistration..ctor.YRMTKB5PTTP9B0K9MZEP4O9G4.md|CatReceiveRegistration(Type, CatReceiveOptions)
 T:Cat.EventProcessor.Abstractions.CatReceiveRegistration|CatReceiveRegistration.md|CatReceiveRegistration
 F:Cat.EventProcessor.Abstractions.CatSettlement.Complete|CatSettlement.md#Cat.EventProcessor.Abstractions.CatSettlement.Complete|Complete
@@ -51,6 +53,7 @@ M:Cat.EventProcessor.Abstractions.CatSettlementResult.#ctor(Cat.EventProcessor.A
 T:Cat.EventProcessor.Abstractions.CatSettlementResult|CatSettlementResult.md|CatSettlementResult
 M:Cat.EventProcessor.Abstractions.ICatHandledMessages.WasHandledAsync(System.String,System.Threading.CancellationToken)|ICatHandledMessages.WasHandledAsync.JBNDRWBMDFI99Q1KSK1VT93T6.md|WasHandledAsync(string, CancellationToken)
 M:Cat.EventProcessor.Abstractions.ICatHandledMessages.MarkHandled(System.String,System.String)|ICatHandledMessages.MarkHandled.V2UADE1CLQW8M7YJS2VYHCE7D.md|MarkHandled(string, string)
+M:Cat.EventProcessor.Abstractions.ICatHandledMessages.SavePendingAsync(System.Threading.CancellationToken)|ICatHandledMessages.SavePendingAsync.52ANXS26708BAWLXPPHZJ4HSE.md|SavePendingAsync(CancellationToken)
 T:Cat.EventProcessor.Abstractions.ICatHandledMessages|ICatHandledMessages.md|ICatHandledMessages
 M:Cat.EventProcessor.Abstractions.ICatMessageAuthorizer.AuthorizeAsync(Cat.EventProcessor.Abstractions.CatIncomingMessage,Cat.EventProcessor.Abstractions.CatReceiveOptions,System.Threading.CancellationToken)|ICatMessageAuthorizer.AuthorizeAsync.TPMAGSOMK6XLIJQYYP93QM4O8.md|AuthorizeAsync(CatIncomingMessage, CatReceiveOptions, CancellationToken)
 T:Cat.EventProcessor.Abstractions.ICatMessageAuthorizer|ICatMessageAuthorizer.md|ICatMessageAuthorizer

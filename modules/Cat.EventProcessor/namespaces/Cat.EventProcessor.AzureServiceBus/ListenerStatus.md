@@ -38,17 +38,22 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Fields | |
 | :--- | :--- |
+| [FatalWindow](ListenerStatus.FatalWindow.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.FatalWindow') | How long a fatal error of an entity keeps the check unhealthy\. The SDK reports the error again on every retry, about every 7 seconds on the emulator, so a lasting problem stays unhealthy and a fixed one turns healthy by itself\. |
+| [\_fatalErrors](ListenerStatus._fatalErrors.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.\_fatalErrors') | |
 | [\_isRunning](ListenerStatus._isRunning.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.\_isRunning') | |
 | [\_lastError](ListenerStatus._lastError.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.\_lastError') | |
 | [\_lock](ListenerStatus._lock.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.\_lock') | |
 
 | Properties | |
 | :--- | :--- |
+| [Clock](ListenerStatus.Clock.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.Clock') | The clock, which a test can replace\. |
 | [Count](ListenerStatus.Count.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.Count') | The number of listeners\. |
+| [FailingEntities](ListenerStatus.FailingEntities.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.FailingEntities') | The entities with a fatal error in the last [FatalWindow](ListenerStatus.FatalWindow.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.FatalWindow')\. |
 | [LastError](ListenerStatus.LastError.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.LastError') | When the last error was reported, if any\. |
 | [StoppedCount](ListenerStatus.StoppedCount.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.StoppedCount') | The number of listeners that are not processing\. |
 
 | Methods | |
 | :--- | :--- |
 | [Add\(Func&lt;bool&gt;\)](ListenerStatus.Add.YEGZ5LWMHUSV6RMOBO6A3PLC5.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.Add\(System\.Func\<bool\>\)') | Adds a listener to watch\. |
-| [ReportError\(\)](ListenerStatus.ReportError().md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.ReportError\(\)') | Records an error that a listener reported\. |
+| [IsFatal\(Exception\)](ListenerStatus.IsFatal.YM06E8O8Q1V08AGPY89ENZBL6.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.IsFatal\(System\.Exception\)') | Tells whether an error means that the listener cannot read its entity at all, so a retry does not help until someone fixes it\. |
+| [ReportError\(string, Exception\)](ListenerStatus.ReportError.AMFLYNP1E0NDZOMRD2LJRCXX8.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.ReportError\(string, System\.Exception\)') | Records an error that a listener reported\. A missing queue or subscription, or a missing right to read it, is fatal for its entity\. |

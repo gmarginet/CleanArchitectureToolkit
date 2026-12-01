@@ -22,6 +22,7 @@ public static class EndpointRouteBuilderExtensions
     /// <summary>
     /// Maps <c>GET /dev/event-processor</c>, which lists the declared message types, and <c>POST /dev/event-processor/{messageType}</c>,
     /// which takes the JSON of a message and runs it through the same pipeline as a real message.
+    /// <c>{messageType}</c> is the class name of the message type, or its <see cref="CatReceiveOptions.ConfigurationName"/>, in any casing.
     /// The endpoints exist only in the Development environment. In any other environment nothing is mapped.
     /// The result says what the broker would do with the message, but nothing is settled, because there is no real message.
     /// The <c>Authorization</c> header of the request becomes the token of the message, so a message type with an authorization rule can be tried
@@ -44,7 +45,7 @@ public static class EndpointRouteBuilderExtensions
         group.MapGet("", (ICatReceiveRegistry registry, ICatMessageNameResolver names) =>
             Results.Ok(registry.Registrations.Select(registration => new
             {
-                MessageType = registration.MessageType.Name,
+                MessageType = registration.ConfigurationName,
                 Entity = names.GetName(registration.MessageType),
                 Kind = names.GetKind(registration.MessageType).ToString()
             })));
@@ -53,7 +54,7 @@ public static class EndpointRouteBuilderExtensions
             ICatMessageReceiver receiver, CancellationToken cancellationToken) =>
         {
             var registration = registry.Registrations.FirstOrDefault(r =>
-                string.Equals(r.MessageType.Name, messageType, StringComparison.OrdinalIgnoreCase));
+                string.Equals(r.ConfigurationName, messageType, StringComparison.OrdinalIgnoreCase));
             if (registration is null)
             {
                 return Results.NotFound($"{messageType} is not a declared message type.");

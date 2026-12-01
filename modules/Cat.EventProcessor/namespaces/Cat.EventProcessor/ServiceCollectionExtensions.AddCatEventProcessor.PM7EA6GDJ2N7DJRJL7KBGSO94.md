@@ -31,6 +31,9 @@
 Registers the receiver and the message types the service receives\.
 The message types come from the code\. The settings per message type come from the code too,
 and the configuration wins, so whoever runs the service can change a setting without a build\.
+A second call adds its message types to the first, so a saga can declare its answers in a file of its own\.
+A message type that two calls declare throws, and so do two calls that disagree on [ApplySenderCulture\(\)](CatEventProcessorBuilder.ApplySenderCulture().md 'Cat\.EventProcessor\.CatEventProcessorBuilder\.ApplySenderCulture\(\)'),
+because that is one setting for the whole service\.
 Register a broker too, such as `Cat.EventProcessor.AzureServiceBus`, and the service request module\.
 
 ```csharp
@@ -59,3 +62,9 @@ Declares the message types\.
 #### Returns
 [Microsoft\.Extensions\.DependencyInjection\.IServiceCollection](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.iservicecollection 'Microsoft\.Extensions\.DependencyInjection\.IServiceCollection')  
 The same service collection, so calls can be chained\.
+
+#### Exceptions
+
+[System\.InvalidOperationException](https://learn.microsoft.com/en-us/dotnet/api/system.invalidoperationexception 'System\.InvalidOperationException')  
+A message type is declared twice, two message types share a configuration name,
+            or two calls disagree on the culture of the sender\.

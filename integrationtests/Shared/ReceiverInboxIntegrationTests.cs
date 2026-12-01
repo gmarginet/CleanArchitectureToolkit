@@ -63,6 +63,11 @@ public class RecordVisit : CatEventMessage, ICatServiceRequest
 public class HandlerGate
 {
     public Barrier? BeforeSave { get; set; }
+
+    /// <summary>
+    /// The number of greetings that <see cref="SendGreetingHandler"/> sent.
+    /// </summary>
+    public int Greetings;
 }
 
 public class RecordVisitHandler : ICatServiceRequestHandler<RecordVisit>
@@ -82,6 +87,60 @@ public class RecordVisitHandler : ICatServiceRequestHandler<RecordVisit>
         _gate.BeforeSave?.SignalAndWait(TimeSpan.FromSeconds(10));
         await _dbContext.SaveChangesAsync(cancellationToken);
         return CatResponse.Ok();
+    }
+}
+
+/// <summary>
+/// The message of a handler that saves nothing, such as one that only sends a mail.
+/// </summary>
+public class SendGreeting : CatEventMessage, ICatServiceRequest
+{
+    public string To { get; set; } = "";
+}
+
+/// <summary>
+/// Counts the greetings it "sends" and saves nothing.
+/// </summary>
+public class SendGreetingHandler : ICatServiceRequestHandler<SendGreeting>
+{
+    private readonly HandlerGate _gate;
+
+    public SendGreetingHandler(HandlerGate gate)
+    {
+        _gate = gate;
+    }
+
+    public Task<ICatResponse> HandleAsync(SendGreeting serviceRequest, CancellationToken cancellationToken = default)
+    {
+        Interlocked.Increment(ref _gate.Greetings);
+        return Task.FromResult<ICatResponse>(CatResponse.Ok());
+    }
+}
+
+/// <summary>
+/// The message of a handler that changes data, does not save and returns a failure.
+/// </summary>
+public class RejectVisit : CatEventMessage, ICatServiceRequest
+{
+    public string Note { get; set; } = "";
+}
+
+/// <summary>
+/// Adds a visit, saves nothing and returns <c>NotFound</c>, so a save after a failure would write half a change.
+/// </summary>
+public class RejectVisitHandler : ICatServiceRequestHandler<RejectVisit>
+{
+    private readonly ReceiverDbContext _dbContext;
+
+    public RejectVisitHandler(ReceiverDbContext dbContext)
+    {
+        _dbContext = dbContext;
+    }
+
+    public Task<ICatResponse> HandleAsync(RejectVisit serviceRequest, CancellationToken cancellationToken = default)
+    {
+        _dbContext.Set<Visit>().Add(new Visit { Id = Guid.NewGuid(), Note = serviceRequest.Note });
+        return Task.FromResult<ICatResponse>(CatResponse.NotFound());
     }
 }
 
@@ -135,11 +194,13 @@ public partial class ReceiverInboxIntegrationTests
         services.AddCatEventProcessorInbox();
         services.AddCatServiceRequestsModule(typeof(RecordVisitHandler));
         services.AddCatEventProcessor(new ConfigurationBuilder().Build(), processor => processor
-            .Receive<RecordVisit>(options => options.UseInbox = true));
+            .Receive<RecordVisit>(options => options.UseInbox = true)
+            .Receive<SendGreeting>(options => options.UseInbox = true)
+            .Receive<RejectVisit>(options => options.UseInbox = true));
         return services.BuildServiceProvider();
     }
 
-    private Task<CatSettlementResult> ReceiveAsync(string messageId, RecordVisit request)
+    private Task<CatSettlementResult> ReceiveAsync<TRequest>(string messageId, TRequest request)
     {
         var message = new CatIncomingMessage
         {
@@ -148,7 +209,35 @@ public partial class ReceiverInboxIntegrationTests
             MessageId = messageId
         };
 
-        return _provider.GetRequiredService<ICatMessageReceiver>().ReceiveAsync(typeof(RecordVisit), message);
+        return _provider.GetRequiredService<ICatMessageReceiver>().ReceiveAsync(typeof(TRequest), message);
+    }
+
+    [Test]
+    public async Task Receive_OfAHandlerThatSavesNothing_SavesTheInboxRow_SoARepeatDoesNotRunItAgain()
+    {
+        var first = await ReceiveAsync("greeting-1", new SendGreeting { To = "alice" });
+        var second = await ReceiveAsync("greeting-1", new SendGreeting { To = "alice" });
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(first.Settlement, Is.EqualTo(CatSettlement.Complete));
+            Assert.That(second.Settlement, Is.EqualTo(CatSettlement.Complete));
+            Assert.That(_gate.Greetings, Is.EqualTo(1));
+            Assert.That(await CountAsync<CatInboxMessage>(), Is.EqualTo(1));
+        }
+    }
+
+    [Test]
+    public async Task Receive_OfAHandlerThatFailsWithUnsavedChanges_SavesNothing()
+    {
+        var result = await ReceiveAsync("reject-1", new RejectVisit { Note = "half" });
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.Settlement, Is.EqualTo(CatSettlement.DeadLetter));
+            Assert.That(await CountAsync<Visit>(), Is.Zero);
+            Assert.That(await CountAsync<CatInboxMessage>(), Is.Zero);
+        }
     }
 
     private async Task<int> CountAsync<TEntity>() where TEntity : class

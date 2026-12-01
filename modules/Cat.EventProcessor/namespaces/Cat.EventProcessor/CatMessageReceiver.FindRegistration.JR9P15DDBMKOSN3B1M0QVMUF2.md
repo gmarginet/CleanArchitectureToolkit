@@ -24,19 +24,18 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [ReceiveRegistry Class](ReceiveRegistry.md 'Cat\.EventProcessor\.ReceiveRegistry')
+##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [CatMessageReceiver Class](CatMessageReceiver.md 'Cat\.EventProcessor\.CatMessageReceiver')
 
-## ReceiveRegistry\(IReadOnlyList\<CatReceiveRegistration\>\) Constructor
-
-Creates the registry\.
+## CatMessageReceiver\.FindRegistration\(Type\) Method
 
 ```csharp
-public ReceiveRegistry(System.Collections.Generic.IReadOnlyList<Cat.EventProcessor.Abstractions.CatReceiveRegistration> registrations);
+private Cat.EventProcessor.Abstractions.CatReceiveRegistration FindRegistration(System.Type messageType);
 ```
 #### Parameters
 
-<a name='Cat.EventProcessor.ReceiveRegistry.ReceiveRegistry(System.Collections.Generic.IReadOnlyList_Cat.EventProcessor.Abstractions.CatReceiveRegistration_).registrations'></a>
+<a name='Cat.EventProcessor.CatMessageReceiver.FindRegistration(System.Type).messageType'></a>
 
-`registrations` [System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[CatReceiveRegistration](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/CatReceiveRegistration.md 'Cat\.EventProcessor\.Abstractions\.CatReceiveRegistration')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
+`messageType` [System\.Type](https://learn.microsoft.com/en-us/dotnet/api/system.type 'System\.Type')
 
-The declared message types\.
+#### Returns
+[CatReceiveRegistration](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/CatReceiveRegistration.md 'Cat\.EventProcessor\.Abstractions\.CatReceiveRegistration')

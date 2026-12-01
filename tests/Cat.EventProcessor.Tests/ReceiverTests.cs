@@ -38,6 +38,60 @@ public class ReceiverTests
     };
 
     [Test]
+    public async Task Receive_DeadLettersAMessageTypeTheReaderCannotBuild()
+    {
+        var result = await _provider.GetRequiredService<ICatMessageReceiver>().ReceiveAsync(typeof(CannotBuild), MessageOf(new { }));
+
+        Assert.That(result.Settlement, Is.EqualTo(CatSettlement.DeadLetter));
+        Assert.That(result.Reason, Is.EqualTo("InvalidMessage"));
+        Assert.That(result.Description, Does.StartWith(nameof(InvalidOperationException)));
+    }
+
+    [Test]
+    public async Task Receive_DeadLettersAMessageWhoseSetterThrows()
+    {
+        var result = await _provider.GetRequiredService<ICatMessageReceiver>().ReceiveAsync(typeof(ThrowsInSetter), MessageOf(new { code = "x" }));
+
+        Assert.That(result.Settlement, Is.EqualTo(CatSettlement.DeadLetter));
+        Assert.That(result.Description, Does.Contain("The code is not valid."));
+    }
+
+    [Test]
+    public async Task Receive_LogsTheExceptionOfAHandlerWithItsStackTrace()
+    {
+        var logger = new CapturingLogger<CatMessageReceiver>();
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        services.AddSingleton<Microsoft.Extensions.Logging.ILogger<CatMessageReceiver>>(logger);
+        services.AddScoped<ICatServiceRequestProcessor>(_ => _processor);
+        services.AddCatEventProcessor(new ConfigurationBuilder().Build(), builder => builder.Receive<OrderPlaced>());
+        using var provider = services.BuildServiceProvider();
+        _processor.Respond = _ => throw new TimeoutException("The database did not answer.");
+
+        var result = await provider.GetRequiredService<ICatMessageReceiver>().ReceiveAsync(typeof(OrderPlaced), MessageOf(new { orderNumber = "ORD-1" }));
+
+        Assert.That(result.Settlement, Is.EqualTo(CatSettlement.Abandon));
+        var entry = logger.Entries.Single();
+        Assert.That(entry.Level, Is.EqualTo(Microsoft.Extensions.Logging.LogLevel.Warning));
+        Assert.That(entry.Exception, Is.TypeOf<TimeoutException>());
+        Assert.That(entry.Message, Does.Contain("OrderPlaced").And.Contain("message-1"));
+    }
+
+    [Test]
+    public void Receiver_WarnsAtStartupAboutAnOverrideThatNamesNoFailureType()
+    {
+        var logger = new CapturingLogger<CatMessageReceiver>();
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        services.AddSingleton<Microsoft.Extensions.Logging.ILogger<CatMessageReceiver>>(logger);
+        services.AddCatEventProcessor(new ConfigurationBuilder().Build(),
+            builder => builder.Receive<OrderPlaced>(options => options.FailureOverrides["NotFond"] = CatSettlement.Complete));
+        using var provider = services.BuildServiceProvider();
+
+        provider.GetRequiredService<ICatMessageReceiver>();
+
+        Assert.That(logger.Entries.Single().Message, Does.Contain("NotFond").And.Contain("OrderPlaced"));
+    }
+
+    [Test]
     public async Task Receive_RunsTheMessageAsTheServiceRequestAndCompletesIt()
     {
         var result = await ReceiveAsync(MessageOf(new { orderNumber = "ORD-1" }));

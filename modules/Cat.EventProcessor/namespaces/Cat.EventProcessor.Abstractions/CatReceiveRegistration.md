@@ -42,5 +42,6 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Properties | |
 | :--- | :--- |
+| [ConfigurationName](CatReceiveRegistration.ConfigurationName.md 'Cat\.EventProcessor\.Abstractions\.CatReceiveRegistration\.ConfigurationName') | The name of the message type in the configuration, the development endpoint and the logs: [ConfigurationName](CatReceiveOptions.ConfigurationName.md 'Cat\.EventProcessor\.Abstractions\.CatReceiveOptions\.ConfigurationName'), or the class name when that is empty\. |
 | [MessageType](CatReceiveRegistration.MessageType.md 'Cat\.EventProcessor\.Abstractions\.CatReceiveRegistration\.MessageType') | The message type\. |
 | [Options](CatReceiveRegistration.Options.md 'Cat\.EventProcessor\.Abstractions\.CatReceiveRegistration\.Options') | The settings of the message type\. |

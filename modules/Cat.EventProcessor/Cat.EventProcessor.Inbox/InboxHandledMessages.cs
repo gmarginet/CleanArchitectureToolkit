@@ -21,4 +21,7 @@ internal sealed class InboxHandledMessages : ICatHandledMessages
         _store.ExistsAsync(messageId, cancellationToken);
 
     public void MarkHandled(string messageId, string messageType) => _store.Add(messageId, messageType);
+
+    /// <inheritdoc />
+    public Task SavePendingAsync(CancellationToken cancellationToken = default) => _store.SavePendingAsync(cancellationToken);
 }

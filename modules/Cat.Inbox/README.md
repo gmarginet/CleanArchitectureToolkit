@@ -100,6 +100,8 @@ builder.Services.AddCatInboxEfCore<OrdersDbContext>();
 
 The store is plain EF Core, so it works on SQL Server and on PostgreSQL with the same code. `ICatInboxStore` lives in `Cat.Inbox.Abstractions`, so you can register a store of your own.
 
+`SavePendingAsync` saves a row that was added and not saved yet, and returns false when there was none. The receiver of `Cat.EventProcessor` calls it after a handler that succeeded and saved nothing, such as one that only sends a mail. A store of your own implements it too.
+
 ### Skip a repeated webhook
 
 Put `WithCatInbox` on the endpoint. It needs `Cat.Inbox.AspNetCore`, and the namespace `Cat.Inbox.AspNetCore.Extensions`. The id of the call is the value of a header, or a value that you read from an argument the endpoint already bound.

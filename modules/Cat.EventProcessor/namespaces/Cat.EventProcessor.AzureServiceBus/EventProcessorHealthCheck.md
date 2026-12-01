@@ -28,8 +28,11 @@
 
 ## EventProcessorHealthCheck Class
 
-Health check of the listeners\. It is unhealthy when a listener has stopped, for example after a fatal error,
-and degraded for a minute after a listener reported an error while it keeps processing\. The Azure SDK restarts the connection by itself\.
+Health check of the listeners\. It is unhealthy when a listener has stopped, or when a queue or subscription is missing
+or the service lacks the right to read it\. The SDK keeps such a listener running and reports the error again on every retry,
+so the check stays unhealthy while the problem lasts and turns healthy by itself after the fix\.
+It is degraded for a minute after any other error, because the Azure SDK restarts the connection by itself\.
+Use it for readiness or an alert, not for liveness: a restart does not bring back a missing queue or subscription\.
 
 ```csharp
 internal sealed class EventProcessorHealthCheck : Microsoft.Extensions.Diagnostics.HealthChecks.IHealthCheck

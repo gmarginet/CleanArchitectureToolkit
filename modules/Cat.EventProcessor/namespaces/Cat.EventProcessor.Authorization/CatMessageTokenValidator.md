@@ -30,6 +30,7 @@
 
 Validates the token of a message with the JWT bearer options of the service, the same way the HTTP side does,
 with one difference: the lifetime is checked against the time the bus received the message, not against the clock now\.
+A scheduled message may carry a token that expired up to [MaxScheduleDelay](CatMessageAuthorizationOptions.MaxScheduleDelay.md 'Cat\.EventProcessor\.Authorization\.CatMessageAuthorizationOptions\.MaxScheduleDelay') before it arrived\.
 
 ```csharp
 internal sealed class CatMessageTokenValidator
@@ -49,5 +50,5 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Methods | |
 | :--- | :--- |
-| [IsAlive\(Nullable&lt;DateTime&gt;, Nullable&lt;DateTime&gt;, DateTime, TimeSpan\)](CatMessageTokenValidator.IsAlive.Z4HGMGL5TERMS1047KZ7TWA7C.md 'Cat\.EventProcessor\.Authorization\.CatMessageTokenValidator\.IsAlive\(System\.Nullable\<System\.DateTime\>, System\.Nullable\<System\.DateTime\>, System\.DateTime, System\.TimeSpan\)') | |
+| [IsAlive\(Nullable&lt;DateTime&gt;, Nullable&lt;DateTime&gt;, DateTime, TimeSpan, TimeSpan\)](CatMessageTokenValidator.IsAlive.XWWY96GMVJFET0WKY40M1PRD6.md 'Cat\.EventProcessor\.Authorization\.CatMessageTokenValidator\.IsAlive\(System\.Nullable\<System\.DateTime\>, System\.Nullable\<System\.DateTime\>, System\.DateTime, System\.TimeSpan, System\.TimeSpan\)') | |
 | [ValidateAsync\(string, CatIncomingMessage, CancellationToken\)](CatMessageTokenValidator.ValidateAsync.76ZLIGRAJFDSIUYAIIIBNJD1B.md 'Cat\.EventProcessor\.Authorization\.CatMessageTokenValidator\.ValidateAsync\(string, Cat\.EventProcessor\.Abstractions\.CatIncomingMessage, System\.Threading\.CancellationToken\)') | Validates the token\. |

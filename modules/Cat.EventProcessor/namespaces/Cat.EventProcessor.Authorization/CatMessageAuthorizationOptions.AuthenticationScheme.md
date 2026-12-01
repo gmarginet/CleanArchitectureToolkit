@@ -29,7 +29,8 @@
 ## CatMessageAuthorizationOptions\.AuthenticationScheme Property
 
 The JWT bearer scheme whose options validate the token of a message\. The default is `Bearer`\.
-The service registers that scheme, also when it has no HTTP authentication\.
+The service registers that scheme, also when it has no HTTP authentication\. The start stops when its options have
+no authority, no metadata address, no configuration and no signing key, because every token would fail\.
 
 ```csharp
 public string AuthenticationScheme { get; set; }

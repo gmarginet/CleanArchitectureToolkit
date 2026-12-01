@@ -39,8 +39,10 @@ public interface ICatHandledMessages
 ### Remarks
 [MarkHandled\(string, string\)](ICatHandledMessages.MarkHandled.V2UADE1CLQW8M7YJS2VYHCE7D.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.MarkHandled\(string, string\)') only adds a row to the unit of work of the current scope\. The handler saves it
             with the work, in one `SaveChanges`, so a message that fails leaves nothing behind\.
+            A handler that saves nothing leaves the row pending, so the receiver calls [SavePendingAsync\(CancellationToken\)](ICatHandledMessages.SavePendingAsync.52ANXS26708BAWLXPPHZJ4HSE.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.SavePendingAsync\(System\.Threading\.CancellationToken\)') after a success\.
 
 | Methods | |
 | :--- | :--- |
 | [MarkHandled\(string, string\)](ICatHandledMessages.MarkHandled.V2UADE1CLQW8M7YJS2VYHCE7D.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.MarkHandled\(string, string\)') | Adds a row for the message to the unit of work of the current scope\. It does not save\. |
+| [SavePendingAsync\(CancellationToken\)](ICatHandledMessages.SavePendingAsync.52ANXS26708BAWLXPPHZJ4HSE.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.SavePendingAsync\(System\.Threading\.CancellationToken\)') | Saves the row of [MarkHandled\(string, string\)](ICatHandledMessages.MarkHandled.V2UADE1CLQW8M7YJS2VYHCE7D.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.MarkHandled\(string, string\)') when the handler did not save it, such as a handler that only sends a mail\. The receiver calls it only when the handler returned a success\. A row that is already saved leaves nothing to do\. |
 | [WasHandledAsync\(string, CancellationToken\)](ICatHandledMessages.WasHandledAsync.JBNDRWBMDFI99Q1KSK1VT93T6.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.WasHandledAsync\(string, System\.Threading\.CancellationToken\)') | Tells whether the message was handled before\. |

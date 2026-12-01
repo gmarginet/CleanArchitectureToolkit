@@ -3,6 +3,7 @@ F:Cat.EventProcessor.Inbox.InboxHandledMessages._store|InboxHandledMessages._sto
 M:Cat.EventProcessor.Inbox.InboxHandledMessages.#ctor(Cat.Inbox.Abstractions.ICatInboxStore)|InboxHandledMessages..ctor.T9U27FQMUCMXF8FG79CRDENE2.md|InboxHandledMessages(ICatInboxStore)
 M:Cat.EventProcessor.Inbox.InboxHandledMessages.WasHandledAsync(System.String,System.Threading.CancellationToken)|InboxHandledMessages.WasHandledAsync.B79SADYNEIHXQ6Z9MFXFUT0N2.md|WasHandledAsync(string, CancellationToken)
 M:Cat.EventProcessor.Inbox.InboxHandledMessages.MarkHandled(System.String,System.String)|InboxHandledMessages.MarkHandled.H9D508EPGI2VLXP65T2X9RAD2.md|MarkHandled(string, string)
+M:Cat.EventProcessor.Inbox.InboxHandledMessages.SavePendingAsync(System.Threading.CancellationToken)|InboxHandledMessages.SavePendingAsync.X7ZX296KM00BGPQ7R187HHYK5.md|SavePendingAsync(CancellationToken)
 N:Cat.EventProcessor.Inbox|Cat.EventProcessor.Inbox.md|Cat.EventProcessor.Inbox
 T:Cat.EventProcessor.Inbox.InboxHandledMessages|InboxHandledMessages.md|InboxHandledMessages
 M:Cat.EventProcessor.Inbox.Extensions.ServiceCollectionExtensions.AddCatEventProcessorInbox(Microsoft.Extensions.DependencyInjection.IServiceCollection)|ServiceCollectionExtensions.AddCatEventProcessorInbox.RHS76NL4766H6RKDT54T6HNK7.md|AddCatEventProcessorInbox(this IServiceCollection)

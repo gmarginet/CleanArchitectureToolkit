@@ -39,7 +39,17 @@ internal static class CatFailureTable
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → CatFailureTable
 
+| Constructors | |
+| :--- | :--- |
+| [CatFailureTable\(\)](CatFailureTable.CatFailureTable().md 'Cat\.EventProcessor\.CatFailureTable\.CatFailureTable\(\)') | |
+
+| Fields | |
+| :--- | :--- |
+| [KnownFailureNames](CatFailureTable.KnownFailureNames.md 'Cat\.EventProcessor\.CatFailureTable\.KnownFailureNames') | |
+
 | Methods | |
 | :--- | :--- |
 | [DefaultFor\(CatResponseType\)](CatFailureTable.DefaultFor.18UN3XXOX96NR8A4VC7B9EO2C.md 'Cat\.EventProcessor\.CatFailureTable\.DefaultFor\(Cat\.Responses\.Abstractions\.CatResponseType\)') | |
+| [FindOverride\(CatReceiveOptions, string\)](CatFailureTable.FindOverride.YPFXGJ2I1Y4Z8YSELGOUWD2H9.md 'Cat\.EventProcessor\.CatFailureTable\.FindOverride\(Cat\.EventProcessor\.Abstractions\.CatReceiveOptions, string\)') | Finds the override of a response type, in any casing\. It searches the keys itself, because the dictionary can come from code with a comparer that respects the casing, while the keys of the configuration ignore it\. |
 | [Settle\(ICatResponse, CatReceiveOptions\)](CatFailureTable.Settle.L1B9M3KZE5XQ7WSABXXBA7NF2.md 'Cat\.EventProcessor\.CatFailureTable\.Settle\(Cat\.Responses\.Abstractions\.ICatResponse, Cat\.EventProcessor\.Abstractions\.CatReceiveOptions\)') | Decides what to do with the message\. |
+| [UnknownOverrideKeys\(CatReceiveOptions\)](CatFailureTable.UnknownOverrideKeys.5UYYKHCWLQIZA769SN3GK3LKB.md 'Cat\.EventProcessor\.CatFailureTable\.UnknownOverrideKeys\(Cat\.EventProcessor\.Abstractions\.CatReceiveOptions\)') | Gives the keys of the overrides that name no failure type of the toolkit, such as a typo or a success type\. They are ignored, unless a key names a failure type of the developer\. |

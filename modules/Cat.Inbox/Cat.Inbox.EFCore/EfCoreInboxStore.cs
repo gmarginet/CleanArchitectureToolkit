@@ -39,6 +39,19 @@ internal sealed class EfCoreInboxStore<TDbContext> : ICatInboxStore
     }
 
     /// <inheritdoc />
+    public async Task<bool> SavePendingAsync(CancellationToken cancellationToken = default)
+    {
+        var pending = _dbContext.ChangeTracker.Entries<CatInboxMessage>().Any(entry => entry.State == EntityState.Added);
+        if (!pending)
+        {
+            return false;
+        }
+
+        await _dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
+    /// <inheritdoc />
     public Task<int> DeleteOlderThanAsync(DateTimeOffset handledBefore, CancellationToken cancellationToken = default)
     {
         return _dbContext.Set<CatInboxMessage>().Where(row => row.HandledAt < handledBefore).ExecuteDeleteAsync(cancellationToken);

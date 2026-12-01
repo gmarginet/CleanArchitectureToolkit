@@ -29,7 +29,9 @@ public static class ServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Adds the health check of the listeners. It is unhealthy when a listener has stopped, and degraded for a minute after an error.
+    /// Adds the health check of the listeners. It is unhealthy when a listener has stopped, or while a queue or subscription is missing
+    /// or cannot be read for lack of a right, and degraded for a minute after another error.
+    /// Use it for readiness or an alert, not for liveness, because a restart does not bring back a missing queue or subscription.
     /// </summary>
     /// <param name="builder">The health checks builder.</param>
     /// <param name="name">The name of the check. The default is <c>cat-event-processor</c>.</param>

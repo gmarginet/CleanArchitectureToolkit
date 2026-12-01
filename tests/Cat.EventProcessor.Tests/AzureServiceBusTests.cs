@@ -54,10 +54,66 @@ public class AzureServiceBusTests
     {
         var status = new ListenerStatus();
         status.Add(() => true);
-        status.ReportError();
+        status.ReportError("orders", new InvalidOperationException("The connection dropped."));
 
         var result = await new EventProcessorHealthCheck(status).CheckHealthAsync(new HealthCheckContext());
 
         Assert.That(result.Status, Is.EqualTo(HealthStatus.Degraded));
+    }
+
+    [Test]
+    public async Task HealthCheck_IsUnhealthyWhileAnEntityIsMissing()
+    {
+        var status = new ListenerStatus();
+        status.Add(() => true);
+        status.ReportError("orders/inventory", new ServiceBusException("gone", ServiceBusFailureReason.MessagingEntityNotFound));
+
+        var result = await new EventProcessorHealthCheck(status).CheckHealthAsync(new HealthCheckContext());
+
+        Assert.That(result.Status, Is.EqualTo(HealthStatus.Unhealthy));
+        Assert.That(result.Description, Does.Contain("orders/inventory"));
+    }
+
+    [Test]
+    public async Task HealthCheck_IsUnhealthyWhileTheRightIsMissing()
+    {
+        var status = new ListenerStatus();
+        status.Add(() => true);
+        status.ReportError("orders", new UnauthorizedAccessException("no listen right"));
+
+        var result = await new EventProcessorHealthCheck(status).CheckHealthAsync(new HealthCheckContext());
+
+        Assert.That(result.Status, Is.EqualTo(HealthStatus.Unhealthy));
+    }
+
+    [Test]
+    public async Task HealthCheck_TurnsHealthyWhenTheFatalErrorStopsRepeating()
+    {
+        var now = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero);
+        var status = new ListenerStatus { Clock = () => now };
+        status.Add(() => true);
+        status.ReportError("orders/inventory", new ServiceBusException("gone", ServiceBusFailureReason.MessagingEntityNotFound));
+
+        now = now.Add(ListenerStatus.FatalWindow);
+        var result = await new EventProcessorHealthCheck(status).CheckHealthAsync(new HealthCheckContext());
+
+        Assert.That(result.Status, Is.EqualTo(HealthStatus.Healthy));
+    }
+
+    [Test]
+    public async Task HealthCheck_StaysUnhealthyWhileTheErrorRepeats()
+    {
+        var now = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero);
+        var status = new ListenerStatus { Clock = () => now };
+        status.Add(() => true);
+        var missing = new ServiceBusException("gone", ServiceBusFailureReason.MessagingEntityNotFound);
+        status.ReportError("orders/inventory", missing);
+
+        now = now.AddMinutes(4);
+        status.ReportError("orders/inventory", missing);
+        now = now.AddMinutes(4);
+        var result = await new EventProcessorHealthCheck(status).CheckHealthAsync(new HealthCheckContext());
+
+        Assert.That(result.Status, Is.EqualTo(HealthStatus.Unhealthy));
     }
 }

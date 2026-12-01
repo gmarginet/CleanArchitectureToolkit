@@ -28,7 +28,7 @@
 
 ## ReceiveRegistry Class
 
-Default [ICatReceiveRegistry](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/ICatReceiveRegistry.md 'Cat\.EventProcessor\.Abstractions\.ICatReceiveRegistry')\.
+Default [ICatReceiveRegistry](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/ICatReceiveRegistry.md 'Cat\.EventProcessor\.Abstractions\.ICatReceiveRegistry')\. Every call to `AddCatEventProcessor` adds its message types to the one registry of the service\.
 
 ```csharp
 internal sealed class ReceiveRegistry : Cat.EventProcessor.Abstractions.ICatReceiveRegistry
@@ -40,8 +40,17 @@ Implements [ICatReceiveRegistry](../../../Cat.EventProcessor/namespaces/Cat.Even
 
 | Constructors | |
 | :--- | :--- |
-| [ReceiveRegistry\(IReadOnlyList&lt;CatReceiveRegistration&gt;\)](ReceiveRegistry..ctor.41HDQ4S13QOWQ93C0BZPDCUB3.md 'Cat\.EventProcessor\.ReceiveRegistry\.ReceiveRegistry\(System\.Collections\.Generic\.IReadOnlyList\<Cat\.EventProcessor\.Abstractions\.CatReceiveRegistration\>\)') | Creates the registry\. |
+| [ReceiveRegistry\(\)](ReceiveRegistry.ReceiveRegistry.md#Cat.EventProcessor.ReceiveRegistry.ReceiveRegistry() 'Cat\.EventProcessor\.ReceiveRegistry\.ReceiveRegistry\(\)') | Creates an empty registry\. |
+| [ReceiveRegistry\(IEnumerable&lt;CatReceiveRegistration&gt;\)](ReceiveRegistry.ReceiveRegistry.md#Cat.EventProcessor.ReceiveRegistry.ReceiveRegistry(System.Collections.Generic.IEnumerable_Cat.EventProcessor.Abstractions.CatReceiveRegistration_) 'Cat\.EventProcessor\.ReceiveRegistry\.ReceiveRegistry\(System\.Collections\.Generic\.IEnumerable\<Cat\.EventProcessor\.Abstractions\.CatReceiveRegistration\>\)') | Creates the registry with the given message types\. |
+
+| Fields | |
+| :--- | :--- |
+| [\_registrations](ReceiveRegistry._registrations.md 'Cat\.EventProcessor\.ReceiveRegistry\.\_registrations') | |
 
 | Properties | |
 | :--- | :--- |
 | [Registrations](ReceiveRegistry.Registrations.md 'Cat\.EventProcessor\.ReceiveRegistry\.Registrations') | The declared message types with their settings\. |
+
+| Methods | |
+| :--- | :--- |
+| [Add\(IEnumerable&lt;CatReceiveRegistration&gt;\)](ReceiveRegistry.Add.K1PSEB1J9NZCJLDHCRZIP10J.md 'Cat\.EventProcessor\.ReceiveRegistry\.Add\(System\.Collections\.Generic\.IEnumerable\<Cat\.EventProcessor\.Abstractions\.CatReceiveRegistration\>\)') | Adds the message types of one call\. It runs at registration, before the host starts, so it needs no lock\. |

@@ -60,6 +60,37 @@ public class InboxReceiverTests
     }
 
     [Test]
+    public async Task Receive_SavesThePendingRowAfterASuccess()
+    {
+        using var provider = Build(options => options.UseInbox = true);
+
+        await ReceiveAsync(provider, MessageOf());
+
+        Assert.That(_store.SaveCalls, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Receive_DoesNotSaveAfterAFailure()
+    {
+        _processor.Respond = _ => Cat.Responses.CatResponse.NotFound();
+        using var provider = Build(options => options.UseInbox = true);
+
+        await ReceiveAsync(provider, MessageOf());
+
+        Assert.That(_store.SaveCalls, Is.Zero);
+    }
+
+    [Test]
+    public async Task Receive_DoesNotSaveWithoutTheInbox()
+    {
+        using var provider = Build(null);
+
+        await ReceiveAsync(provider, MessageOf());
+
+        Assert.That(_store.SaveCalls, Is.Zero);
+    }
+
+    [Test]
     public async Task Receive_SkipsARepeatedMessageWithoutRunningTheHandler()
     {
         _store.Known.Add("message-1");
@@ -132,5 +163,13 @@ public class InboxReceiverTests
             Task.FromResult(Known.Contains(messageId));
 
         public void MarkHandled(string messageId, string messageType) => Added.Add((messageId, messageType));
+
+        public int SaveCalls { get; private set; }
+
+        public Task SavePendingAsync(CancellationToken cancellationToken = default)
+        {
+            SaveCalls++;
+            return Task.CompletedTask;
+        }
     }
 }

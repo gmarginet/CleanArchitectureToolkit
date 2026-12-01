@@ -27,4 +27,11 @@ public class CatReceiveRegistration
     /// The settings of the message type.
     /// </summary>
     public CatReceiveOptions Options { get; }
+
+    /// <summary>
+    /// The name of the message type in the configuration, the development endpoint and the logs:
+    /// <see cref="CatReceiveOptions.ConfigurationName"/>, or the class name when that is empty.
+    /// </summary>
+    public string ConfigurationName =>
+        string.IsNullOrWhiteSpace(Options.ConfigurationName) ? MessageType.Name : Options.ConfigurationName!;
 }

@@ -29,7 +29,9 @@
 ## CatReceiveOptions\.FailureOverrides Property
 
 Overrides the failure table for this message type\. The key is the name of the response type,
-such as `NotFound` or `InternalServerError`\. The value is what to do with the message\.
+such as `NotFound` or `InternalServerError`, in any casing\. The value is what to do with the message\.
+The listener logs a warning at startup for a key that names no failure type of the toolkit, because it is ignored
+unless it names a failure type of your own\.
 
 ```csharp
 public System.Collections.Generic.IDictionary<string,Cat.EventProcessor.Abstractions.CatSettlement> FailureOverrides { get; set; }

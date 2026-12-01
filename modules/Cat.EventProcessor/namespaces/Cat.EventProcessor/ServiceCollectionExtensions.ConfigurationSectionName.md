@@ -29,7 +29,8 @@
 ## ServiceCollectionExtensions\.ConfigurationSectionName Field
 
 The configuration section that holds the settings per message type, in the form
-`CatEventProcessor:Messages:OrderPlaced:MaxConcurrentCalls`\.
+`CatEventProcessor:Messages:OrderPlaced:MaxConcurrentCalls`\. The name of a message type is its class name,
+or [ConfigurationName](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/CatReceiveOptions.ConfigurationName.md 'Cat\.EventProcessor\.Abstractions\.CatReceiveOptions\.ConfigurationName') when that is set\.
 
 ```csharp
 public const string ConfigurationSectionName = "CatEventProcessor:Messages";

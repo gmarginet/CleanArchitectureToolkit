@@ -50,4 +50,74 @@ public class BuilderTests
         Assert.Throws<InvalidOperationException>(() => services.AddCatEventProcessor(new ConfigurationBuilder().Build(),
             builder => builder.Receive<OrderPlaced>().Receive<OrderPlaced>()));
     }
+
+    [Test]
+    public void SecondCall_AddsItsMessageTypesToTheFirst()
+    {
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        services.AddCatEventProcessor(new ConfigurationBuilder().Build(), builder => builder.Receive<OrderPlaced>());
+        services.AddCatEventProcessor(new ConfigurationBuilder().Build(), builder => builder.Receive<ReserveStock>());
+        using var provider = services.BuildServiceProvider();
+
+        var registrations = provider.GetRequiredService<ICatReceiveRegistry>().Registrations;
+
+        Assert.That(registrations.Select(r => r.MessageType), Is.EqualTo(new[] { typeof(OrderPlaced), typeof(ReserveStock) }));
+        Assert.That(provider.GetServices<ICatReceiveRegistry>().Count(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void SecondCall_ThrowsForAMessageTypeTheFirstDeclared()
+    {
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        services.AddCatEventProcessor(new ConfigurationBuilder().Build(), builder => builder.Receive<OrderPlaced>());
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            services.AddCatEventProcessor(new ConfigurationBuilder().Build(), builder => builder.Receive<OrderPlaced>()));
+
+        Assert.That(exception!.Message, Does.Contain(typeof(OrderPlaced).FullName));
+    }
+
+    [Test]
+    public void SecondCall_ThrowsWhenItDisagreesOnTheCultureOfTheSender()
+    {
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        services.AddCatEventProcessor(new ConfigurationBuilder().Build(), builder => builder.ApplySenderCulture().Receive<OrderPlaced>());
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            services.AddCatEventProcessor(new ConfigurationBuilder().Build(), builder => builder.Receive<ReserveStock>()));
+
+        Assert.That(exception!.Message, Does.Contain("ApplySenderCulture"));
+    }
+
+    [Test]
+    public void Receive_ThrowsForTwoTypesWithTheSameClassNameWithoutAConfigurationName()
+    {
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+
+        var exception = Assert.Throws<InvalidOperationException>(() => services.AddCatEventProcessor(new ConfigurationBuilder().Build(),
+            builder => builder.Receive<OrderPlaced>().Receive<Other.OrderPlaced>()));
+
+        Assert.That(exception!.Message, Does.Contain(typeof(OrderPlaced).FullName).And.Contain(typeof(Other.OrderPlaced).FullName)
+            .And.Contain("ConfigurationName"));
+    }
+
+    [Test]
+    public void ConfigurationName_SeparatesTwoTypesWithTheSameClassName()
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["CatEventProcessor:Messages:OrderPlaced:MaxConcurrentCalls"] = "2",
+            ["CatEventProcessor:Messages:OtherOrderPlaced:MaxConcurrentCalls"] = "7"
+        }).Build();
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        services.AddCatEventProcessor(configuration, builder => builder
+            .Receive<OrderPlaced>()
+            .Receive<Other.OrderPlaced>(options => options.ConfigurationName = "OtherOrderPlaced"));
+        using var provider = services.BuildServiceProvider();
+
+        var registrations = provider.GetRequiredService<ICatReceiveRegistry>().Registrations;
+
+        Assert.That(registrations.Select(r => r.ConfigurationName), Is.EqualTo(new[] { "OrderPlaced", "OtherOrderPlaced" }));
+        Assert.That(registrations.Select(r => r.Options.MaxConcurrentCalls), Is.EqualTo(new int?[] { 2, 7 }));
+    }
 }

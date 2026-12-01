@@ -12,8 +12,12 @@ F:Cat.EventProcessor.CatEventProcessorTelemetry.ActivitySource|CatEventProcessor
 M:Cat.EventProcessor.CatEventProcessorTelemetry.StartReceive(System.String,Cat.EventProcessor.Abstractions.CatIncomingMessage)|CatEventProcessorTelemetry.StartReceive.CTYLQVWTMA214YDW1ZH23L8E1.md|StartReceive(string, CatIncomingMessage)
 M:Cat.EventProcessor.CatEventProcessorTelemetry.#cctor|CatEventProcessorTelemetry.CatEventProcessorTelemetry().md|CatEventProcessorTelemetry()
 T:Cat.EventProcessor.CatEventProcessorTelemetry|CatEventProcessorTelemetry.md|CatEventProcessorTelemetry
+F:Cat.EventProcessor.CatFailureTable.KnownFailureNames|CatFailureTable.KnownFailureNames.md|KnownFailureNames
 M:Cat.EventProcessor.CatFailureTable.Settle(Cat.Responses.Abstractions.ICatResponse,Cat.EventProcessor.Abstractions.CatReceiveOptions)|CatFailureTable.Settle.L1B9M3KZE5XQ7WSABXXBA7NF2.md|Settle(ICatResponse, CatReceiveOptions)
+M:Cat.EventProcessor.CatFailureTable.FindOverride(Cat.EventProcessor.Abstractions.CatReceiveOptions,System.String)|CatFailureTable.FindOverride.YPFXGJ2I1Y4Z8YSELGOUWD2H9.md|FindOverride(CatReceiveOptions, string)
+M:Cat.EventProcessor.CatFailureTable.UnknownOverrideKeys(Cat.EventProcessor.Abstractions.CatReceiveOptions)|CatFailureTable.UnknownOverrideKeys.5UYYKHCWLQIZA769SN3GK3LKB.md|UnknownOverrideKeys(CatReceiveOptions)
 M:Cat.EventProcessor.CatFailureTable.DefaultFor(Cat.Responses.Abstractions.CatResponseType)|CatFailureTable.DefaultFor.18UN3XXOX96NR8A4VC7B9EO2C.md|DefaultFor(CatResponseType)
+M:Cat.EventProcessor.CatFailureTable.#cctor|CatFailureTable.CatFailureTable().md|CatFailureTable()
 T:Cat.EventProcessor.CatFailureTable|CatFailureTable.md|CatFailureTable
 P:Cat.EventProcessor.CatMessageCultureOptions.ApplySenderCulture|CatMessageCultureOptions.ApplySenderCulture.md|ApplySenderCulture
 T:Cat.EventProcessor.CatMessageCultureOptions|CatMessageCultureOptions.md|CatMessageCultureOptions
@@ -21,10 +25,12 @@ F:Cat.EventProcessor.CatMessageReceiver.JsonOptions|CatMessageReceiver.JsonOptio
 F:Cat.EventProcessor.CatMessageReceiver._scopeFactory|CatMessageReceiver._scopeFactory.md|_scopeFactory
 F:Cat.EventProcessor.CatMessageReceiver._registry|CatMessageReceiver._registry.md|_registry
 F:Cat.EventProcessor.CatMessageReceiver._cultureOptions|CatMessageReceiver._cultureOptions.md|_cultureOptions
-M:Cat.EventProcessor.CatMessageReceiver.#ctor(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory,Cat.EventProcessor.Abstractions.ICatReceiveRegistry,Cat.EventProcessor.CatMessageCultureOptions)|CatMessageReceiver..ctor.HAOUBR3GWAJ4B44GPAEL1A1P7.md|CatMessageReceiver(IServiceScopeFactory, ICatReceiveRegistry, CatMessageCultureOptions)
+F:Cat.EventProcessor.CatMessageReceiver._logger|CatMessageReceiver._logger.md|_logger
+M:Cat.EventProcessor.CatMessageReceiver.#ctor(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory,Cat.EventProcessor.Abstractions.ICatReceiveRegistry,Cat.EventProcessor.CatMessageCultureOptions,Microsoft.Extensions.Logging.ILogger{Cat.EventProcessor.CatMessageReceiver})|CatMessageReceiver..ctor.8G00TQLVKUHB6GE8PJUTQ30H5.md|CatMessageReceiver(IServiceScopeFactory, ICatReceiveRegistry, CatMessageCultureOptions, ILogger<CatMessageReceiver>)
+M:Cat.EventProcessor.CatMessageReceiver.WarnAboutUnknownOverrides|CatMessageReceiver.WarnAboutUnknownOverrides().md|WarnAboutUnknownOverrides()
 M:Cat.EventProcessor.CatMessageReceiver.ReceiveAsync(System.Type,Cat.EventProcessor.Abstractions.CatIncomingMessage,System.Threading.CancellationToken)|CatMessageReceiver.ReceiveAsync.TZBJRK81OY0USJ9WUK29A6AZ9.md|ReceiveAsync(Type, CatIncomingMessage, CancellationToken)
 M:Cat.EventProcessor.CatMessageReceiver.BeginLogScope(System.IServiceProvider,Cat.EventProcessor.Abstractions.CatIncomingMessage)|CatMessageReceiver.BeginLogScope.J2OE4YR6HPJIP5OB9NT5AJBCC.md|BeginLogScope(IServiceProvider, CatIncomingMessage)
-M:Cat.EventProcessor.CatMessageReceiver.FindOptions(System.Type)|CatMessageReceiver.FindOptions.8TDFTR0NF9XO6ODARQMCYSZW1.md|FindOptions(Type)
+M:Cat.EventProcessor.CatMessageReceiver.FindRegistration(System.Type)|CatMessageReceiver.FindRegistration.JR9P15DDBMKOSN3B1M0QVMUF2.md|FindRegistration(Type)
 T:Cat.EventProcessor.CatMessageReceiver|CatMessageReceiver.md|CatMessageReceiver
 F:Cat.EventProcessor.CatSenderCultureScope._previousCulture|CatSenderCultureScope._previousCulture.md|_previousCulture
 F:Cat.EventProcessor.CatSenderCultureScope._previousUICulture|CatSenderCultureScope._previousUICulture.md|_previousUICulture
@@ -33,11 +39,16 @@ M:Cat.EventProcessor.CatSenderCultureScope.#ctor|CatSenderCultureScope.CatSender
 M:Cat.EventProcessor.CatSenderCultureScope.Begin(System.Boolean,Cat.EventProcessor.Abstractions.CatIncomingMessage)|CatSenderCultureScope.Begin.L0Z3M7GQBOMN72PUQX5AUMEJ6.md|Begin(bool, CatIncomingMessage)
 M:Cat.EventProcessor.CatSenderCultureScope.Dispose|CatSenderCultureScope.Dispose().md|Dispose()
 T:Cat.EventProcessor.CatSenderCultureScope|CatSenderCultureScope.md|CatSenderCultureScope
+F:Cat.EventProcessor.ReceiveRegistry._registrations|ReceiveRegistry._registrations.md|_registrations
 P:Cat.EventProcessor.ReceiveRegistry.Registrations|ReceiveRegistry.Registrations.md|Registrations
-M:Cat.EventProcessor.ReceiveRegistry.#ctor(System.Collections.Generic.IReadOnlyList{Cat.EventProcessor.Abstractions.CatReceiveRegistration})|ReceiveRegistry..ctor.41HDQ4S13QOWQ93C0BZPDCUB3.md|ReceiveRegistry(IReadOnlyList<CatReceiveRegistration>)
+M:Cat.EventProcessor.ReceiveRegistry.#ctor|ReceiveRegistry.ReceiveRegistry.md#Cat.EventProcessor.ReceiveRegistry.ReceiveRegistry()|ReceiveRegistry()
+M:Cat.EventProcessor.ReceiveRegistry.#ctor(System.Collections.Generic.IEnumerable{Cat.EventProcessor.Abstractions.CatReceiveRegistration})|ReceiveRegistry.ReceiveRegistry.md#Cat.EventProcessor.ReceiveRegistry.ReceiveRegistry(System.Collections.Generic.IEnumerable_Cat.EventProcessor.Abstractions.CatReceiveRegistration_)|ReceiveRegistry(IEnumerable<CatReceiveRegistration>)
+M:Cat.EventProcessor.ReceiveRegistry.Add(System.Collections.Generic.IEnumerable{Cat.EventProcessor.Abstractions.CatReceiveRegistration})|ReceiveRegistry.Add.K1PSEB1J9NZCJLDHCRZIP10J.md|Add(IEnumerable<CatReceiveRegistration>)
 T:Cat.EventProcessor.ReceiveRegistry|ReceiveRegistry.md|ReceiveRegistry
 F:Cat.EventProcessor.Extensions.ServiceCollectionExtensions.ConfigurationSectionName|ServiceCollectionExtensions.ConfigurationSectionName.md|ConfigurationSectionName
 M:Cat.EventProcessor.Extensions.ServiceCollectionExtensions.AddCatEventProcessor(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration,System.Action{Cat.EventProcessor.CatEventProcessorBuilder})|ServiceCollectionExtensions.AddCatEventProcessor.PM7EA6GDJ2N7DJRJL7KBGSO94.md|AddCatEventProcessor(this IServiceCollection, IConfiguration, Action<CatEventProcessorBuilder>)
+M:Cat.EventProcessor.Extensions.ServiceCollectionExtensions.FindInstance``1(Microsoft.Extensions.DependencyInjection.IServiceCollection)|ServiceCollectionExtensions.FindInstance.ECPV178QLY7VKJGMS9FVMD5WA.md|FindInstance<T>(IServiceCollection)
 N:Cat.EventProcessor.Extensions|Cat.EventProcessor.Extensions.md|Cat.EventProcessor.Extensions
 T:Cat.EventProcessor.Extensions.ServiceCollectionExtensions|ServiceCollectionExtensions.md|ServiceCollectionExtensions
 ?:Cat.EventProcessor.CatSenderCultureScope.#ctor|CatSenderCultureScope.CatSenderCultureScope.md|CatSenderCultureScope
+?:Cat.EventProcessor.ReceiveRegistry.#ctor|ReceiveRegistry.ReceiveRegistry.md|ReceiveRegistry

@@ -161,6 +161,8 @@ builder.Services.AddCatEventProcessorAzureServiceBus(options => options.Subscrip
 
 An event is read from the subscription of the service on its topic. A command message is read from its queue. The names follow the convention of `Cat.Messaging`, so `[CatMessage(Name = "...")]` works on the receiving side too. The listener starts one Azure Service Bus processor for every declared message type, and stops them together.
 
+You can call `AddCatEventProcessor` more than once, such as once for the handlers of the service and once in an extension file of a saga. Each call adds its message types to the ones before. A message type that two calls declare stops the start, because its settings would clash. `ApplySenderCulture` is one setting for the whole service, so two calls that disagree on it stop the start too.
+
 ### Settings per message type
 
 Set them in code, as in the example above. Whoever runs the service can also set them in the configuration, and the configuration wins, so no build is needed:
@@ -181,6 +183,15 @@ Set them in code, as in the example above. Whoever runs the service can also set
 - **`MaxConcurrentCalls`:** how many messages of this type run at the same time. The default of the bus applies when it is empty. For a message type that needs sessions it is the number of sessions at the same time. A session handles one message at a time, so it is still the number of messages at the same time. The default of the Azure Service Bus SDK is 8 sessions.
 - **`Policy`:** the authorization policy of this message type, see the chapter about who sent the message.
 - **`FailureOverrides`:** what to do with a failed response of a given type. See the table below.
+- **`ConfigurationName`:** the name of the section in the configuration, which the development endpoint and the logs use too. The default is the class name of the message type, such as `OrderPlaced`. Two message types with the same class name in two namespaces would share one section, so the start stops and asks you to set it on one of them:
+
+```csharp
+builder.Services.AddCatEventProcessor(builder.Configuration, processor => processor
+    .Receive<Orders.Contracts.PaymentStatusChanged>()
+    .Receive<Payments.Contracts.PaymentStatusChanged>(options => options.ConfigurationName = "PaymentProviderStatusChanged"));
+```
+
+The section keeps the class name and not the full name that `Cat.Messaging` uses for the queues and topics. A key with dots cannot be set as an environment variable in every shell or platform, and a clash only happens within the message types of one service.
 
 ### What happens to a message
 
@@ -192,11 +203,17 @@ The listener turns the response of the handler into an action on the message:
 | `BadRequest`, `NotFound`, `Conflict`, `Forbidden` or `Unauthorized` | Dead letters it at once, with the error codes as the reason and the error messages as the description. | Trying again gives the same answer. |
 | `InternalServerError`, or an exception | Abandons it, so the bus delivers it again. After the maximum number of deliveries the bus dead letters it. | The cause may go away, such as a database that is down for a moment. |
 
-A message that fails the authorization is dead lettered with the reason `Unauthorized` or `Forbidden`, see the chapter about who sent the message. A body that is not JSON, or does not fit the message type, is dead lettered with the reason `InvalidMessage`. A content type other than `application/json` is dead lettered with the reason `UnsupportedContentType`.
+A message that fails the authorization is dead lettered with the reason `Unauthorized` or `Forbidden`, see the chapter about who sent the message. A body that is not JSON, or that the JSON reader cannot turn into the message type for any reason, is dead lettered with the reason `InvalidMessage` and the text of the exception. A content type other than `application/json` is dead lettered with the reason `UnsupportedContentType`.
 
 The bus alone retries. The module adds no retry loop of its own, because two retry layers multiply. The bus uses its own settings, with a default of 10 deliveries. It redelivers at once, so a dependency that is down gets hit up to ten times in a second.
 
-Override the table per message type with `FailureOverrides`. The key is the name of the response type, and the value is `Complete`, `Abandon` or `DeadLetter`.
+What the logs and the dead letter queue show:
+- **A handler that throws.** The receiver logs a warning with the exception and its stack trace, the message type, the message ID and the delivery count.
+- **An abandon.** The listener puts the reason and the description on the message, as the application properties `CatAbandonReason` and `CatAbandonDescription`, each cut at 1024 characters. After the last delivery the bus moves the message to the dead letter queue with them, so you see why it failed. For an exception that is its type and its message, so the text of an exception is stored on the bus. Keep secrets out of exception messages.
+- **A dead letter.** The listener logs it as an error, with the reason and the description.
+- **The alert.** Use the dead letter gauge of `Cat.Messaging`. The listener cannot tell the last delivery apart, because `MaxDeliveryCount` is a setting of the queue or subscription and reading it needs the manage right.
+
+Override the table per message type with `FailureOverrides`. The key is the name of the response type, in any casing, and the value is `Complete`, `Abandon` or `DeadLetter`. At startup the receiver logs a warning for a key that names no built-in failure type, such as a typo, or that names a success type such as `Ok`. Such a key is ignored, unless it is a failure type of your own. It does not stop the start, because you can add your own failure types.
 
 ### Create the subscriptions
 
@@ -256,7 +273,7 @@ app.MapCatEventProcessor();
 ```
 
 - `GET /dev/event-processor` lists the declared message types with their queue or topic.
-- `POST /dev/event-processor/{messageType}` takes the JSON of a message and runs it through the same pipeline as a real message. The answer says what the listener would do with the message: `Complete`, `Abandon` or `DeadLetter`, with the reason.
+- `POST /dev/event-processor/{messageType}` takes the JSON of a message and runs it through the same pipeline as a real message. `{messageType}` is the `ConfigurationName` of the message type, its class name by default, in any casing. The answer says what the listener would do with the message: `Complete`, `Abandon` or `DeadLetter`, with the reason.
 - The `Authorization` header of the request becomes the token of the message. Send the same bearer token as for the API to try a message type with an authorization rule. Without the header the message has no token, and such a type answers `DeadLetter` with the reason `Unauthorized`.
 
 Nothing is settled on the bus, because there is no real message.
@@ -277,7 +294,12 @@ A listener can stop because of a fatal error, such as a deleted queue or a missi
 builder.Services.AddHealthChecks().AddCatEventProcessorHealthCheck();
 ```
 
-It is unhealthy when a listener has stopped, and degraded for a minute after a listener reported an error while it keeps processing.
+What it reports:
+- **Unhealthy** when a listener has stopped.
+- **Unhealthy** while a queue or subscription is missing, or the service lacks the right to read it. The description names the queue or subscription. The SDK keeps such a listener running and reports the error again on every retry, about every 7 seconds. The check stays unhealthy until 5 minutes after the last such error, so it turns healthy by itself once the entity exists.
+- **Degraded** for a minute after any other error, because the SDK restarts the connection by itself.
+
+Use it for readiness or an alert, not for liveness. A restart does not bring back a missing queue or subscription, so a liveness probe would restart the service in a loop.
 
 ### The inbox
 
@@ -313,7 +335,8 @@ builder.Services.AddCatEventProcessor(builder.Configuration, events => events
 What to know:
 - **Per message type.** `UseInbox` is false by default. Only a message type with it on gets the inbox, so you pick the types and not every handler.
 - **Configuration.** The configuration of the service wins over the code, like the other settings: `CatEventProcessor:Messages:OrderPlaced:UseInbox`.
-- **Where it runs.** The receiver does the work, not a decorator. Before the handler runs it asks the store for the message ID. A repeated message completes without running the handler. A new message gets its row in the context of the handler, so the `SaveChanges` of the handler saves the row with the work, or neither is saved. This works because the receiver runs the handler in its own scope, through `ICatCurrentScopeServiceRequestProcessor` of `Cat.ServiceRequests`. A processor of your own that you register only as `ICatServiceRequestProcessor` opens a scope per call, so the row would never be saved. Register `ICatCurrentScopeServiceRequestProcessor` too.
+- **Where it runs.** The receiver does the work, not a decorator. Before the handler runs it asks the store for the message ID. A repeated message completes without running the handler. A new message gets its row in the context of the handler, so the `SaveChanges` of the handler saves the row with the work, or neither is saved.
+- **A handler that saves nothing.** A handler that only sends a mail or calls another service never calls `SaveChanges`. After a success response the receiver saves the row itself, with `SavePendingAsync`, when it is still pending. After a failure it saves nothing, because that save would also write the changes that the handler left unsaved. A crash between the mail and the save still sends the mail twice. This works because the receiver runs the handler in its own scope, through `ICatCurrentScopeServiceRequestProcessor` of `Cat.ServiceRequests`. A processor of your own that you register only as `ICatServiceRequestProcessor` opens a scope per call, so the row would never be saved. Register `ICatCurrentScopeServiceRequestProcessor` too.
 - **A handler that starts a command.** Start it with `ICatCurrentScopeCommandProcessor` of `Cat.Commands`, so the command runs in the scope of the handler and saves the row with its work. `ICatCommandProcessor` opens a new scope for every command, so the command handler saves with another context than the receiver. The row of the receiver is then never saved, and a repeated message runs the handler again, with no error. With `UseInbox` on, use the current scope processor, let the handler save through the context of its own scope, or write the handler so that it can run twice and leave `UseInbox` off.
 - **Two copies at once.** The key of the table fails the second save, the message is abandoned, and the next delivery finds the row and skips it.
 - **No message ID.** A message without an ID is handled without the inbox.
@@ -326,7 +349,7 @@ What to know:
 
 Several instances of the same service can listen to the same subscription, and the bus gives a message to one of them. The module never assumes one instance. The order of messages is not guaranteed, unless the message type needs sessions, see `Cat.Messaging`.
 
-When the service stops, the listener stops taking new messages and finishes the messages that are running.
+When the service stops, the listener stops taking new messages and lets the running handlers finish. A handler gets a token that is cancelled only when the stop of the host runs out of time, `HostOptions.ShutdownTimeout`. A handler that finishes in time completes its message as usual. When the time runs out, the listener abandons the running messages, so another instance takes them at once and does not wait for the lock to expire. An abandon counts as a delivery.
 
 ### Traces
 
@@ -378,11 +401,11 @@ How it works:
 - **The token.** It travels in the message property `Authorization`, with the value `Bearer <token>`, as in HTTP. The sender puts it there, see the chapter about the token in `Cat.Messaging`. It is not part of the message body.
 - **The validation.** The receiver validates the token with the JWT bearer options of the service, so one setup serves the endpoints and the messages. Register the scheme, `Bearer` by default, also when the service has no HTTP authentication. Use another scheme with `AddCatEventProcessorAuthorization(options => options.AuthenticationScheme = "...")`. Set `MapInboundClaims` to `false`, as above, so the claim names stay as they are in the token.
 - **The lifetime.** It is checked against the time the bus received the message, and not against the clock now, because a message can be hours old when it is handled. The clock skew of the JWT bearer options applies.
-- **Scheduled messages.** A message with a scheduled time carries the token of the sending system, not of a user, because a token of a user is expired when the bus delivers the message. The receiver skips the lifetime check for such a message and checks the signature, the issuer and the audience. The cost is that a copied token of a system stays valid for scheduled messages as long as its signing key is valid.
+- **Scheduled messages.** A message with a scheduled time carries the token of the sending system, not of a user, because a token is expired when the bus delivers the message. The receiver accepts a token that expired up to `CatMessageAuthorizationOptions.MaxScheduleDelay` before the message arrived, 7 days by default. The signature, the issuer and the audience are checked as usual. The sender sets the scheduled time, so without the limit anyone with the send right could replay any old token by scheduling a copy. Keep a timeout of `Cat.Sagas` and any other scheduled message below the limit, or it is dead lettered as `Unauthorized`.
 - **The user.** The receiver sets `ICatUser` of `Cat.Users` for the scope of the message, from the claims of the token. A message without a token runs as the anonymous user, so a policy that needs a login denies it.
 - **The policy.** `Policy` names a policy of ASP.NET Core. `Require` takes a callback that builds a rule with the policy builder of ASP.NET Core, so every rule of ASP.NET Core works. A message must pass the named policy and every rule. The check runs before the inbox, so a message that is not allowed leaves no trace in the inbox. A handler that needs the `HttpContext` does not work for a message.
 - **A message that fails.** A token that is not valid gets the reason `Unauthorized`. A caller that is known and not allowed gets `Forbidden`, and a message without a token that a policy denies gets `Unauthorized`. The message is dead lettered and not retried, because trying again gives the same answer.
-- **At startup.** A policy name that does not exist stops the service at startup, and so does a policy without `AddCatEventProcessorAuthorization`. The service logs a warning with the message types that have no policy and no rule.
+- **At startup.** A policy name that does not exist stops the service at startup, and so does a policy without `AddCatEventProcessorAuthorization`. The start also stops when the JWT bearer options of the scheme have no `Authority`, no `MetadataAddress`, no configuration and no signing key, because every token would fail. A wrong value, such as a mistyped authority, still passes. The service logs a warning with the message types that have no policy and no rule.
 - **Message types without a rule.** The default is to run them, so a service keeps working while its message types get their rules. Set `CatMessageAuthorizationOptions.DenyMessagesWithoutPolicy` to `true` to deny them. A message type that is open on purpose sets `AllowAnonymous` to `true`. The startup log lists these types as open on purpose. A token that the message carries is still validated, and a policy or rule on the same type still applies. The startup log warns about a type that sets both.
 
 Set the policy from the configuration too, with `CatEventProcessor:Messages:PriceChanged:Policy`. `AllowAnonymous` works the same way, with `CatEventProcessor:Messages:PriceChanged:AllowAnonymous`. The inline rules come from code only.
@@ -399,5 +422,5 @@ Let a person who knows security look at this before the module is used in produc
 ### What is not built yet
 
 - **The arrival time of the real service.** The rule for a normal message uses the time the bus received it. The emulator sets it to the scheduled time for a scheduled message, and the rule for a scheduled message does not depend on it. The documentation of Azure Service Bus does not say what the real service sets, so check it once against the real service before production use.
-- **Tests of the listener host.** The listener host and the development endpoint have no tests of their own. The demo runs a message through the emulator, but that was checked by hand.
+- **Tests of the listener host.** Unit tests cover the settlement of the listener, the shutdown and the development endpoint. The start of the processors on a real bus has no automated test. The demo runs a message through the emulator, but that was checked by hand.
 <!-- region end: Usage-->

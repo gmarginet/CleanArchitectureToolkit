@@ -24,12 +24,13 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor\.AzureServiceBus Assembly](index.md 'index') >> [Cat\.EventProcessor\.AzureServiceBus Namespace](Cat.EventProcessor.AzureServiceBus.md 'Cat\.EventProcessor\.AzureServiceBus') >> [ListenerStatus Class](ListenerStatus.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus')
+##### >> [Cat\.EventProcessor\.AzureServiceBus Assembly](index.md 'index') >> [Cat\.EventProcessor\.AzureServiceBus Namespace](Cat.EventProcessor.AzureServiceBus.md 'Cat\.EventProcessor\.AzureServiceBus') >> [ServiceBusListener Class](ServiceBusListener.md 'Cat\.EventProcessor\.AzureServiceBus\.ServiceBusListener')
 
-## ListenerStatus\.ReportError\(\) Method
-
-Records an error that a listener reported\.
+## ServiceBusListener\.\_handlerCancellation Field
 
 ```csharp
-public void ReportError();
+private readonly CancellationTokenSource _handlerCancellation;
 ```
+
+#### Field Value
+[System\.Threading\.CancellationTokenSource](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtokensource 'System\.Threading\.CancellationTokenSource')
