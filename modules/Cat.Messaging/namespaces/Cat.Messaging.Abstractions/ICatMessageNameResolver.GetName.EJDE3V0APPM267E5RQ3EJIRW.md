@@ -43,4 +43,11 @@ The message type\.
 
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
-The name from [Name](CatMessageAttribute.Name.md 'Cat\.Messaging\.Abstractions\.CatMessageAttribute\.Name'), or the name of the type\.
+The name from [Name](CatMessageAttribute.Name.md 'Cat\.Messaging\.Abstractions\.CatMessageAttribute\.Name'), or the full name of the type with its namespace, such as
+`Orders.Contracts.Messages.OrderPlaced`\. A nested type gets a period instead of the `+`\.
+The name is part of the contract: a rename or a move to another namespace changes the queue or topic\.
+
+#### Exceptions
+
+[System\.ArgumentException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentexception 'System\.ArgumentException')  
+The type is generic, or its full name is longer than 260 characters, and [Name](CatMessageAttribute.Name.md 'Cat\.Messaging\.Abstractions\.CatMessageAttribute\.Name') is not set\.

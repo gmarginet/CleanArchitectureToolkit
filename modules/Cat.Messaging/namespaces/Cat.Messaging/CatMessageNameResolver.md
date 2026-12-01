@@ -29,7 +29,8 @@
 ## CatMessageNameResolver Class
 
 Default [ICatMessageNameResolver](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatMessageNameResolver.md 'Cat\.Messaging\.Abstractions\.ICatMessageNameResolver')\.
-The name of the type is the name on the bus, unless [CatMessageAttribute](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/CatMessageAttribute.md 'Cat\.Messaging\.Abstractions\.CatMessageAttribute') says otherwise\.
+The full name of the type, with its namespace, is the name on the bus, unless [CatMessageAttribute](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/CatMessageAttribute.md 'Cat\.Messaging\.Abstractions\.CatMessageAttribute') says otherwise\.
+So two services that both declare `StatusChanged` get two queues or topics\.
 
 ```csharp
 internal sealed class CatMessageNameResolver : Cat.Messaging.Abstractions.ICatMessageNameResolver
@@ -38,6 +39,10 @@ internal sealed class CatMessageNameResolver : Cat.Messaging.Abstractions.ICatMe
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → CatMessageNameResolver
 
 Implements [ICatMessageNameResolver](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatMessageNameResolver.md 'Cat\.Messaging\.Abstractions\.ICatMessageNameResolver')
+
+| Fields | |
+| :--- | :--- |
+| [MaxNameLength](CatMessageNameResolver.MaxNameLength.md 'Cat\.Messaging\.CatMessageNameResolver\.MaxNameLength') | The longest name that Azure Service Bus accepts for a queue or a topic\. |
 
 | Methods | |
 | :--- | :--- |

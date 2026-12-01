@@ -34,8 +34,8 @@ public class MessageSenderTests
         await sender.PublishAsync(message);
 
         var sent = _transport.Sent.Single();
-        Assert.That(sent.EntityName, Is.EqualTo("OrderPlaced"));
-        Assert.That(sent.Subject, Is.EqualTo("OrderPlaced"));
+        Assert.That(sent.EntityName, Is.EqualTo("Cat.Messaging.Tests.OrderPlaced"));
+        Assert.That(sent.Subject, Is.EqualTo("Cat.Messaging.Tests.OrderPlaced"));
         Assert.That(sent.Kind, Is.EqualTo(CatMessageKind.Event));
         Assert.That(sent.ContentType, Is.EqualTo("application/json"));
         Assert.That(sent.MessageId, Is.EqualTo(message.MessageId));
@@ -67,7 +67,7 @@ public class MessageSenderTests
 
         var sent = _transport.Sent.Single();
         Assert.That(sent.Kind, Is.EqualTo(CatMessageKind.Command));
-        Assert.That(sent.EntityName, Is.EqualTo("ReserveStock"));
+        Assert.That(sent.EntityName, Is.EqualTo("Cat.Messaging.Tests.ReserveStock"));
         Assert.That(sent.ScheduledAt, Is.EqualTo(at));
     }
 

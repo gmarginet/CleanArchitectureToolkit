@@ -11,7 +11,14 @@ public interface ICatMessageNameResolver
     /// Gets the name of the queue or topic, and the subject, of a message type.
     /// </summary>
     /// <param name="messageType">The message type.</param>
-    /// <returns>The name from <see cref="CatMessageAttribute.Name"/>, or the name of the type.</returns>
+    /// <returns>
+    /// The name from <see cref="CatMessageAttribute.Name"/>, or the full name of the type with its namespace, such as
+    /// <c>Orders.Contracts.Messages.OrderPlaced</c>. A nested type gets a period instead of the <c>+</c>.
+    /// The name is part of the contract: a rename or a move to another namespace changes the queue or topic.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// The type is generic, or its full name is longer than 260 characters, and <see cref="CatMessageAttribute.Name"/> is not set.
+    /// </exception>
     public string GetName(Type messageType);
 
     /// <summary>

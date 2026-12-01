@@ -28,7 +28,8 @@
 
 ## CatMessageAttribute\.Name Property
 
-The name of the queue or topic, and the subject of the message\. When it is null the name of the type is used\.
+The name of the queue or topic, and the subject of the message\. When it is null the full name of the type is used\.
+Set it to keep the name when the type is renamed or moved to another namespace, or for a generic type\.
 
 ```csharp
 public string? Name { get; set; }
