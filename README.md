@@ -95,10 +95,10 @@ A package targets `netstandard2.0` where possible and otherwise `net10.0` and `n
 <!-- region start: RepoOverview-->
 
 > #### Module statuses
-> - **<ins>New</ins>**: not started yet.  
-> - **<ins>Building</ins>**: building has started but the first stable version is not reached. <sup>(Breaking changes are possible.)</sup>  
-> - **<ins>Bug Fixing</ins>**: a plan exists to fix a bug or an issue. It shows before every other status, so a known bug is easy to see.  
-> - **<ins>Extending</ins>**: the first stable version is reached, and new features are planned. <sup>(Breaking changes are not expected.)</sup>  
+> - **<ins>New</ins>**: not yet started.  
+> - **<ins>Building</ins>**: building has started, but the first stable version is not reached.  
+> - **<ins>Bug Fixing</ins>**: a bug fix is planned.  
+> - **<ins>Extending</ins>**: the first stable version is reached, and new features are planned.  
 > - **<ins>Stable</ins>**: fully built.  
 
 | Name | Description |  |  |  |
