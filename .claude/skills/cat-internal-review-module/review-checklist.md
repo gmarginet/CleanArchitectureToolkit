@@ -12,6 +12,7 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Can an item that cannot be read, such as broken JSON, stop the module?
 - Is an exception swallowed without a log, or does it end a background loop for good?
 - Can the module accept an item into a unit of work that nothing ever saves, so the item is lost without an error or a log?
+- Does a contract that says "never throws" also hold for an exception type the code does not expect, such as a `NotSupportedException` next to the `JsonException` it catches?
 
 ## Several instances and concurrency
 - What happens when two instances of the service run the same background work?
@@ -58,6 +59,7 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Is the log level right? A repeated try is a warning, a final failure is an error.
 - Is there a metric or a trace a developer can alert on? Does the readme name it?
 - Is a secret, a token or the data of a user written to a log?
+- Does a health check really see the failure it promises to report? An SDK that keeps retrying can look healthy while nothing is processed.
 
 ## Security
 - Is a token or a key checked before the module trusts what it says? Can a call get through with no token, an expired one, or one for another audience?
@@ -121,3 +123,5 @@ Where a class came from, so the owner can see why it is here.
 - Configuration, a validation rule that blocks a working setup: the outbox options on 2026-12-01, a poll interval longer than the default retry delay stopped the service from starting.
 - Data that outlives a deploy, two things that get one outside name: the first review of `Cat.Messaging` on 2026-12-01. Two message types with the same class name in two services shared one topic, and the receiver read the other message with empty values.
 - Security, a token taken at send time and checked at delivery: the first review of `Cat.Messaging` on 2026-12-01. An outbox row sent after a long outage of the bus carries an expired user token and is dead lettered.
+- Failure handling, a "never throws" contract and an unexpected exception: the first review of `Cat.EventProcessor` on 2026-12-01. The receiver caught only `JsonException`, so another error of the reader left it and the message was retried until the bus dead lettered it with no reason.
+- Observability, a health check that does not see the failure: the first review of `Cat.EventProcessor` on 2026-12-01. The SDK keeps a processor running for a missing subscription, so the check stayed healthy or degraded.
