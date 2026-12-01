@@ -80,7 +80,7 @@ Each module directory contains its C# projects, an auto-generated `namespaces/` 
 
 ## 🚀 Release
 - A release happens only when the owner pushes a `v` tag, such as `v1.0.0-rc.1`. `.github/workflows/build.yml` then publishes the NuGet packages, with the version from MinVer and the tag. `.github/RELEASING.md` describes it.
-- A push to `master` or `development` runs the tests and publishes nothing. `.github/workflows/pages.yml` builds the GitHub Pages site from the markdown after a push to `master`.
+- A push to `master` or `development` runs the tests and publishes nothing. `.github/workflows/pages.yml` builds the GitHub Pages site from the markdown after a push to `master` or `development`. The released docs at the root come from `master`, and a preview under `/next/` comes from `development`.
 - A commit message with `skip-ci` skips the build workflow for a push to `master` or `development`. A tag ignores it.
 - An alpha or rc tag may sit on `development`. A stable tag may only sit on `master`, and the workflow fails for a stable tag that is not part of `master`.
 - Never push, and never create or push a tag, unless asked.

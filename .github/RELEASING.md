@@ -27,7 +27,7 @@ Push a tag that starts with `v`, such as `v1.0.0-rc.1`. The build workflow `.git
 - **`development`:** the work of the owner. Commits go straight to it, and a push runs the tests. It starts after `v1.0.0-rc.2`.
 - **`master`:** the last release. It only changes through a pull request. A ruleset on GitHub blocks direct pushes, see [The ruleset on master](#the-ruleset-on-master). Until the first stable version it holds the last release candidate.
 - **`bugfix/...`:** an urgent fix, started from `master`, see [Urgent fix](#urgent-fix).
-- **The Pages site** is built from `master`, so it matches what developers can install.
+- **The Pages site** shows the docs of `master` at the root, so they match what developers can install. The docs of `development` are a preview under `/next/`, with a banner on every page and a `noindex` tag. A push to either branch builds both and publishes them together. A switch in the top bar leads to the same page on the other side.
 
 ## What the release contains
 
