@@ -40,7 +40,6 @@
 <!-- region start: Phases-->
 <!-- no toc -->
 - [Phase 3](#phase-3)
-- [Phase 4](#phase-4)
 <!-- region end: Phases-->
 
 <!-- region start: Phase 3-->
@@ -68,7 +67,7 @@ Work on a `development` branch, so the code on `master` is always the code of th
 - A stable tag may only sit on `master`. The `release` job of `build.yml` gets a step that checks that the tagged commit is part of `master`, for example with `git merge-base --is-ancestor` against `origin/master`, and fails for a stable tag that is not. A ruleset cannot limit a tag to a branch, so the workflow does it. The check can only fail after the tag is pushed. A wrong stable tag is deleted and set again.
 
 #### Built
-- `build.yml` runs for a push and a pull request on `master` and `development`, and has the step "Check that a stable tag sits on master" in the release job. `pages.yml` still builds from `master` only.
+- `build.yml` runs for a push and a pull request on `master` and `development`, and has the step "Check that a stable tag sits on master" in the release job. `pages.yml` builds the released docs from `master` at the root, and a preview of `development` under `/next/`. `jekyll-theme/README.md` describes it.
 - `CLAUDE.md` and `.github/RELEASING.md` describe the branches, the release by pull request, the urgent fix and the ruleset.
 - The `development` branch and the ruleset "Protect master" exist since 2026-11-25. Claude made them with the GitHub CLI at the request of the owner. The ruleset requires a pull request with no approvals, the checks "Run the integration tests" and "Publish CAT nuget packages", and blocks force pushes and deletions. The repository admin can bypass it.
 - Pull request #2 from `development` to `master` was merged on 2026-11-25 with the ruleset in place and both checks green.
@@ -85,50 +84,3 @@ Work on a `development` branch, so the code on `master` is always the code of th
 <!-- region start: PhaseOpenQuestions-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 3-->
-
-<!-- region start: Phase 4-->
-## Phase 4
-
-**Kind:** feature
-
-### Description
-<!-- region start: PhaseDescription-->
-Show the docs of the `development` branch on the GitHub Pages site, next to the docs of the last release, so a visitor can see the work that is not released yet.
-
-#### Decided
-- The released docs stay the default. The site root is still built from `master`, as phase 3 decided, so it matches what developers can install. The owner decided this on 2026-12-01.
-- The docs of `development` are a preview on the same site, under a path of their own. `pages.yml` runs on a push to `master` and to `development`, checks out both branches, builds `master` at the root and `development` under the preview path, and deploys both as one Pages artifact. A repository has only one Pages site, so a second site or a second repository is not needed.
-- Every page of the preview shows a banner that says it describes work that is not released yet, with a link to the same page of the released docs.
-- The GitHub links of the theme on the preview point to the `development` branch.
-- A version switch in the theme, `jekyll-theme/_layouts/default.html`, next to the GitHub button, leads from a page of one side to the same page of the other side. The markdown files and the header template do not change, so the view on GitHub stays as it is.
-- The switch links to the same path on the other side, without a script. When that page does not exist, such as a module that is only on `development`, the own 404 page of question 5 catches it. The owner chose this on 2026-12-01, because the site needs that 404 page anyway. It replaces the earlier choice of a script that checks first.
-- Question 1: the preview lives under `/next/`, such as `cat.marginet.be/next/modules/Cat.Messaging/`. The owner chose this on 2026-12-01.
-- Question 2: every page of the preview has a `noindex` tag, so a search finds only the released docs. The theme writes it only when it builds the preview. The owner chose this on 2026-12-01.
-- Question 3: GoatCounter counts the page views of the preview, as on the released docs. The path `/next/` keeps them apart in the dashboard, and the footer shows the privacy line on the preview too. Nothing changes in the theme for it. The owner chose this on 2026-12-01.
-- Question 4: only the switch on the site leads to the preview. The readme gets no link to it. A reader on GitHub can switch the branch there. The owner chose this on 2026-12-01.
-- Question 5: the site gets an own `404.html` in the style of the site, with links to the home page of the released docs and of the preview. GitHub Pages serves only the `404.html` at the root of the site, also for a missing page under `/next/`, so one page serves both sides. It is built from `master`. It catches an old link, a typo and a click on the switch for a page that the other side does not have. The owner chose this on 2026-12-01.
-- Question 6: the skill `cat-internal-verify-site` crawls the released docs and the preview. The link of the switch gets a marker, such as a `data-version-switch` attribute. `check-links.mjs` still follows it to reach `/next/`, but does not report a 404 behind it, because that 404 is on purpose. A real broken link in the preview is reported while the work is still on `development`. The skill says so. The owner chose this on 2026-12-01.
-
-#### Built
-- `pages.yml` runs on a push to `master` and `development`. It checks out both branches, builds `master` into `_site` and `development` into `_site/next` with `_config.preview.yml` on top, and deploys both as one artifact.
-- `_config.yml` has `preview_path: /next`. `_config.preview.yml` sets `cat_preview` and `github_branch: development`.
-- The theme shows the switch next to the GitHub button, and on the preview the banner, the `noindex` tag and the GitHub link to `development`. The switch and the link in the banner carry `data-version-switch`.
-- `404.html` in the root of the repository, with links to both home pages and no switch.
-- `check-links.mjs` follows a switch link and lists a 404 behind it apart, not as broken. The skill `cat-internal-verify-site` says so.
-- `jekyll-theme/README.md`, `CLAUDE.md` and `.github/RELEASING.md` describe the preview.
-- The environment `github-pages` allows a deployment from `master` and `development` since 2026-12-01. Claude added `development` with the GitHub CLI at the request of the owner.
-- Pull request #4 brought the site commit to `master` on 2026-12-01, ahead of the next release, so a push to `master` also builds the preview. Pull request #5 merges `master` back into `development`.
-- The live site was checked after both runs: the banner, the `noindex` tag, the GitHub link to `development`, the switch both ways and the 404 page under `/next/`.
-
-#### Left
-- The owner runs `/cat-internal-verify-site`.
-
-#### Facts to keep in mind
-- A build of both branches runs Jekyll twice, so a build takes about twice as long.
-- `check-links.mjs` starts at `https://cat.marginet.be/` and follows every link on the same domain, so it reaches the preview through the switch by itself.
-<!-- region end: PhaseDescription-->
-
-### Open Questions
-<!-- region start: PhaseOpenQuestions-->
-<!-- region end: PhaseOpenQuestions-->
-<!-- region end: Phase 4-->
