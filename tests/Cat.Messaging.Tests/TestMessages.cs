@@ -18,6 +18,9 @@ public class PaymentExpired : CatCommandMessage, ICatSessionMessage
     public string SessionId { get; set; } = string.Empty;
 }
 
+[CatMessage(Name = "session-without-id", RequiresSession = true)]
+public class SessionWithoutId : CatCommandMessage;
+
 public abstract class AbstractMessage : CatEventMessage;
 
 public class NotAMessage;

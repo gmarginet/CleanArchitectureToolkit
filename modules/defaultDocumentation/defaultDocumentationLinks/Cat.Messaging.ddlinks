@@ -1,4 +1,5 @@
 ../../../Cat.Messaging/namespaces/Cat.Messaging/
+F:Cat.Messaging.CatMessageNameResolver.MaxNameLength|CatMessageNameResolver.MaxNameLength.md|MaxNameLength
 M:Cat.Messaging.CatMessageNameResolver.GetName(System.Type)|CatMessageNameResolver.GetName.4IX62DO8VM2WWZ1FIDI9VT4J9.md|GetName(Type)
 M:Cat.Messaging.CatMessageNameResolver.RequiresSession(System.Type)|CatMessageNameResolver.RequiresSession.H75IXE71EH7K4QK32CRJDU712.md|RequiresSession(Type)
 M:Cat.Messaging.CatMessageNameResolver.GetKind(System.Type)|CatMessageNameResolver.GetKind.MUD5TAE7RQ25F7621AXZPU6QD.md|GetKind(Type)
@@ -15,6 +16,7 @@ M:Cat.Messaging.CatMessageSenderBase.#ctor(Cat.Messaging.Abstractions.ICatMessag
 M:Cat.Messaging.CatMessageSenderBase.PublishAsync(Cat.Messaging.Abstractions.ICatEventMessage,System.Nullable{System.DateTimeOffset},System.Threading.CancellationToken)|CatMessageSenderBase.PublishAsync.QCNY5VPI4Y8N4MTO7DJFOBLL6.md|PublishAsync(ICatEventMessage, Nullable<DateTimeOffset>, CancellationToken)
 M:Cat.Messaging.CatMessageSenderBase.SendAsync(Cat.Messaging.Abstractions.ICatCommandMessage,System.Nullable{System.DateTimeOffset},System.Threading.CancellationToken)|CatMessageSenderBase.SendAsync.N88L6B85A08JT8RMO3IPZUY17.md|SendAsync(ICatCommandMessage, Nullable<DateTimeOffset>, CancellationToken)
 M:Cat.Messaging.CatMessageSenderBase.AcceptAsync(Cat.Messaging.Abstractions.ICatMessage,Cat.Messaging.Abstractions.CatMessageKind,System.Nullable{System.DateTimeOffset},System.Threading.CancellationToken)|CatMessageSenderBase.AcceptAsync.W3MTURH0RD1S3AYUPJKJHEX87.md|AcceptAsync(ICatMessage, CatMessageKind, Nullable<DateTimeOffset>, CancellationToken)
+M:Cat.Messaging.CatMessageSenderBase.CheckMessage(Cat.Messaging.Abstractions.ICatMessage,System.Type,System.Boolean)|CatMessageSenderBase.CheckMessage.VG7E7WRID2ICAIF9GMNOQAZ5B.md|CheckMessage(ICatMessage, Type, bool)
 M:Cat.Messaging.CatMessageSenderBase.ChooseSubject(System.Nullable{System.DateTimeOffset})|CatMessageSenderBase.ChooseSubject.FHBXR3GMPDIOOTZN5FTL9A26E.md|ChooseSubject(Nullable<DateTimeOffset>)
 M:Cat.Messaging.CatMessageSenderBase.RequireNoTokenProvider|CatMessageSenderBase.RequireNoTokenProvider().md|RequireNoTokenProvider()
 T:Cat.Messaging.CatMessageSenderBase|CatMessageSenderBase.md|CatMessageSenderBase

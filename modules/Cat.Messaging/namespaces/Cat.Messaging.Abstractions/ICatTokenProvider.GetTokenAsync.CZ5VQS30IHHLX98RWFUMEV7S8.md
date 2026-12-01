@@ -50,3 +50,5 @@ Token to cancel the work\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The raw token without the `Bearer` prefix, or null or empty when there is none\.
+For [CurrentUser](CatTokenSubject.md#Cat.Messaging.Abstractions.CatTokenSubject.CurrentUser 'Cat\.Messaging\.Abstractions\.CatTokenSubject\.CurrentUser') null or empty sends the message without a token\.
+For [System](CatTokenSubject.md#Cat.Messaging.Abstractions.CatTokenSubject.System 'Cat\.Messaging\.Abstractions\.CatTokenSubject\.System') null or empty makes the sender throw, because the message would otherwise run as the anonymous user\.

@@ -86,6 +86,55 @@ public class MessageSenderTests
     }
 
     [Test]
+    public async Task Publish_ThrowsForAnEmptyMessageId()
+    {
+        using var scope = _provider.CreateScope();
+        var sender = scope.ServiceProvider.GetRequiredService<ICatMessageSender>();
+
+        var exception = await Assert.ThrowsAsync<ArgumentException>(() => sender.PublishAsync(new OrderPlaced { MessageId = Guid.Empty }));
+
+        Assert.That(exception!.Message, Does.Contain(typeof(OrderPlaced).FullName).And.Contain("MessageId"));
+        Assert.That(_transport.Sent, Is.Empty);
+    }
+
+    [Test]
+    public async Task Send_ThrowsForASessionMessageWithAnEmptySessionId()
+    {
+        using var scope = _provider.CreateScope();
+        var sender = scope.ServiceProvider.GetRequiredService<ICatMessageSender>();
+
+        var exception = await Assert.ThrowsAsync<ArgumentException>(() => sender.SendAsync(new PaymentExpired { SessionId = "" }));
+
+        Assert.That(exception!.Message, Does.Contain(typeof(PaymentExpired).FullName).And.Contain("SessionId"));
+        Assert.That(_transport.Sent, Is.Empty);
+    }
+
+    [Test]
+    public async Task Send_ThrowsWhenTheQueueNeedsSessionsAndTheMessageIsNoSessionMessage()
+    {
+        using var scope = _provider.CreateScope();
+        var sender = scope.ServiceProvider.GetRequiredService<ICatMessageSender>();
+
+        var exception = await Assert.ThrowsAsync<ArgumentException>(() => sender.SendAsync(new SessionWithoutId()));
+
+        Assert.That(exception!.Message, Does.Contain(typeof(SessionWithoutId).FullName).And.Contain("ICatSessionMessage"));
+        Assert.That(_transport.Sent, Is.Empty);
+    }
+
+    [Test]
+    public async Task Publish_ThrowsForAValueType()
+    {
+        using var scope = _provider.CreateScope();
+        var sender = scope.ServiceProvider.GetRequiredService<ICatMessageSender>();
+        var message = (ICatEventMessage)Activator.CreateInstance(BadMessageTypes.ValueTypeEvent)!;
+
+        var exception = await Assert.ThrowsAsync<ArgumentException>(() => sender.PublishAsync(message));
+
+        Assert.That(exception!.Message, Does.Contain(BadMessageTypes.ValueTypeEvent.FullName).And.Contain("value type"));
+        Assert.That(_transport.Sent, Is.Empty);
+    }
+
+    [Test]
     public void NewMessage_GetsNewIdsAndTheCurrentTime()
     {
         var first = new OrderPlaced();

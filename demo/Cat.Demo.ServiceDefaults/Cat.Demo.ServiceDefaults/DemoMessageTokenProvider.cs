@@ -10,7 +10,8 @@ namespace Cat.Demo.ServiceDefaults;
 /// Gives the token that travels with a message of a demo service.
 /// A message for the user gets the token of the request that the service is handling. Without a request, for example in the listener
 /// that answers a message, and for a message with a scheduled time, it gets the client credentials token of the service itself.
-/// Without a client credentials token the message goes out without a token.
+/// Without a client credentials token it gives null. A message for the user then goes out without a token, on purpose.
+/// A message for the system, such as a scheduled one, fails in the sender, because it would otherwise run as the anonymous user.
 /// </summary>
 public class DemoMessageTokenProvider : ICatTokenProvider
 {
