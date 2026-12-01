@@ -26,29 +26,20 @@
   
 ##### >> [Cat\.Outbox\.EFCore Assembly](index.md 'index') >> [Cat\.Outbox\.EFCore Namespace](Cat.Outbox.EFCore.md 'Cat\.Outbox\.EFCore') >> [EfCoreOutboxStore&lt;TDbContext&gt; Class](EfCoreOutboxStore_TDbContext_.md 'Cat\.Outbox\.EFCore\.EfCoreOutboxStore\<TDbContext\>')
 
-## EfCoreOutboxStore\<TDbContext\>\.GetPendingAsync\(int, CancellationToken\) Method
-
-Gets the messages that are not sent yet, oldest first\.
+## EfCoreOutboxStore\<TDbContext\>\.RetryAsync\(IQueryable\<CatOutboxMessage\>, CancellationToken\) Method
 
 ```csharp
-public System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Cat.Outbox.Abstractions.CatOutboxItem>> GetPendingAsync(int maxCount, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+private static System.Threading.Tasks.Task<int> RetryAsync(System.Linq.IQueryable<Cat.Outbox.EFCore.CatOutboxMessage> rows, System.Threading.CancellationToken cancellationToken);
 ```
 #### Parameters
 
-<a name='Cat.Outbox.EFCore.EfCoreOutboxStore_TDbContext_.GetPendingAsync(int,System.Threading.CancellationToken).maxCount'></a>
+<a name='Cat.Outbox.EFCore.EfCoreOutboxStore_TDbContext_.RetryAsync(System.Linq.IQueryable_Cat.Outbox.EFCore.CatOutboxMessage_,System.Threading.CancellationToken).rows'></a>
 
-`maxCount` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+`rows` [System\.Linq\.IQueryable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.linq.iqueryable-1 'System\.Linq\.IQueryable\`1')[CatOutboxMessage](CatOutboxMessage.md 'Cat\.Outbox\.EFCore\.CatOutboxMessage')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.linq.iqueryable-1 'System\.Linq\.IQueryable\`1')
 
-The maximum number of messages to get\.
-
-<a name='Cat.Outbox.EFCore.EfCoreOutboxStore_TDbContext_.GetPendingAsync(int,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='Cat.Outbox.EFCore.EfCoreOutboxStore_TDbContext_.RetryAsync(System.Linq.IQueryable_Cat.Outbox.EFCore.CatOutboxMessage_,System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
-Token to cancel the work\.
-
-Implements [GetPendingAsync\(int, CancellationToken\)](../../../Cat.Outbox/namespaces/Cat.Outbox.Abstractions/ICatOutboxStore.GetPendingAsync.4UC1ZTDL0H22ZHCG22HT14XPE.md 'Cat\.Outbox\.Abstractions\.ICatOutboxStore\.GetPendingAsync\(System\.Int32,System\.Threading\.CancellationToken\)')
-
 #### Returns
-[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[CatOutboxItem](../../../Cat.Outbox/namespaces/Cat.Outbox.Abstractions/CatOutboxItem.md 'Cat\.Outbox\.Abstractions\.CatOutboxItem')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-The pending messages\.
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')

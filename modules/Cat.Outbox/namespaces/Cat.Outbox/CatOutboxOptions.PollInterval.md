@@ -29,6 +29,7 @@
 ## CatOutboxOptions\.PollInterval Property
 
 How long the sender waits before it looks for pending messages again\. The default is 5 seconds\.
+It is also the first wait after a failed try\.
 
 ```csharp
 public System.TimeSpan PollInterval { get; set; }

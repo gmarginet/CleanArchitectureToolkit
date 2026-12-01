@@ -26,22 +26,38 @@
   
 ##### >> [Cat\.Outbox\.Abstractions Assembly](index.md 'index') >> [Cat\.Outbox\.Abstractions Namespace](Cat.Outbox.Abstractions.md 'Cat\.Outbox\.Abstractions') >> [ICatOutboxStore Interface](ICatOutboxStore.md 'Cat\.Outbox\.Abstractions\.ICatOutboxStore')
 
-## ICatOutboxStore\.GetPendingAsync\(int, CancellationToken\) Method
+## ICatOutboxStore\.GetPendingAsync\(int, CatOutboxOrderScope, DateTimeOffset, CancellationToken\) Method
 
-Gets the messages that are not sent yet, oldest first\.
+Gets the pending messages that may be sent now, oldest first\.
+It leaves out a row whose next try is later than [now](ICatOutboxStore.GetPendingAsync.1MV6720D25OLDI3X0FY0O68O3.md#Cat.Outbox.Abstractions.ICatOutboxStore.GetPendingAsync(int,Cat.Outbox.Abstractions.CatOutboxOrderScope,System.DateTimeOffset,System.Threading.CancellationToken).now 'Cat\.Outbox\.Abstractions\.ICatOutboxStore\.GetPendingAsync\(int, Cat\.Outbox\.Abstractions\.CatOutboxOrderScope, System\.DateTimeOffset, System\.Threading\.CancellationToken\)\.now')\.
+It also leaves out a row when an older pending row of the same key failed at least once, so the order of the key is kept\.
+The key depends on [orderScope](ICatOutboxStore.GetPendingAsync.1MV6720D25OLDI3X0FY0O68O3.md#Cat.Outbox.Abstractions.ICatOutboxStore.GetPendingAsync(int,Cat.Outbox.Abstractions.CatOutboxOrderScope,System.DateTimeOffset,System.Threading.CancellationToken).orderScope 'Cat\.Outbox\.Abstractions\.ICatOutboxStore\.GetPendingAsync\(int, Cat\.Outbox\.Abstractions\.CatOutboxOrderScope, System\.DateTimeOffset, System\.Threading\.CancellationToken\)\.orderScope'): the entity and the session, the whole outbox, or no key at all\.
+A row that cannot be turned into a message comes back with its [ReadError](CatOutboxItem.ReadError.md 'Cat\.Outbox\.Abstractions\.CatOutboxItem\.ReadError') set, and the store does not throw\.
 
 ```csharp
-System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Cat.Outbox.Abstractions.CatOutboxItem>> GetPendingAsync(int maxCount, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Cat.Outbox.Abstractions.CatOutboxItem>> GetPendingAsync(int maxCount, Cat.Outbox.Abstractions.CatOutboxOrderScope orderScope, System.DateTimeOffset now, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```
 #### Parameters
 
-<a name='Cat.Outbox.Abstractions.ICatOutboxStore.GetPendingAsync(int,System.Threading.CancellationToken).maxCount'></a>
+<a name='Cat.Outbox.Abstractions.ICatOutboxStore.GetPendingAsync(int,Cat.Outbox.Abstractions.CatOutboxOrderScope,System.DateTimeOffset,System.Threading.CancellationToken).maxCount'></a>
 
 `maxCount` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
 The maximum number of messages to get\.
 
-<a name='Cat.Outbox.Abstractions.ICatOutboxStore.GetPendingAsync(int,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='Cat.Outbox.Abstractions.ICatOutboxStore.GetPendingAsync(int,Cat.Outbox.Abstractions.CatOutboxOrderScope,System.DateTimeOffset,System.Threading.CancellationToken).orderScope'></a>
+
+`orderScope` [CatOutboxOrderScope](CatOutboxOrderScope.md 'Cat\.Outbox\.Abstractions\.CatOutboxOrderScope')
+
+Which rows a failing row holds back\.
+
+<a name='Cat.Outbox.Abstractions.ICatOutboxStore.GetPendingAsync(int,Cat.Outbox.Abstractions.CatOutboxOrderScope,System.DateTimeOffset,System.Threading.CancellationToken).now'></a>
+
+`now` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
+
+The current time\.
+
+<a name='Cat.Outbox.Abstractions.ICatOutboxStore.GetPendingAsync(int,Cat.Outbox.Abstractions.CatOutboxOrderScope,System.DateTimeOffset,System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 

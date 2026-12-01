@@ -1,10 +1,35 @@
 ../../../Cat.Outbox/namespaces/Cat.Outbox.Abstractions/
+F:Cat.Outbox.Abstractions.CatOutboxFailedItem.LastErrorMaxLength|CatOutboxFailedItem.LastErrorMaxLength.md|LastErrorMaxLength
+P:Cat.Outbox.Abstractions.CatOutboxFailedItem.Id|CatOutboxFailedItem.Id.md|Id
+P:Cat.Outbox.Abstractions.CatOutboxFailedItem.MessageId|CatOutboxFailedItem.MessageId.md|MessageId
+P:Cat.Outbox.Abstractions.CatOutboxFailedItem.EntityName|CatOutboxFailedItem.EntityName.md|EntityName
+P:Cat.Outbox.Abstractions.CatOutboxFailedItem.Subject|CatOutboxFailedItem.Subject.md|Subject
+P:Cat.Outbox.Abstractions.CatOutboxFailedItem.SessionId|CatOutboxFailedItem.SessionId.md|SessionId
+P:Cat.Outbox.Abstractions.CatOutboxFailedItem.CreatedAt|CatOutboxFailedItem.CreatedAt.md|CreatedAt
+P:Cat.Outbox.Abstractions.CatOutboxFailedItem.FailedAt|CatOutboxFailedItem.FailedAt.md|FailedAt
+P:Cat.Outbox.Abstractions.CatOutboxFailedItem.AttemptCount|CatOutboxFailedItem.AttemptCount.md|AttemptCount
+P:Cat.Outbox.Abstractions.CatOutboxFailedItem.LastError|CatOutboxFailedItem.LastError.md|LastError
+N:Cat.Outbox.Abstractions|Cat.Outbox.Abstractions.md|Cat.Outbox.Abstractions
+T:Cat.Outbox.Abstractions.CatOutboxFailedItem|CatOutboxFailedItem.md|CatOutboxFailedItem
 P:Cat.Outbox.Abstractions.CatOutboxItem.Id|CatOutboxItem.Id.md|Id
 P:Cat.Outbox.Abstractions.CatOutboxItem.Message|CatOutboxItem.Message.md|Message
-N:Cat.Outbox.Abstractions|Cat.Outbox.Abstractions.md|Cat.Outbox.Abstractions
+P:Cat.Outbox.Abstractions.CatOutboxItem.AttemptCount|CatOutboxItem.AttemptCount.md|AttemptCount
+P:Cat.Outbox.Abstractions.CatOutboxItem.ReadError|CatOutboxItem.ReadError.md|ReadError
 T:Cat.Outbox.Abstractions.CatOutboxItem|CatOutboxItem.md|CatOutboxItem
+F:Cat.Outbox.Abstractions.CatOutboxOrderScope.PerEntitySession|CatOutboxOrderScope.md#Cat.Outbox.Abstractions.CatOutboxOrderScope.PerEntitySession|PerEntitySession
+F:Cat.Outbox.Abstractions.CatOutboxOrderScope.Global|CatOutboxOrderScope.md#Cat.Outbox.Abstractions.CatOutboxOrderScope.Global|Global
+F:Cat.Outbox.Abstractions.CatOutboxOrderScope.None|CatOutboxOrderScope.md#Cat.Outbox.Abstractions.CatOutboxOrderScope.None|None
+T:Cat.Outbox.Abstractions.CatOutboxOrderScope|CatOutboxOrderScope.md|CatOutboxOrderScope
 M:Cat.Outbox.Abstractions.ICatOutboxStore.AddAsync(Cat.Messaging.Abstractions.CatOutgoingMessage,System.Threading.CancellationToken)|ICatOutboxStore.AddAsync.57PSOWRE56DIX02KNN37FCH98.md|AddAsync(CatOutgoingMessage, CancellationToken)
-M:Cat.Outbox.Abstractions.ICatOutboxStore.GetPendingAsync(System.Int32,System.Threading.CancellationToken)|ICatOutboxStore.GetPendingAsync.4UC1ZTDL0H22ZHCG22HT14XPE.md|GetPendingAsync(int, CancellationToken)
+M:Cat.Outbox.Abstractions.ICatOutboxStore.GetPendingAsync(System.Int32,Cat.Outbox.Abstractions.CatOutboxOrderScope,System.DateTimeOffset,System.Threading.CancellationToken)|ICatOutboxStore.GetPendingAsync.1MV6720D25OLDI3X0FY0O68O3.md|GetPendingAsync(int, CatOutboxOrderScope, DateTimeOffset, CancellationToken)
 M:Cat.Outbox.Abstractions.ICatOutboxStore.MarkSentAsync(System.Guid,System.Threading.CancellationToken)|ICatOutboxStore.MarkSentAsync.2F803FDL0KU53NXFPHKWHKZT7.md|MarkSentAsync(Guid, CancellationToken)
+M:Cat.Outbox.Abstractions.ICatOutboxStore.RecordFailedAttemptAsync(System.Guid,System.String,System.DateTimeOffset,System.Threading.CancellationToken)|ICatOutboxStore.RecordFailedAttemptAsync.4FDPES9TYPU83KYVB9I6CZHT1.md|RecordFailedAttemptAsync(Guid, string, DateTimeOffset, CancellationToken)
+M:Cat.Outbox.Abstractions.ICatOutboxStore.MarkFailedAsync(System.Guid,System.String,System.DateTimeOffset,System.Threading.CancellationToken)|ICatOutboxStore.MarkFailedAsync.JBQW301SOQKL0WQEFI1MCZ8KA.md|MarkFailedAsync(Guid, string, DateTimeOffset, CancellationToken)
+M:Cat.Outbox.Abstractions.ICatOutboxStore.GetFailedAsync(System.Int32,System.Threading.CancellationToken)|ICatOutboxStore.GetFailedAsync.L99AG6M0BEZR7Q9BDABTDXYW9.md|GetFailedAsync(int, CancellationToken)
+M:Cat.Outbox.Abstractions.ICatOutboxStore.RetryFailedAsync(System.Guid,System.Threading.CancellationToken)|ICatOutboxStore.RetryFailedAsync.U5MMJBVX5WXRL09KVUMDMNPK2.md|RetryFailedAsync(Guid, CancellationToken)
+M:Cat.Outbox.Abstractions.ICatOutboxStore.RetryAllFailedAsync(System.Threading.CancellationToken)|ICatOutboxStore.RetryAllFailedAsync.I16BTMU0PYVPYA854QMEV5FU3.md|RetryAllFailedAsync(CancellationToken)
 M:Cat.Outbox.Abstractions.ICatOutboxStore.DeleteOlderThanAsync(System.DateTimeOffset,System.Threading.CancellationToken)|ICatOutboxStore.DeleteOlderThanAsync.08TV8F6OJVWJDB71AKLD87UO6.md|DeleteOlderThanAsync(DateTimeOffset, CancellationToken)
+M:Cat.Outbox.Abstractions.ICatOutboxStore.DeleteFailedOlderThanAsync(System.DateTimeOffset,System.Threading.CancellationToken)|ICatOutboxStore.DeleteFailedOlderThanAsync.OYUE5166QROWXUNNPFNHGY0U2.md|DeleteFailedOlderThanAsync(DateTimeOffset, CancellationToken)
+M:Cat.Outbox.Abstractions.ICatOutboxStore.TryAcquireLeaseAsync(System.String,System.TimeSpan,System.Threading.CancellationToken)|ICatOutboxStore.TryAcquireLeaseAsync.CT717QEJAWXBCT5U7LBT8K477.md|TryAcquireLeaseAsync(string, TimeSpan, CancellationToken)
+M:Cat.Outbox.Abstractions.ICatOutboxStore.ReleaseLeaseAsync(System.String,System.Threading.CancellationToken)|ICatOutboxStore.ReleaseLeaseAsync.AH7SZ698CEV66OJV7HG9FEJQC.md|ReleaseLeaseAsync(string, CancellationToken)
 T:Cat.Outbox.Abstractions.ICatOutboxStore|ICatOutboxStore.md|ICatOutboxStore

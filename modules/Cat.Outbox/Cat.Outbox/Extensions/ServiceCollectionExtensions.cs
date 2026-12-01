@@ -32,6 +32,11 @@ public static class ServiceCollectionExtensions
             options.Configure(configure);
         }
 
+        options.Validate(value => value.MaxAttempts is null || value.MaxAttempts >= 1, "MaxAttempts of the outbox must be at least 1, or null to never give up.")
+            .Validate(value => value.BatchSize >= 1, "BatchSize of the outbox must be at least 1.")
+            .Validate(value => value.PollInterval > TimeSpan.Zero, "PollInterval of the outbox must be longer than zero.");
+
+        services.TryAddSingleton(TimeProvider.System);
         services.AddHostedService<OutboxSender>();
 
         return services;

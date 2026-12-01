@@ -26,28 +26,34 @@
   
 ##### >> [Cat\.Outbox Assembly](index.md 'index') >> [Cat\.Outbox Namespace](Cat.Outbox.md 'Cat\.Outbox') >> [OutboxSender Class](OutboxSender.md 'Cat\.Outbox\.OutboxSender')
 
-## OutboxSender\(IServiceScopeFactory, IOptions\<CatOutboxOptions\>, ILogger\<OutboxSender\>\) Constructor
+## OutboxSender\(IServiceScopeFactory, IOptions\<CatOutboxOptions\>, TimeProvider, ILogger\<OutboxSender\>\) Constructor
 
 Creates the sender\.
 
 ```csharp
-public OutboxSender(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory scopeFactory, Microsoft.Extensions.Options.IOptions<Cat.Outbox.CatOutboxOptions> options, Microsoft.Extensions.Logging.ILogger<Cat.Outbox.OutboxSender> logger);
+public OutboxSender(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory scopeFactory, Microsoft.Extensions.Options.IOptions<Cat.Outbox.CatOutboxOptions> options, System.TimeProvider timeProvider, Microsoft.Extensions.Logging.ILogger<Cat.Outbox.OutboxSender> logger);
 ```
 #### Parameters
 
-<a name='Cat.Outbox.OutboxSender.OutboxSender(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory,Microsoft.Extensions.Options.IOptions_Cat.Outbox.CatOutboxOptions_,Microsoft.Extensions.Logging.ILogger_Cat.Outbox.OutboxSender_).scopeFactory'></a>
+<a name='Cat.Outbox.OutboxSender.OutboxSender(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory,Microsoft.Extensions.Options.IOptions_Cat.Outbox.CatOutboxOptions_,System.TimeProvider,Microsoft.Extensions.Logging.ILogger_Cat.Outbox.OutboxSender_).scopeFactory'></a>
 
 `scopeFactory` [Microsoft\.Extensions\.DependencyInjection\.IServiceScopeFactory](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.iservicescopefactory 'Microsoft\.Extensions\.DependencyInjection\.IServiceScopeFactory')
 
 Opens a scope for each round, because the store is scoped\.
 
-<a name='Cat.Outbox.OutboxSender.OutboxSender(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory,Microsoft.Extensions.Options.IOptions_Cat.Outbox.CatOutboxOptions_,Microsoft.Extensions.Logging.ILogger_Cat.Outbox.OutboxSender_).options'></a>
+<a name='Cat.Outbox.OutboxSender.OutboxSender(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory,Microsoft.Extensions.Options.IOptions_Cat.Outbox.CatOutboxOptions_,System.TimeProvider,Microsoft.Extensions.Logging.ILogger_Cat.Outbox.OutboxSender_).options'></a>
 
 `options` [Microsoft\.Extensions\.Options\.IOptions&lt;](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.options.ioptions-1 'Microsoft\.Extensions\.Options\.IOptions\`1')[CatOutboxOptions](CatOutboxOptions.md 'Cat\.Outbox\.CatOutboxOptions')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.options.ioptions-1 'Microsoft\.Extensions\.Options\.IOptions\`1')
 
 The settings of the outbox\.
 
-<a name='Cat.Outbox.OutboxSender.OutboxSender(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory,Microsoft.Extensions.Options.IOptions_Cat.Outbox.CatOutboxOptions_,Microsoft.Extensions.Logging.ILogger_Cat.Outbox.OutboxSender_).logger'></a>
+<a name='Cat.Outbox.OutboxSender.OutboxSender(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory,Microsoft.Extensions.Options.IOptions_Cat.Outbox.CatOutboxOptions_,System.TimeProvider,Microsoft.Extensions.Logging.ILogger_Cat.Outbox.OutboxSender_).timeProvider'></a>
+
+`timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
+
+The clock for the waits between tries\.
+
+<a name='Cat.Outbox.OutboxSender.OutboxSender(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory,Microsoft.Extensions.Options.IOptions_Cat.Outbox.CatOutboxOptions_,System.TimeProvider,Microsoft.Extensions.Logging.ILogger_Cat.Outbox.OutboxSender_).logger'></a>
 
 `logger` [Microsoft\.Extensions\.Logging\.ILogger&lt;](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.logging.ilogger-1 'Microsoft\.Extensions\.Logging\.ILogger\`1')[OutboxSender](OutboxSender.md 'Cat\.Outbox\.OutboxSender')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.logging.ilogger-1 'Microsoft\.Extensions\.Logging\.ILogger\`1')
 

@@ -35,5 +35,6 @@ The storage itself is behind [ICatOutboxStore](../../../Cat.Outbox/namespaces/Ca
 | Classes | |
 | :--- | :--- |
 | [CatOutboxOptions](CatOutboxOptions.md 'Cat\.Outbox\.CatOutboxOptions') | Settings of the outbox sender\. |
+| [CatOutboxTelemetry](CatOutboxTelemetry.md 'Cat\.Outbox\.CatOutboxTelemetry') | The metrics of the outbox sender\. |
 | [OutboxMessageSink](OutboxMessageSink.md 'Cat\.Outbox\.OutboxMessageSink') | [ICatOutgoingMessageSink](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatOutgoingMessageSink.md 'Cat\.Messaging\.Abstractions\.ICatOutgoingMessageSink') that stores the message in the outbox instead of sending it\. |
-| [OutboxSender](OutboxSender.md 'Cat\.Outbox\.OutboxSender') | Background service that sends the pending messages of the outbox to the transport\. A message is marked as sent after the transport accepted it, so a crash in between sends it twice, never zero times\. A receiver must handle a message more than once, and duplicate detection of the bus helps with the same message ID\. |
+| [OutboxSender](OutboxSender.md 'Cat\.Outbox\.OutboxSender') | Background service that sends the pending messages of the outbox to the transport\. A message is marked as sent after the transport accepted it, so a crash in between sends it twice, never zero times\. A receiver must handle a message more than once, and duplicate detection of the bus helps with the same message ID\. Only the instance that holds the lease of the store sends, so several instances of a service do not send the same row\. |

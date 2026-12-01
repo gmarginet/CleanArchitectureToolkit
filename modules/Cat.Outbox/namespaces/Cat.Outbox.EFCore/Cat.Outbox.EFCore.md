@@ -33,6 +33,7 @@ so one `SaveChanges` saves both\.
 
 | Classes | |
 | :--- | :--- |
+| [CatOutboxLease](CatOutboxLease.md 'Cat\.Outbox\.EFCore\.CatOutboxLease') | The lease of the outbox sender, as one row of the table `CatOutboxLease`\. Only the instance that holds the lease sends, so several instances of a service never send the same row\. |
 | [CatOutboxMessage](CatOutboxMessage.md 'Cat\.Outbox\.EFCore\.CatOutboxMessage') | One row of the outbox table\. |
 | [EfCoreOutboxStore&lt;TDbContext&gt;](EfCoreOutboxStore_TDbContext_.md 'Cat\.Outbox\.EFCore\.EfCoreOutboxStore\<TDbContext\>') | [ICatOutboxStore](../../../Cat.Outbox/namespaces/Cat.Outbox.Abstractions/ICatOutboxStore.md 'Cat\.Outbox\.Abstractions\.ICatOutboxStore') on a `DbContext` of the service\. |
-| [ModelBuilderExtensions](ModelBuilderExtensions.md 'Cat\.Outbox\.EFCore\.ModelBuilderExtensions') | Adds the outbox table to the model of a `DbContext`\. |
+| [ModelBuilderExtensions](ModelBuilderExtensions.md 'Cat\.Outbox\.EFCore\.ModelBuilderExtensions') | Adds the outbox tables to the model of a `DbContext`\. |

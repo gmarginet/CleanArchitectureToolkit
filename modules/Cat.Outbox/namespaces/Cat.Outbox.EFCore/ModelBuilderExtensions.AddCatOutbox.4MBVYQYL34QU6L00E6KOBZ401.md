@@ -28,8 +28,8 @@
 
 ## ModelBuilderExtensions\.AddCatOutbox\(this ModelBuilder\) Method
 
-Maps [CatOutboxMessage](CatOutboxMessage.md 'Cat\.Outbox\.EFCore\.CatOutboxMessage') to the table `CatOutbox`\. Call it from `OnModelCreating`\.
-Add a migration afterwards, so the table exists\.
+Maps [CatOutboxMessage](CatOutboxMessage.md 'Cat\.Outbox\.EFCore\.CatOutboxMessage') to the table `CatOutbox` and [CatOutboxLease](CatOutboxLease.md 'Cat\.Outbox\.EFCore\.CatOutboxLease') to the table `CatOutboxLease`\.
+Call it from `OnModelCreating`\. Add a migration afterwards, so the tables exist\.
 
 ```csharp
 public static Microsoft.EntityFrameworkCore.ModelBuilder AddCatOutbox(this Microsoft.EntityFrameworkCore.ModelBuilder modelBuilder);

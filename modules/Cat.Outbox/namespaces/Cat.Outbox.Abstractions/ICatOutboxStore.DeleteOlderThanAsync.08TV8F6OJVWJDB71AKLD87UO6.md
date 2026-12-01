@@ -28,7 +28,7 @@
 
 ## ICatOutboxStore\.DeleteOlderThanAsync\(DateTimeOffset, CancellationToken\) Method
 
-Deletes the rows that were sent before the given time\. A row that is not sent yet is never deleted\.
+Deletes the rows that were sent before the given time\. A row that is pending or failed is never deleted\.
 It runs at once and does not wait for a `SaveChanges`\.
 Call it from your own job\. Keep a sent row for a while, so you can still look up a message that went missing\.
 

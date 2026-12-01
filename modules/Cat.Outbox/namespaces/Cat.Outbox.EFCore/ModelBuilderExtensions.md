@@ -28,7 +28,7 @@
 
 ## ModelBuilderExtensions Class
 
-Adds the outbox table to the model of a `DbContext`\.
+Adds the outbox tables to the model of a `DbContext`\.
 
 ```csharp
 public static class ModelBuilderExtensions
@@ -38,4 +38,4 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Methods | |
 | :--- | :--- |
-| [AddCatOutbox\(this ModelBuilder\)](ModelBuilderExtensions.AddCatOutbox.4MBVYQYL34QU6L00E6KOBZ401.md 'Cat\.Outbox\.EFCore\.ModelBuilderExtensions\.AddCatOutbox\(this Microsoft\.EntityFrameworkCore\.ModelBuilder\)') | Maps [CatOutboxMessage](CatOutboxMessage.md 'Cat\.Outbox\.EFCore\.CatOutboxMessage') to the table `CatOutbox`\. Call it from `OnModelCreating`\. Add a migration afterwards, so the table exists\. |
+| [AddCatOutbox\(this ModelBuilder\)](ModelBuilderExtensions.AddCatOutbox.4MBVYQYL34QU6L00E6KOBZ401.md 'Cat\.Outbox\.EFCore\.ModelBuilderExtensions\.AddCatOutbox\(this Microsoft\.EntityFrameworkCore\.ModelBuilder\)') | Maps [CatOutboxMessage](CatOutboxMessage.md 'Cat\.Outbox\.EFCore\.CatOutboxMessage') to the table `CatOutbox` and [CatOutboxLease](CatOutboxLease.md 'Cat\.Outbox\.EFCore\.CatOutboxLease') to the table `CatOutboxLease`\. Call it from `OnModelCreating`\. Add a migration afterwards, so the tables exist\. |

@@ -28,7 +28,7 @@
 
 ## CatOutboxItem\.Id Property
 
-The ID of the outbox row\. The store uses it to mark the row as sent\.
+The ID of the outbox row\. The store uses it to mark the row as sent or failed\.
 
 ```csharp
 public System.Guid Id { get; set; }

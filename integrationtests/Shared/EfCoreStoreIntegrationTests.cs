@@ -64,6 +64,7 @@ public partial class EfCoreStoreIntegrationTests
         }
 
         await context.Set<CatOutboxMessage>().ExecuteDeleteAsync();
+        await context.Set<CatOutboxLease>().ExecuteDeleteAsync();
         await context.Set<CatInboxMessage>().ExecuteDeleteAsync();
         await context.Set<CatJobRun>().ExecuteDeleteAsync();
         await context.Set<CatSagaInstance>().ExecuteDeleteAsync();
@@ -84,6 +85,10 @@ public partial class EfCoreStoreIntegrationTests
         Properties = new Dictionary<string, string> { ["tenant"] = "acme" }
     };
 
+    private static Task<IReadOnlyList<CatOutboxItem>> PendingAsync(ICatOutboxStore store, int maxCount = 10,
+        CatOutboxOrderScope orderScope = CatOutboxOrderScope.PerEntitySession) =>
+        store.GetPendingAsync(maxCount, orderScope, DateTimeOffset.UtcNow);
+
     // The scope is the unit of work. Saving it writes what the stores added.
     private async Task InScopeAsync(Func<IServiceProvider, Task> work, bool save = false)
     {
@@ -100,7 +105,7 @@ public partial class EfCoreStoreIntegrationTests
 
         await InScopeAsync(async services =>
         {
-            var pending = await services.GetRequiredService<ICatOutboxStore>().GetPendingAsync(10);
+            var pending = await PendingAsync(services.GetRequiredService<ICatOutboxStore>());
 
             var item = pending.Single();
             Assert.That(item.Message.Subject, Is.EqualTo("order.placed"));
@@ -123,7 +128,7 @@ public partial class EfCoreStoreIntegrationTests
 
         await InScopeAsync(async services =>
         {
-            var pending = await services.GetRequiredService<ICatOutboxStore>().GetPendingAsync(10);
+            var pending = await PendingAsync(services.GetRequiredService<ICatOutboxStore>());
 
             Assert.That(pending.Single().Message.Properties["Diagnostic-Id"], Is.EqualTo(traceParent));
         });
@@ -137,7 +142,7 @@ public partial class EfCoreStoreIntegrationTests
 
         await InScopeAsync(async services =>
         {
-            var pending = await services.GetRequiredService<ICatOutboxStore>().GetPendingAsync(10);
+            var pending = await PendingAsync(services.GetRequiredService<ICatOutboxStore>());
 
             Assert.That(pending.Single().Message.Properties.ContainsKey("Diagnostic-Id"), Is.False);
         });
@@ -154,7 +159,7 @@ public partial class EfCoreStoreIntegrationTests
 
         await InScopeAsync(async services =>
         {
-            var pending = await services.GetRequiredService<ICatOutboxStore>().GetPendingAsync(2);
+            var pending = await PendingAsync(services.GetRequiredService<ICatOutboxStore>(), maxCount: 2);
 
             Assert.That(pending.Select(item => item.Message.Subject), Is.EqualTo(new[] { "first", "second" }));
         });
@@ -169,10 +174,10 @@ public partial class EfCoreStoreIntegrationTests
         await InScopeAsync(async services =>
         {
             var store = services.GetRequiredService<ICatOutboxStore>();
-            var first = (await store.GetPendingAsync(10)).First();
+            var first = (await PendingAsync(store)).First();
             await store.MarkSentAsync(first.Id);
 
-            var pending = await store.GetPendingAsync(10);
+            var pending = await PendingAsync(store);
             Assert.That(pending, Has.Count.EqualTo(1));
             Assert.That(pending.Single().Id, Is.Not.EqualTo(first.Id));
         });
@@ -205,15 +210,284 @@ public partial class EfCoreStoreIntegrationTests
         });
     }
 
-    private static CatOutboxMessage NewRow(Guid id, DateTimeOffset createdAt, DateTimeOffset? sentAt) => new()
+    private static CatOutboxMessage NewRow(Guid id, DateTimeOffset createdAt, DateTimeOffset? sentAt, string entityName = "orders",
+        string? sessionId = null, int attemptCount = 0, DateTimeOffset? nextAttemptAt = null, DateTimeOffset? failedAt = null) => new()
     {
         Id = id,
         CreatedAt = createdAt,
         SentAt = sentAt,
-        EntityName = "orders",
+        EntityName = entityName,
+        SessionId = sessionId,
+        AttemptCount = attemptCount,
+        NextAttemptAt = nextAttemptAt,
+        FailedAt = failedAt,
         ContentType = "application/json",
-        Subject = "s"
+        Subject = id.ToString()
     };
+
+    private async Task AddRowsAsync(params CatOutboxMessage[] rows) =>
+        await InScopeAsync(services =>
+        {
+            services.GetRequiredService<StoreDbContext>().Set<CatOutboxMessage>().AddRange(rows);
+            return Task.CompletedTask;
+        }, save: true);
+
+    private async Task<CatOutboxMessage> RowAsync(Guid id)
+    {
+        using var scope = _provider.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<StoreDbContext>().Set<CatOutboxMessage>().AsNoTracking().SingleAsync(row => row.Id == id);
+    }
+
+    private async Task<List<Guid>> PendingIdsAsync(CatOutboxOrderScope orderScope)
+    {
+        using var scope = _provider.CreateScope();
+        var pending = await PendingAsync(scope.ServiceProvider.GetRequiredService<ICatOutboxStore>(), orderScope: orderScope);
+        return pending.Select(item => item.Id).ToList();
+    }
+
+    [Test]
+    public async Task Outbox_GetPending_PerEntitySession_GivesOnlyTheFirstRowOfABlockedKey()
+    {
+        var now = DateTimeOffset.UtcNow;
+        Guid failing = Guid.NewGuid(), behind = Guid.NewGuid(), otherEntity = Guid.NewGuid(), otherSession = Guid.NewGuid();
+        await AddRowsAsync(
+            NewRow(failing, now.AddMinutes(-5), null, attemptCount: 2),
+            NewRow(behind, now.AddMinutes(-4), null),
+            NewRow(otherEntity, now.AddMinutes(-3), null, entityName: "payments"),
+            NewRow(otherSession, now.AddMinutes(-2), null, sessionId: "b"));
+
+        var ids = await PendingIdsAsync(CatOutboxOrderScope.PerEntitySession);
+
+        Assert.That(ids, Is.EqualTo(new[] { failing, otherEntity, otherSession }));
+    }
+
+    [Test]
+    public async Task Outbox_GetPending_Global_GivesOnlyTheFirstRowWhenItFailedBefore()
+    {
+        var now = DateTimeOffset.UtcNow;
+        Guid failing = Guid.NewGuid(), otherEntity = Guid.NewGuid();
+        await AddRowsAsync(
+            NewRow(failing, now.AddMinutes(-5), null, attemptCount: 1),
+            NewRow(otherEntity, now.AddMinutes(-3), null, entityName: "payments"));
+
+        var ids = await PendingIdsAsync(CatOutboxOrderScope.Global);
+
+        Assert.That(ids, Is.EqualTo(new[] { failing }));
+    }
+
+    [Test]
+    public async Task Outbox_GetPending_None_HoldsBackNothing()
+    {
+        var now = DateTimeOffset.UtcNow;
+        Guid failing = Guid.NewGuid(), behind = Guid.NewGuid();
+        await AddRowsAsync(
+            NewRow(failing, now.AddMinutes(-5), null, attemptCount: 3),
+            NewRow(behind, now.AddMinutes(-4), null));
+
+        var ids = await PendingIdsAsync(CatOutboxOrderScope.None);
+
+        Assert.That(ids, Is.EqualTo(new[] { failing, behind }));
+    }
+
+    [Test]
+    public async Task Outbox_GetPending_LeavesOutARowWaitingForItsNextTryAndTheRowsBehindIt()
+    {
+        var now = DateTimeOffset.UtcNow;
+        Guid waiting = Guid.NewGuid(), behind = Guid.NewGuid(), other = Guid.NewGuid();
+        await AddRowsAsync(
+            NewRow(waiting, now.AddMinutes(-5), null, attemptCount: 1, nextAttemptAt: now.AddMinutes(1)),
+            NewRow(behind, now.AddMinutes(-4), null),
+            NewRow(other, now.AddMinutes(-3), null, entityName: "payments"));
+
+        var ids = await PendingIdsAsync(CatOutboxOrderScope.PerEntitySession);
+
+        Assert.That(ids, Is.EqualTo(new[] { other }));
+    }
+
+    [Test]
+    public async Task Outbox_GetPending_AFailedRowHoldsBackNothing()
+    {
+        var now = DateTimeOffset.UtcNow;
+        Guid failed = Guid.NewGuid(), behind = Guid.NewGuid();
+        await AddRowsAsync(
+            NewRow(failed, now.AddMinutes(-5), null, attemptCount: 15, failedAt: now.AddMinutes(-1)),
+            NewRow(behind, now.AddMinutes(-4), null));
+
+        var ids = await PendingIdsAsync(CatOutboxOrderScope.Global);
+
+        Assert.That(ids, Is.EqualTo(new[] { behind }));
+    }
+
+    [Test]
+    public async Task Outbox_GetPending_ARowWithBrokenProperties_ComesBackWithAReadError()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var broken = NewRow(Guid.NewGuid(), now.AddMinutes(-5), null);
+        broken.PropertiesJson = "{\"tenant\": \"acme\"";
+        var fine = NewRow(Guid.NewGuid(), now.AddMinutes(-4), null, entityName: "payments");
+        await AddRowsAsync(broken, fine);
+
+        using var scope = _provider.CreateScope();
+        var pending = await PendingAsync(scope.ServiceProvider.GetRequiredService<ICatOutboxStore>());
+
+        Assert.That(pending, Has.Count.EqualTo(2));
+        Assert.That(pending[0].ReadError, Does.StartWith("System.Text.Json.JsonException"));
+        Assert.That(pending[0].Message.EntityName, Is.EqualTo("orders"));
+        Assert.That(pending[1].ReadError, Is.Null);
+    }
+
+    [Test]
+    public async Task Outbox_RecordFailedAttempt_CountsTheTryAndKeepsTheErrorAndTheNextTry()
+    {
+        var id = Guid.NewGuid();
+        var next = new DateTimeOffset(2030, 1, 1, 8, 0, 5, TimeSpan.Zero);
+        await AddRowsAsync(NewRow(id, DateTimeOffset.UtcNow, null));
+
+        await InScopeAsync(services => services.GetRequiredService<ICatOutboxStore>().RecordFailedAttemptAsync(id, new string('x', 3000), next));
+        await InScopeAsync(services => services.GetRequiredService<ICatOutboxStore>().RecordFailedAttemptAsync(id, "second", next));
+
+        var row = await RowAsync(id);
+        Assert.That(row.AttemptCount, Is.EqualTo(2));
+        Assert.That(row.LastError, Is.EqualTo("second"));
+        Assert.That(row.NextAttemptAt, Is.EqualTo(next));
+        Assert.That(row.FailedAt, Is.Null);
+    }
+
+    [Test]
+    public async Task Outbox_MarkFailed_CutsALongErrorAndShowsTheRowInTheFailedList()
+    {
+        var id = Guid.NewGuid();
+        var failedAt = new DateTimeOffset(2030, 1, 1, 9, 0, 0, TimeSpan.Zero);
+        await AddRowsAsync(NewRow(id, DateTimeOffset.UtcNow, null, attemptCount: 14, nextAttemptAt: failedAt));
+
+        await InScopeAsync(services => services.GetRequiredService<ICatOutboxStore>().MarkFailedAsync(id, new string('x', 3000), failedAt));
+
+        await InScopeAsync(async services =>
+        {
+            var failed = (await services.GetRequiredService<ICatOutboxStore>().GetFailedAsync(10)).Single();
+            Assert.That(failed.Id, Is.EqualTo(id));
+            Assert.That(failed.AttemptCount, Is.EqualTo(15));
+            Assert.That(failed.FailedAt, Is.EqualTo(failedAt));
+            Assert.That(failed.LastError, Has.Length.EqualTo(CatOutboxFailedItem.LastErrorMaxLength));
+        });
+        Assert.That((await RowAsync(id)).NextAttemptAt, Is.Null);
+    }
+
+    [Test]
+    public async Task Outbox_RetryFailed_MakesTheRowPendingAgain()
+    {
+        var now = DateTimeOffset.UtcNow;
+        Guid failed = Guid.NewGuid(), pending = Guid.NewGuid();
+        await AddRowsAsync(
+            NewRow(failed, now.AddMinutes(-5), null, attemptCount: 15, failedAt: now),
+            NewRow(pending, now.AddMinutes(-4), null, entityName: "payments"));
+
+        bool retried = false, again = true;
+        await InScopeAsync(async services => retried = await services.GetRequiredService<ICatOutboxStore>().RetryFailedAsync(failed));
+        await InScopeAsync(async services => again = await services.GetRequiredService<ICatOutboxStore>().RetryFailedAsync(pending));
+
+        Assert.That(retried, Is.True);
+        Assert.That(again, Is.False, "A row that is not failed is not retried.");
+        var row = await RowAsync(failed);
+        Assert.That(row.FailedAt, Is.Null);
+        Assert.That(row.AttemptCount, Is.EqualTo(0));
+        Assert.That(await PendingIdsAsync(CatOutboxOrderScope.PerEntitySession), Is.EqualTo(new[] { failed, pending }));
+    }
+
+    [Test]
+    public async Task Outbox_RetryAllFailed_MakesEveryFailedRowPendingAgain()
+    {
+        var now = DateTimeOffset.UtcNow;
+        await AddRowsAsync(
+            NewRow(Guid.NewGuid(), now.AddMinutes(-5), null, attemptCount: 15, failedAt: now),
+            NewRow(Guid.NewGuid(), now.AddMinutes(-4), null, entityName: "payments", attemptCount: 15, failedAt: now),
+            NewRow(Guid.NewGuid(), now.AddMinutes(-3), now));
+
+        int retried = 0;
+        await InScopeAsync(async services => retried = await services.GetRequiredService<ICatOutboxStore>().RetryAllFailedAsync());
+
+        Assert.That(retried, Is.EqualTo(2));
+        Assert.That(await PendingIdsAsync(CatOutboxOrderScope.PerEntitySession), Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public async Task Outbox_DeleteFailedOlderThan_DeletesOnlyTheFailedRowsBeforeTheLimit()
+    {
+        var now = DateTimeOffset.UtcNow;
+        Guid oldFailed = Guid.NewGuid(), newFailed = Guid.NewGuid(), oldSent = Guid.NewGuid(), pending = Guid.NewGuid();
+        await AddRowsAsync(
+            NewRow(oldFailed, now.AddDays(-100), null, failedAt: now.AddDays(-95)),
+            NewRow(newFailed, now.AddDays(-10), null, failedAt: now.AddDays(-9)),
+            NewRow(oldSent, now.AddDays(-100), now.AddDays(-100)),
+            NewRow(pending, now.AddDays(-100), null));
+
+        int deleted = 0;
+        await InScopeAsync(async services =>
+            deleted = await services.GetRequiredService<ICatOutboxStore>().DeleteFailedOlderThanAsync(now.AddDays(-90)));
+
+        Assert.That(deleted, Is.EqualTo(1));
+        await InScopeAsync(async services =>
+        {
+            var ids = await services.GetRequiredService<StoreDbContext>().Set<CatOutboxMessage>().Select(row => row.Id).ToListAsync();
+            Assert.That(ids, Is.EquivalentTo(new[] { newFailed, oldSent, pending }));
+        });
+    }
+
+    private async Task<bool> TryLeaseAsync(string holder, TimeSpan duration)
+    {
+        using var scope = _provider.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<ICatOutboxStore>().TryAcquireLeaseAsync(holder, duration);
+    }
+
+    [Test]
+    public async Task OutboxLease_OneHolderAtATime_AndTheHolderCanRenew()
+    {
+        Assert.That(await TryLeaseAsync("a", TimeSpan.FromMinutes(2)), Is.True, "The first call creates the lease.");
+        Assert.That(await TryLeaseAsync("b", TimeSpan.FromMinutes(2)), Is.False);
+        Assert.That(await TryLeaseAsync("a", TimeSpan.FromMinutes(2)), Is.True, "The holder renews.");
+        Assert.That(await TryLeaseAsync("b", TimeSpan.FromMinutes(2)), Is.False);
+    }
+
+    [Test]
+    public async Task OutboxLease_AfterRelease_AnotherSenderTakesItAtOnce()
+    {
+        await TryLeaseAsync("a", TimeSpan.FromMinutes(2));
+
+        await InScopeAsync(services => services.GetRequiredService<ICatOutboxStore>().ReleaseLeaseAsync("a"));
+
+        Assert.That(await TryLeaseAsync("b", TimeSpan.FromMinutes(2)), Is.True);
+    }
+
+    [Test]
+    public async Task OutboxLease_ReleaseByAnotherSender_DoesNothing()
+    {
+        await TryLeaseAsync("a", TimeSpan.FromMinutes(2));
+
+        await InScopeAsync(services => services.GetRequiredService<ICatOutboxStore>().ReleaseLeaseAsync("b"));
+
+        Assert.That(await TryLeaseAsync("b", TimeSpan.FromMinutes(2)), Is.False);
+    }
+
+    [Test]
+    public async Task OutboxLease_WhenItRunsOut_AnotherSenderTakesIt()
+    {
+        await TryLeaseAsync("a", TimeSpan.FromMinutes(2));
+        Assert.That(await TryLeaseAsync("a", TimeSpan.FromSeconds(1)), Is.True, "The holder renews it for one second.");
+
+        await Task.Delay(TimeSpan.FromSeconds(2));
+
+        Assert.That(await TryLeaseAsync("b", TimeSpan.FromMinutes(2)), Is.True);
+        Assert.That(await TryLeaseAsync("a", TimeSpan.FromMinutes(2)), Is.False);
+    }
+
+    [Test]
+    public async Task OutboxLease_ManySendersAtTheFirstRound_OnlyOneWins()
+    {
+        var results = await Task.WhenAll(Enumerable.Range(0, 8)
+            .Select(i => Task.Run(() => TryLeaseAsync("sender" + i, TimeSpan.FromMinutes(2)))));
+
+        Assert.That(results.Count(won => won), Is.EqualTo(1));
+    }
 
     [Test]
     public async Task Inbox_AddThenExists_FindsTheMessage()

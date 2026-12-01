@@ -31,6 +31,7 @@
 Background service that sends the pending messages of the outbox to the transport\.
 A message is marked as sent after the transport accepted it, so a crash in between sends it twice, never zero times\.
 A receiver must handle a message more than once, and duplicate detection of the bus helps with the same message ID\.
+Only the instance that holds the lease of the store sends, so several instances of a service do not send the same row\.
 
 ```csharp
 internal sealed class OutboxSender : Microsoft.Extensions.Hosting.BackgroundService
@@ -40,15 +41,25 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Constructors | |
 | :--- | :--- |
-| [OutboxSender\(IServiceScopeFactory, IOptions&lt;CatOutboxOptions&gt;, ILogger&lt;OutboxSender&gt;\)](OutboxSender..ctor.51Q2E9SMD4RQ1G0XB7BY59LG1.md 'Cat\.Outbox\.OutboxSender\.OutboxSender\(Microsoft\.Extensions\.DependencyInjection\.IServiceScopeFactory, Microsoft\.Extensions\.Options\.IOptions\<Cat\.Outbox\.CatOutboxOptions\>, Microsoft\.Extensions\.Logging\.ILogger\<Cat\.Outbox\.OutboxSender\>\)') | Creates the sender\. |
+| [OutboxSender\(IServiceScopeFactory, IOptions&lt;CatOutboxOptions&gt;, TimeProvider, ILogger&lt;OutboxSender&gt;\)](OutboxSender..ctor.S0482STW23T0S81E7Z7KTTD43.md 'Cat\.Outbox\.OutboxSender\.OutboxSender\(Microsoft\.Extensions\.DependencyInjection\.IServiceScopeFactory, Microsoft\.Extensions\.Options\.IOptions\<Cat\.Outbox\.CatOutboxOptions\>, System\.TimeProvider, Microsoft\.Extensions\.Logging\.ILogger\<Cat\.Outbox\.OutboxSender\>\)') | Creates the sender\. |
 
 | Fields | |
 | :--- | :--- |
 | [\_logger](OutboxSender._logger.md 'Cat\.Outbox\.OutboxSender\.\_logger') | |
 | [\_options](OutboxSender._options.md 'Cat\.Outbox\.OutboxSender\.\_options') | |
 | [\_scopeFactory](OutboxSender._scopeFactory.md 'Cat\.Outbox\.OutboxSender\.\_scopeFactory') | |
+| [\_timeProvider](OutboxSender._timeProvider.md 'Cat\.Outbox\.OutboxSender\.\_timeProvider') | |
+
+| Properties | |
+| :--- | :--- |
+| [Holder](OutboxSender.Holder.md 'Cat\.Outbox\.OutboxSender\.Holder') | The name of this sender in the lease\. It is unique for every instance of the sender\. |
 
 | Methods | |
 | :--- | :--- |
+| [Describe\(Exception\)](OutboxSender.Describe.WNMA8U4PTLLRM29JWT6NSGXQ4.md 'Cat\.Outbox\.OutboxSender\.Describe\(System\.Exception\)') | |
 | [ExecuteAsync\(CancellationToken\)](OutboxSender.ExecuteAsync.W8IYZUY761P4FVJOWAU248NV3.md 'Cat\.Outbox\.OutboxSender\.ExecuteAsync\(System\.Threading\.CancellationToken\)') | |
-| [SendPendingAsync\(CancellationToken\)](OutboxSender.SendPendingAsync.TR1Z0LR1H15UXL56SVC5WUGY1.md 'Cat\.Outbox\.OutboxSender\.SendPendingAsync\(System\.Threading\.CancellationToken\)') | Sends one batch\. It stops at the first message that fails, so the order of the rest is kept\. |
+| [HandleFailureAsync\(ICatOutboxStore, CatOutboxItem, Exception, CatOutboxOptions, CancellationToken\)](OutboxSender.HandleFailureAsync.GM70Y4MH8VCC5LOWUPXX50NT6.md 'Cat\.Outbox\.OutboxSender\.HandleFailureAsync\(Cat\.Outbox\.Abstractions\.ICatOutboxStore, Cat\.Outbox\.Abstractions\.CatOutboxItem, System\.Exception, Cat\.Outbox\.CatOutboxOptions, System\.Threading\.CancellationToken\)') | |
+| [KeyOf\(CatOutboxItem, CatOutboxOrderScope\)](OutboxSender.KeyOf.L0CFW37Z71KQ3WXUQBHJCLMHB.md 'Cat\.Outbox\.OutboxSender\.KeyOf\(Cat\.Outbox\.Abstractions\.CatOutboxItem, Cat\.Outbox\.Abstractions\.CatOutboxOrderScope\)') | |
+| [ReleaseLeaseAsync\(\)](OutboxSender.ReleaseLeaseAsync().md 'Cat\.Outbox\.OutboxSender\.ReleaseLeaseAsync\(\)') | |
+| [RetryDelay\(int, CatOutboxOptions\)](OutboxSender.RetryDelay.LWKVFHMBQZ5KNINKXU7SZT4V5.md 'Cat\.Outbox\.OutboxSender\.RetryDelay\(int, Cat\.Outbox\.CatOutboxOptions\)') | Gets the wait before the next try, after the given number of failed tries\. It starts at the poll interval and doubles after every try, up to [MaxRetryDelay](CatOutboxOptions.MaxRetryDelay.md 'Cat\.Outbox\.CatOutboxOptions\.MaxRetryDelay')\. |
+| [SendPendingAsync\(CancellationToken\)](OutboxSender.SendPendingAsync.TR1Z0LR1H15UXL56SVC5WUGY1.md 'Cat\.Outbox\.OutboxSender\.SendPendingAsync\(System\.Threading\.CancellationToken\)') | Sends one batch\. A failing message holds back the messages with the same key for the rest of the round, and the store holds them back in later rounds until it goes or fails\. The key follows [OrderScope](CatOutboxOptions.OrderScope.md 'Cat\.Outbox\.CatOutboxOptions\.OrderScope')\. The round stops when the sender does not hold the lease, or lost it\. |

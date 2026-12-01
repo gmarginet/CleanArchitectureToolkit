@@ -5,14 +5,18 @@ using Cat.Outbox.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Cat.Outbox.Tests;
 
 [TestFixture]
 public class OutboxTests
 {
+    private static readonly DateTimeOffset Start = new(2030, 1, 1, 8, 0, 0, TimeSpan.Zero);
+
     private FakeTransport _transport = null!;
     private InMemoryOutboxStore _store = null!;
+    private FakeTimeProvider _time = null!;
     private ServiceProvider _provider = null!;
 
     [SetUp]
@@ -20,6 +24,7 @@ public class OutboxTests
     {
         _transport = new FakeTransport();
         _store = new InMemoryOutboxStore();
+        _time = new FakeTimeProvider(Start);
 
         var services = new ServiceCollection();
         services.AddSingleton<ICatMessageTransport>(_transport);
@@ -47,8 +52,8 @@ public class OutboxTests
     [Test]
     public async Task OutboxSender_SendsPendingMessagesOnceAndMarksThemSent()
     {
-        _store.Items.Add(new StoredItem { Id = Guid.NewGuid(), Message = new CatOutgoingMessage { EntityName = "OrderPlaced" } });
-        _store.Items.Add(new StoredItem { Id = Guid.NewGuid(), Message = new CatOutgoingMessage { EntityName = "ReserveStock" } });
+        _store.Add("OrderPlaced");
+        _store.Add("ReserveStock");
         var outboxSender = CreateOutboxSender();
 
         var first = await outboxSender.SendPendingAsync(CancellationToken.None);
@@ -60,54 +65,355 @@ public class OutboxTests
     }
 
     [Test]
-    public async Task OutboxSender_LeavesAMessagePendingWhenTheTransportFails()
+    public async Task OutboxSender_WhenTheTransportFails_RecordsTheTryAndWaitsThePollInterval()
     {
-        _store.Items.Add(new StoredItem { Id = Guid.NewGuid(), Message = new CatOutgoingMessage { EntityName = "OrderPlaced" } });
+        var item = _store.Add("orders");
+        _transport.FailFor("orders");
+        var outboxSender = CreateOutboxSender();
+
+        var sent = await outboxSender.SendPendingAsync(CancellationToken.None);
+
+        Assert.That(sent, Is.EqualTo(0));
+        Assert.That(item.SentAt, Is.Null);
+        Assert.That(item.FailedAt, Is.Null);
+        Assert.That(item.AttemptCount, Is.EqualTo(1));
+        Assert.That(item.NextAttemptAt, Is.EqualTo(Start + TimeSpan.FromSeconds(5)));
+        Assert.That(item.LastError, Is.EqualTo("System.InvalidOperationException: The entity orders is missing."));
+    }
+
+    [Test]
+    public async Task OutboxSender_PerEntitySession_AFailingEntityHoldsBackOnlyItsOwnMessages()
+    {
+        _store.Add("orders", subject: "o1");
+        _store.Add("payments", subject: "p1");
+        _store.Add("orders", subject: "o2");
+        _store.Add("payments", subject: "p2");
+        _transport.FailFor("orders");
+        var outboxSender = CreateOutboxSender();
+
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+
+        Assert.That(_transport.Sent.Select(m => m.Subject), Is.EqualTo(new[] { "p1", "p2" }));
+        Assert.That(_transport.Tried.Count(m => m.EntityName == "orders"), Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task OutboxSender_PerEntitySession_AnotherSessionOfTheSameEntityStillGoes()
+    {
+        _store.Add("orders", subject: "a1", sessionId: "a");
+        _store.Add("orders", subject: "b1", sessionId: "b");
+        _store.Add("orders", subject: "a2", sessionId: "a");
+        _transport.FailForSubject("a1");
+        var outboxSender = CreateOutboxSender();
+
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+
+        Assert.That(_transport.Sent.Select(m => m.Subject), Is.EqualTo(new[] { "b1" }));
+    }
+
+    [Test]
+    public async Task OutboxSender_Global_AFailingMessageHoldsBackEverything()
+    {
+        _store.Add("orders", subject: "o1");
+        _store.Add("payments", subject: "p1");
+        _transport.FailFor("orders");
+        var outboxSender = CreateOutboxSender(options => options.OrderScope = CatOutboxOrderScope.Global);
+
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+
+        Assert.That(_transport.Sent, Is.Empty);
+    }
+
+    [Test]
+    public async Task OutboxSender_None_AFailingMessageHoldsBackNothing()
+    {
+        _store.Add("orders", subject: "o1");
+        _store.Add("orders", subject: "o2");
+        _transport.FailForSubject("o1");
+        var outboxSender = CreateOutboxSender(options => options.OrderScope = CatOutboxOrderScope.None);
+
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+
+        Assert.That(_transport.Sent.Select(m => m.Subject), Is.EqualTo(new[] { "o2" }));
+    }
+
+    [Test]
+    public async Task OutboxSender_OnTheLastTry_MarksTheMessageAsFailedAndLetsTheNextOneGo()
+    {
+        var broken = _store.Add("orders", subject: "o1");
+        broken.AttemptCount = 2;
+        _store.Add("orders", subject: "o2");
+        _transport.FailForSubject("o1");
+        var outboxSender = CreateOutboxSender(options => options.MaxAttempts = 3);
+
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+        Assert.That(broken.FailedAt, Is.EqualTo(Start));
+        Assert.That(broken.AttemptCount, Is.EqualTo(3));
+        Assert.That(_transport.Sent, Is.Empty, "The key waits for the rest of the round.");
+
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+        Assert.That(_transport.Sent.Select(m => m.Subject), Is.EqualTo(new[] { "o2" }));
+    }
+
+    [Test]
+    public async Task OutboxSender_WithoutMaxAttempts_NeverGivesUp()
+    {
+        var broken = _store.Add("orders");
+        broken.AttemptCount = 1000;
+        _transport.FailFor("orders");
+        var outboxSender = CreateOutboxSender(options => options.MaxAttempts = null);
+
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+
+        Assert.That(broken.FailedAt, Is.Null);
+        Assert.That(broken.AttemptCount, Is.EqualTo(1001));
+        Assert.That(broken.NextAttemptAt, Is.EqualTo(Start + TimeSpan.FromMinutes(5)));
+    }
+
+    [Test]
+    public async Task OutboxSender_ARowThatCannotBeRead_IsMarkedAsFailedAtOnceAndTheOthersGo()
+    {
+        var broken = _store.Add("orders", subject: "o1");
+        broken.ReadError = "System.Text.Json.JsonException: broken";
+        _store.Add("orders", subject: "o2");
+        var outboxSender = CreateOutboxSender();
+
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+
+        Assert.That(broken.FailedAt, Is.EqualTo(Start));
+        Assert.That(broken.LastError, Is.EqualTo("System.Text.Json.JsonException: broken"));
+        Assert.That(_transport.Tried.Select(m => m.Subject), Is.EqualTo(new[] { "o2" }));
+    }
+
+    [Test]
+    public async Task OutboxSender_WithoutTheLease_SendsNothing()
+    {
+        _store.Add("orders");
+        _store.LeaseHolder = "another instance";
+        var outboxSender = CreateOutboxSender();
+
+        var sent = await outboxSender.SendPendingAsync(CancellationToken.None);
+
+        Assert.That(sent, Is.EqualTo(0));
+        Assert.That(_transport.Tried, Is.Empty);
+    }
+
+    [Test]
+    public async Task OutboxSender_WhenItLosesTheLease_StopsTheRound()
+    {
+        _store.Add("orders", subject: "o1");
+        _store.Add("orders", subject: "o2");
+        _transport.AfterSend = _ => _store.LeaseHolder = "another instance";
+        var outboxSender = CreateOutboxSender();
+
+        var sent = await outboxSender.SendPendingAsync(CancellationToken.None);
+
+        Assert.That(sent, Is.EqualTo(1));
+        Assert.That(_transport.Sent.Select(m => m.Subject), Is.EqualTo(new[] { "o1" }));
+    }
+
+    [Test]
+    public async Task OutboxSender_RenewsTheLeaseBeforeEveryMessage()
+    {
+        _store.Add("orders", subject: "o1");
+        _store.Add("orders", subject: "o2");
+        _store.Add("orders", subject: "o3");
+        var outboxSender = CreateOutboxSender();
+
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+
+        Assert.That(_store.LeaseCalls, Is.EqualTo(3));
+        Assert.That(_store.LeaseHolder, Is.EqualTo(outboxSender.Holder));
+    }
+
+    [TestCase(1, 5)]
+    [TestCase(2, 10)]
+    [TestCase(3, 20)]
+    [TestCase(6, 160)]
+    [TestCase(7, 300)]
+    [TestCase(15, 300)]
+    [TestCase(int.MaxValue, 300)]
+    public void RetryDelay_DoublesFromThePollIntervalUpToTheMaximum(int attemptCount, int expectedSeconds)
+    {
+        var delay = OutboxSender.RetryDelay(attemptCount, new CatOutboxOptions());
+
+        Assert.That(delay, Is.EqualTo(TimeSpan.FromSeconds(expectedSeconds)));
+    }
+
+    [Test]
+    public void RetryDelay_WithTheDefaults_GivesUpAfterAbout45Minutes()
+    {
+        var options = new CatOutboxOptions();
+        var total = Enumerable.Range(1, options.MaxAttempts!.Value - 1)
+            .Aggregate(TimeSpan.Zero, (sum, attempt) => sum + OutboxSender.RetryDelay(attempt, options));
+
+        Assert.That(total.TotalMinutes, Is.EqualTo(45).Within(1));
+    }
+
+    [Test]
+    public void AddCatOutbox_RejectsAMaxAttemptsBelowOne()
+    {
         var services = new ServiceCollection();
-        services.AddSingleton<ICatMessageTransport>(new FailingTransport());
-        services.AddSingleton<ICatOutboxStore>(_store);
+        services.AddCatOutbox(options => options.MaxAttempts = 0);
         using var provider = services.BuildServiceProvider();
-        var outboxSender = new OutboxSender(provider.GetRequiredService<IServiceScopeFactory>(),
-            Options.Create(new CatOutboxOptions()), NullLogger<OutboxSender>.Instance);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => outboxSender.SendPendingAsync(CancellationToken.None));
-        Assert.That(_store.Items.Single().Sent, Is.False);
+        Assert.Throws<OptionsValidationException>(() => _ = provider.GetRequiredService<IOptions<CatOutboxOptions>>().Value);
     }
 
-    private OutboxSender CreateOutboxSender() =>
-        new(_provider.GetRequiredService<IServiceScopeFactory>(), Options.Create(new CatOutboxOptions()), NullLogger<OutboxSender>.Instance);
-
-    private sealed class FailingTransport : ICatMessageTransport
+    [Test]
+    public void AddCatOutbox_AcceptsAPollIntervalLongerThanTheOtherDefaults()
     {
-        public Task SendAsync(CatOutgoingMessage message, CancellationToken cancellationToken = default) =>
-            throw new InvalidOperationException("The bus is down.");
+        var services = new ServiceCollection();
+        services.AddCatOutbox(options => options.PollInterval = TimeSpan.FromMinutes(10));
+        using var provider = services.BuildServiceProvider();
+
+        Assert.That(provider.GetRequiredService<IOptions<CatOutboxOptions>>().Value.PollInterval, Is.EqualTo(TimeSpan.FromMinutes(10)));
     }
 
+    [Test]
+    public void RetryDelay_WithAPollIntervalLongerThanTheMaximum_WaitsTheMaximum()
+    {
+        var options = new CatOutboxOptions { PollInterval = TimeSpan.FromMinutes(10) };
+
+        Assert.That(OutboxSender.RetryDelay(1, options), Is.EqualTo(TimeSpan.FromMinutes(5)));
+    }
+
+    [Test]
+    public void CatOutboxOptions_HaveTheDecidedDefaults()
+    {
+        var options = new CatOutboxOptions();
+
+        Assert.That(options.OrderScope, Is.EqualTo(CatOutboxOrderScope.PerEntitySession));
+        Assert.That(options.MaxAttempts, Is.EqualTo(15));
+        Assert.That(options.MaxRetryDelay, Is.EqualTo(TimeSpan.FromMinutes(5)));
+        Assert.That(options.LeaseDuration, Is.EqualTo(TimeSpan.FromMinutes(2)));
+    }
+
+    private OutboxSender CreateOutboxSender(Action<CatOutboxOptions>? configure = null)
+    {
+        var options = new CatOutboxOptions();
+        configure?.Invoke(options);
+        return new OutboxSender(_provider.GetRequiredService<IServiceScopeFactory>(), Options.Create(options), _time,
+            NullLogger<OutboxSender>.Instance);
+    }
+
+    /// <summary>
+    /// A store in memory with the same rules as the EF Core store, so the sender can be tested without a database.
+    /// </summary>
     private sealed class InMemoryOutboxStore : ICatOutboxStore
     {
         public List<StoredItem> Items { get; } = [];
 
+        public string? LeaseHolder { get; set; }
+
+        public int LeaseCalls { get; private set; }
+
+        public StoredItem Add(string entityName, string subject = "s", string? sessionId = null)
+        {
+            var item = new StoredItem
+            {
+                Id = Guid.NewGuid(),
+                CreatedAt = Start.AddTicks(Items.Count),
+                Message = new CatOutgoingMessage { EntityName = entityName, Subject = subject, SessionId = sessionId }
+            };
+            Items.Add(item);
+            return item;
+        }
+
         public Task AddAsync(CatOutgoingMessage message, CancellationToken cancellationToken = default)
         {
-            Items.Add(new StoredItem { Id = Guid.NewGuid(), Message = message });
+            Items.Add(new StoredItem { Id = Guid.NewGuid(), CreatedAt = Start.AddTicks(Items.Count), Message = message });
             return Task.CompletedTask;
         }
 
-        public Task<IReadOnlyList<CatOutboxItem>> GetPendingAsync(int maxCount, CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<CatOutboxItem>>(Items.Where(i => !i.Sent).Take(maxCount).Cast<CatOutboxItem>().ToList());
+        public Task<IReadOnlyList<CatOutboxItem>> GetPendingAsync(int maxCount, CatOutboxOrderScope orderScope, DateTimeOffset now,
+            CancellationToken cancellationToken = default)
+        {
+            var pending = Items.Where(i => i.SentAt is null && i.FailedAt is null).ToList();
+            var due = pending
+                .Where(i => i.NextAttemptAt is null || i.NextAttemptAt <= now)
+                .Where(i => !pending.Any(older => older.AttemptCount > 0 && older.CreatedAt < i.CreatedAt && SameKey(older, i, orderScope)))
+                .OrderBy(i => i.CreatedAt)
+                .Take(maxCount)
+                .Cast<CatOutboxItem>()
+                .ToList();
+            return Task.FromResult<IReadOnlyList<CatOutboxItem>>(due);
+        }
+
+        private static bool SameKey(StoredItem a, StoredItem b, CatOutboxOrderScope orderScope) => orderScope switch
+        {
+            CatOutboxOrderScope.Global => true,
+            CatOutboxOrderScope.None => false,
+            _ => a.Message.EntityName == b.Message.EntityName && a.Message.SessionId == b.Message.SessionId
+        };
 
         public Task MarkSentAsync(Guid id, CancellationToken cancellationToken = default)
         {
-            Items.Single(i => i.Id == id).Sent = true;
+            Find(id).SentAt = Start;
             return Task.CompletedTask;
         }
 
-        public Task<int> DeleteOlderThanAsync(DateTimeOffset sentBefore, CancellationToken cancellationToken = default) =>
-            Task.FromResult(0);
+        public Task RecordFailedAttemptAsync(Guid id, string error, DateTimeOffset nextAttemptAt, CancellationToken cancellationToken = default)
+        {
+            var item = Find(id);
+            item.AttemptCount++;
+            item.LastError = error;
+            item.NextAttemptAt = nextAttemptAt;
+            return Task.CompletedTask;
+        }
+
+        public Task MarkFailedAsync(Guid id, string error, DateTimeOffset failedAt, CancellationToken cancellationToken = default)
+        {
+            var item = Find(id);
+            item.AttemptCount++;
+            item.LastError = error;
+            item.FailedAt = failedAt;
+            item.NextAttemptAt = null;
+            return Task.CompletedTask;
+        }
+
+        public Task<IReadOnlyList<CatOutboxFailedItem>> GetFailedAsync(int maxCount, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<CatOutboxFailedItem>>([]);
+
+        public Task<bool> RetryFailedAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(false);
+
+        public Task<int> RetryAllFailedAsync(CancellationToken cancellationToken = default) => Task.FromResult(0);
+
+        public Task<int> DeleteOlderThanAsync(DateTimeOffset sentBefore, CancellationToken cancellationToken = default) => Task.FromResult(0);
+
+        public Task<int> DeleteFailedOlderThanAsync(DateTimeOffset failedBefore, CancellationToken cancellationToken = default) => Task.FromResult(0);
+
+        public Task<bool> TryAcquireLeaseAsync(string holder, TimeSpan duration, CancellationToken cancellationToken = default)
+        {
+            LeaseCalls++;
+            if (LeaseHolder is not null && LeaseHolder != holder)
+            {
+                return Task.FromResult(false);
+            }
+
+            LeaseHolder = holder;
+            return Task.FromResult(true);
+        }
+
+        public Task ReleaseLeaseAsync(string holder, CancellationToken cancellationToken = default)
+        {
+            if (LeaseHolder == holder) LeaseHolder = null;
+            return Task.CompletedTask;
+        }
+
+        private StoredItem Find(Guid id) => Items.Single(i => i.Id == id);
     }
 
     public class StoredItem : CatOutboxItem
     {
-        public bool Sent { get; set; }
+        public DateTimeOffset CreatedAt { get; set; }
+
+        public DateTimeOffset? SentAt { get; set; }
+
+        public DateTimeOffset? NextAttemptAt { get; set; }
+
+        public DateTimeOffset? FailedAt { get; set; }
+
+        public string? LastError { get; set; }
     }
 }

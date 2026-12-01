@@ -28,7 +28,7 @@
 
 ## CatOutboxMessage\.SentAt Property
 
-When the message was sent to the transport\. Null while it is pending\.
+When the message was sent to the transport\. Null while it is pending or failed\.
 
 ```csharp
 public System.Nullable<System.DateTimeOffset> SentAt { get; set; }

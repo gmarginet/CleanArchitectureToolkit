@@ -23,9 +23,29 @@ public class CatOutboxMessage
     public DateTimeOffset CreatedAt { get; set; }
 
     /// <summary>
-    /// When the message was sent to the transport. Null while it is pending.
+    /// When the message was sent to the transport. Null while it is pending or failed.
     /// </summary>
     public DateTimeOffset? SentAt { get; set; }
+
+    /// <summary>
+    /// How many times the sender tried and failed. It starts at 0.
+    /// </summary>
+    public int AttemptCount { get; set; }
+
+    /// <summary>
+    /// The earliest time of the next try after a failed try. Null when the message never failed.
+    /// </summary>
+    public DateTimeOffset? NextAttemptAt { get; set; }
+
+    /// <summary>
+    /// When the sender gave up on the message. Null while it is pending or sent. A failed row holds back no other row.
+    /// </summary>
+    public DateTimeOffset? FailedAt { get; set; }
+
+    /// <summary>
+    /// The type and the message of the last error, at most 2000 characters. Null when the message never failed.
+    /// </summary>
+    public string? LastError { get; set; }
 
     /// <summary>
     /// The queue or topic name.

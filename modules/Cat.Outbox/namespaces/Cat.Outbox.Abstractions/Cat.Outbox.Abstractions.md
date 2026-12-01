@@ -32,8 +32,13 @@ The contract of the outbox store and the item it hands to the sender\.
 
 | Classes | |
 | :--- | :--- |
+| [CatOutboxFailedItem](CatOutboxFailedItem.md 'Cat\.Outbox\.Abstractions\.CatOutboxFailedItem') | A message that the sender gave up on\. It stays in the outbox until you send it again or delete it\. |
 | [CatOutboxItem](CatOutboxItem.md 'Cat\.Outbox\.Abstractions\.CatOutboxItem') | A message that waits in the outbox to be sent\. |
 
 | Interfaces | |
 | :--- | :--- |
-| [ICatOutboxStore](ICatOutboxStore.md 'Cat\.Outbox\.Abstractions\.ICatOutboxStore') | Stores the messages of the outbox\. `Cat.Outbox.EFCore` has the implementation for EF Core\. |
+| [ICatOutboxStore](ICatOutboxStore.md 'Cat\.Outbox\.Abstractions\.ICatOutboxStore') | Stores the messages of the outbox\. `Cat.Outbox.EFCore` has the implementation for EF Core\. A row is pending, sent or failed\. A pending row has no sent time and no failed time\. |
+
+| Enums | |
+| :--- | :--- |
+| [CatOutboxOrderScope](CatOutboxOrderScope.md 'Cat\.Outbox\.Abstractions\.CatOutboxOrderScope') | Which messages a failing message holds back, so the order of the messages behind it is kept\. |

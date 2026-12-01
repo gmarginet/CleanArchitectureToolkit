@@ -38,5 +38,7 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Properties | |
 | :--- | :--- |
-| [Id](CatOutboxItem.Id.md 'Cat\.Outbox\.Abstractions\.CatOutboxItem\.Id') | The ID of the outbox row\. The store uses it to mark the row as sent\. |
-| [Message](CatOutboxItem.Message.md 'Cat\.Outbox\.Abstractions\.CatOutboxItem\.Message') | The stored message\. |
+| [AttemptCount](CatOutboxItem.AttemptCount.md 'Cat\.Outbox\.Abstractions\.CatOutboxItem\.AttemptCount') | How many times the sender tried to send the message and failed\. |
+| [Id](CatOutboxItem.Id.md 'Cat\.Outbox\.Abstractions\.CatOutboxItem\.Id') | The ID of the outbox row\. The store uses it to mark the row as sent or failed\. |
+| [Message](CatOutboxItem.Message.md 'Cat\.Outbox\.Abstractions\.CatOutboxItem\.Message') | The stored message\. It can be incomplete when [ReadError](CatOutboxItem.ReadError.md 'Cat\.Outbox\.Abstractions\.CatOutboxItem\.ReadError') is set, so the sender only uses it for the log\. |
+| [ReadError](CatOutboxItem.ReadError.md 'Cat\.Outbox\.Abstractions\.CatOutboxItem\.ReadError') | Why the store could not turn the row into a message, such as broken JSON in the properties\. Null when the row was read\. The sender marks such a row as failed at once, because trying again cannot fix it\. A store fills it instead of throwing, so one broken row does not stop the whole batch\. |

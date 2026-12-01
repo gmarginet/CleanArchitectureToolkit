@@ -28,7 +28,9 @@
 
 ## OutboxSender\.SendPendingAsync\(CancellationToken\) Method
 
-Sends one batch\. It stops at the first message that fails, so the order of the rest is kept\.
+Sends one batch\. A failing message holds back the messages with the same key for the rest of the round,
+and the store holds them back in later rounds until it goes or fails\. The key follows [OrderScope](CatOutboxOptions.OrderScope.md 'Cat\.Outbox\.CatOutboxOptions\.OrderScope')\.
+The round stops when the sender does not hold the lease, or lost it\.
 
 ```csharp
 internal System.Threading.Tasks.Task<int> SendPendingAsync(System.Threading.CancellationToken cancellationToken);

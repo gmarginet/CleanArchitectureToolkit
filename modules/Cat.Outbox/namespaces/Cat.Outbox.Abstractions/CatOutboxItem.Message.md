@@ -28,7 +28,7 @@
 
 ## CatOutboxItem\.Message Property
 
-The stored message\.
+The stored message\. It can be incomplete when [ReadError](CatOutboxItem.ReadError.md 'Cat\.Outbox\.Abstractions\.CatOutboxItem\.ReadError') is set, so the sender only uses it for the log\.
 
 ```csharp
 public Cat.Messaging.Abstractions.CatOutgoingMessage Message { get; set; }
