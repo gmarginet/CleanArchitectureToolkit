@@ -28,8 +28,8 @@
 
 ## CatEventProcessorTelemetry\.SourceName Field
 
-The name of the trace source\. Add it to your OpenTelemetry setup to see the handling of a message
-as a span in the trace of the service that sent it\.
+The name of the trace source and the meter\. Add it to your OpenTelemetry setup, for traces and for metrics,
+to see the handling of a message as a span in the trace of the service that sent it, and the counts per settlement\.
 
 ```csharp
 public const string SourceName = "Cat.EventProcessor";

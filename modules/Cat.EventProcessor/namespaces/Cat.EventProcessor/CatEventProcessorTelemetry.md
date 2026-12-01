@@ -28,7 +28,7 @@
 
 ## CatEventProcessorTelemetry Class
 
-The trace source of the event processor\.
+The trace source and the meter of the event processor\.
 
 ```csharp
 public static class CatEventProcessorTelemetry
@@ -44,8 +44,15 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | :--- | :--- |
 | [ActivitySource](CatEventProcessorTelemetry.ActivitySource.md 'Cat\.EventProcessor\.CatEventProcessorTelemetry\.ActivitySource') | |
 | [DiagnosticIdProperty](CatEventProcessorTelemetry.DiagnosticIdProperty.md 'Cat\.EventProcessor\.CatEventProcessorTelemetry\.DiagnosticIdProperty') | The property of a message that holds the W3C `traceparent` of the code that sent it\. |
-| [SourceName](CatEventProcessorTelemetry.SourceName.md 'Cat\.EventProcessor\.CatEventProcessorTelemetry\.SourceName') | The name of the trace source\. Add it to your OpenTelemetry setup to see the handling of a message as a span in the trace of the service that sent it\. |
+| [Duration](CatEventProcessorTelemetry.Duration.md 'Cat\.EventProcessor\.CatEventProcessorTelemetry\.Duration') | |
+| [DurationName](CatEventProcessorTelemetry.DurationName.md 'Cat\.EventProcessor\.CatEventProcessorTelemetry\.DurationName') | The name of the histogram of the handling time in seconds, tagged with `type` and `settlement`\. |
+| [Messages](CatEventProcessorTelemetry.Messages.md 'Cat\.EventProcessor\.CatEventProcessorTelemetry\.Messages') | |
+| [MessagesName](CatEventProcessorTelemetry.MessagesName.md 'Cat\.EventProcessor\.CatEventProcessorTelemetry\.MessagesName') | The name of the counter of the handled messages, tagged with `type` and `settlement`\. |
+| [Meter](CatEventProcessorTelemetry.Meter.md 'Cat\.EventProcessor\.CatEventProcessorTelemetry\.Meter') | |
+| [SettlementTag](CatEventProcessorTelemetry.SettlementTag.md 'Cat\.EventProcessor\.CatEventProcessorTelemetry\.SettlementTag') | The tag of the span that holds the settlement of the message: `Complete`, `Abandon` or `DeadLetter`\. |
+| [SourceName](CatEventProcessorTelemetry.SourceName.md 'Cat\.EventProcessor\.CatEventProcessorTelemetry\.SourceName') | The name of the trace source and the meter\. Add it to your OpenTelemetry setup, for traces and for metrics, to see the handling of a message as a span in the trace of the service that sent it, and the counts per settlement\. |
 
 | Methods | |
 | :--- | :--- |
+| [Record\(string, CatSettlementResult, long, Activity\)](CatEventProcessorTelemetry.Record.CNHSLL4UFT16OO6OW76ZVSSFC.md 'Cat\.EventProcessor\.CatEventProcessorTelemetry\.Record\(string, Cat\.EventProcessor\.Abstractions\.CatSettlementResult, long, System\.Diagnostics\.Activity\)') | Records the settlement of a message on the meter and on the span of the handling\. The message type is the [ConfigurationName](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/CatReceiveRegistration.ConfigurationName.md 'Cat\.EventProcessor\.Abstractions\.CatReceiveRegistration\.ConfigurationName')\. The reason is no tag, because its error codes would make too many series\. A settlement other than `Complete` gives the span the error status\. |
 | [StartReceive\(string, CatIncomingMessage\)](CatEventProcessorTelemetry.StartReceive.CTYLQVWTMA214YDW1ZH23L8E1.md 'Cat\.EventProcessor\.CatEventProcessorTelemetry\.StartReceive\(string, Cat\.EventProcessor\.Abstractions\.CatIncomingMessage\)') | Starts the activity of the handling of a message, with the activity of the sender as its parent\. Returns null when nobody listens to the source, or when the current activity already belongs to the trace of the sender, for example because the SDK of the broker started it\. |

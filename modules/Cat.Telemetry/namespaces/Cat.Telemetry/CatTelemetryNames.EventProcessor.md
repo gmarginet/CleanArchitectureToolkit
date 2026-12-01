@@ -28,7 +28,8 @@
 
 ## CatTelemetryNames\.EventProcessor Field
 
-The source of `Cat.EventProcessor`, with the handling of a message as a span in the trace of its sender\.
+The source and the meter of `Cat.EventProcessor`, with the handling of a message as a span in the trace of its sender,
+and the number of handled messages and the handling time per settlement\.
 
 ```csharp
 public const string EventProcessor = "Cat.EventProcessor";

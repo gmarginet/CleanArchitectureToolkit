@@ -56,6 +56,7 @@ The module settles every message for you. A handler that succeeds completes the 
   - [The inbox](#the-inbox)
   - [Competing consumers and shutdown](#competing-consumers-and-shutdown)
   - [Traces](#traces)
+  - [Metrics](#metrics)
   - [Log scope](#log-scope)
   - [Culture of the sender](#culture-of-the-sender)
   - [Who sent the message and what may it do](#who-sent-the-message-and-what-may-it-do)
@@ -205,7 +206,11 @@ The listener turns the response of the handler into an action on the message:
 
 A message that fails the authorization is dead lettered with the reason `Unauthorized` or `Forbidden`, see the chapter about who sent the message. A body that is not JSON, or that the JSON reader cannot turn into the message type for any reason, is dead lettered with the reason `InvalidMessage` and the text of the exception. A content type other than `application/json` is dead lettered with the reason `UnsupportedContentType`.
 
-The bus alone retries. The module adds no retry loop of its own, because two retry layers multiply. The bus uses its own settings, with a default of 10 deliveries. It redelivers at once, so a dependency that is down gets hit up to ten times in a second.
+The bus alone retries. The module adds no retry loop of its own, because two retry layers multiply. The bus uses its own settings, with a default of 10 deliveries. It redelivers at once, so a dependency that is down gets hit up to ten times in a second, and a database that is down for a few seconds uses up all deliveries. Two tools cover that:
+- **`Cat.Resilience` in the handler.** Retry the command or query that calls the database, with a wait between the tries. It covers a short outage inside one delivery. See its module readme.
+- **More deliveries.** Raise `MaxDeliveryCount` of the queue or subscription, so a longer outage leaves more tries. For a subscription that `EnsureSubscriptionsAsync` creates, set it with `ConfigureSubscription`, see [Change the options of Azure Service Bus](#change-the-options-of-azure-service-bus).
+
+The listener adds no wait between deliveries. A copy of the message with a growing wait would need the same `MessageId` for the inbox, and the duplicate detection that `Cat.Messaging` turns on drops such a copy within its window.
 
 What the logs and the dead letter queue show:
 - **A handler that throws.** The receiver logs a warning with the exception and its stack trace, the message type, the message ID and the delivery count.
@@ -359,6 +364,24 @@ The trace of the sender continues in the service. The receiver reads the `Diagno
 - **No `Diagnostic-Id`.** A message without one, or with a value that is not a `traceparent`, gets a span that starts a new trace.
 - **No double span.** When the current activity already belongs to the trace of the sender, for example because the SDK of the broker started it, the receiver starts no second span.
 - **Nobody listens.** Without a listener on the source nothing is started, and the handling runs as before.
+- **The settlement.** The span gets the tag `cat.event_processor.settlement`, with `Complete`, `Abandon` or `DeadLetter`. A message that is not completed gives the span the error status, with the reason as its description. A message that is handled inside a trace that already runs, such as from the development endpoint, has no span of its own to mark.
+
+### Metrics
+
+The meter `Cat.EventProcessor` counts every handled message and measures how long it took:
+
+| Metric | Kind | Tags |
+|---|---|---|
+| `cat.event_processor.messages` | Counter | `type` and `settlement` |
+| `cat.event_processor.duration` | Histogram, in seconds | `type` and `settlement` |
+
+- **`type`** is the `ConfigurationName` of the message type, its class name by default.
+- **`settlement`** is `Complete`, `Abandon` or `DeadLetter`.
+- **No reason.** The reason of a settlement is no tag, because its error codes would make too many series. The logs and the dead letter queue hold it.
+- **Also a message that cannot be read.** A body that is not JSON is counted as `DeadLetter`. A handling that the stop of the service cancels is not counted, because the listener abandons it.
+- **The source.** Add `CatEventProcessorTelemetry.SourceName` to the metrics of the OpenTelemetry setup. `AddCatTelemetry` of `Cat.Telemetry` does it for you.
+
+The names follow `cat.messaging.dead_letters` of `Cat.Messaging`, and not the messaging metrics of the OpenTelemetry semantic conventions, which are still in development. Alert on a rise of `Abandon` or `DeadLetter`, next to the dead letter gauge of `Cat.Messaging`.
 
 ### Log scope
 
@@ -400,7 +423,7 @@ How it works:
 
 - **The token.** It travels in the message property `Authorization`, with the value `Bearer <token>`, as in HTTP. The sender puts it there, see the chapter about the token in `Cat.Messaging`. It is not part of the message body.
 - **The validation.** The receiver validates the token with the JWT bearer options of the service, so one setup serves the endpoints and the messages. Register the scheme, `Bearer` by default, also when the service has no HTTP authentication. Use another scheme with `AddCatEventProcessorAuthorization(options => options.AuthenticationScheme = "...")`. Set `MapInboundClaims` to `false`, as above, so the claim names stay as they are in the token.
-- **The lifetime.** It is checked against the time the bus received the message, and not against the clock now, because a message can be hours old when it is handled. The clock skew of the JWT bearer options applies.
+- **The lifetime.** It is checked against the time the bus received the message, and not against the clock now, because a message can be hours old when it is handled. The clock skew of the JWT bearer options applies. A token that expired shortly before the message arrived still passes, for `CatMessageAuthorizationOptions.ExpiredTokenGrace`, 1 hour by default. The outbox sends a message after the commit, so after a short outage it can send one whose token expired in between. The cost is that the roles come from the token, so a role that was taken away still works in a message for up to the grace. Set it to `TimeSpan.Zero` for a strict check.
 - **Scheduled messages.** A message with a scheduled time carries the token of the sending system, not of a user, because a token is expired when the bus delivers the message. The receiver accepts a token that expired up to `CatMessageAuthorizationOptions.MaxScheduleDelay` before the message arrived, 7 days by default. The signature, the issuer and the audience are checked as usual. The sender sets the scheduled time, so without the limit anyone with the send right could replay any old token by scheduling a copy. Keep a timeout of `Cat.Sagas` and any other scheduled message below the limit, or it is dead lettered as `Unauthorized`.
 - **The user.** The receiver sets `ICatUser` of `Cat.Users` for the scope of the message, from the claims of the token. A message without a token runs as the anonymous user, so a policy that needs a login denies it.
 - **The policy.** `Policy` names a policy of ASP.NET Core. `Require` takes a callback that builds a rule with the policy builder of ASP.NET Core, so every rule of ASP.NET Core works. A message must pass the named policy and every rule. The check runs before the inbox, so a message that is not allowed leaves no trace in the inbox. A handler that needs the `HttpContext` does not work for a message.

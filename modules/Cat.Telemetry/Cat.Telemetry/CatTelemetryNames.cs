@@ -12,7 +12,10 @@ public static class CatTelemetryNames
     /// <summary>The meter of <c>Cat.Caching</c>, with the number of hits and misses of the query cache.</summary>
     public const string Caching = "Cat.Caching";
 
-    /// <summary>The source of <c>Cat.EventProcessor</c>, with the handling of a message as a span in the trace of its sender.</summary>
+    /// <summary>
+    /// The source and the meter of <c>Cat.EventProcessor</c>, with the handling of a message as a span in the trace of its sender,
+    /// and the number of handled messages and the handling time per settlement.
+    /// </summary>
     public const string EventProcessor = "Cat.EventProcessor";
 
     /// <summary>The source of the workflow processor of <c>Cat.FluentWorkflows</c>.</summary>

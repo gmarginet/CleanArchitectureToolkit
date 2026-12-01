@@ -123,7 +123,7 @@ Every CAT module that traces or measures uses its own name for the source and fo
 | Name | Module | Holds |
 |------|--------|-------|
 | `Cat.Caching` | `Cat.Caching` | Meter. The counters `cat.caching.hits` and `cat.caching.misses` with the tag `query`, the short name of the query type. |
-| `Cat.EventProcessor` | `Cat.EventProcessor` | Source. The span of the handling of a message, with the trace of the sender as its parent, and the tag `messaging.message.id`. |
+| `Cat.EventProcessor` | `Cat.EventProcessor` | Source and meter. The span of the handling of a message, with the trace of the sender as its parent, and the tags `messaging.message.id` and `cat.event_processor.settlement`. The counter `cat.event_processor.messages` and the histogram `cat.event_processor.duration` with the tags `type`, the configuration name of the message type, and `settlement` (`Complete`, `Abandon` or `DeadLetter`). |
 | `Cat.FluentWorkflows` | `Cat.FluentWorkflows` | Source. A span for every run and every resume of a workflow. |
 | `Cat.Messaging` | `Cat.Messaging` | Meter. `cat.messaging.dead_letters`, the dead letter messages per entity. |
 | `Cat.Scheduling` | `Cat.Scheduling` | Source and meter. The span of a run, with the tags `cat.scheduling.job` and `cat.scheduling.attempts`. The counter `cat.scheduling.runs` with the tags `job` and `status`, and the gauge `cat.scheduling.last_run`. |

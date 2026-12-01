@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -62,8 +63,26 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
     }
 
     /// <inheritdoc />
+    /// <remarks>
+    /// Every settlement is counted on the meter <see cref="CatEventProcessorTelemetry.SourceName"/>, also a message that cannot be read.
+    /// A handling that the stop of the service cancels is not counted, because the listener settles it.
+    /// </remarks>
     public async Task<CatSettlementResult> ReceiveAsync(Type messageType, CatIncomingMessage message, CancellationToken cancellationToken = default)
     {
+        var registration = FindRegistration(messageType);
+        var start = Stopwatch.GetTimestamp();
+
+        // The handling joins the trace of the sender, through the Diagnostic-Id of the message, whatever the broker is.
+        using var activity = CatEventProcessorTelemetry.StartReceive(registration.ConfigurationName, message);
+
+        var result = await ReceiveCoreAsync(registration, message, cancellationToken).ConfigureAwait(false);
+        CatEventProcessorTelemetry.Record(registration.ConfigurationName, result, start, activity);
+        return result;
+    }
+
+    private async Task<CatSettlementResult> ReceiveCoreAsync(CatReceiveRegistration registration, CatIncomingMessage message, CancellationToken cancellationToken)
+    {
+        var messageType = registration.MessageType;
         if (!string.IsNullOrEmpty(message.ContentType) && !message.ContentType.StartsWith("application/json", StringComparison.OrdinalIgnoreCase))
         {
             return new CatSettlementResult(CatSettlement.DeadLetter, "UnsupportedContentType",
@@ -88,11 +107,8 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
                 $"The body is not a {messageType.Name}, or the type is not a service request.");
         }
 
-        var registration = FindRegistration(messageType);
         var options = registration.Options;
 
-        // The handling joins the trace of the sender, through the Diagnostic-Id of the message, whatever the broker is.
-        using var activity = CatEventProcessorTelemetry.StartReceive(registration.ConfigurationName, message);
         using var context = CatMessageContext.Begin(message.MessageId, message.DeliveryCount);
         using var scope = _scopeFactory.CreateScope();
 

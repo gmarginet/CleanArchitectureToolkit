@@ -18,10 +18,12 @@ public class TraceTests
     private List<Activity> _started = null!;
     private List<Activity?> _currentDuringHandling = null!;
     private ServiceProvider _provider = null!;
+    private Func<Cat.Responses.Abstractions.ICatResponse> _response = null!;
 
     [SetUp]
     public void SetUp()
     {
+        _response = () => CatResponse.Ok();
         _started = [];
         _currentDuringHandling = [];
         _listener = new ActivityListener
@@ -38,7 +40,7 @@ public class TraceTests
             Respond = _ =>
             {
                 _currentDuringHandling.Add(Activity.Current);
-                return CatResponse.Ok();
+                return _response();
             }
         });
         services.AddCatEventProcessor(new ConfigurationBuilder().Build(), builder => builder.Receive<OrderPlaced>());
@@ -118,6 +120,28 @@ public class TraceTests
 
         Assert.That(_started, Is.Empty);
         Assert.That(_currentDuringHandling.Single(), Is.SameAs(sdkActivity));
+    }
+
+    [Test]
+    public async Task Receive_TagsTheSpanWithTheSettlement()
+    {
+        await ReceiveAsync(null);
+
+        Assert.That(_started.Single().GetTagItem(CatEventProcessorTelemetry.SettlementTag), Is.EqualTo("Complete"));
+        Assert.That(_started.Single().Status, Is.EqualTo(ActivityStatusCode.Unset));
+    }
+
+    [Test]
+    public async Task Receive_GivesTheSpanOfAFailedMessageTheErrorStatus()
+    {
+        _response = () => CatResponse.NotFound(new FakeError("DEM-ORD-1001", "Order not found."));
+
+        await ReceiveAsync(null);
+
+        var activity = _started.Single();
+        Assert.That(activity.GetTagItem(CatEventProcessorTelemetry.SettlementTag), Is.EqualTo("DeadLetter"));
+        Assert.That(activity.Status, Is.EqualTo(ActivityStatusCode.Error));
+        Assert.That(activity.StatusDescription, Is.EqualTo("DEM-ORD-1001"));
     }
 
     [Test]
