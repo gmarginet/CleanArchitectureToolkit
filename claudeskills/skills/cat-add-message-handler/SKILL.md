@@ -19,7 +19,8 @@ A handler runs when a message arrives. The event processor finds the handler, cr
 4. Run `dotnet new cat-message-handler --help`, then run the template. `--MessageNamespace` is the namespace of the message type. It writes the handler and a test.
 5. Add a `Receive` of the message to the event processor registration, in the extension file, and turn the inbox on for it when the handler must run once. Follow the line of the example message.
 6. Fill in the handler. A handler that writes to the database saves through its context, because the inbox row is saved in the same `SaveChanges`. The chapter "The inbox" explains.
-7. Run `dotnet build` and `dotnet test`. Fix what fails.
+7. Offer the dead letter metric. The receiving side owns the dead letters and knows the names, so this service watches the queue or the subscription its new handler reads. Read the chapter "Watch the dead letters" in the readme of `Cat.Messaging`, found the same way as above. When the developer says yes, add the entity to `AddCatDeadLetterMetric`, or add the call when the service has none yet. Tell the developer that reading the counts needs the manage right on the namespace, and to put an alert on the gauge `cat.messaging.dead_letters` and on the counter `cat.messaging.dead_letters.read_failures`.
+8. Run `dotnet build` and `dotnet test`. Fix what fails.
 
 ## Rules
 - The sender creates the topic. In development the service creates its own subscription only.
