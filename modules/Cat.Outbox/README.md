@@ -199,6 +199,7 @@ What to know:
 - **Keep `LeaseDuration` longer than one send.** The Service Bus SDK waits up to a minute for a try and retries a few times. When the lease runs out during a send, another instance starts, and the message of that send can go out twice.
 - **The clock of the database** decides when a lease runs out, so instances whose clocks drift apart cannot both hold it.
 - **One sender per service.** All messages of a service go through one instance. Add instances for the work of your service, not for the outbox.
+- **Speed.** The sender reads `BatchSize` messages, 50 by default, and sends them one after the other, so the order of a key holds. After a full batch in which every message went out, it reads the next batch at once. After a batch that was not full, or one with a failure, it waits `PollInterval`, 5 seconds by default, so it does not hammer a bus that is down. A burst therefore goes out as fast as the bus accepts one message after the other. A steady stream that keeps the batches just under full waits `PollInterval` every time, so raise `BatchSize` or lower `PollInterval` when the outbox table keeps growing.
 
 ### Count failed messages
 
@@ -207,6 +208,8 @@ The sender counts the messages it handled on the meter `Cat.Outbox`. The counter
 ```csharp
 builder.Services.AddOpenTelemetry().WithMetrics(metrics => metrics.AddMeter(CatOutboxTelemetry.SourceName));
 ```
+
+The counter only counts the messages the sender handled. When every round fails, such as after an upgrade without the new columns, or a send hangs, it counts nothing. The gauge `cat.outbox.round.age` on the same meter shows that case. It holds the seconds since the last round of the sender in this process that ended without an exception. A round in which another instance held the lease also counts as ended. Alert when it passes a few times `PollInterval`, such as 1 minute with the defaults. Only the process that runs the sender reports the gauge.
 
 The module needs no telemetry module for it. With `Cat.Telemetry`, add the name to its callbacks as for any other meter.
 

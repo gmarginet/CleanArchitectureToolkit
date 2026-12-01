@@ -50,19 +50,24 @@ internal sealed class OutboxSender : BackgroundService
     /// <inheritdoc />
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        // The start counts as the end of a round, so the gauge grows when the first round already fails.
+        CatOutboxTelemetry.RecordRoundEnded(_timeProvider);
+
         while (!stoppingToken.IsCancellationRequested)
         {
+            bool goOnAtOnce;
             try
             {
-                await SendPendingAsync(stoppingToken).ConfigureAwait(false);
+                goOnAtOnce = await RunRoundAsync(stoppingToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
                 break;
             }
-            catch (Exception exception)
+
+            if (goOnAtOnce)
             {
-                _logger.LogError(exception, "The outbox sender failed. It tries again after the poll interval.");
+                continue;
             }
 
             try
@@ -79,13 +84,49 @@ internal sealed class OutboxSender : BackgroundService
     }
 
     /// <summary>
+    /// Runs one round and says whether the next round starts at once.
+    /// It starts at once only after a full batch in which every message was sent, because more messages are likely waiting.
+    /// After a failure, or a batch that was not full, the sender waits <see cref="CatOutboxOptions.PollInterval"/>,
+    /// so it does not hammer a bus that is down.
+    /// A round that ends without an exception updates the gauge <c>cat.outbox.round.age</c>.
+    /// </summary>
+    /// <param name="cancellationToken">Token to cancel the work.</param>
+    /// <returns><see langword="true"/> when the next round starts at once.</returns>
+    internal async Task<bool> RunRoundAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var (read, sent) = await SendBatchAsync(cancellationToken).ConfigureAwait(false);
+            CatOutboxTelemetry.RecordRoundEnded(_timeProvider);
+            return read >= _options.Value.BatchSize && sent == read;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "The outbox sender failed. It tries again after the poll interval.");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Sends one batch, see <see cref="SendBatchAsync"/>.
+    /// </summary>
+    /// <param name="cancellationToken">Token to cancel the work.</param>
+    /// <returns>The number of messages that were sent.</returns>
+    internal async Task<int> SendPendingAsync(CancellationToken cancellationToken) =>
+        (await SendBatchAsync(cancellationToken).ConfigureAwait(false)).Sent;
+
+    /// <summary>
     /// Sends one batch. A failing message holds back the messages with the same key for the rest of the round,
     /// and the store holds them back in later rounds until it goes or fails. The key follows <see cref="CatOutboxOptions.OrderScope"/>.
     /// The round stops when the sender does not hold the lease, or lost it.
     /// </summary>
     /// <param name="cancellationToken">Token to cancel the work.</param>
-    /// <returns>The number of messages that were sent.</returns>
-    internal async Task<int> SendPendingAsync(CancellationToken cancellationToken)
+    /// <returns>The number of messages read from the store, and the number that were sent.</returns>
+    private async Task<(int Read, int Sent)> SendBatchAsync(CancellationToken cancellationToken)
     {
         var options = _options.Value;
         var sent = 0;
@@ -96,7 +137,7 @@ internal sealed class OutboxSender : BackgroundService
 
         if (!await store.TryAcquireLeaseAsync(Holder, options.LeaseDuration, cancellationToken).ConfigureAwait(false))
         {
-            return 0;
+            return (0, 0);
         }
 
         var pending = await store.GetPendingAsync(options.BatchSize, options.OrderScope, _timeProvider.GetUtcNow(), cancellationToken)
@@ -151,7 +192,7 @@ internal sealed class OutboxSender : BackgroundService
             sent++;
         }
 
-        return sent;
+        return (pending.Count, sent);
     }
 
     /// <summary>

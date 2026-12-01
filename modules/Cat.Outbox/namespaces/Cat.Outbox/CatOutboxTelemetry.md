@@ -44,11 +44,17 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | :--- | :--- |
 | [Messages](CatOutboxTelemetry.Messages.md 'Cat\.Outbox\.CatOutboxTelemetry\.Messages') | |
 | [Meter](CatOutboxTelemetry.Meter.md 'Cat\.Outbox\.CatOutboxTelemetry\.Meter') | |
+| [RoundAge](CatOutboxTelemetry.RoundAge.md 'Cat\.Outbox\.CatOutboxTelemetry\.RoundAge') | |
+| [RoundAgeName](CatOutboxTelemetry.RoundAgeName.md 'Cat\.Outbox\.CatOutboxTelemetry\.RoundAgeName') | The name of the gauge with the seconds since the last round of the sender that ended without an exception\. It grows when every round fails or a send hangs\. Alert when it passes a few times the poll interval\. |
 | [SourceName](CatOutboxTelemetry.SourceName.md 'Cat\.Outbox\.CatOutboxTelemetry\.SourceName') | The name of the meter\. Add it to your OpenTelemetry setup to count the sent and failed messages\. |
 | [StatusFailed](CatOutboxTelemetry.StatusFailed.md 'Cat\.Outbox\.CatOutboxTelemetry\.StatusFailed') | The status of a message that the sender marked as failed\. Alert on it\. |
 | [StatusRetried](CatOutboxTelemetry.StatusRetried.md 'Cat\.Outbox\.CatOutboxTelemetry\.StatusRetried') | The status of a failed try that the sender tries again later\. |
 | [StatusSent](CatOutboxTelemetry.StatusSent.md 'Cat\.Outbox\.CatOutboxTelemetry\.StatusSent') | The status of a message that the transport accepted\. |
+| [\_clock](CatOutboxTelemetry._clock.md 'Cat\.Outbox\.CatOutboxTelemetry\.\_clock') | |
+| [\_lastRoundEndedTicks](CatOutboxTelemetry._lastRoundEndedTicks.md 'Cat\.Outbox\.CatOutboxTelemetry\.\_lastRoundEndedTicks') | |
 
 | Methods | |
 | :--- | :--- |
+| [ObserveRoundAge\(\)](CatOutboxTelemetry.ObserveRoundAge().md 'Cat\.Outbox\.CatOutboxTelemetry\.ObserveRoundAge\(\)') | |
 | [RecordMessage\(string, string\)](CatOutboxTelemetry.RecordMessage.85UKUARAB33UFFE1468FU6257.md 'Cat\.Outbox\.CatOutboxTelemetry\.RecordMessage\(string, string\)') | |
+| [RecordRoundEnded\(TimeProvider\)](CatOutboxTelemetry.RecordRoundEnded.UGWESYSPCKJ2DLBJTIR9UBPI3.md 'Cat\.Outbox\.CatOutboxTelemetry\.RecordRoundEnded\(System\.TimeProvider\)') | |

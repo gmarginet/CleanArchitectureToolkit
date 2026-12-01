@@ -1,3 +1,4 @@
+using System.Diagnostics.Metrics;
 using Cat.Messaging.Abstractions;
 using Cat.Messaging.Extensions;
 using Cat.Outbox.Abstractions;
@@ -232,6 +233,59 @@ public class OutboxTests
         Assert.That(_store.LeaseHolder, Is.EqualTo(outboxSender.Holder));
     }
 
+    [Test]
+    public async Task RunRound_AfterAFullBatchThatWasSent_StartsTheNextRoundAtOnce()
+    {
+        _store.Add("orders", subject: "o1");
+        _store.Add("orders", subject: "o2");
+        _store.Add("orders", subject: "o3");
+        var outboxSender = CreateOutboxSender(options => options.BatchSize = 2);
+
+        Assert.That(await outboxSender.RunRoundAsync(CancellationToken.None), Is.True, "A full batch went out.");
+        Assert.That(await outboxSender.RunRoundAsync(CancellationToken.None), Is.False, "The last batch was not full.");
+        Assert.That(_transport.Sent, Has.Count.EqualTo(3));
+    }
+
+    [Test]
+    public async Task RunRound_AfterAFullBatchWithAFailure_WaitsThePollInterval()
+    {
+        _store.Add("orders", subject: "o1");
+        _store.Add("payments", subject: "p1");
+        _transport.FailFor("orders");
+        var outboxSender = CreateOutboxSender(options => options.BatchSize = 2);
+
+        Assert.That(await outboxSender.RunRoundAsync(CancellationToken.None), Is.False);
+        Assert.That(_transport.Sent.Select(m => m.Subject), Is.EqualTo(new[] { "p1" }));
+    }
+
+    [Test]
+    public async Task RoundAge_WhenRoundsThrow_KeepsGrowing()
+    {
+        var outboxSender = CreateOutboxSender();
+        await outboxSender.RunRoundAsync(CancellationToken.None);
+        _store.Throw = new InvalidOperationException("The database is down.");
+
+        _time.Advance(TimeSpan.FromSeconds(30));
+        Assert.That(await outboxSender.RunRoundAsync(CancellationToken.None), Is.False);
+        _time.Advance(TimeSpan.FromSeconds(30));
+        await outboxSender.RunRoundAsync(CancellationToken.None);
+
+        Assert.That(ReadRoundAge(), Is.EqualTo(60));
+    }
+
+    [Test]
+    public async Task RoundAge_AfterARoundThatEnds_StartsAgainAtZero()
+    {
+        var outboxSender = CreateOutboxSender();
+        await outboxSender.RunRoundAsync(CancellationToken.None);
+        _time.Advance(TimeSpan.FromSeconds(30));
+        Assert.That(ReadRoundAge(), Is.EqualTo(30));
+
+        await outboxSender.RunRoundAsync(CancellationToken.None);
+
+        Assert.That(ReadRoundAge(), Is.EqualTo(0));
+    }
+
     [TestCase(1, 5)]
     [TestCase(2, 10)]
     [TestCase(3, 20)]
@@ -343,6 +397,23 @@ public class OutboxTests
             logger ?? NullLogger<OutboxSender>.Instance);
     }
 
+    private static double ReadRoundAge()
+    {
+        var values = new List<double>();
+        using var listener = new MeterListener();
+        listener.InstrumentPublished = (instrument, meterListener) =>
+        {
+            if (instrument.Meter.Name == CatOutboxTelemetry.SourceName && instrument.Name == CatOutboxTelemetry.RoundAgeName)
+            {
+                meterListener.EnableMeasurementEvents(instrument);
+            }
+        };
+        listener.SetMeasurementEventCallback<double>((_, value, _, _) => values.Add(value));
+        listener.Start();
+        listener.RecordObservableInstruments();
+        return values.Single();
+    }
+
     /// <summary>
     /// A logger that keeps every line, so a test can check what was logged.
     /// </summary>
@@ -368,6 +439,11 @@ public class OutboxTests
         public string? LeaseHolder { get; set; }
 
         public int LeaseCalls { get; private set; }
+
+        /// <summary>
+        /// An exception that the lease call throws, as a store does when the database is down.
+        /// </summary>
+        public Exception? Throw { get; set; }
 
         public StoredItem Add(string entityName, string subject = "s", string? sessionId = null)
         {
@@ -447,6 +523,11 @@ public class OutboxTests
         public Task<bool> TryAcquireLeaseAsync(string holder, TimeSpan duration, CancellationToken cancellationToken = default)
         {
             LeaseCalls++;
+            if (Throw is not null)
+            {
+                throw Throw;
+            }
+
             if (LeaseHolder is not null && LeaseHolder != holder)
             {
                 return Task.FromResult(false);
