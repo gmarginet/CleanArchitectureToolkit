@@ -40,6 +40,7 @@
 <!-- region start: Phases-->
 <!-- no toc -->
 - [Phase 3](#phase-3)
+- [Phase 4](#phase-4)
 <!-- region end: Phases-->
 
 <!-- region start: Phase 3-->
@@ -84,3 +85,37 @@ Work on a `development` branch, so the code on `master` is always the code of th
 <!-- region start: PhaseOpenQuestions-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 3-->
+
+<!-- region start: Phase 4-->
+## Phase 4
+
+**Kind:** feature
+
+### Description
+<!-- region start: PhaseDescription-->
+Show the docs of the `development` branch on the GitHub Pages site, next to the docs of the last release, so a visitor can see the work that is not released yet.
+
+#### Decided
+- The released docs stay the default. The site root is still built from `master`, as phase 3 decided, so it matches what developers can install. The owner decided this on 2026-12-01.
+- The docs of `development` are a preview on the same site, under a path of their own. `pages.yml` runs on a push to `master` and to `development`, checks out both branches, builds `master` at the root and `development` under the preview path, and deploys both as one Pages artifact. A repository has only one Pages site, so a second site or a second repository is not needed.
+- Every page of the preview shows a banner that says it describes work that is not released yet, with a link to the same page of the released docs.
+- The GitHub links of the theme on the preview point to the `development` branch.
+- A version switch in the theme, `jekyll-theme/_layouts/default.html`, next to the GitHub button, leads from a page of one side to the same page of the other side. The markdown files and the header template do not change, so the view on GitHub stays as it is.
+- The switch links to the same path on the other side, without a script. When that page does not exist, such as a module that is only on `development`, the own 404 page of question 5 catches it. The owner chose this on 2026-12-01, because the site needs that 404 page anyway. It replaces the earlier choice of a script that checks first.
+- Question 1: the preview lives under `/next/`, such as `cat.marginet.be/next/modules/Cat.Messaging/`. The owner chose this on 2026-12-01.
+- Question 2: every page of the preview has a `noindex` tag, so a search finds only the released docs. The theme writes it only when it builds the preview. The owner chose this on 2026-12-01.
+- Question 3: GoatCounter counts the page views of the preview, as on the released docs. The path `/next/` keeps them apart in the dashboard, and the footer shows the privacy line on the preview too. Nothing changes in the theme for it. The owner chose this on 2026-12-01.
+- Question 4: only the switch on the site leads to the preview. The readme gets no link to it. A reader on GitHub can switch the branch there. The owner chose this on 2026-12-01.
+- Question 5: the site gets an own `404.html` in the style of the site, with links to the home page of the released docs and of the preview. GitHub Pages serves only the `404.html` at the root of the site, also for a missing page under `/next/`, so one page serves both sides. It is built from `master`. It catches an old link, a typo and a click on the switch for a page that the other side does not have. The owner chose this on 2026-12-01.
+- Question 6: the skill `cat-internal-verify-site` crawls the released docs and the preview. The link of the switch gets a marker, such as a `data-version-switch` attribute. `check-links.mjs` still follows it to reach `/next/`, but does not report a 404 behind it, because that 404 is on purpose. A real broken link in the preview is reported while the work is still on `development`. The skill says so. The owner chose this on 2026-12-01.
+
+#### Facts to keep in mind
+- `pages.yml` builds the site with Jekyll from `master` only today, with the theme `cat-theme` from `jekyll-theme/`.
+- A build of both branches runs Jekyll twice, so a build takes about twice as long.
+- `check-links.mjs` starts at `https://cat.marginet.be/` and follows every link on the same domain, so it reaches the preview through the switch by itself.
+<!-- region end: PhaseDescription-->
+
+### Open Questions
+<!-- region start: PhaseOpenQuestions-->
+<!-- region end: PhaseOpenQuestions-->
+<!-- region end: Phase 4-->
