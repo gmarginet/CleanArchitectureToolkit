@@ -9,7 +9,8 @@ namespace ServiceName.CoreService.ServiceRequestHandlers;
 /// Handles <see cref="ExampleReceived"/>. It does nothing yet. Replace it with the work for your message.
 /// The inbox skips a message that arrives twice, so the handler runs once for each message.
 /// The inbox row is committed by the <c>SaveChanges</c> of the work the handler does, so a handler that
-/// writes to the database saves through its own context, and a handler that saves nothing leaves no row.
+/// writes to the database saves through its own context. After a handler that succeeds and saves nothing,
+/// the receiver saves the row itself.
 /// </summary>
 public class ExampleReceivedHandler : ICatServiceRequestHandler<ExampleReceived>
 {
