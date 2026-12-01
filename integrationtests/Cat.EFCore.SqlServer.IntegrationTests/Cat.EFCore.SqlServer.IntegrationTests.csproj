@@ -34,6 +34,12 @@
         <Compile Include="..\Shared\ReceiverInboxIntegrationTests.cs" Link="Shared\ReceiverInboxIntegrationTests.cs" />
         <Compile Include="..\Shared\InboxEndpointIntegrationTests.cs" Link="Shared\InboxEndpointIntegrationTests.cs" />
         <Compile Include="..\Shared\TranslationIntegrationTests.cs" Link="Shared\TranslationIntegrationTests.cs" />
+        <Compile Include="..\Shared\OutboxTemplateTableIntegrationTests.cs" Link="Shared\OutboxTemplateTableIntegrationTests.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- The tables of the template cat-outbox-table, so a test can check them against the model of the outbox. -->
+        <None Include="..\..\templates\Cat.Templates\content\items\outbox-table\ServiceName.Database\Tables\*.sql" Link="OutboxTemplate\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
     <ItemGroup>

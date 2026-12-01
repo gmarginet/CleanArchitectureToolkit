@@ -5,7 +5,7 @@
   "identity": "gmarginet.Cat.Templates.OutboxTable",
   "name": "CAT outbox table",
   "shortName": "cat-outbox-table",
-  "description": "The table CatOutbox of Cat.Outbox.EFCore, for a database first service. On SQL Server it goes into the SQL project, on PostgreSQL into the scripts folder. Run it in the folder of the solution of a service.",
+  "description": "The tables CatOutbox and CatOutboxLease of Cat.Outbox.EFCore, for a database first service. On SQL Server it goes into the SQL project, on PostgreSQL into the scripts folder. Run it in the folder of the solution of a service.",
   "tags": { "language": "C#", "type": "item" },
   "preferNameDirectory": false,
   "sources": [

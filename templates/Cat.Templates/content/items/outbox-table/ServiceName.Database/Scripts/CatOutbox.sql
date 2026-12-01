@@ -5,6 +5,10 @@ CREATE TABLE IF NOT EXISTS "CatOutbox"
     "Id"             uuid                     NOT NULL CONSTRAINT "PK_CatOutbox" PRIMARY KEY,
     "CreatedAt"      timestamp with time zone NOT NULL,
     "SentAt"         timestamp with time zone NULL,
+    "AttemptCount"   integer                  NOT NULL DEFAULT 0,
+    "NextAttemptAt"  timestamp with time zone NULL,
+    "FailedAt"       timestamp with time zone NULL,
+    "LastError"      varchar(2000)            NULL,
     "EntityName"     varchar(260)             NOT NULL,
     "Kind"           integer                  NOT NULL,
     "Body"           bytea                    NOT NULL,
@@ -19,3 +23,4 @@ CREATE TABLE IF NOT EXISTS "CatOutbox"
 );
 
 CREATE INDEX IF NOT EXISTS "IX_CatOutbox_SentAt_CreatedAt" ON "CatOutbox" ("SentAt", "CreatedAt");
+CREATE INDEX IF NOT EXISTS "IX_CatOutbox_EntityName_SessionId_CreatedAt" ON "CatOutbox" ("EntityName", "SessionId", "CreatedAt");

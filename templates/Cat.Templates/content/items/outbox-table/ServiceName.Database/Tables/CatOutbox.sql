@@ -5,6 +5,10 @@ CREATE TABLE dbo.CatOutbox
     Id             uniqueidentifier NOT NULL CONSTRAINT PK_CatOutbox PRIMARY KEY,
     CreatedAt      datetimeoffset   NOT NULL,
     SentAt         datetimeoffset   NULL,
+    AttemptCount   int              NOT NULL CONSTRAINT DF_CatOutbox_AttemptCount DEFAULT 0,
+    NextAttemptAt  datetimeoffset   NULL,
+    FailedAt       datetimeoffset   NULL,
+    LastError      nvarchar(2000)   NULL,
     EntityName     nvarchar(260)    NOT NULL,
     Kind           int              NOT NULL,
     Body           varbinary(max)   NOT NULL,
@@ -20,3 +24,6 @@ CREATE TABLE dbo.CatOutbox
 GO
 
 CREATE INDEX IX_CatOutbox_SentAt_CreatedAt ON dbo.CatOutbox (SentAt, CreatedAt);
+GO
+
+CREATE INDEX IX_CatOutbox_EntityName_SessionId_CreatedAt ON dbo.CatOutbox (EntityName, SessionId, CreatedAt);

@@ -145,7 +145,7 @@ Every template that writes a test takes `--Tests false` for a service without a 
 | `cat-entity` | The entity in DataModels and its configuration in Infrastructure, for the chosen database. | `--Database` | |
 | `cat-table` | The `.sql` table file of a database first service. On SQL Server it goes in the SQL project, on PostgreSQL in the scripts folder. | `--Database` | |
 | `cat-inbox-table` | The table `CatInbox` of `Cat.Inbox.EFCore`, as a `.sql` file for a database first service. | `--Database` | |
-| `cat-outbox-table` | The table `CatOutbox` of `Cat.Outbox.EFCore`. | `--Database` | |
+| `cat-outbox-table` | The tables `CatOutbox` and `CatOutboxLease` of `Cat.Outbox.EFCore`. | `--Database` | |
 | `cat-saga-table` | The table `CatSagas` of `Cat.Sagas.EFCore`. | `--Database` | |
 | `cat-translation-table` | The table `Translation` of `Cat.Localizations.EFCore`. | `--Database` | |
 | `cat-jobrun-table` | The table `CatJobRun` of `Cat.Scheduling.EFCore`. | `--Database` | |

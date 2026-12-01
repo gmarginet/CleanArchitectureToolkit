@@ -160,7 +160,7 @@ public class ItemTemplateTests
             files =
             [
                 .. files,
-                .. new[] { "Product", "CatInbox", "CatOutbox", "CatSagas", "Translation", "CatJobRun" }
+                .. new[] { "Product", "CatInbox", "CatOutbox", "CatOutboxLease", "CatSagas", "Translation", "CatJobRun" }
                     .Select(table => $"{service}.Database/{tableFolder}/{table}.sql")
             ];
         }
