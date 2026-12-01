@@ -90,20 +90,23 @@ Cat.Messaging has no dependencies on other CAT modules.
 <!-- region start: Usage-->
 ### Declare a message
 
-A message lives in the `Contracts` project of the service that sends it. A service that receives the message references that `Contracts` project. The `Contracts` project references only `Cat.Messaging.Abstractions`.
+A message lives in the `Contracts` project of the service that sends it. A service that receives the message references that `Contracts` project. For sending alone, the `Contracts` project references only `Cat.Messaging.Abstractions`.
+
+When a CAT service receives the message with `Cat.EventProcessor`, the message also implements `ICatServiceRequest`, because the event processor runs it as a service request. The `Contracts` project then references `Cat.ServiceRequests.Abstractions` too. The templates and the demo do this, and so do the samples below.
 
 Inherit `CatEventMessage` for an event and `CatCommandMessage` for a command message:
 
 ```csharp
 using Cat.Messaging.Abstractions;
+using Cat.ServiceRequests.Abstractions;
 
-public class OrderPlaced : CatEventMessage
+public class OrderPlaced : CatEventMessage, ICatServiceRequest
 {
     public Guid OrderId { get; set; }
     public string OrderNumber { get; set; } = string.Empty;
 }
 
-public class ReserveStock : CatCommandMessage
+public class ReserveStock : CatCommandMessage, ICatServiceRequest
 {
     public Guid ProductId { get; set; }
     public int Quantity { get; set; }
@@ -113,6 +116,11 @@ public class ReserveStock : CatCommandMessage
 A new message gets a `MessageId`, a `CorrelationId` and `OccurredAt` for you. The `MessageId` is copied to the message ID of the bus, which duplicate detection uses. The `CorrelationId` follows a business flow through the logs of several services. When a message is sent because of another message, copy the `CorrelationId` of that message to it.
 
 A type that already inherits from something else implements `ICatEventMessage` or `ICatCommandMessage` instead.
+
+What the sender checks:
+- **A class.** A message is a class, records included. The sender throws an `ArgumentException` for a value type.
+- **A `MessageId`.** The sender throws an `ArgumentException` that names the message type when `MessageId` is `Guid.Empty`. The bus would drop every such message after the first one as a duplicate.
+- **The same message twice.** Sending one instance twice is not an error. The bus drops the second one on purpose, so a retry is safe.
 
 ### Register the module
 
@@ -181,6 +189,12 @@ public class RequestTokenProvider(IHttpContextAccessor accessor, ISystemTokenSou
 
 A message with a scheduled time asks for `CatTokenSubject.System`, because a token of a user is expired when the bus delivers the message. The system token must be one that the receiving service accepts. The receiver skips the lifetime check for a scheduled message, see `Cat.EventProcessor`. The sender passes what the handler needs in the message, because the user is not known there. The token stays in the message, so it is in the queue and in the outbox table. Use short lived tokens.
 
+When the provider gives no token:
+- **For `CatTokenSubject.CurrentUser`.** Null or an empty string sends the message without a token, such as a message sent outside a request.
+- **For `CatTokenSubject.System`.** Null or an empty string makes the sender throw an `InvalidOperationException` that names the message type. The message would otherwise run as the anonymous user. This covers `ICatSystemMessageSender` and a scheduled message of `ICatMessageSender`.
+
+The token of the user is taken when the message is accepted. With the outbox, the row can be sent later, after a crash or an outage up to about an hour later. The receiver checks the lifetime of the token against the time the bus got the message, so a message that the outbox sends after the token expired is dead lettered as `Unauthorized`. Resubmitting the dead letter does not help, because it keeps the expired token. Send the work again with a fresh token instead.
+
 ### Send the culture of the caller
 
 Every message carries the culture of its sender in the message property `Culture`, such as `nl-BE`. The sender takes it from `CultureInfo.CurrentUICulture` at the moment of the send, and writes nothing for the invariant culture. There is no setting. A message sent from a request gets the culture of the request, a message sent from a handler gets the culture the listener set, and a message sent from a job gets the default culture of the service. The outbox keeps the property with the message. The receiver decides what to do with it, see the module readme of `Cat.EventProcessor`.
@@ -199,11 +213,12 @@ app.MapPost("/webhooks/payment", async (PaymentWebhook webhook, ICatSystemMessag
 
 What to know:
 - **On purpose.** Running as the system is never a default. `ICatMessageSender` keeps asking for the current user. Only the code that injects `ICatSystemMessageSender` sends as the system, so a handler that runs for a user cannot do it by accident, and a search for the type finds every place that does.
-- **A provider is needed.** Without a registered `ICatTokenProvider` the sender throws, because the message would go out as the anonymous user.
+- **A provider is needed.** Without a registered `ICatTokenProvider` the sender throws, because the message would go out as the anonymous user. It also throws when the provider gives null or an empty string for `CatTokenSubject.System`.
 - **The receiver decides.** The receiver checks the policy of the message type against the system token, as for a scheduled message. A system token on a message that is not scheduled gets the normal lifetime check, so the system token must be fresh when the bus delivers the message.
+
 ### Names and sessions
 
-By convention the queue, the topic and the subject use the name of the message type. Override that with `CatMessageAttribute`:
+By convention the queue, the topic and the subject use the full name of the message type, with its namespace, such as `Orders.Contracts.Messages.OrderPlaced`. Two services that both declare `StatusChanged` get two topics, so one never reads the messages of the other. Override the name with `CatMessageAttribute`:
 
 ```csharp
 [CatMessage(Name = "payment-expired")]
@@ -212,6 +227,17 @@ public class PaymentExpired : CatCommandMessage
     public Guid OrderId { get; set; }
 }
 ```
+
+The rules of the convention:
+- **A nested type** gets a period instead of the `+`, so `Orders.Contracts.Messages+StatusChanged` goes to `Orders.Contracts.Messages.StatusChanged`.
+- **A generic type** has no name by convention. Set one with `Name`, or the sender and `EnsureTopologyAsync` throw.
+- **A name longer than 260 characters** does not fit a queue or topic. Set a shorter one with `Name`, or the sender and `EnsureTopologyAsync` throw.
+
+The name is part of the contract between the services. A rename of the message type, or a move to another namespace, changes its queue or topic. Messages on the bus and rows in the outbox still go to the old name. To rename or move a message type:
+1. Pin the old name with `[CatMessage(Name = "...")]` before the move.
+2. Deploy the receivers before the sender.
+
+The templates and the developer skills do not write the attribute by default.
 
 Sessions are off by default. A queue with sessions handles the messages of one session in order, one receiver at a time. Turn them on with `RequiresSession` and implement `ICatSessionMessage` to say which session a message belongs to:
 
@@ -223,6 +249,8 @@ public class ShipmentStep : CatCommandMessage, ICatSessionMessage
 }
 ```
 
+The sender throws an `ArgumentException` that names the message type when the type requires a session and the message has no `SessionId`, because it does not implement `ICatSessionMessage` or its `SessionId` is empty. The bus would refuse it later anyway, with an error that does not name the type. With the outbox the error comes in the handler, so nothing is committed.
+
 ### Create the queues and topics
 
 Nothing is created when a service starts. A queue or topic that does not exist makes the send fail. You create them yourself, and the module has an easy way:
@@ -232,14 +260,14 @@ var topology = app.Services.GetRequiredService<ICatServiceBusTopology>();
 var created = await topology.EnsureTopologyAsync([typeof(OrderPlaced).Assembly]);
 ```
 
-It makes a queue for every command message and a topic for every event in the assemblies, and it skips what exists. Duplicate detection is on for every queue and topic it creates, so the bus drops a repeated message with the same `MessageId` inside the time window. That helps when the outbox sends a row twice. The window keeps the default of Azure Service Bus, 10 minutes. It is a setting of the entity, made when it is created, so an entity that exists already keeps its own setting. The administration client uses `AdministrationConnectionString` when you set it, and `ConnectionString` otherwise. The emulator needs the first one, because it answers management calls on port 5300 and messages on another port. Call it from a deployment step, a small tool or a test. It needs the manage right on the namespace, so most production services should not run it. A subscription belongs to the service that receives the message, so this method does not create subscriptions.
+It makes a queue for every command message and a topic for every event in the assemblies, and it skips what exists. It checks all message types before the first call to the bus. A type that cannot get a queue or topic, such as a type that is both an event and a command, a value type or a generic type without a name, stops it with one `InvalidOperationException` that names every bad type, and nothing is created. An entity that another deploy made in the meantime counts as skipped. Duplicate detection is on for every queue and topic it creates, so the bus drops a repeated message with the same `MessageId` inside the time window. That helps when the outbox sends a row twice. The window keeps the default of Azure Service Bus, 10 minutes. It is a setting of the entity, made when it is created, so an entity that exists already keeps its own setting. The administration client uses `AdministrationConnectionString` when you set it, and `ConnectionString` otherwise. The emulator needs the first one, because it answers management calls on port 5300 and messages on another port. Call it from a deployment step, a small tool or a test. It needs the manage right on the namespace, so most production services should not run it. A subscription belongs to the service that receives the message, so this method does not create subscriptions.
 
 You can also create the entities with a script. A sample with the Azure CLI:
 
 ```powershell
-az servicebus queue create --resource-group <group> --namespace-name <namespace> --name ReserveStock --enable-duplicate-detection true
-az servicebus topic create --resource-group <group> --namespace-name <namespace> --name OrderPlaced --enable-duplicate-detection true
-az servicebus topic subscription create --resource-group <group> --namespace-name <namespace> --topic-name OrderPlaced --name Inventory
+az servicebus queue create --resource-group <group> --namespace-name <namespace> --name Orders.Contracts.Messages.ReserveStock --enable-duplicate-detection true
+az servicebus topic create --resource-group <group> --namespace-name <namespace> --name Orders.Contracts.Messages.OrderPlaced --enable-duplicate-detection true
+az servicebus topic subscription create --resource-group <group> --namespace-name <namespace> --topic-name Orders.Contracts.Messages.OrderPlaced --name Inventory
 ```
 
 Add `--enable-session true` to the queue command for a queue with sessions.
@@ -283,12 +311,17 @@ using Cat.Messaging.AzureServiceBus.Extensions;
 
 builder.Services.AddCatDeadLetterMetric(options =>
 {
-    options.Queues.Add("ReserveStock");
-    options.Subscriptions.Add(new CatDeadLetterSubscription("OrderPlaced", "Inventory"));
+    options.Queues.Add("Orders.Contracts.Messages.ReserveStock");
+    options.Subscriptions.Add(new CatDeadLetterSubscription("Orders.Contracts.Messages.OrderPlaced", "Inventory"));
 });
 ```
 
 The metric is the gauge `cat.messaging.dead_letters` on the meter `Cat.Messaging`, with the tag `entity`. Any dashboard that listens to the meter shows it, such as the Aspire dashboard, without Aspire code in the module.
+
+Things to know:
+- **Each entity on its own.** The metric reads each queue and subscription on its own. One that cannot be read, such as a queue that was deleted, is left out of the gauge for that round and logged as a warning with its name. The others are still read, so a frozen count never hides a broken entity.
+- **Alert on the failures.** The counter `cat.messaging.dead_letters.read_failures`, with the tag `entity`, counts the entities that could not be read. Alert on it, so a metric that stopped working does not look like a quiet queue.
+- **The interval.** `PollInterval` sets how often the counts are read, 60 seconds by default. It must be longer than zero, which is checked when the host starts.
 
 ### Where to publish from
 

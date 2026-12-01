@@ -207,10 +207,10 @@ var topology = app.Services.GetRequiredService<ICatEventProcessorTopology>();
 var created = await topology.EnsureSubscriptionsAsync();
 ```
 
-It creates the subscription of this service on the topic of every declared event, and skips what exists. It needs the manage right on the namespace, so call it from a deployment step or a test, and not from the service itself. A sample with the Azure CLI:
+It creates the subscription of this service on the topic of every declared event, and skips what exists. It needs the manage right on the namespace, so call it from a deployment step or a test, and not from the service itself. The topic is named after the full name of the message type, with its namespace, unless `CatMessageAttribute` sets a name. A sample with the Azure CLI:
 
 ```powershell
-az servicebus topic subscription create --resource-group <group> --namespace-name <namespace> --topic-name OrderPlaced --name inventory
+az servicebus topic subscription create --resource-group <group> --namespace-name <namespace> --topic-name Orders.Contracts.Messages.OrderPlaced --name inventory
 ```
 
 ### Change the options of Azure Service Bus
