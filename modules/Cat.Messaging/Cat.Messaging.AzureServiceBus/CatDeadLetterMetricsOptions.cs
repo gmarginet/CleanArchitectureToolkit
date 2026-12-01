@@ -17,7 +17,7 @@ public class CatDeadLetterMetricsOptions
     public IList<CatDeadLetterSubscription> Subscriptions { get; set; } = new List<CatDeadLetterSubscription>();
 
     /// <summary>
-    /// How often the counts are read. The default is 60 seconds.
+    /// How often the counts are read. The default is 60 seconds. It must be longer than zero, which is checked at startup.
     /// </summary>
     public TimeSpan PollInterval { get; set; } = TimeSpan.FromSeconds(60);
 }

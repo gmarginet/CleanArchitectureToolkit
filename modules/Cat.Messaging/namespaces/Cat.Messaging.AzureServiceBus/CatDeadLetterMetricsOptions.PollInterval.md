@@ -28,7 +28,7 @@
 
 ## CatDeadLetterMetricsOptions\.PollInterval Property
 
-How often the counts are read\. The default is 60 seconds\.
+How often the counts are read\. The default is 60 seconds\. It must be longer than zero, which is checked at startup\.
 
 ```csharp
 public System.TimeSpan PollInterval { get; set; }

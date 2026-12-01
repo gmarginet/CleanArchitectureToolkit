@@ -29,8 +29,9 @@
 ## ServiceCollectionExtensions\.AddCatDeadLetterMetric\(this IServiceCollection, Action\<CatDeadLetterMetricsOptions\>\) Method
 
 Turns the dead letter metric on\. It is off by default, because reading the counts needs the manage right on the namespace\.
-The metric is the gauge `cat.messaging.dead_letters` on the meter `Cat.Messaging`\.
-Call it after [AddCatMessagingAzureServiceBus\(this IServiceCollection, Action&lt;CatServiceBusOptions&gt;\)](ServiceCollectionExtensions.AddCatMessagingAzureServiceBus.LQN2F76STM0M5LRLB46ELNO44.md 'Cat\.Messaging\.AzureServiceBus\.Extensions\.ServiceCollectionExtensions\.AddCatMessagingAzureServiceBus\(this Microsoft\.Extensions\.DependencyInjection\.IServiceCollection, System\.Action\<Cat\.Messaging\.AzureServiceBus\.CatServiceBusOptions\>\)')\.
+The metric is the gauge `cat.messaging.dead_letters` on the meter `Cat.Messaging`, and the counter
+`cat.messaging.dead_letters.read_failures` counts the entities that could not be read\.
+The options are checked at startup\. Call it after [AddCatMessagingAzureServiceBus\(this IServiceCollection, Action&lt;CatServiceBusOptions&gt;\)](ServiceCollectionExtensions.AddCatMessagingAzureServiceBus.LQN2F76STM0M5LRLB46ELNO44.md 'Cat\.Messaging\.AzureServiceBus\.Extensions\.ServiceCollectionExtensions\.AddCatMessagingAzureServiceBus\(this Microsoft\.Extensions\.DependencyInjection\.IServiceCollection, System\.Action\<Cat\.Messaging\.AzureServiceBus\.CatServiceBusOptions\>\)')\.
 
 ```csharp
 public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddCatDeadLetterMetric(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<Cat.Messaging.AzureServiceBus.CatDeadLetterMetricsOptions> configure);

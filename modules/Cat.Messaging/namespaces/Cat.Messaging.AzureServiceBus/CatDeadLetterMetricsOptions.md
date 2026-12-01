@@ -39,6 +39,6 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Properties | |
 | :--- | :--- |
-| [PollInterval](CatDeadLetterMetricsOptions.PollInterval.md 'Cat\.Messaging\.AzureServiceBus\.CatDeadLetterMetricsOptions\.PollInterval') | How often the counts are read\. The default is 60 seconds\. |
+| [PollInterval](CatDeadLetterMetricsOptions.PollInterval.md 'Cat\.Messaging\.AzureServiceBus\.CatDeadLetterMetricsOptions\.PollInterval') | How often the counts are read\. The default is 60 seconds\. It must be longer than zero, which is checked at startup\. |
 | [Queues](CatDeadLetterMetricsOptions.Queues.md 'Cat\.Messaging\.AzureServiceBus\.CatDeadLetterMetricsOptions\.Queues') | The queues to watch\. |
 | [Subscriptions](CatDeadLetterMetricsOptions.Subscriptions.md 'Cat\.Messaging\.AzureServiceBus\.CatDeadLetterMetricsOptions\.Subscriptions') | The subscriptions to watch, as pairs of a topic name and a subscription name\. |

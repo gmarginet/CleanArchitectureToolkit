@@ -28,8 +28,10 @@
 
 ## DeadLetterMetricsService\.ReadCountsAsync\(CancellationToken\) Method
 
+Reads the count of every queue and subscription\. One that fails is left out, so a frozen count never hides a broken entity\.
+
 ```csharp
-private System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string,long>> ReadCountsAsync(System.Threading.CancellationToken cancellationToken);
+internal System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string,long>> ReadCountsAsync(System.Threading.CancellationToken cancellationToken);
 ```
 #### Parameters
 

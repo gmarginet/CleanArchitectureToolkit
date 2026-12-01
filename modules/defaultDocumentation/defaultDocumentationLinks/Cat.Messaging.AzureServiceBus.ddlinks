@@ -21,14 +21,17 @@ P:Cat.Messaging.AzureServiceBus.CatServiceBusOptions.ConfigureTopic|CatServiceBu
 M:Cat.Messaging.AzureServiceBus.CatServiceBusOptions.ResolveAdministrationConnectionString|CatServiceBusOptions.ResolveAdministrationConnectionString().md|ResolveAdministrationConnectionString()
 T:Cat.Messaging.AzureServiceBus.CatServiceBusOptions|CatServiceBusOptions.md|CatServiceBusOptions
 F:Cat.Messaging.AzureServiceBus.DeadLetterMetricsService.MeterName|DeadLetterMetricsService.MeterName.md|MeterName
+F:Cat.Messaging.AzureServiceBus.DeadLetterMetricsService.ReadFailuresName|DeadLetterMetricsService.ReadFailuresName.md|ReadFailuresName
 F:Cat.Messaging.AzureServiceBus.DeadLetterMetricsService._admin|DeadLetterMetricsService._admin.md|_admin
 F:Cat.Messaging.AzureServiceBus.DeadLetterMetricsService._options|DeadLetterMetricsService._options.md|_options
 F:Cat.Messaging.AzureServiceBus.DeadLetterMetricsService._logger|DeadLetterMetricsService._logger.md|_logger
 F:Cat.Messaging.AzureServiceBus.DeadLetterMetricsService._meter|DeadLetterMetricsService._meter.md|_meter
+F:Cat.Messaging.AzureServiceBus.DeadLetterMetricsService._readFailures|DeadLetterMetricsService._readFailures.md|_readFailures
 F:Cat.Messaging.AzureServiceBus.DeadLetterMetricsService._counts|DeadLetterMetricsService._counts.md|_counts
 M:Cat.Messaging.AzureServiceBus.DeadLetterMetricsService.#ctor(Azure.Messaging.ServiceBus.Administration.ServiceBusAdministrationClient,Microsoft.Extensions.Options.IOptions{Cat.Messaging.AzureServiceBus.CatDeadLetterMetricsOptions},Microsoft.Extensions.Logging.ILogger{Cat.Messaging.AzureServiceBus.DeadLetterMetricsService})|DeadLetterMetricsService..ctor.EBQA2UW7DCOHEIPCTRYQFSRG7.md|DeadLetterMetricsService(ServiceBusAdministrationClient, IOptions<CatDeadLetterMetricsOptions>, ILogger<DeadLetterMetricsService>)
 M:Cat.Messaging.AzureServiceBus.DeadLetterMetricsService.ExecuteAsync(System.Threading.CancellationToken)|DeadLetterMetricsService.ExecuteAsync.C25WADBNNBSSJ523RLPGZFS04.md|ExecuteAsync(CancellationToken)
 M:Cat.Messaging.AzureServiceBus.DeadLetterMetricsService.ReadCountsAsync(System.Threading.CancellationToken)|DeadLetterMetricsService.ReadCountsAsync.AGIBOLUT3ETH2H04PN9RBLE98.md|ReadCountsAsync(CancellationToken)
+M:Cat.Messaging.AzureServiceBus.DeadLetterMetricsService.ReadOneAsync(System.Collections.Generic.Dictionary{System.String,System.Int64},System.String,System.Func{System.Threading.Tasks.Task{System.Int64}},System.Threading.CancellationToken)|DeadLetterMetricsService.ReadOneAsync.YL05ZPHU8UGBJSIVNZKTEGB69.md|ReadOneAsync(Dictionary<string,long>, string, Func<Task<long>>, CancellationToken)
 M:Cat.Messaging.AzureServiceBus.DeadLetterMetricsService.Dispose|DeadLetterMetricsService.Dispose().md|Dispose()
 T:Cat.Messaging.AzureServiceBus.DeadLetterMetricsService|DeadLetterMetricsService.md|DeadLetterMetricsService
 M:Cat.Messaging.AzureServiceBus.ICatServiceBusTopology.EnsureTopologyAsync(System.Collections.Generic.IEnumerable{System.Reflection.Assembly},System.Threading.CancellationToken)|ICatServiceBusTopology.EnsureTopologyAsync.BIVLHFG4Y7114YB5ZHKJ7MEBE.md|EnsureTopologyAsync(IEnumerable<Assembly>, CancellationToken)
@@ -44,6 +47,7 @@ F:Cat.Messaging.AzureServiceBus.ServiceBusTopology._nameResolver|ServiceBusTopol
 F:Cat.Messaging.AzureServiceBus.ServiceBusTopology._options|ServiceBusTopology._options.md|_options
 M:Cat.Messaging.AzureServiceBus.ServiceBusTopology.#ctor(Azure.Messaging.ServiceBus.Administration.ServiceBusAdministrationClient,Cat.Messaging.Abstractions.ICatMessageNameResolver,Microsoft.Extensions.Options.IOptions{Cat.Messaging.AzureServiceBus.CatServiceBusOptions})|ServiceBusTopology..ctor.8UXXOJO2H32OEJ7HRXLGDKPFC.md|ServiceBusTopology(ServiceBusAdministrationClient, ICatMessageNameResolver, IOptions<CatServiceBusOptions>)
 M:Cat.Messaging.AzureServiceBus.ServiceBusTopology.EnsureTopologyAsync(System.Collections.Generic.IEnumerable{System.Reflection.Assembly},System.Threading.CancellationToken)|ServiceBusTopology.EnsureTopologyAsync.1UCAPUUBWV8EVRODQDHE2W213.md|EnsureTopologyAsync(IEnumerable<Assembly>, CancellationToken)
+M:Cat.Messaging.AzureServiceBus.ServiceBusTopology.PlanEntities(System.Collections.Generic.IEnumerable{System.Type},Cat.Messaging.Abstractions.ICatMessageNameResolver)|ServiceBusTopology.PlanEntities.DH5QEJTQP7IHA5CIH58SX62W6.md|PlanEntities(IEnumerable<Type>, ICatMessageNameResolver)
 M:Cat.Messaging.AzureServiceBus.ServiceBusTopology.BuildQueueOptions(System.String,System.Boolean,System.Action{Azure.Messaging.ServiceBus.Administration.CreateQueueOptions})|ServiceBusTopology.BuildQueueOptions.PCPJOCT6QXWDKAEEX7EVKUHM1.md|BuildQueueOptions(string, bool, Action<CreateQueueOptions>)
 M:Cat.Messaging.AzureServiceBus.ServiceBusTopology.BuildTopicOptions(System.String,System.Action{Azure.Messaging.ServiceBus.Administration.CreateTopicOptions})|ServiceBusTopology.BuildTopicOptions.YQ4D7YVRXVUG5U6YRPWJ87Y15.md|BuildTopicOptions(string, Action<CreateTopicOptions>)
 M:Cat.Messaging.AzureServiceBus.ServiceBusTopology.FindMessageTypes(System.Collections.Generic.IEnumerable{System.Reflection.Assembly})|ServiceBusTopology.FindMessageTypes.51ORQD9Z0U7EEPDKAZWRI0DT3.md|FindMessageTypes(IEnumerable<Assembly>)
@@ -55,3 +59,8 @@ M:Cat.Messaging.AzureServiceBus.Extensions.ServiceCollectionExtensions.CreateAdm
 M:Cat.Messaging.AzureServiceBus.Extensions.ServiceCollectionExtensions.AddCatDeadLetterMetric(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{Cat.Messaging.AzureServiceBus.CatDeadLetterMetricsOptions})|ServiceCollectionExtensions.AddCatDeadLetterMetric.IL2F3QW92J28Y4BSCR55LT7H.md|AddCatDeadLetterMetric(this IServiceCollection, Action<CatDeadLetterMetricsOptions>)
 N:Cat.Messaging.AzureServiceBus.Extensions|Cat.Messaging.AzureServiceBus.Extensions.md|Cat.Messaging.AzureServiceBus.Extensions
 T:Cat.Messaging.AzureServiceBus.Extensions.ServiceCollectionExtensions|ServiceCollectionExtensions.md|ServiceCollectionExtensions
+P:Cat.Messaging.AzureServiceBus.ServiceBusTopology.PlannedEntity.Name|ServiceBusTopology.PlannedEntity.Name.md|Name
+P:Cat.Messaging.AzureServiceBus.ServiceBusTopology.PlannedEntity.Kind|ServiceBusTopology.PlannedEntity.Kind.md|Kind
+P:Cat.Messaging.AzureServiceBus.ServiceBusTopology.PlannedEntity.RequiresSession|ServiceBusTopology.PlannedEntity.RequiresSession.md|RequiresSession
+M:Cat.Messaging.AzureServiceBus.ServiceBusTopology.PlannedEntity.#ctor(System.String,Cat.Messaging.Abstractions.CatMessageKind,System.Boolean)|ServiceBusTopology.PlannedEntity..ctor.5BH2CWB0NMCIAY891IH0TEO84.md|PlannedEntity(string, CatMessageKind, bool)
+T:Cat.Messaging.AzureServiceBus.ServiceBusTopology.PlannedEntity|ServiceBusTopology.PlannedEntity.md|PlannedEntity
