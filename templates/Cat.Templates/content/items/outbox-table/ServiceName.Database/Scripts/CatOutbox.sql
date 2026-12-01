@@ -24,3 +24,4 @@ CREATE TABLE IF NOT EXISTS "CatOutbox"
 
 CREATE INDEX IF NOT EXISTS "IX_CatOutbox_SentAt_CreatedAt" ON "CatOutbox" ("SentAt", "CreatedAt");
 CREATE INDEX IF NOT EXISTS "IX_CatOutbox_EntityName_SessionId_CreatedAt" ON "CatOutbox" ("EntityName", "SessionId", "CreatedAt");
+CREATE INDEX IF NOT EXISTS "IX_CatOutbox_FailedAt" ON "CatOutbox" ("FailedAt");

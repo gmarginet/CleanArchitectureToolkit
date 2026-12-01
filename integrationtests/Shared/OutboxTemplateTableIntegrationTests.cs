@@ -67,6 +67,20 @@ public partial class OutboxTemplateTableIntegrationTests
         Assert.That(actual, Is.EquivalentTo(expected));
     }
 
+    [TestCase("CatOutbox", typeof(CatOutboxMessage))]
+    [TestCase("CatOutboxLease", typeof(CatOutboxLease))]
+    public async Task TheIndexesOfTheTemplate_MatchTheModel(string table, Type entityType)
+    {
+        // The queries of the store count on these indexes. A template without one still works, only slowly, so only this test notices.
+        using var scope = _provider.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<TemplateOutboxDbContext>();
+        var expected = context.Model.FindEntityType(entityType)!.GetIndexes().Select(index => index.GetDatabaseName()).ToList();
+
+        var actual = await context.Database.SqlQuery<string>(IndexNamesQuery(table)).ToListAsync();
+
+        Assert.That(actual, Is.EquivalentTo(expected));
+    }
+
     [Test]
     public async Task TheStore_WorksOnTheTablesOfTheTemplate()
     {
