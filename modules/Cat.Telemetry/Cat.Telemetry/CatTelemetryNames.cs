@@ -21,6 +21,9 @@ public static class CatTelemetryNames
     /// <summary>The source of the workflow processor of <c>Cat.FluentWorkflows</c>.</summary>
     public const string FluentWorkflows = "Cat.FluentWorkflows";
 
+    /// <summary>The meter of the endpoint filter of <c>Cat.Inbox</c>, with the number of repeated calls per route and outcome.</summary>
+    public const string Inbox = "Cat.Inbox";
+
     /// <summary>The meter of <c>Cat.Messaging</c>, with the number of dead letter messages.</summary>
     public const string Messaging = "Cat.Messaging";
 
@@ -50,6 +53,6 @@ public static class CatTelemetryNames
     /// </summary>
     public static IReadOnlyList<string> Modules { get; } = new[]
     {
-        Caching, EventProcessor, FluentWorkflows, Messaging, Scheduling, ServiceRequests, SqlCdc
+        Caching, EventProcessor, FluentWorkflows, Inbox, Messaging, Scheduling, ServiceRequests, SqlCdc
     };
 }

@@ -1,6 +1,7 @@
 using Cat.Inbox.Abstractions;
 using Cat.Inbox.AspNetCore;
 using Cat.Inbox.AspNetCore.Extensions;
+using System.Diagnostics.Metrics;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -15,22 +16,63 @@ namespace Cat.Inbox.Tests;
 /// The endpoint filter on the real EF Core store, on SQLite.
 /// </summary>
 [TestFixture]
+[NonParallelizable]
 public class EndpointFilterTests
 {
     private const string Route = "POST /webhooks/refund";
 
     private InboxTestDatabase _database = null!;
     private RecordingLogger _logger = null!;
+    private MeterListener _listener = null!;
+    private List<(string Route, string Outcome)> _repeats = null!;
 
     [SetUp]
     public void SetUp()
     {
         _logger = new RecordingLogger();
         _database = new InboxTestDatabase(services => services.AddSingleton<ILoggerFactory>(new RecordingLoggerFactory(_logger)));
+
+        _repeats = [];
+        _listener = new MeterListener
+        {
+            InstrumentPublished = (instrument, listener) =>
+            {
+                if (instrument.Meter.Name == CatInboxTelemetry.SourceName && instrument.Name == CatInboxTelemetry.RepeatsName)
+                {
+                    listener.EnableMeasurementEvents(instrument);
+                }
+            }
+        };
+        _listener.SetMeasurementEventCallback<long>((_, _, tags, _) =>
+        {
+            var route = "";
+            var outcome = "";
+            foreach (var tag in tags)
+            {
+                if (tag.Key == "route")
+                {
+                    route = (string)tag.Value!;
+                }
+                else if (tag.Key == "outcome")
+                {
+                    outcome = (string)tag.Value!;
+                }
+            }
+
+            lock (_repeats)
+            {
+                _repeats.Add((route, outcome));
+            }
+        });
+        _listener.Start();
     }
 
     [TearDown]
-    public void TearDown() => _database.Dispose();
+    public void TearDown()
+    {
+        _listener.Dispose();
+        _database.Dispose();
+    }
 
     /// <summary>
     /// Runs the filter in a scope of its own, as a request does. The endpoint gets the context of that scope.
@@ -74,6 +116,7 @@ public class EndpointFilterTests
         Assert.That(row.ClaimExpiresAt, Is.Null, "Handled.");
         Assert.That(await _database.PaymentsAsync(), Is.EqualTo(1));
         Assert.That(_logger.Entries, Is.Empty);
+        Assert.That(_repeats, Is.Empty, "A first call is no repeat.");
     }
 
     [Test]
@@ -86,6 +129,9 @@ public class EndpointFilterTests
         Assert.That(calls, Is.Zero);
         Assert.That(StatusOf(result), Is.EqualTo(204));
         Assert.That(await _database.PaymentsAsync(), Is.EqualTo(1));
+        Assert.That(_repeats, Is.EqualTo(new[] { (Route, CatInboxTelemetry.OutcomeSkipped) }));
+        Assert.That(_logger.Entries.Single(), Is.EqualTo((LogLevel.Debug,
+            "The call POST /webhooks/refund with the inbox id evt-1 was handled before, so it is skipped with the status 204.")));
     }
 
     [Test]
@@ -160,6 +206,9 @@ public class EndpointFilterTests
         var (_, calls) = await RunAsync("evt-1");
 
         Assert.That(calls, Is.EqualTo(1));
+        Assert.That(_repeats, Is.EqualTo(new[] { (Route, CatInboxTelemetry.OutcomeRetried) }));
+        Assert.That(_logger.Entries.Single(), Is.EqualTo((LogLevel.Debug,
+            "The call POST /webhooks/refund with the inbox id evt-1 failed before, so this copy retries it.")));
     }
 
     [Test]
@@ -230,6 +279,63 @@ public class EndpointFilterTests
 
         Assert.That(calls, Is.Zero);
         Assert.That(StatusOf(result), Is.EqualTo(409));
+        Assert.That(_repeats, Is.EqualTo(new[] { (Route, CatInboxTelemetry.OutcomeBusy) }));
+        Assert.That(_logger.Entries.Single(), Is.EqualTo((LogLevel.Information,
+            "The call POST /webhooks/refund with the inbox id evt-1 is handled by another copy right now, so it gets 409 Conflict.")));
+    }
+
+    [Test]
+    public async Task ACopyThatTakesOverAClaimThatRanOut_RunsTheWorkAndLogsAWarning()
+    {
+        // SQLite cannot compare times in the database, so a store stands in for a claim that ran out.
+        using var services = new ServiceCollection()
+            .AddSingleton<ICatInboxStore>(new RanOutStore())
+            .AddSingleton<ILoggerFactory>(new RecordingLoggerFactory(_logger))
+            .BuildServiceProvider();
+        var http = new DefaultHttpContext { RequestServices = services };
+        http.Request.Method = "POST";
+        http.Request.Path = "/webhooks/refund";
+        var calls = 0;
+
+        await CatInboxEndpointFilter.InvokeAsync(new DefaultEndpointFilterInvocationContext(http), _ =>
+        {
+            calls++;
+            return ValueTask.FromResult<object?>(Results.Ok());
+        }, _ => "evt-1", "the test id", 200, TimeSpan.FromMinutes(5));
+
+        Assert.That(calls, Is.EqualTo(1));
+        Assert.That(_repeats, Is.EqualTo(new[] { (Route, CatInboxTelemetry.OutcomeTakenOver) }));
+        var warning = _logger.Entries.Single();
+        Assert.That(warning.Level, Is.EqualTo(LogLevel.Warning));
+        Assert.That(warning.Message, Does.Contain("evt-1").And.Contain("ran out"));
+    }
+
+    /// <summary>
+    /// A store whose claim is held by a copy that crashed, and whose claim ran out.
+    /// </summary>
+    private sealed class RanOutStore : ICatInboxStore
+    {
+        public Task<bool> ExistsAsync(string messageId, CancellationToken cancellationToken = default) => Task.FromResult(false);
+
+        public void Add(string messageId, string messageType)
+        {
+        }
+
+        public Task<CatInboxClaimResult> ClaimAsync(string messageId, string messageType, string holder, TimeSpan? claimDuration,
+            CancellationToken cancellationToken = default) => Task.FromResult(CatInboxClaimResult.Held);
+
+        public Task<CatInboxTakeOverResult> TakeOverAsync(string messageId, string holder, TimeSpan? claimDuration, CatInboxTakeOverRule rule,
+            CancellationToken cancellationToken = default) => Task.FromResult(CatInboxTakeOverResult.TakenOver);
+
+        public void MarkHandled(string messageId)
+        {
+        }
+
+        public Task ReleaseAsync(string messageId, string holder, CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        public Task<bool> SavePendingAsync(CancellationToken cancellationToken = default) => Task.FromResult(false);
+
+        public Task<int> DeleteOlderThanAsync(DateTimeOffset handledBefore, CancellationToken cancellationToken = default) => Task.FromResult(0);
     }
 
     [Test]

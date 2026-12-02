@@ -33,3 +33,4 @@ The endpoint filter that skips an inbound HTTP call that was handled before, suc
 | Classes | |
 | :--- | :--- |
 | [CatInboxEndpointFilter](CatInboxEndpointFilter.md 'Cat\.Inbox\.AspNetCore\.CatInboxEndpointFilter') | The work of the filter that `WithCatInbox` adds to an endpoint\. |
+| [CatInboxTelemetry](CatInboxTelemetry.md 'Cat\.Inbox\.AspNetCore\.CatInboxTelemetry') | The meter of the endpoint filter of the inbox\. |

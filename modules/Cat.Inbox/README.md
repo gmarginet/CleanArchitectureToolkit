@@ -45,6 +45,7 @@ A payment provider sends a webhook at least once, and often twice. A handler tha
   - [Set up the store](#set-up-the-store)
   - [Skip a repeated webhook](#skip-a-repeated-webhook)
   - [Skip a repeated bus message](#skip-a-repeated-bus-message)
+  - [See the repeats](#see-the-repeats)
   - [Clean the inbox](#clean-the-inbox)
   - [Tests](#tests)
   - [Upgrade to the claim](#upgrade-to-the-claim)
@@ -148,6 +149,21 @@ What to know:
 The receiver of `Cat.EventProcessor` uses the inbox for the message types that have `UseInbox` on. The project `Cat.EventProcessor.Inbox` is the bridge, and `Cat.EventProcessor` never references this module. See [The inbox](../Cat.EventProcessor/README.md#the-inbox) in the module readme of `Cat.EventProcessor`.
 
 The receiver keys the row on the bare `MessageId` of the bus, which is unique per message and holds at most 128 characters. Its claim does not run out by time, because the bus tells the receiver when to take over.
+
+### See the repeats
+
+Every repeated call of an endpoint with `WithCatInbox` leaves a trace, so you see how often a provider sends a call twice, or that a wrong id makes the inbox skip real work. The filter logs it, and counts it on the meter `Cat.Inbox`, in the counter `cat.inbox.repeats` with the tags `route` and `outcome`. A first call is not counted.
+
+| Outcome | When | Answer | Log |
+|---|---|---|---|
+| `skipped` | The call was handled before. | The repeat status | Debug |
+| `busy` | Another copy handles the call right now. | `409 Conflict` | Information |
+| `retried` | An earlier call failed and released its claim. | The endpoint runs | Debug |
+| `taken_over` | The claim of an earlier copy ran out, after a crash or work that ran longer than `claimDuration`. | The endpoint runs | Warning |
+
+- **The meter.** Add `CatInboxTelemetry.SourceName` of `Cat.Inbox.AspNetCore` to the metrics of the OpenTelemetry setup. `AddCatTelemetry` of `Cat.Telemetry` does it for you, through `CatTelemetryNames.Inbox`.
+- **What to watch.** `taken_over` means a copy crashed or ran longer than its claim. Many `busy` answers mean the provider sends again quickly, or the work is slow.
+- **The bus.** The receiver of `Cat.EventProcessor` reports the same outcomes as a tag on its own counter, see [Repeats of the inbox](../Cat.EventProcessor/README.md#repeats-of-the-inbox).
 
 ### Clean the inbox
 

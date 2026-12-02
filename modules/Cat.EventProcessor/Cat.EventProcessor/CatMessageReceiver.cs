@@ -76,12 +76,22 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
         // The handling joins the trace of the sender, through the Diagnostic-Id of the message, whatever the broker is.
         using var activity = CatEventProcessorTelemetry.StartReceive(registration.ConfigurationName, message);
 
-        var result = await ReceiveCoreAsync(registration, message, cancellationToken).ConfigureAwait(false);
-        CatEventProcessorTelemetry.Record(registration.ConfigurationName, result, start, activity);
+        var inboxOutcome = new InboxOutcome();
+        var result = await ReceiveCoreAsync(registration, message, inboxOutcome, cancellationToken).ConfigureAwait(false);
+        CatEventProcessorTelemetry.Record(registration.ConfigurationName, result, start, activity, inboxOutcome.Value);
         return result;
     }
 
-    private async Task<CatSettlementResult> ReceiveCoreAsync(CatReceiveRegistration registration, CatIncomingMessage message, CancellationToken cancellationToken)
+    /// <summary>
+    /// What the inbox did with a repeated message, for the tag of the meter. Null for a message the inbox did not see before.
+    /// </summary>
+    private sealed class InboxOutcome
+    {
+        public string? Value { get; set; }
+    }
+
+    private async Task<CatSettlementResult> ReceiveCoreAsync(CatReceiveRegistration registration, CatIncomingMessage message, InboxOutcome inboxOutcome,
+        CancellationToken cancellationToken)
     {
         var messageType = registration.MessageType;
         if (!string.IsNullOrEmpty(message.ContentType) && !message.ContentType.StartsWith("application/json", StringComparison.OrdinalIgnoreCase))
@@ -146,7 +156,7 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
             {
                 inbox = scope.ServiceProvider.GetRequiredService<ICatHandledMessages>();
                 holder = Guid.NewGuid().ToString("N");
-                if (!await ClaimAsync(inbox, holder, registration, message, cancellationToken).ConfigureAwait(false))
+                if (!await ClaimAsync(inbox, holder, registration, message, inboxOutcome, cancellationToken).ConfigureAwait(false))
                 {
                     return new CatSettlementResult(CatSettlement.Complete);
                 }
@@ -193,11 +203,12 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
     /// </summary>
     /// <returns>True when the handler must run, false when the message is completed without it.</returns>
     private async Task<bool> ClaimAsync(ICatHandledMessages inbox, string holder, CatReceiveRegistration registration, CatIncomingMessage message,
-        CancellationToken cancellationToken)
+        InboxOutcome inboxOutcome, CancellationToken cancellationToken)
     {
         var claim = await inbox.ClaimAsync(message.MessageId, registration.MessageType.Name, holder, cancellationToken).ConfigureAwait(false);
         if (claim == CatHandledMessageClaim.Handled)
         {
+            LogSkipped(registration, message, inboxOutcome);
             return false;
         }
 
@@ -207,21 +218,43 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
             var taken = claim == CatHandledMessageClaim.Held && !redelivery
                 ? CatHandledMessageTakeOver.None
                 : await inbox.TakeOverAsync(message.MessageId, holder, redelivery, cancellationToken).ConfigureAwait(false);
-            if (taken == CatHandledMessageTakeOver.None)
+            switch (taken)
             {
-                if (!redelivery)
-                {
+                case CatHandledMessageTakeOver.None when redelivery:
+                    // A redelivery takes any claim, so only a message that got handled in the meantime is left.
+                    LogSkipped(registration, message, inboxOutcome);
+                    return false;
+                case CatHandledMessageTakeOver.None:
+                    inboxOutcome.Value = CatEventProcessorTelemetry.InboxBusy;
                     _logger?.LogWarning(
                         "The message {MessageType} {MessageId} is handled by another delivery right now. This copy on delivery {DeliveryCount} is a duplicate send, so it is completed without the handler.",
                         registration.ConfigurationName, message.MessageId, message.DeliveryCount);
-                }
-
-                return false;
+                    return false;
+                case CatHandledMessageTakeOver.Retried:
+                    inboxOutcome.Value = CatEventProcessorTelemetry.InboxRetried;
+                    _logger?.LogDebug(
+                        "The message {MessageType} {MessageId} failed before, so delivery {DeliveryCount} retries it.",
+                        registration.ConfigurationName, message.MessageId, message.DeliveryCount);
+                    break;
+                default:
+                    inboxOutcome.Value = CatEventProcessorTelemetry.InboxTakenOver;
+                    _logger?.LogWarning(
+                        "The message {MessageType} {MessageId} on delivery {DeliveryCount} takes over the claim of an earlier delivery, which crashed or lost its lock. The handler runs again.",
+                        registration.ConfigurationName, message.MessageId, message.DeliveryCount);
+                    break;
             }
         }
 
         inbox.MarkHandled(message.MessageId);
         return true;
+    }
+
+    private void LogSkipped(CatReceiveRegistration registration, CatIncomingMessage message, InboxOutcome inboxOutcome)
+    {
+        inboxOutcome.Value = CatEventProcessorTelemetry.InboxSkipped;
+        _logger?.LogDebug(
+            "The message {MessageType} {MessageId} was handled before, so delivery {DeliveryCount} is completed without the handler.",
+            registration.ConfigurationName, message.MessageId, message.DeliveryCount);
     }
 
     /// <summary>

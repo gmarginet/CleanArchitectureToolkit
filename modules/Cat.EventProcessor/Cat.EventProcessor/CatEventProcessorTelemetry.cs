@@ -31,6 +31,34 @@ public static class CatEventProcessorTelemetry
     /// </summary>
     public const string SettlementTag = "cat.event_processor.settlement";
 
+    /// <summary>
+    /// The tag of the counter <see cref="MessagesName"/> that holds what the inbox did with a repeated message:
+    /// <see cref="InboxSkipped"/>, <see cref="InboxBusy"/>, <see cref="InboxRetried"/> or <see cref="InboxTakenOver"/>.
+    /// A message that the inbox did not see before, or a message type without the inbox, has no such tag.
+    /// </summary>
+    public const string InboxTag = "cat.event_processor.inbox";
+
+    /// <summary>
+    /// The inbox outcome of a message that was handled before. The receiver completes it without the handler.
+    /// </summary>
+    public const string InboxSkipped = "skipped";
+
+    /// <summary>
+    /// The inbox outcome of a duplicate send while another delivery handles the message. The receiver completes it without the handler.
+    /// </summary>
+    public const string InboxBusy = "busy";
+
+    /// <summary>
+    /// The inbox outcome of a message whose handling failed before and released its claim. The receiver runs the handler again.
+    /// </summary>
+    public const string InboxRetried = "retried";
+
+    /// <summary>
+    /// The inbox outcome of a redelivery that takes over the claim of an earlier delivery, which crashed or lost its lock.
+    /// The receiver runs the handler again.
+    /// </summary>
+    public const string InboxTakenOver = "taken_over";
+
     private static readonly Meter Meter = new Meter(SourceName);
 
     private static readonly Counter<long> Messages = Meter.CreateCounter<long>(
@@ -43,14 +71,23 @@ public static class CatEventProcessorTelemetry
     /// Records the settlement of a message on the meter and on the span of the handling.
     /// The message type is the <see cref="CatReceiveRegistration.ConfigurationName"/>. The reason is no tag, because its error codes
     /// would make too many series. A settlement other than <c>Complete</c> gives the span the error status.
+    /// The inbox outcome of a repeated message goes on the counter as <see cref="InboxTag"/>.
     /// </summary>
-    internal static void Record(string messageTypeName, CatSettlementResult result, long startTimestamp, Activity? activity)
+    internal static void Record(string messageTypeName, CatSettlementResult result, long startTimestamp, Activity? activity, string? inboxOutcome = null)
     {
         var seconds = (Stopwatch.GetTimestamp() - startTimestamp) / (double)Stopwatch.Frequency;
         var settlement = result.Settlement.ToString();
         var typeTag = new KeyValuePair<string, object?>("type", messageTypeName);
         var settlementTag = new KeyValuePair<string, object?>("settlement", settlement);
-        Messages.Add(1, typeTag, settlementTag);
+        if (inboxOutcome == null)
+        {
+            Messages.Add(1, typeTag, settlementTag);
+        }
+        else
+        {
+            Messages.Add(1, typeTag, settlementTag, new KeyValuePair<string, object?>(InboxTag, inboxOutcome));
+        }
+
         Duration.Record(seconds, typeTag, settlementTag);
 
         if (activity == null)

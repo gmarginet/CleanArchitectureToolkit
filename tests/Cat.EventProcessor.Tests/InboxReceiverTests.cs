@@ -1,3 +1,4 @@
+using System.Diagnostics.Metrics;
 using Azure.Messaging.ServiceBus;
 using Cat.EventProcessor.AzureServiceBus;
 using Cat.EventProcessor.Abstractions;
@@ -12,11 +13,14 @@ using Microsoft.Extensions.Options;
 namespace Cat.EventProcessor.Tests;
 
 [TestFixture]
+[NonParallelizable]
 public class InboxReceiverTests
 {
     private FakeServiceRequestProcessor _processor = null!;
     private FakeInboxStore _store = null!;
     private RecordingLoggerProvider _logs = null!;
+    private MeterListener _listener = null!;
+    private List<string> _inboxOutcomes = null!;
 
     [SetUp]
     public void SetUp()
@@ -24,15 +28,46 @@ public class InboxReceiverTests
         _processor = new FakeServiceRequestProcessor();
         _store = new FakeInboxStore();
         _logs = new RecordingLoggerProvider();
+
+        // Only a repeated message carries the inbox tag, so the measurements of other tests do not mix in.
+        _inboxOutcomes = [];
+        _listener = new MeterListener
+        {
+            InstrumentPublished = (instrument, listener) =>
+            {
+                if (instrument.Meter.Name == CatEventProcessorTelemetry.SourceName && instrument.Name == CatEventProcessorTelemetry.MessagesName)
+                {
+                    listener.EnableMeasurementEvents(instrument);
+                }
+            }
+        };
+        _listener.SetMeasurementEventCallback<long>((_, _, tags, _) =>
+        {
+            foreach (var tag in tags)
+            {
+                if (tag.Key == CatEventProcessorTelemetry.InboxTag)
+                {
+                    lock (_inboxOutcomes)
+                    {
+                        _inboxOutcomes.Add((string)tag.Value!);
+                    }
+                }
+            }
+        });
+        _listener.Start();
     }
 
     [TearDown]
-    public void TearDown() => _logs.Dispose();
+    public void TearDown()
+    {
+        _listener.Dispose();
+        _logs.Dispose();
+    }
 
     private ServiceProvider Build(Action<CatReceiveOptions>? configure, bool withStore = true, Dictionary<string, string?>? settings = null)
     {
         var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
-        services.AddLogging(logging => logging.AddProvider(_logs));
+        services.AddLogging(logging => logging.AddProvider(_logs).SetMinimumLevel(LogLevel.Trace));
         services.AddScoped<ICatServiceRequestProcessor>(_ => _processor);
         if (withStore)
         {
@@ -68,6 +103,7 @@ public class InboxReceiverTests
         Assert.That(_store.Claims, Is.EqualTo(new[] { ("message-1", "OrderPlaced") }));
         Assert.That(_store.MarkedBeforeHandler, Is.True);
         Assert.That(_store.Releases, Is.Zero);
+        Assert.That(_inboxOutcomes, Is.Empty, "A new message is no repeat.");
     }
 
     [Test]
@@ -132,7 +168,10 @@ public class InboxReceiverTests
 
         Assert.That(result.Settlement, Is.EqualTo(CatSettlement.Complete));
         Assert.That(_processor.SeenRequest, Is.Null);
-        Assert.That(_logs.Entries, Is.Empty);
+        Assert.That(_inboxOutcomes, Is.EqualTo(new[] { CatEventProcessorTelemetry.InboxSkipped }));
+        var log = _logs.Entries.Single();
+        Assert.That(log.Level, Is.EqualTo(LogLevel.Debug));
+        Assert.That(log.Message, Does.Contain("message-1").And.Contain("handled before"));
     }
 
     [Test]
@@ -148,6 +187,7 @@ public class InboxReceiverTests
         Assert.That(_store.TakeOvers, Is.Empty);
         var warning = _logs.Entries.Single(entry => entry.Level == LogLevel.Warning);
         Assert.That(warning.Message, Does.Contain("message-1").And.Contain("duplicate send"));
+        Assert.That(_inboxOutcomes, Is.EqualTo(new[] { CatEventProcessorTelemetry.InboxBusy }));
     }
 
     [Test]
@@ -162,6 +202,9 @@ public class InboxReceiverTests
         Assert.That(_processor.SeenRequest, Is.Not.Null);
         Assert.That(_store.TakeOvers, Is.EqualTo(new[] { true }));
         Assert.That(_store.State("message-1"), Is.EqualTo(CatHandledMessageClaim.Handled));
+        Assert.That(_inboxOutcomes, Is.EqualTo(new[] { CatEventProcessorTelemetry.InboxTakenOver }));
+        var warning = _logs.Entries.Single(entry => entry.Level == LogLevel.Warning);
+        Assert.That(warning.Message, Does.Contain("message-1").And.Contain("takes over the claim"));
     }
 
     [Test]
@@ -174,6 +217,22 @@ public class InboxReceiverTests
 
         Assert.That(_processor.SeenRequest, Is.Not.Null);
         Assert.That(_store.TakeOvers, Is.EqualTo(new[] { false }));
+        Assert.That(_inboxOutcomes, Is.EqualTo(new[] { CatEventProcessorTelemetry.InboxRetried }));
+        Assert.That(_logs.Entries.Single(entry => entry.Level == LogLevel.Debug).Message, Does.Contain("failed before"));
+    }
+
+    [Test]
+    public async Task Receive_OfARedeliveryOfAMessageThatGotHandledMeanwhile_CountsItAsSkipped()
+    {
+        _store.Rows["message-1"] = (CatHandledMessageClaim.Held, "first delivery");
+        _store.HandleBeforeTakeOver = true;
+        using var provider = Build(options => options.UseInbox = true);
+
+        var result = await ReceiveAsync(provider, MessageOf(deliveryCount: 2));
+
+        Assert.That(result.Settlement, Is.EqualTo(CatSettlement.Complete));
+        Assert.That(_processor.SeenRequest, Is.Null);
+        Assert.That(_inboxOutcomes, Is.EqualTo(new[] { CatEventProcessorTelemetry.InboxSkipped }));
     }
 
     [Test]
@@ -247,6 +306,8 @@ public class InboxReceiverTests
 
         public bool MarkedBeforeHandler { get; private set; }
 
+        public bool HandleBeforeTakeOver { get; set; }
+
         public CatHandledMessageClaim State(string messageId) => Rows[messageId].State;
 
         public Task<CatHandledMessageClaim> ClaimAsync(string messageId, string messageType, string holder, CancellationToken cancellationToken = default)
@@ -264,6 +325,12 @@ public class InboxReceiverTests
         public Task<CatHandledMessageTakeOver> TakeOverAsync(string messageId, string holder, bool redelivery, CancellationToken cancellationToken = default)
         {
             TakeOvers.Add(redelivery);
+            if (HandleBeforeTakeOver)
+            {
+                // The first delivery finished between the claim and the take over of this copy.
+                Rows[messageId] = (CatHandledMessageClaim.Handled, Rows[messageId].Holder);
+            }
+
             var state = Rows[messageId].State;
             if (state == CatHandledMessageClaim.Released)
             {

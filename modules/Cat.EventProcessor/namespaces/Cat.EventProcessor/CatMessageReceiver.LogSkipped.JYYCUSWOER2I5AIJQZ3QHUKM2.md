@@ -26,24 +26,21 @@
   
 ##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [CatMessageReceiver Class](CatMessageReceiver.md 'Cat\.EventProcessor\.CatMessageReceiver')
 
-## CatMessageReceiver\.ReceiveCoreAsync\(CatReceiveRegistration, CatIncomingMessage, CancellationToken\) Method
+## CatMessageReceiver\.LogSkipped\(CatReceiveRegistration, CatIncomingMessage, InboxOutcome\) Method
 
 ```csharp
-private System.Threading.Tasks.Task<Cat.EventProcessor.Abstractions.CatSettlementResult> ReceiveCoreAsync(Cat.EventProcessor.Abstractions.CatReceiveRegistration registration, Cat.EventProcessor.Abstractions.CatIncomingMessage message, System.Threading.CancellationToken cancellationToken);
+private void LogSkipped(Cat.EventProcessor.Abstractions.CatReceiveRegistration registration, Cat.EventProcessor.Abstractions.CatIncomingMessage message, Cat.EventProcessor.CatMessageReceiver.InboxOutcome inboxOutcome);
 ```
 #### Parameters
 
-<a name='Cat.EventProcessor.CatMessageReceiver.ReceiveCoreAsync(Cat.EventProcessor.Abstractions.CatReceiveRegistration,Cat.EventProcessor.Abstractions.CatIncomingMessage,System.Threading.CancellationToken).registration'></a>
+<a name='Cat.EventProcessor.CatMessageReceiver.LogSkipped(Cat.EventProcessor.Abstractions.CatReceiveRegistration,Cat.EventProcessor.Abstractions.CatIncomingMessage,Cat.EventProcessor.CatMessageReceiver.InboxOutcome).registration'></a>
 
 `registration` [CatReceiveRegistration](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/CatReceiveRegistration.md 'Cat\.EventProcessor\.Abstractions\.CatReceiveRegistration')
 
-<a name='Cat.EventProcessor.CatMessageReceiver.ReceiveCoreAsync(Cat.EventProcessor.Abstractions.CatReceiveRegistration,Cat.EventProcessor.Abstractions.CatIncomingMessage,System.Threading.CancellationToken).message'></a>
+<a name='Cat.EventProcessor.CatMessageReceiver.LogSkipped(Cat.EventProcessor.Abstractions.CatReceiveRegistration,Cat.EventProcessor.Abstractions.CatIncomingMessage,Cat.EventProcessor.CatMessageReceiver.InboxOutcome).message'></a>
 
 `message` [CatIncomingMessage](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/CatIncomingMessage.md 'Cat\.EventProcessor\.Abstractions\.CatIncomingMessage')
 
-<a name='Cat.EventProcessor.CatMessageReceiver.ReceiveCoreAsync(Cat.EventProcessor.Abstractions.CatReceiveRegistration,Cat.EventProcessor.Abstractions.CatIncomingMessage,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='Cat.EventProcessor.CatMessageReceiver.LogSkipped(Cat.EventProcessor.Abstractions.CatReceiveRegistration,Cat.EventProcessor.Abstractions.CatIncomingMessage,Cat.EventProcessor.CatMessageReceiver.InboxOutcome).inboxOutcome'></a>
 
-`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
-
-#### Returns
-[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[CatSettlementResult](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/CatSettlementResult.md 'Cat\.EventProcessor\.Abstractions\.CatSettlementResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')
+`inboxOutcome` [InboxOutcome](CatMessageReceiver.InboxOutcome.md 'Cat\.EventProcessor\.CatMessageReceiver\.InboxOutcome')

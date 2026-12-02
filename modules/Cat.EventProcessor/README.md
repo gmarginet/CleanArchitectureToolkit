@@ -54,6 +54,7 @@ The module settles every message for you. A handler that succeeds completes the 
   - [Try a message in development](#try-a-message-in-development)
   - [Add the health check](#add-the-health-check)
   - [The inbox](#the-inbox)
+  - [Repeats of the inbox](#repeats-of-the-inbox)
   - [Competing consumers and shutdown](#competing-consumers-and-shutdown)
   - [Traces](#traces)
   - [Metrics](#metrics)
@@ -355,6 +356,19 @@ What to know:
 - **The sender helps.** It sets the message ID, and duplicate detection of the queue or topic can drop a repeated message.
 - **Growth.** Nothing removes a row by itself. See [Clean the inbox](../Cat.Inbox/README.md#clean-the-inbox).
 
+### Repeats of the inbox
+
+Every repeated message leaves a trace, so you see how often the bus delivers twice, or that a wrong message ID makes the inbox skip real work. The receiver logs it, and tags the counter `cat.event_processor.messages` with `cat.event_processor.inbox`. A new message has no such tag, so the bus needs no instrument of its own.
+
+| Outcome | When | Log |
+|---|---|---|
+| `skipped` | The message was handled before. The receiver completes it without the handler. | Debug |
+| `busy` | A duplicate send, with a `DeliveryCount` of 1, while another delivery handles the message. The receiver completes it without the handler. | Warning |
+| `retried` | An earlier handling failed and released its claim. The handler runs again. | Debug |
+| `taken_over` | A redelivery takes over the claim of an earlier delivery that crashed or lost its lock. The handler runs again. | Warning |
+
+Watch `taken_over`: it means a handling crashed or ran longer than its lock. The constants of the outcomes are on `CatEventProcessorTelemetry`, such as `CatEventProcessorTelemetry.InboxSkipped`.
+
 ### Competing consumers and shutdown
 
 Several instances of the same service can listen to the same subscription, and the bus gives a message to one of them. The module never assumes one instance. The order of messages is not guaranteed, unless the message type needs sessions, see `Cat.Messaging`.
@@ -377,11 +391,12 @@ The meter `Cat.EventProcessor` counts every handled message and measures how lon
 
 | Metric | Kind | Tags |
 |---|---|---|
-| `cat.event_processor.messages` | Counter | `type` and `settlement` |
+| `cat.event_processor.messages` | Counter | `type`, `settlement`, and `cat.event_processor.inbox` for a repeated message |
 | `cat.event_processor.duration` | Histogram, in seconds | `type` and `settlement` |
 
 - **`type`** is the `ConfigurationName` of the message type, its class name by default.
 - **`settlement`** is `Complete`, `Abandon` or `DeadLetter`.
+- **`cat.event_processor.inbox`** tells what the inbox did with a repeated message, see [Repeats of the inbox](#repeats-of-the-inbox). A new message, or a type without the inbox, has no such tag.
 - **No reason.** The reason of a settlement is no tag, because its error codes would make too many series. The logs and the dead letter queue hold it.
 - **Also a message that cannot be read.** A body that is not JSON is counted as `DeadLetter`. A handling that the stop of the service cancels is not counted, because the listener abandons it.
 - **The source.** Add `CatEventProcessorTelemetry.SourceName` to the metrics of the OpenTelemetry setup. `AddCatTelemetry` of `Cat.Telemetry` does it for you.

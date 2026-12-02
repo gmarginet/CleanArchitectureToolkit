@@ -44,12 +44,12 @@ internal static class CatInboxEndpointFilter
         var services = http.RequestServices;
         var route = RouteOf(http);
         var messageType = route.Length <= MessageTypeMaxLength ? route : route.Substring(0, MessageTypeMaxLength);
+        var logger = services.GetService<ILoggerFactory>()?.CreateLogger("Cat.Inbox.AspNetCore");
 
         var id = readId(context);
         if (string.IsNullOrWhiteSpace(id))
         {
             // A call without an id is handled without the inbox, as a bus message without an id is.
-            var logger = services.GetService<ILoggerFactory>()?.CreateLogger("Cat.Inbox.AspNetCore");
             logger?.LogWarning(
                 "The call {Call} has no inbox id in {IdSource}, so it is handled without the inbox. Check the name of the header or the provider.",
                 messageType, idSource);
@@ -63,6 +63,10 @@ internal static class CatInboxEndpointFilter
         var claim = await store.ClaimAsync(key, messageType, holder, claimDuration, http.RequestAborted).ConfigureAwait(false);
         if (claim == CatInboxClaimResult.Handled)
         {
+            CatInboxTelemetry.RecordRepeat(messageType, CatInboxTelemetry.OutcomeSkipped);
+            logger?.LogDebug(
+                "The call {Call} with the inbox id {InboxId} was handled before, so it is skipped with the status {Status}.",
+                messageType, id, repeatStatusCode);
             return Results.StatusCode(repeatStatusCode);
         }
 
@@ -70,10 +74,27 @@ internal static class CatInboxEndpointFilter
         {
             var taken = await store.TakeOverAsync(key, holder, claimDuration, CatInboxTakeOverRule.ReleasedOrExpired, http.RequestAborted)
                 .ConfigureAwait(false);
-            if (taken == CatInboxTakeOverResult.None)
+            switch (taken)
             {
-                // Another copy handles the call right now, so the provider sends it again later.
-                return Results.StatusCode(StatusCodes.Status409Conflict);
+                case CatInboxTakeOverResult.None:
+                    // Another copy handles the call right now, so the provider sends it again later.
+                    CatInboxTelemetry.RecordRepeat(messageType, CatInboxTelemetry.OutcomeBusy);
+                    logger?.LogInformation(
+                        "The call {Call} with the inbox id {InboxId} is handled by another copy right now, so it gets 409 Conflict.",
+                        messageType, id);
+                    return Results.StatusCode(StatusCodes.Status409Conflict);
+                case CatInboxTakeOverResult.Retried:
+                    CatInboxTelemetry.RecordRepeat(messageType, CatInboxTelemetry.OutcomeRetried);
+                    logger?.LogDebug(
+                        "The call {Call} with the inbox id {InboxId} failed before, so this copy retries it.",
+                        messageType, id);
+                    break;
+                default:
+                    CatInboxTelemetry.RecordRepeat(messageType, CatInboxTelemetry.OutcomeTakenOver);
+                    logger?.LogWarning(
+                        "The claim of the call {Call} with the inbox id {InboxId} ran out, so this copy takes it over and runs the work again. The copy that held it crashed or ran longer than the claim duration.",
+                        messageType, id);
+                    break;
             }
         }
 

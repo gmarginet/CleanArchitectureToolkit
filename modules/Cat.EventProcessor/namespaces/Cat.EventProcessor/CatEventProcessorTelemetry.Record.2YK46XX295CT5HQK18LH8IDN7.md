@@ -26,29 +26,34 @@
   
 ##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [CatEventProcessorTelemetry Class](CatEventProcessorTelemetry.md 'Cat\.EventProcessor\.CatEventProcessorTelemetry')
 
-## CatEventProcessorTelemetry\.Record\(string, CatSettlementResult, long, Activity\) Method
+## CatEventProcessorTelemetry\.Record\(string, CatSettlementResult, long, Activity, string\) Method
 
 Records the settlement of a message on the meter and on the span of the handling\.
 The message type is the [ConfigurationName](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/CatReceiveRegistration.ConfigurationName.md 'Cat\.EventProcessor\.Abstractions\.CatReceiveRegistration\.ConfigurationName')\. The reason is no tag, because its error codes
 would make too many series\. A settlement other than `Complete` gives the span the error status\.
+The inbox outcome of a repeated message goes on the counter as [InboxTag](CatEventProcessorTelemetry.InboxTag.md 'Cat\.EventProcessor\.CatEventProcessorTelemetry\.InboxTag')\.
 
 ```csharp
-internal static void Record(string messageTypeName, Cat.EventProcessor.Abstractions.CatSettlementResult result, long startTimestamp, System.Diagnostics.Activity? activity);
+internal static void Record(string messageTypeName, Cat.EventProcessor.Abstractions.CatSettlementResult result, long startTimestamp, System.Diagnostics.Activity? activity, string? inboxOutcome=null);
 ```
 #### Parameters
 
-<a name='Cat.EventProcessor.CatEventProcessorTelemetry.Record(string,Cat.EventProcessor.Abstractions.CatSettlementResult,long,System.Diagnostics.Activity).messageTypeName'></a>
+<a name='Cat.EventProcessor.CatEventProcessorTelemetry.Record(string,Cat.EventProcessor.Abstractions.CatSettlementResult,long,System.Diagnostics.Activity,string).messageTypeName'></a>
 
 `messageTypeName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
-<a name='Cat.EventProcessor.CatEventProcessorTelemetry.Record(string,Cat.EventProcessor.Abstractions.CatSettlementResult,long,System.Diagnostics.Activity).result'></a>
+<a name='Cat.EventProcessor.CatEventProcessorTelemetry.Record(string,Cat.EventProcessor.Abstractions.CatSettlementResult,long,System.Diagnostics.Activity,string).result'></a>
 
 `result` [CatSettlementResult](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/CatSettlementResult.md 'Cat\.EventProcessor\.Abstractions\.CatSettlementResult')
 
-<a name='Cat.EventProcessor.CatEventProcessorTelemetry.Record(string,Cat.EventProcessor.Abstractions.CatSettlementResult,long,System.Diagnostics.Activity).startTimestamp'></a>
+<a name='Cat.EventProcessor.CatEventProcessorTelemetry.Record(string,Cat.EventProcessor.Abstractions.CatSettlementResult,long,System.Diagnostics.Activity,string).startTimestamp'></a>
 
 `startTimestamp` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
-<a name='Cat.EventProcessor.CatEventProcessorTelemetry.Record(string,Cat.EventProcessor.Abstractions.CatSettlementResult,long,System.Diagnostics.Activity).activity'></a>
+<a name='Cat.EventProcessor.CatEventProcessorTelemetry.Record(string,Cat.EventProcessor.Abstractions.CatSettlementResult,long,System.Diagnostics.Activity,string).activity'></a>
 
 `activity` [System\.Diagnostics\.Activity](https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.activity 'System\.Diagnostics\.Activity')
+
+<a name='Cat.EventProcessor.CatEventProcessorTelemetry.Record(string,Cat.EventProcessor.Abstractions.CatSettlementResult,long,System.Diagnostics.Activity,string).inboxOutcome'></a>
+
+`inboxOutcome` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
