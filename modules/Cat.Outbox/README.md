@@ -127,6 +127,7 @@ With the outbox on, `ICatMessageSender` only adds a row to the context. The row 
 - **A command handler on EF Core.** Send the message, then save. The command handler of `Cat.EFCore` saves at the end, so a send in the handler is safe.
 - **A handler on Dapper, or a handler that only publishes.** Nothing saves the context, so the message is never stored and never sent. Call `SaveChangesAsync` on the context of the outbox after the send, or send without the outbox.
 - **Code that runs after the save.** A message sent there waits for a save that never comes.
+- **A handler that saves more than once.** The first `SaveChanges` after the send stores the row. When a later save fails, the message still goes out for work that only half happened. Save once, or wrap the saves in one transaction.
 
 When a scope ends with outbox rows that were added and not saved, the EF Core store logs a warning with the `MessageId` and the `EntityName` of each row. That is right when the request failed, because the work the message describes did not happen either. Otherwise the warning shows a message that was sent too late, so watch for it in your first test run.
 
