@@ -27,6 +27,11 @@ public static class OrderSagaExtensions
     public const string SubscriptionName = "orders";
 
     /// <summary>
+    /// The queue of the saga timeouts of Orders.
+    /// </summary>
+    public const string TimeoutQueueName = "Cat.Demo.OrderService.SagaTimeout";
+
+    /// <summary>
     /// Registers the place order saga. The instances live in the order database, next to the orders.
     /// The settings of the workflow come from the section <c>Orders</c>: <c>PaymentTimeoutSeconds</c> is how long an order waits for Payment.
     /// </summary>
@@ -41,7 +46,8 @@ public static class OrderSagaExtensions
 
         services.AddSingleton(placeOrderOptions);
 
-        services.AddCatSagasModule();
+        // The timeouts of Orders get a queue of their own, so another service with sagas never takes them.
+        services.AddCatSagasModule(TimeoutQueueName);
         services.AddCatSagasEFCore<OrderDbContext>();
         services.AddCatSaga<PlaceOrderWorkflow, PlaceOrderState>();
         services.AddCatSagaAnswer<PaymentProcessed>();

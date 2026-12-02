@@ -52,7 +52,7 @@ public static class OrderMessagingExtensions
             return;
         }
 
-        // The saga module holds the timeout message. It is a command, so it gets a queue of Orders.
+        // The saga module holds the timeout message. It is a command, so it gets a queue, with the name that Orders gives it in AddCatSagasModule.
         // The core of Orders holds the four payment messages: two commands with a queue each, two events with a topic each.
         await topology.EnsureTopologyAsync(
             [typeof(OrderConfirmed).Assembly, typeof(CatSagaTimeout).Assembly, typeof(TakePayment).Assembly], cancellationToken);

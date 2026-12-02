@@ -5,7 +5,7 @@ namespace Cat.Demo.OrderService.CoreService.Messages;
 
 /// <summary>
 /// The answer to <see cref="TakePayment"/>. A declined payment is an answer too, with <see cref="Approved"/> false.
-/// The correlation id is the one of the request, so the saga of Orders finds its instance.
+/// The correlation id is the one of the request, so the saga of Orders finds its wait.
 /// </summary>
 public class PaymentProcessed : CatEventMessage, ICatServiceRequest
 {

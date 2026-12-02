@@ -45,6 +45,10 @@ public class PaymentProviderHandlerTests
             return Task.FromResult(status is null ? null : new CatSagaInstance { Id = id, Status = status.Value });
         }
 
+        // The handler looks the saga up by the id of the wait first, then by the id of the saga. Only the second answers here.
+        public Task<CatSagaInstance?> FindByWaitAsync(Guid waitId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<CatSagaInstance?>(null);
+
         public Task AddAsync(CatSagaInstance instance, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task UpdateAsync(CatSagaInstance instance, CancellationToken cancellationToken = default) => throw new NotSupportedException();

@@ -50,7 +50,7 @@ public class PlaceOrderWorkflowTests : UnitTestBase
         services.AddCatFluentWorkflowsSteps(typeof(PriceLinesStep));
         services.AddCatEventAggregatorsModule();
 
-        services.AddCatSagasModule();
+        services.AddCatSagasModule("Cat.Demo.OrderService.SagaTimeout");
         services.AddCatSagasInMemoryStore();
         services.AddCatSaga<PlaceOrderWorkflow, PlaceOrderState>();
         services.AddSingleton(new PlaceOrderOptions { PaymentTimeout = PaymentTimeout });
@@ -100,15 +100,18 @@ public class PlaceOrderWorkflowTests : UnitTestBase
     private Task<CatSagaResult> StartAsync(PlaceOrderState state)
         => _scope.ServiceProvider.GetRequiredService<ICatSagaRunner>().StartAsync<PlaceOrderWorkflow, PlaceOrderState>(state);
 
-    /// <summary>Plays Payment: gives the saga the answer for the instance, with the correlation id of the request.</summary>
+    /// <summary>Plays Payment: gives the saga the answer with the correlation id of the last request, which is the id of its wait.</summary>
     private Task<ICatResponse> AnswerAsync(CatSagaResult started, bool approved, string? reference = "REF")
-        => _scope.ServiceProvider.GetRequiredService<ICatSagaDispatcher>().ResumeAsync(started.InstanceId, new PaymentProcessed
+    {
+        var correlationId = _sender.Of<TakePayment>().Last().CorrelationId;
+        return _scope.ServiceProvider.GetRequiredService<ICatSagaDispatcher>().ResumeAsync(correlationId, new PaymentProcessed
         {
-            CorrelationId = started.InstanceId,
+            CorrelationId = correlationId,
             OrderNumber = OrderCommandDefaults.NewOrderNumber,
             Approved = approved,
             Reference = reference
         });
+    }
 
     private Task<CatSagaInstance?> InstanceAsync(CatSagaResult started)
         => _scope.ServiceProvider.GetRequiredService<ICatSagaStore>().FindAsync(started.InstanceId);
@@ -124,6 +127,7 @@ public class PlaceOrderWorkflowTests : UnitTestBase
 
         var create = _commandProcessor.Of<OrderCreateCommand>().Single();
         var request = _sender.Of<TakePayment>().Single();
+        var waiting = await _scope.ServiceProvider.GetRequiredService<ICatSagaStore>().FindByWaitAsync(request.CorrelationId);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(result.Status, Is.EqualTo(CatSagaStatus.Waiting));
@@ -134,7 +138,7 @@ public class PlaceOrderWorkflowTests : UnitTestBase
             Assert.That(_stockReservation.Reserved, Is.EqualTo(new[] { OrderCommandDefaults.NewOrderNumber }));
             Assert.That(request.OrderNumber, Is.EqualTo(OrderCommandDefaults.NewOrderNumber));
             Assert.That(request.Amount, Is.EqualTo(37.50m));
-            Assert.That(request.CorrelationId, Is.EqualTo(result.InstanceId));
+            Assert.That(waiting!.Id, Is.EqualTo(result.InstanceId), "The request carries the id of the wait, which finds the saga.");
             Assert.That(_commandProcessor.Of<PaymentSaveCommand>(), Is.Empty);
             Assert.That(_events.Events, Is.Empty);
         }

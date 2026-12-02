@@ -16,7 +16,7 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202080057_AddOutboxPendingIndex";
+    public override string LastMigrationId => "20261202152056_AddSagaWaitsAndErrors";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -404,6 +404,9 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("datetimeoffset");
 
+                b.Property<string>("Errors")
+                    .HasColumnType("nvarchar(max)");
+
                 b.Property<string>("State")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
@@ -431,9 +434,24 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("Status");
+                b.HasIndex("Status", "UpdatedAt");
 
                 b.ToTable("CatSagas");
+            });
+
+        modelBuilder.Entity("Cat.Sagas.EFCore.CatSagaWaitRow", b =>
+            {
+                b.Property<Guid>("WaitId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("InstanceId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("WaitId");
+
+                b.HasIndex("InstanceId");
+
+                b.ToTable("CatSagaWaits");
             });
 
         modelBuilder.Entity("Cat.Scheduling.EFCore.CatJobRun", b =>
@@ -503,6 +521,15 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Cat.Demo.OrderService.DataModels.Entities.Order", null)
                     .WithOne("Payment")
                     .HasForeignKey("Cat.Demo.OrderService.DataModels.Entities.Payment", "OrderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Cat.Sagas.EFCore.CatSagaWaitRow", b =>
+            {
+                b.HasOne("Cat.Sagas.Abstractions.CatSagaInstance", null)
+                    .WithMany()
+                    .HasForeignKey("InstanceId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });

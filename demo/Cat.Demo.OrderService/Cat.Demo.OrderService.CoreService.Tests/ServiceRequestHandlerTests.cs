@@ -492,7 +492,7 @@ public class ServiceRequestHandlerTests
         services.AddCatBuildInCommandWorkflowStep();
         services.AddCatFluentWorkflowsFlows(typeof(PlaceOrderWorkflow));
         services.AddCatFluentWorkflowsSteps(typeof(PriceLinesStep));
-        services.AddCatSagasModule();
+        services.AddCatSagasModule("Cat.Demo.OrderService.SagaTimeout");
         services.AddCatSagasInMemoryStore();
         services.AddCatSaga<PlaceOrderWorkflow, PlaceOrderState>();
         services.AddSingleton(new PlaceOrderOptions());
