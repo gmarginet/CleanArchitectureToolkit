@@ -7,7 +7,7 @@ CREATE TABLE dbo.CatSagas
     WorkflowVersion int              NOT NULL,
     Status          int              NOT NULL,
     State           nvarchar(max)    NOT NULL,
-    Checkpoint      nvarchar(max)    NULL,
+    [Checkpoint]    nvarchar(max)    NULL,
     Waits           nvarchar(max)    NULL,
     CreatedAt       datetimeoffset   NOT NULL,
     UpdatedAt       datetimeoffset   NOT NULL,
