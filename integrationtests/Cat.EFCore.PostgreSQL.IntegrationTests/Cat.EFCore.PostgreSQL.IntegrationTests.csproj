@@ -35,11 +35,15 @@
         <Compile Include="..\Shared\InboxEndpointIntegrationTests.cs" Link="Shared\InboxEndpointIntegrationTests.cs" />
         <Compile Include="..\Shared\TranslationIntegrationTests.cs" Link="Shared\TranslationIntegrationTests.cs" />
         <Compile Include="..\Shared\OutboxTemplateTableIntegrationTests.cs" Link="Shared\OutboxTemplateTableIntegrationTests.cs" />
+        <Compile Include="..\Shared\InboxTemplateTableIntegrationTests.cs" Link="Shared\InboxTemplateTableIntegrationTests.cs" />
     </ItemGroup>
 
     <ItemGroup>
         <!-- The scripts of the template cat-outbox-table, so a test can check them against the model of the outbox. -->
         <None Include="..\..\templates\Cat.Templates\content\items\outbox-table\ServiceName.Database\Scripts\*.sql" Link="OutboxTemplate\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+        <!-- The script of the template cat-inbox-table, and its copy in the template cat-service, so a test can check them against the model of the inbox. -->
+        <None Include="..\..\templates\Cat.Templates\content\items\inbox-table\ServiceName.Database\Scripts\CatInbox.sql" Link="InboxTemplate\CatInbox.sql" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="..\..\templates\Cat.Templates\content\service\ServiceName.Database\Scripts\CatInbox.sql" Link="InboxServiceTemplate\CatInbox.sql" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
     <ItemGroup>
