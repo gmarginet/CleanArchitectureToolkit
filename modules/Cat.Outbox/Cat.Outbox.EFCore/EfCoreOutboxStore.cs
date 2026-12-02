@@ -85,7 +85,8 @@ internal sealed class EfCoreOutboxStore<TDbContext> : ICatOutboxStore, IDisposab
             CorrelationId = message.CorrelationId,
             Subject = message.Subject,
             SessionId = message.SessionId,
-            ScheduledAt = message.ScheduledAt,
+            // PostgreSQL only stores a time with offset 0, so the time of the developer goes to UTC like the other times.
+            ScheduledAt = message.ScheduledAt?.ToUniversalTime(),
             PropertiesJson = message.Properties.Count == 0 ? null : JsonSerializer.Serialize(message.Properties),
             TraceParent = CurrentTraceParent()
         });

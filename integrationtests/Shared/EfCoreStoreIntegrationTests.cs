@@ -127,6 +127,26 @@ public partial class EfCoreStoreIntegrationTests
     }
 
     [Test]
+    public async Task Outbox_AScheduledTimeWithAnOffset_IsSavedAndComesBackAsTheSameMoment()
+    {
+        // PostgreSQL only stores a time with offset 0, so the store puts the time of the developer in UTC first.
+        var scheduledAt = new DateTimeOffset(2030, 12, 24, 9, 0, 0, TimeSpan.FromHours(1));
+        await InScopeAsync(async services =>
+        {
+            var message = NewMessage("reminder");
+            message.ScheduledAt = scheduledAt;
+            await services.GetRequiredService<ICatOutboxStore>().AddAsync(message);
+        }, save: true);
+
+        await InScopeAsync(async services =>
+        {
+            var item = (await PendingAsync(services.GetRequiredService<ICatOutboxStore>())).Single();
+            Assert.That(item.Message.ScheduledAt, Is.EqualTo(scheduledAt));
+            Assert.That(item.Message.ScheduledAt!.Value.Offset, Is.EqualTo(TimeSpan.Zero));
+        });
+    }
+
+    [Test]
     public async Task Outbox_AddThenGetPending_ReturnsTheMessageWithItsContent()
     {
         var message = NewMessage("order.placed");
