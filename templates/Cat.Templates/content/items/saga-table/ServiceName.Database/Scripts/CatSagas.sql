@@ -9,9 +9,11 @@ CREATE TABLE IF NOT EXISTS "CatSagas"
     "State"           text                     NOT NULL,
     "Checkpoint"      text                     NULL,
     "Waits"           text                     NULL,
+    "Errors"          text                     NULL,
     "CreatedAt"       timestamp with time zone NOT NULL,
     "UpdatedAt"       timestamp with time zone NOT NULL,
     "Version"         bigint                   NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS "IX_CatSagas_Status" ON "CatSagas" ("Status");
+-- Serves the cleanup of finished instances and the list of instances that wait too long.
+CREATE INDEX IF NOT EXISTS "IX_CatSagas_Status_UpdatedAt" ON "CatSagas" ("Status", "UpdatedAt");

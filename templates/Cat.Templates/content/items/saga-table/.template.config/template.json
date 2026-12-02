@@ -5,7 +5,7 @@
   "identity": "gmarginet.Cat.Templates.SagaTable",
   "name": "CAT saga table",
   "shortName": "cat-saga-table",
-  "description": "The table CatSagas of Cat.Sagas.EFCore, for a database first service. On SQL Server it goes into the SQL project, on PostgreSQL into the scripts folder. Run it in the folder of the solution of a service.",
+  "description": "The tables CatSagas and CatSagaWaits of Cat.Sagas.EFCore, for a database first service. On SQL Server it goes into the SQL project, on PostgreSQL into the scripts folder. Run it in the folder of the solution of a service.",
   "tags": { "language": "C#", "type": "item" },
   "preferNameDirectory": false,
   "sources": [

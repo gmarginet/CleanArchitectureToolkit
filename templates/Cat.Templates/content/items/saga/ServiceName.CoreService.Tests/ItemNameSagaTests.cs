@@ -27,7 +27,7 @@ public class ItemNameSagaTests : UnitTestBase
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         services.AddCatFluentWorkflowsModule();
         services.AddCatFluentWorkflowsFlows(typeof(ItemNameSaga));
-        services.AddCatSagasModule();
+        services.AddCatSagasModule("ServiceName.SagaTimeout");
         services.AddCatSagasInMemoryStore();
         services.AddCatSaga<ItemNameSaga, ItemNameSagaState>();
         services.AddSingleton<ICatMessageSender>(_sender);
@@ -46,11 +46,13 @@ public class ItemNameSagaTests : UnitTestBase
             .StartAsync<ItemNameSaga, ItemNameSagaState>(new ItemNameSagaState { Id = id });
 
         var request = _sender.Of<ItemNameRequested>().Single();
+        var waiting = await scope.ServiceProvider.GetRequiredService<ICatSagaStore>().FindByWaitAsync(request.CorrelationId);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(result.Status, Is.EqualTo(CatSagaStatus.Waiting));
             Assert.That(request.Id, Is.EqualTo(id));
-            Assert.That(request.CorrelationId, Is.EqualTo(result.InstanceId));
+            // The request carries the id of its wait, and that id finds the saga.
+            Assert.That(waiting!.Id, Is.EqualTo(result.InstanceId));
         }
     }
 
@@ -62,8 +64,10 @@ public class ItemNameSagaTests : UnitTestBase
         var started = await scope.ServiceProvider.GetRequiredService<ICatSagaRunner>()
             .StartAsync<ItemNameSaga, ItemNameSagaState>(new ItemNameSagaState { Id = id });
 
+        // The other service copies the correlation id of the request into its answer.
+        var correlationId = _sender.Of<ItemNameRequested>().Single().CorrelationId;
         await scope.ServiceProvider.GetRequiredService<ICatSagaDispatcher>()
-            .ResumeAsync(started.InstanceId, new ItemNameAnswered { CorrelationId = started.InstanceId, Id = id });
+            .ResumeAsync(correlationId, new ItemNameAnswered { CorrelationId = correlationId, Id = id });
 
         var instance = await scope.ServiceProvider.GetRequiredService<ICatSagaStore>().FindAsync(started.InstanceId);
         Assert.That(instance!.Status, Is.EqualTo(CatSagaStatus.Completed));

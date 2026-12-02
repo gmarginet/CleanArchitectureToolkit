@@ -9,10 +9,12 @@ CREATE TABLE dbo.CatSagas
     State           nvarchar(max)    NOT NULL,
     [Checkpoint]    nvarchar(max)    NULL,
     Waits           nvarchar(max)    NULL,
+    Errors          nvarchar(max)    NULL,
     CreatedAt       datetimeoffset   NOT NULL,
     UpdatedAt       datetimeoffset   NOT NULL,
     Version         bigint           NOT NULL
 );
 GO
 
-CREATE INDEX IX_CatSagas_Status ON dbo.CatSagas (Status);
+-- Serves the cleanup of finished instances and the list of instances that wait too long.
+CREATE INDEX IX_CatSagas_Status_UpdatedAt ON dbo.CatSagas (Status, UpdatedAt);
