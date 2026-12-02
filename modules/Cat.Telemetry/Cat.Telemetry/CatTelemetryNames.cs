@@ -33,6 +33,12 @@ public static class CatTelemetryNames
     /// </summary>
     public const string Outbox = "Cat.Outbox";
 
+    /// <summary>
+    /// The meter of <c>Cat.Sagas</c>, with the number of started, completed and failed instances,
+    /// and the number of answers that resumed a saga, were refused or came late.
+    /// </summary>
+    public const string Sagas = "Cat.Sagas";
+
     /// <summary>The source and the meter of <c>Cat.Scheduling</c>.</summary>
     public const string Scheduling = "Cat.Scheduling";
 
@@ -59,6 +65,6 @@ public static class CatTelemetryNames
     /// </summary>
     public static IReadOnlyList<string> Modules { get; } = new[]
     {
-        Caching, EventProcessor, FluentWorkflows, Inbox, Messaging, Outbox, Scheduling, ServiceRequests, SqlCdc
+        Caching, EventProcessor, FluentWorkflows, Inbox, Messaging, Outbox, Sagas, Scheduling, ServiceRequests, SqlCdc
     };
 }

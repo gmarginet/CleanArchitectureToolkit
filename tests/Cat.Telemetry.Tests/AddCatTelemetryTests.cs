@@ -125,7 +125,7 @@ public class AddCatTelemetryTests
     {
         Assert.That(CatTelemetryNames.Modules, Is.EquivalentTo(new[]
         {
-            "Cat.Caching", "Cat.EventProcessor", "Cat.FluentWorkflows", "Cat.Inbox", "Cat.Messaging", "Cat.Outbox", "Cat.Scheduling", "Cat.ServiceRequests", "Cat.Sql.Cdc"
+            "Cat.Caching", "Cat.EventProcessor", "Cat.FluentWorkflows", "Cat.Inbox", "Cat.Messaging", "Cat.Outbox", "Cat.Sagas", "Cat.Scheduling", "Cat.ServiceRequests", "Cat.Sql.Cdc"
         }));
     }
 }
