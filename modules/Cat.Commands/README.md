@@ -213,7 +213,7 @@ if (response.IsFailed)
 
 ### Process a command in the current scope
 
-Sometimes the caller prepares work that the command must commit together with its own. A handler of a received message that has an inbox row in its `DbContext` is the example: the command handler has to see that same `DbContext`, so one `SaveChanges` saves both. Inject `ICatCurrentScopeCommandProcessor` for this. It runs the handler, with its decorators, in the scope of the caller and opens no scope of its own.
+Sometimes the caller prepares work that the command must commit together with its own. A handler of a received message that has a pending inbox mark in its `DbContext` is the example: the command handler has to see that same `DbContext`, so one `SaveChanges` saves both. Inject `ICatCurrentScopeCommandProcessor` for this. It runs the handler, with its decorators, in the scope of the caller and opens no scope of its own.
 
 ```csharp
 using Cat.Commands.Abstractions;

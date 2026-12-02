@@ -28,7 +28,7 @@
 
 ## CatInboxMessage Class
 
-One row of the inbox table: a message that the service handled\.
+One row of the inbox table: a message that the service handled, or that a copy claimed and is handling right now\.
 
 ```csharp
 public class CatInboxMessage
@@ -36,8 +36,14 @@ public class CatInboxMessage
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → CatInboxMessage
 
+| Fields | |
+| :--- | :--- |
+| [ClaimedByMaxLength](CatInboxMessage.ClaimedByMaxLength.md 'Cat\.Inbox\.EFCore\.CatInboxMessage\.ClaimedByMaxLength') | The most characters of [ClaimedBy](CatInboxMessage.ClaimedBy.md 'Cat\.Inbox\.EFCore\.CatInboxMessage\.ClaimedBy')\. |
+
 | Properties | |
 | :--- | :--- |
-| [HandledAt](CatInboxMessage.HandledAt.md 'Cat\.Inbox\.EFCore\.CatInboxMessage\.HandledAt') | When the message was handled\. |
+| [ClaimedBy](CatInboxMessage.ClaimedBy.md 'Cat\.Inbox\.EFCore\.CatInboxMessage\.ClaimedBy') | The token of the copy that claimed the row\. Null for a row that was added without a claim\. A release and a mark only touch a row that still carries their own token\. |
+| [ClaimExpiresAt](CatInboxMessage.ClaimExpiresAt.md 'Cat\.Inbox\.EFCore\.CatInboxMessage\.ClaimExpiresAt') | When the claim runs out\. Null when the message is handled\. A released claim holds a fixed time long gone, and a claim that never runs out by time holds the last day of the year 9999\. |
+| [HandledAt](CatInboxMessage.HandledAt.md 'Cat\.Inbox\.EFCore\.CatInboxMessage\.HandledAt') | When the message was handled\. While the row is claimed, it is the time of the claim\. The cleanup deletes the rows by this time\. |
 | [MessageId](CatInboxMessage.MessageId.md 'Cat\.Inbox\.EFCore\.CatInboxMessage\.MessageId') | The ID of the message, as the sender set it\. It is the key of the table, so a second row for the same message fails\. |
 | [MessageType](CatInboxMessage.MessageType.md 'Cat\.Inbox\.EFCore\.CatInboxMessage\.MessageType') | The name of the message type\. |

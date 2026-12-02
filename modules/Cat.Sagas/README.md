@@ -242,7 +242,7 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
 }
 ```
 
-The receiver checks the inbox before the handler and adds the id of the message to the context. The store of the saga then saves that row in the same `SaveChanges` as the instance update. A repeated delivery of the same message id is skipped, and a failed update leaves no inbox row, so the bus delivers the message again. The saga module needs no code for this.
+The receiver claims the id of the message in the inbox before the handler and marks it as handled in the context. The store of the saga then saves that mark in the same `SaveChanges` as the instance update. A repeated delivery of the same message id is skipped. A failed update saves no mark, and the receiver releases the claim, so the bus delivers the message again and the retry runs. The saga module needs no code for this.
 
 The inbox skips a repeated delivery of the same `MessageId`. It does not catch a second answer that the other service sends with a new id.
 

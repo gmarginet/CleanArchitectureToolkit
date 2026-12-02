@@ -26,35 +26,40 @@
   
 ##### >> [Cat\.Inbox\.AspNetCore Assembly](index.md 'index') >> [Cat\.Inbox\.AspNetCore Namespace](Cat.Inbox.AspNetCore.md 'Cat\.Inbox\.AspNetCore') >> [CatInboxEndpointFilter Class](CatInboxEndpointFilter.md 'Cat\.Inbox\.AspNetCore\.CatInboxEndpointFilter')
 
-## CatInboxEndpointFilter\.InvokeAsync\(EndpointFilterInvocationContext, EndpointFilterDelegate, Func\<EndpointFilterInvocationContext,string\>, string, int\) Method
+## CatInboxEndpointFilter\.InvokeAsync\(EndpointFilterInvocationContext, EndpointFilterDelegate, Func\<EndpointFilterInvocationContext,string\>, string, int, TimeSpan\) Method
 
-Skips the call when its id was handled before\. Otherwise it adds a row for the id to the context of the request scope
-and runs the endpoint\. The endpoint saves the row with its own `SaveChanges`\.
+Claims the call in the inbox before the endpoint runs\. A call that was handled before gets the repeat status, and a call that another
+copy handles right now gets `409 Conflict`\. After a success the mark of the claim is saved with the work, or by the filter when the
+endpoint saved nothing\. After a failure the claim is released, so a retry of the provider runs the endpoint again\.
 
 ```csharp
-internal static System.Threading.Tasks.ValueTask<object?> InvokeAsync(Microsoft.AspNetCore.Http.EndpointFilterInvocationContext context, Microsoft.AspNetCore.Http.EndpointFilterDelegate next, System.Func<Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,string?> readId, string idSource, int repeatStatusCode);
+internal static System.Threading.Tasks.ValueTask<object?> InvokeAsync(Microsoft.AspNetCore.Http.EndpointFilterInvocationContext context, Microsoft.AspNetCore.Http.EndpointFilterDelegate next, System.Func<Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,string?> readId, string idSource, int repeatStatusCode, System.TimeSpan claimDuration);
 ```
 #### Parameters
 
-<a name='Cat.Inbox.AspNetCore.CatInboxEndpointFilter.InvokeAsync(Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,Microsoft.AspNetCore.Http.EndpointFilterDelegate,System.Func_Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,string_,string,int).context'></a>
+<a name='Cat.Inbox.AspNetCore.CatInboxEndpointFilter.InvokeAsync(Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,Microsoft.AspNetCore.Http.EndpointFilterDelegate,System.Func_Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,string_,string,int,System.TimeSpan).context'></a>
 
 `context` [Microsoft\.AspNetCore\.Http\.EndpointFilterInvocationContext](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.endpointfilterinvocationcontext 'Microsoft\.AspNetCore\.Http\.EndpointFilterInvocationContext')
 
-<a name='Cat.Inbox.AspNetCore.CatInboxEndpointFilter.InvokeAsync(Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,Microsoft.AspNetCore.Http.EndpointFilterDelegate,System.Func_Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,string_,string,int).next'></a>
+<a name='Cat.Inbox.AspNetCore.CatInboxEndpointFilter.InvokeAsync(Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,Microsoft.AspNetCore.Http.EndpointFilterDelegate,System.Func_Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,string_,string,int,System.TimeSpan).next'></a>
 
 `next` [Microsoft\.AspNetCore\.Http\.EndpointFilterDelegate](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.endpointfilterdelegate 'Microsoft\.AspNetCore\.Http\.EndpointFilterDelegate')
 
-<a name='Cat.Inbox.AspNetCore.CatInboxEndpointFilter.InvokeAsync(Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,Microsoft.AspNetCore.Http.EndpointFilterDelegate,System.Func_Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,string_,string,int).readId'></a>
+<a name='Cat.Inbox.AspNetCore.CatInboxEndpointFilter.InvokeAsync(Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,Microsoft.AspNetCore.Http.EndpointFilterDelegate,System.Func_Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,string_,string,int,System.TimeSpan).readId'></a>
 
 `readId` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[Microsoft\.AspNetCore\.Http\.EndpointFilterInvocationContext](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.endpointfilterinvocationcontext 'Microsoft\.AspNetCore\.Http\.EndpointFilterInvocationContext')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')
 
-<a name='Cat.Inbox.AspNetCore.CatInboxEndpointFilter.InvokeAsync(Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,Microsoft.AspNetCore.Http.EndpointFilterDelegate,System.Func_Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,string_,string,int).idSource'></a>
+<a name='Cat.Inbox.AspNetCore.CatInboxEndpointFilter.InvokeAsync(Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,Microsoft.AspNetCore.Http.EndpointFilterDelegate,System.Func_Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,string_,string,int,System.TimeSpan).idSource'></a>
 
 `idSource` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
-<a name='Cat.Inbox.AspNetCore.CatInboxEndpointFilter.InvokeAsync(Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,Microsoft.AspNetCore.Http.EndpointFilterDelegate,System.Func_Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,string_,string,int).repeatStatusCode'></a>
+<a name='Cat.Inbox.AspNetCore.CatInboxEndpointFilter.InvokeAsync(Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,Microsoft.AspNetCore.Http.EndpointFilterDelegate,System.Func_Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,string_,string,int,System.TimeSpan).repeatStatusCode'></a>
 
 `repeatStatusCode` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='Cat.Inbox.AspNetCore.CatInboxEndpointFilter.InvokeAsync(Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,Microsoft.AspNetCore.Http.EndpointFilterDelegate,System.Func_Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,string_,string,int,System.TimeSpan).claimDuration'></a>
+
+`claimDuration` [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
 #### Returns
 [System\.Threading\.Tasks\.ValueTask&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.valuetask-1 'System\.Threading\.Tasks\.ValueTask\`1')[System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.valuetask-1 'System\.Threading\.Tasks\.ValueTask\`1')

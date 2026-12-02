@@ -28,7 +28,8 @@
 
 ## ICatInboxStore\.Add\(string, string\) Method
 
-Adds the message to the inbox\. It does not save by itself\. The `SaveChanges` of the handler saves it with the work\.
+Adds the message to the inbox as handled, without a claim\. It does not save by itself\. The `SaveChanges` of the handler saves it with the work\.
+Use it in a handler of your own that checks [ExistsAsync\(string, CancellationToken\)](ICatInboxStore.ExistsAsync.NC4ZVEIUW9TNMFK0HOYNLR8L8.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore\.ExistsAsync\(string, System\.Threading\.CancellationToken\)') first\. The receiver and the endpoint filter claim instead\.
 
 ```csharp
 void Add(string messageId, string messageType);

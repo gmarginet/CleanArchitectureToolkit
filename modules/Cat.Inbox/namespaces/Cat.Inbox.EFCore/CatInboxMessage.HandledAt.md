@@ -28,7 +28,7 @@
 
 ## CatInboxMessage\.HandledAt Property
 
-When the message was handled\.
+When the message was handled\. While the row is claimed, it is the time of the claim\. The cleanup deletes the rows by this time\.
 
 ```csharp
 public System.DateTimeOffset HandledAt { get; set; }

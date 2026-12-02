@@ -219,7 +219,7 @@ To expose a request as an HTTP endpoint, see [Cat.Minimal.Api](../Cat.Minimal.Ap
 
 ### Process a request in the current scope
 
-Sometimes the caller prepares work that the handler must commit together with its own. A receiver of messages that adds an inbox row to a `DbContext` is the example: the handler has to see that same `DbContext`, so one `SaveChanges` saves both. Inject `ICatCurrentScopeServiceRequestProcessor` for this. It runs the handler, with its decorators, in the scope of the caller and opens no scope of its own.
+Sometimes the caller prepares work that the handler must commit together with its own. A receiver of messages that marks its inbox row in a `DbContext` is the example: the handler has to see that same `DbContext`, so one `SaveChanges` saves both. Inject `ICatCurrentScopeServiceRequestProcessor` for this. It runs the handler, with its decorators, in the scope of the caller and opens no scope of its own.
 
 ```csharp
 using Cat.ServiceRequests.Abstractions;

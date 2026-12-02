@@ -33,6 +33,6 @@ It stores the ID of a handled message in the same `SaveChanges` as the work of t
 
 | Classes | |
 | :--- | :--- |
-| [CatInboxMessage](CatInboxMessage.md 'Cat\.Inbox\.EFCore\.CatInboxMessage') | One row of the inbox table: a message that the service handled\. |
+| [CatInboxMessage](CatInboxMessage.md 'Cat\.Inbox\.EFCore\.CatInboxMessage') | One row of the inbox table: a message that the service handled, or that a copy claimed and is handling right now\. |
 | [EfCoreInboxStore&lt;TDbContext&gt;](EfCoreInboxStore_TDbContext_.md 'Cat\.Inbox\.EFCore\.EfCoreInboxStore\<TDbContext\>') | [ICatInboxStore](../../../Cat.Inbox/namespaces/Cat.Inbox.Abstractions/ICatInboxStore.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore') on a `DbContext` of the service\. |
 | [ModelBuilderExtensions](ModelBuilderExtensions.md 'Cat\.Inbox\.EFCore\.ModelBuilderExtensions') | Adds the inbox table to the model of a `DbContext`\. |

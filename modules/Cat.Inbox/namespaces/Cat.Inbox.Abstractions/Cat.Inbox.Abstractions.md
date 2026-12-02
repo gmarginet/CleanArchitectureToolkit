@@ -32,4 +32,10 @@ The contract of the inbox store, which remembers the ids of the work that was ha
 
 | Interfaces | |
 | :--- | :--- |
-| [ICatInboxStore](ICatInboxStore.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore') | Remembers which messages or calls the service handled\. The receiver of `Cat.EventProcessor` and the endpoint filter of `Cat.Inbox.AspNetCore` call it\. The store works on the context of the current scope, the same one the handler uses, so the row is saved by the `SaveChanges` of the handler\. |
+| [ICatInboxStore](ICatInboxStore.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore') | Remembers which messages or calls the service handled\. The receiver of `Cat.EventProcessor` and the endpoint filter of `Cat.Inbox.AspNetCore` call it\. The store works on the context of the current scope, the same one the handler uses\. |
+
+| Enums | |
+| :--- | :--- |
+| [CatInboxClaimResult](CatInboxClaimResult.md 'Cat\.Inbox\.Abstractions\.CatInboxClaimResult') | What [ClaimAsync\(string, string, string, Nullable&lt;TimeSpan&gt;, CancellationToken\)](ICatInboxStore.ClaimAsync.HJZDSESP68Y387N30KLHMVUE6.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore\.ClaimAsync\(string, string, string, System\.Nullable\<System\.TimeSpan\>, System\.Threading\.CancellationToken\)') found\. |
+| [CatInboxTakeOverResult](CatInboxTakeOverResult.md 'Cat\.Inbox\.Abstractions\.CatInboxTakeOverResult') | What [TakeOverAsync\(string, string, Nullable&lt;TimeSpan&gt;, CatInboxTakeOverRule, CancellationToken\)](ICatInboxStore.TakeOverAsync.S8QFU4HWEOFKK56KU12UNCLJ3.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore\.TakeOverAsync\(string, string, System\.Nullable\<System\.TimeSpan\>, Cat\.Inbox\.Abstractions\.CatInboxTakeOverRule, System\.Threading\.CancellationToken\)') took\. |
+| [CatInboxTakeOverRule](CatInboxTakeOverRule.md 'Cat\.Inbox\.Abstractions\.CatInboxTakeOverRule') | Which claims [TakeOverAsync\(string, string, Nullable&lt;TimeSpan&gt;, CatInboxTakeOverRule, CancellationToken\)](ICatInboxStore.TakeOverAsync.S8QFU4HWEOFKK56KU12UNCLJ3.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore\.TakeOverAsync\(string, string, System\.Nullable\<System\.TimeSpan\>, Cat\.Inbox\.Abstractions\.CatInboxTakeOverRule, System\.Threading\.CancellationToken\)') may take over\. A released row is always taken first\. |

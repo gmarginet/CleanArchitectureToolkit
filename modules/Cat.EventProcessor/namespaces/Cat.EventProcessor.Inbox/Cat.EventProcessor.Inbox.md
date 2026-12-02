@@ -32,4 +32,4 @@ The bridge between the receiver of `Cat.EventProcessor` and the inbox store of `
 
 | Classes | |
 | :--- | :--- |
-| [InboxHandledMessages](InboxHandledMessages.md 'Cat\.EventProcessor\.Inbox\.InboxHandledMessages') | [ICatHandledMessages](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/ICatHandledMessages.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages') on top of the [ICatInboxStore](../../../Cat.Inbox/namespaces/Cat.Inbox.Abstractions/ICatInboxStore.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore') of `Cat.Inbox`\. |
+| [InboxHandledMessages](InboxHandledMessages.md 'Cat\.EventProcessor\.Inbox\.InboxHandledMessages') | [ICatHandledMessages](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/ICatHandledMessages.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages') on top of the [ICatInboxStore](../../../Cat.Inbox/namespaces/Cat.Inbox.Abstractions/ICatInboxStore.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore') of `Cat.Inbox`\.             The key is the bare id of the message, because the bus sets a unique id per message\. |

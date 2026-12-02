@@ -1,13 +1,29 @@
 ../../../Cat.Inbox/namespaces/Cat.Inbox.EFCore/
+F:Cat.Inbox.EFCore.CatInboxMessage.ClaimedByMaxLength|CatInboxMessage.ClaimedByMaxLength.md|ClaimedByMaxLength
 P:Cat.Inbox.EFCore.CatInboxMessage.MessageId|CatInboxMessage.MessageId.md|MessageId
 P:Cat.Inbox.EFCore.CatInboxMessage.MessageType|CatInboxMessage.MessageType.md|MessageType
 P:Cat.Inbox.EFCore.CatInboxMessage.HandledAt|CatInboxMessage.HandledAt.md|HandledAt
+P:Cat.Inbox.EFCore.CatInboxMessage.ClaimedBy|CatInboxMessage.ClaimedBy.md|ClaimedBy
+P:Cat.Inbox.EFCore.CatInboxMessage.ClaimExpiresAt|CatInboxMessage.ClaimExpiresAt.md|ClaimExpiresAt
 N:Cat.Inbox.EFCore|Cat.Inbox.EFCore.md|Cat.Inbox.EFCore
 T:Cat.Inbox.EFCore.CatInboxMessage|CatInboxMessage.md|CatInboxMessage
+F:Cat.Inbox.EFCore.EfCoreInboxStore`1.DeleteChunkSize|EfCoreInboxStore_TDbContext_.DeleteChunkSize.md|DeleteChunkSize
+F:Cat.Inbox.EFCore.EfCoreInboxStore`1.ReleasedAt|EfCoreInboxStore_TDbContext_.ReleasedAt.md|ReleasedAt
+F:Cat.Inbox.EFCore.EfCoreInboxStore`1.NoExpiry|EfCoreInboxStore_TDbContext_.NoExpiry.md|NoExpiry
 F:Cat.Inbox.EFCore.EfCoreInboxStore`1._dbContext|EfCoreInboxStore_TDbContext_._dbContext.md|_dbContext
+P:Cat.Inbox.EFCore.EfCoreInboxStore`1.Messages|EfCoreInboxStore_TDbContext_.Messages.md|Messages
 M:Cat.Inbox.EFCore.EfCoreInboxStore`1.#ctor(`0)|EfCoreInboxStore_TDbContext_..ctor.3NDP0LCS64OG6ENCMLJ8E9S0F.md|EfCoreInboxStore(TDbContext)
 M:Cat.Inbox.EFCore.EfCoreInboxStore`1.ExistsAsync(System.String,System.Threading.CancellationToken)|EfCoreInboxStore_TDbContext_.ExistsAsync.M8IPLW4QKNSR7KJUJ5UH2QKF1.md|ExistsAsync(string, CancellationToken)
 M:Cat.Inbox.EFCore.EfCoreInboxStore`1.Add(System.String,System.String)|EfCoreInboxStore_TDbContext_.Add.8520AR5FQZLUJWHGWT5HKWALE.md|Add(string, string)
+M:Cat.Inbox.EFCore.EfCoreInboxStore`1.ClaimAsync(System.String,System.String,System.String,System.Nullable{System.TimeSpan},System.Threading.CancellationToken)|EfCoreInboxStore_TDbContext_.ClaimAsync.5LAIO7I0TIA4WPKHMKX0SQ4K8.md|ClaimAsync(string, string, string, Nullable<TimeSpan>, CancellationToken)
+M:Cat.Inbox.EFCore.EfCoreInboxStore`1.ThrowWhenOtherChangesArePending(System.String)|EfCoreInboxStore_TDbContext_.ThrowWhenOtherChangesArePending.UZPU2UYPFYY84HGGQ7FL5RGC6.md|ThrowWhenOtherChangesArePending(string)
+M:Cat.Inbox.EFCore.EfCoreInboxStore`1.ExpiryOf(System.DateTimeOffset,System.Nullable{System.TimeSpan})|EfCoreInboxStore_TDbContext_.ExpiryOf.5XMWV42XVQKXS18EBR436ZW03.md|ExpiryOf(DateTimeOffset, Nullable<TimeSpan>)
+M:Cat.Inbox.EFCore.EfCoreInboxStore`1.TakeOverAsync(System.String,System.String,System.Nullable{System.TimeSpan},Cat.Inbox.Abstractions.CatInboxTakeOverRule,System.Threading.CancellationToken)|EfCoreInboxStore_TDbContext_.TakeOverAsync.G69ICDEL4HPTKI9PKLG7YIZQ9.md|TakeOverAsync(string, string, Nullable<TimeSpan>, CatInboxTakeOverRule, CancellationToken)
+M:Cat.Inbox.EFCore.EfCoreInboxStore`1.TakeOverExpiredAsync(System.String,System.String,System.Nullable{System.TimeSpan},System.DateTimeOffset,System.Threading.CancellationToken)|EfCoreInboxStore_TDbContext_.TakeOverExpiredAsync.QFE4KILVHJL01VZJ11RLJ3DSC.md|TakeOverExpiredAsync(string, string, Nullable<TimeSpan>, DateTimeOffset, CancellationToken)
+M:Cat.Inbox.EFCore.EfCoreInboxStore`1.TrackAsync(System.String,System.String,Cat.Inbox.Abstractions.CatInboxTakeOverResult,System.Threading.CancellationToken)|EfCoreInboxStore_TDbContext_.TrackAsync.ZJCRXLJEKXGWI0GN58ZKX0WOA.md|TrackAsync(string, string, CatInboxTakeOverResult, CancellationToken)
+M:Cat.Inbox.EFCore.EfCoreInboxStore`1.MarkHandled(System.String)|EfCoreInboxStore_TDbContext_.MarkHandled.SPJCERQHZAM7W152VKSBCZ7W8.md|MarkHandled(string)
+M:Cat.Inbox.EFCore.EfCoreInboxStore`1.ReleaseAsync(System.String,System.String,System.Threading.CancellationToken)|EfCoreInboxStore_TDbContext_.ReleaseAsync.G3CMOU8RLALYT6S11PPW0FN33.md|ReleaseAsync(string, string, CancellationToken)
+M:Cat.Inbox.EFCore.EfCoreInboxStore`1.DetachTracked(System.String)|EfCoreInboxStore_TDbContext_.DetachTracked.QDSX7H0KHUAI055I89IYQAQW4.md|DetachTracked(string)
 M:Cat.Inbox.EFCore.EfCoreInboxStore`1.SavePendingAsync(System.Threading.CancellationToken)|EfCoreInboxStore_TDbContext_.SavePendingAsync.AZPNZZ0790L4NL6HUWKL14DB4.md|SavePendingAsync(CancellationToken)
 M:Cat.Inbox.EFCore.EfCoreInboxStore`1.DeleteOlderThanAsync(System.DateTimeOffset,System.Threading.CancellationToken)|EfCoreInboxStore_TDbContext_.DeleteOlderThanAsync.T3H8ACNC0L2Q4VN44IF79SNQ3.md|DeleteOlderThanAsync(DateTimeOffset, CancellationToken)
 T:Cat.Inbox.EFCore.EfCoreInboxStore`1|EfCoreInboxStore_TDbContext_.md|EfCoreInboxStore<TDbContext>

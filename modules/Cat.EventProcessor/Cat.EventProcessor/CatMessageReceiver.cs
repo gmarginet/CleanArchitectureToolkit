@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Cat.EventProcessor.Abstractions;
+using Cat.Responses.Abstractions;
 using Cat.ServiceRequests.Abstractions;
 using System.Collections.Generic;
 using Microsoft.Extensions.DependencyInjection;
@@ -132,7 +133,7 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
             }
 
             // Resolved after the authorization, so everything in the scope sees the user of the message.
-            // The handler runs in this scope, so its DbContext is the one the inbox row is added to and one SaveChanges commits both.
+            // The handler runs in this scope, so its DbContext is the one that tracks the mark of the inbox and one SaveChanges commits both.
             // A processor of your own, registered only as ICatServiceRequestProcessor, opens a scope of its own and cannot share it.
             var currentScopeProcessor = scope.ServiceProvider.GetService<ICatCurrentScopeServiceRequestProcessor>();
             var processor = currentScopeProcessor == null
@@ -140,26 +141,34 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
                 : null;
 
             ICatHandledMessages? inbox = null;
+            var holder = string.Empty;
             if (options.UseInbox && !string.IsNullOrEmpty(message.MessageId))
             {
                 inbox = scope.ServiceProvider.GetRequiredService<ICatHandledMessages>();
-                if (await inbox.WasHandledAsync(message.MessageId, cancellationToken).ConfigureAwait(false))
+                holder = Guid.NewGuid().ToString("N");
+                if (!await ClaimAsync(inbox, holder, registration, message, cancellationToken).ConfigureAwait(false))
                 {
                     return new CatSettlementResult(CatSettlement.Complete);
                 }
-
-                inbox.MarkHandled(message.MessageId, messageType.Name);
             }
 
-            var response = currentScopeProcessor != null
-                ? await currentScopeProcessor.ProcessInCurrentScopeAsync(serviceRequest, cancellationToken).ConfigureAwait(false)
-                : await processor!.ProcessAsync(serviceRequest, cancellationToken).ConfigureAwait(false);
-
-            // A handler that saves nothing, such as one that only sends a mail, leaves the row unsaved, so a repeat would run it again.
-            // Only after a success: a save after a failure would also write the changes the handler left unsaved on purpose.
-            if (inbox != null && response.IsSucceeded)
+            ICatResponse response;
+            try
             {
-                await inbox.SavePendingAsync(cancellationToken).ConfigureAwait(false);
+                response = currentScopeProcessor != null
+                    ? await currentScopeProcessor.ProcessInCurrentScopeAsync(serviceRequest, cancellationToken).ConfigureAwait(false)
+                    : await processor!.ProcessAsync(serviceRequest, cancellationToken).ConfigureAwait(false);
+            }
+            catch when (inbox != null)
+            {
+                // Also a cancelled handling, so the retry runs. The release must not be cancelled with it.
+                await inbox.ReleaseAsync(message.MessageId, holder, CancellationToken.None).ConfigureAwait(false);
+                throw;
+            }
+
+            if (inbox != null)
+            {
+                await SettleInboxAsync(inbox, holder, message.MessageId, response.IsSucceeded, cancellationToken).ConfigureAwait(false);
             }
 
             return CatFailureTable.Settle(response, options);
@@ -174,6 +183,67 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
                 "The handler of {MessageType} {MessageId} threw on delivery {DeliveryCount}",
                 registration.ConfigurationName, message.MessageId, message.DeliveryCount);
             return new CatSettlementResult(CatSettlement.Abandon, exception.GetType().Name, exception.Message);
+        }
+    }
+
+    /// <summary>
+    /// Claims the message in the inbox before the handler, and marks the claim as handled so the save of the handler commits the mark.
+    /// A redelivery, with a delivery count of 2 or more, comes after a crash or a lock that ran out, so it takes over the claim of the first delivery.
+    /// A first delivery that finds a running claim is a duplicate send, whose first delivery settles itself, so it is completed.
+    /// </summary>
+    /// <returns>True when the handler must run, false when the message is completed without it.</returns>
+    private async Task<bool> ClaimAsync(ICatHandledMessages inbox, string holder, CatReceiveRegistration registration, CatIncomingMessage message,
+        CancellationToken cancellationToken)
+    {
+        var claim = await inbox.ClaimAsync(message.MessageId, registration.MessageType.Name, holder, cancellationToken).ConfigureAwait(false);
+        if (claim == CatHandledMessageClaim.Handled)
+        {
+            return false;
+        }
+
+        if (claim != CatHandledMessageClaim.Claimed)
+        {
+            var redelivery = message.DeliveryCount >= 2;
+            var taken = claim == CatHandledMessageClaim.Held && !redelivery
+                ? CatHandledMessageTakeOver.None
+                : await inbox.TakeOverAsync(message.MessageId, holder, redelivery, cancellationToken).ConfigureAwait(false);
+            if (taken == CatHandledMessageTakeOver.None)
+            {
+                if (!redelivery)
+                {
+                    _logger?.LogWarning(
+                        "The message {MessageType} {MessageId} is handled by another delivery right now. This copy on delivery {DeliveryCount} is a duplicate send, so it is completed without the handler.",
+                        registration.ConfigurationName, message.MessageId, message.DeliveryCount);
+                }
+
+                return false;
+            }
+        }
+
+        inbox.MarkHandled(message.MessageId);
+        return true;
+    }
+
+    /// <summary>
+    /// After a success, saves the mark when the handler did not, such as a handler that only sends a mail or one that ran in a scope of its own.
+    /// After a failure, releases the claim so the retry runs. A save after a failure would also write the changes the handler left unsaved on purpose.
+    /// </summary>
+    private static async Task SettleInboxAsync(ICatHandledMessages inbox, string holder, string messageId, bool succeeded, CancellationToken cancellationToken)
+    {
+        if (!succeeded)
+        {
+            await inbox.ReleaseAsync(messageId, holder, CancellationToken.None).ConfigureAwait(false);
+            return;
+        }
+
+        try
+        {
+            await inbox.SavePendingAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            await inbox.ReleaseAsync(messageId, holder, CancellationToken.None).ConfigureAwait(false);
+            throw;
         }
     }
 

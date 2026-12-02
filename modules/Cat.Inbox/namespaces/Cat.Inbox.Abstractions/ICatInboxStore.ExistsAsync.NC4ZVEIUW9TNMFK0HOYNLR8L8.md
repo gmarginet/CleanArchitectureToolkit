@@ -28,7 +28,7 @@
 
 ## ICatInboxStore\.ExistsAsync\(string, CancellationToken\) Method
 
-Tells whether the message was handled before\.
+Tells whether the message was handled before\. A row that a copy claimed and did not mark as handled yet does not count\.
 
 ```csharp
 System.Threading.Tasks.Task<bool> ExistsAsync(string messageId, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
@@ -49,4 +49,4 @@ Token to cancel the work\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-True when the inbox holds the message\.
+True when the inbox holds the message as handled\.

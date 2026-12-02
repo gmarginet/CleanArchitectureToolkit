@@ -51,4 +51,6 @@ A broker project, such as the one for Azure Service Bus, calls the receiver and 
 
 | Enums | |
 | :--- | :--- |
+| [CatHandledMessageClaim](CatHandledMessageClaim.md 'Cat\.EventProcessor\.Abstractions\.CatHandledMessageClaim') | What [ClaimAsync\(string, string, string, CancellationToken\)](ICatHandledMessages.ClaimAsync.T0S35L4ALUCMTINRMDFBVQ3G.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.ClaimAsync\(string, string, string, System\.Threading\.CancellationToken\)') found\. |
+| [CatHandledMessageTakeOver](CatHandledMessageTakeOver.md 'Cat\.EventProcessor\.Abstractions\.CatHandledMessageTakeOver') | What [TakeOverAsync\(string, string, bool, CancellationToken\)](ICatHandledMessages.TakeOverAsync.9I4IVLSH11RP3C9UJHM5P76PE.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.TakeOverAsync\(string, string, bool, System\.Threading\.CancellationToken\)') took\. |
 | [CatSettlement](CatSettlement.md 'Cat\.EventProcessor\.Abstractions\.CatSettlement') | What the broker does with a message after the service handled it\. |

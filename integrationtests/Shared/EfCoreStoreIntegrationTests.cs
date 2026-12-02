@@ -592,6 +592,46 @@ public partial class EfCoreStoreIntegrationTests
     }
 
     [Test]
+    public async Task Inbox_DeleteOlderThan_DeletesMoreRowsThanOneBatch()
+    {
+        // The store deletes in batches of 1000 until a batch is not full.
+        var old = DateTimeOffset.UtcNow.AddDays(-10);
+        await InScopeAsync(services =>
+        {
+            var rows = services.GetRequiredService<StoreDbContext>().Set<CatInboxMessage>();
+            rows.AddRange(Enumerable.Range(0, 2500)
+                .Select(i => new CatInboxMessage { MessageId = "old" + i, MessageType = "T", HandledAt = old.AddSeconds(i) }));
+            rows.Add(new CatInboxMessage { MessageId = "new", MessageType = "T", HandledAt = DateTimeOffset.UtcNow });
+            return Task.CompletedTask;
+        }, save: true);
+
+        int deleted = 0;
+        await InScopeAsync(async services =>
+            deleted = await services.GetRequiredService<ICatInboxStore>().DeleteOlderThanAsync(DateTimeOffset.UtcNow.AddDays(-5)));
+
+        Assert.That(deleted, Is.EqualTo(2500));
+        await InScopeAsync(async services => Assert.That(await services.GetRequiredService<ICatInboxStore>().ExistsAsync("new"), Is.True));
+    }
+
+    [Test]
+    public async Task Inbox_DeleteOlderThan_TakesATimeWithAnOffset()
+    {
+        await InScopeAsync(services =>
+        {
+            services.GetRequiredService<StoreDbContext>().Set<CatInboxMessage>().Add(
+                new CatInboxMessage { MessageId = "old", MessageType = "T", HandledAt = DateTimeOffset.UtcNow.AddDays(-10) });
+            return Task.CompletedTask;
+        }, save: true);
+
+        // Npgsql only writes a time with offset 0 to a timestamp with time zone, so the store turns a local time into UTC.
+        var local = DateTimeOffset.UtcNow.AddDays(-5).ToOffset(TimeSpan.FromHours(2));
+        int deleted = 0;
+        await InScopeAsync(async services => deleted = await services.GetRequiredService<ICatInboxStore>().DeleteOlderThanAsync(local));
+
+        Assert.That(deleted, Is.EqualTo(1));
+    }
+
+    [Test]
     public async Task ClaimStore_FirstClaimOfARun_Claims()
     {
         var store = _provider.GetRequiredService<ICatJobClaimStore>();

@@ -26,23 +26,33 @@
   
 ##### >> [Cat\.EventProcessor\.Abstractions Assembly](index.md 'index') >> [Cat\.EventProcessor\.Abstractions Namespace](Cat.EventProcessor.Abstractions.md 'Cat\.EventProcessor\.Abstractions') >> [ICatHandledMessages Interface](ICatHandledMessages.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages')
 
-## ICatHandledMessages\.MarkHandled\(string, string\) Method
+## ICatHandledMessages\.ReleaseAsync\(string, string, CancellationToken\) Method
 
-Adds a row for the message to the unit of work of the current scope\. It does not save\.
+Releases the claim after a failed or cancelled handling, so the retry runs\. It runs at once\.
 
 ```csharp
-void MarkHandled(string messageId, string messageType);
+System.Threading.Tasks.Task ReleaseAsync(string messageId, string holder, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```
 #### Parameters
 
-<a name='Cat.EventProcessor.Abstractions.ICatHandledMessages.MarkHandled(string,string).messageId'></a>
+<a name='Cat.EventProcessor.Abstractions.ICatHandledMessages.ReleaseAsync(string,string,System.Threading.CancellationToken).messageId'></a>
 
 `messageId` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The id of the message\.
 
-<a name='Cat.EventProcessor.Abstractions.ICatHandledMessages.MarkHandled(string,string).messageType'></a>
+<a name='Cat.EventProcessor.Abstractions.ICatHandledMessages.ReleaseAsync(string,string,System.Threading.CancellationToken).holder'></a>
 
-`messageType` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+`holder` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
-The name of the message type\.
+The token of the claim\.
+
+<a name='Cat.EventProcessor.Abstractions.ICatHandledMessages.ReleaseAsync(string,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+Token to cancel the work\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that completes when the claim is released\.

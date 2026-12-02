@@ -21,6 +21,12 @@ public static class ModelBuilderExtensions
             entity.HasKey(row => row.MessageId);
             entity.Property(row => row.MessageId).HasMaxLength(128);
             entity.Property(row => row.MessageType).HasMaxLength(260).IsRequired();
+
+            // The save of the handler writes the mark only while the row still carries the token of its own claim.
+            entity.Property(row => row.ClaimedBy).HasMaxLength(CatInboxMessage.ClaimedByMaxLength).IsConcurrencyToken();
+
+            // The cleanup deletes the oldest rows first, in batches, by this time.
+            entity.HasIndex(row => row.HandledAt);
         });
 
         return modelBuilder;

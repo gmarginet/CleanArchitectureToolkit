@@ -28,8 +28,9 @@
 
 ## ICatHandledMessages\.SavePendingAsync\(CancellationToken\) Method
 
-Saves the row of [MarkHandled\(string, string\)](ICatHandledMessages.MarkHandled.V2UADE1CLQW8M7YJS2VYHCE7D.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.MarkHandled\(string, string\)') when the handler did not save it, such as a handler that only sends a mail\.
-The receiver calls it only when the handler returned a success\. A row that is already saved leaves nothing to do\.
+Saves the mark of [MarkHandled\(string\)](ICatHandledMessages.MarkHandled.HKXBIKAYKFBF5W5QXYAQG23GE.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.MarkHandled\(string\)') when the handler did not save it, such as a handler that only sends a mail,
+or a handler that ran in a scope of its own\. The receiver calls it only when the handler returned a success\.
+A mark that is already saved leaves nothing to do\.
 
 ```csharp
 System.Threading.Tasks.Task SavePendingAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
@@ -44,4 +45,4 @@ Token to cancel the work\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
-A task that completes when the row is saved\.
+A task that completes when the mark is saved\.

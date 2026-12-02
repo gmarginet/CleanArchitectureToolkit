@@ -24,18 +24,15 @@
 
 # Code Reference  
   
-##### >> [Cat\.Inbox\.AspNetCore Assembly](index.md 'index') >> [Cat\.Inbox\.AspNetCore Namespace](Cat.Inbox.AspNetCore.md 'Cat\.Inbox\.AspNetCore') >> [CatInboxEndpointFilter Class](CatInboxEndpointFilter.md 'Cat\.Inbox\.AspNetCore\.CatInboxEndpointFilter')
+##### >> [Cat\.Inbox\.EFCore Assembly](index.md 'index') >> [Cat\.Inbox\.EFCore Namespace](Cat.Inbox.EFCore.md 'Cat\.Inbox\.EFCore') >> [EfCoreInboxStore&lt;TDbContext&gt; Class](EfCoreInboxStore_TDbContext_.md 'Cat\.Inbox\.EFCore\.EfCoreInboxStore\<TDbContext\>')
 
-## CatInboxEndpointFilter\.MessageTypeOf\(HttpContext\) Method
+## EfCoreInboxStore\<TDbContext\>\.DeleteChunkSize Field
+
+The most rows that one statement of the cleanup deletes\. It stays far under the 5000 locks where SQL Server locks the whole table\.
 
 ```csharp
-private static string MessageTypeOf(Microsoft.AspNetCore.Http.HttpContext http);
+internal const int DeleteChunkSize = 1000;
 ```
-#### Parameters
 
-<a name='Cat.Inbox.AspNetCore.CatInboxEndpointFilter.MessageTypeOf(Microsoft.AspNetCore.Http.HttpContext).http'></a>
-
-`http` [Microsoft\.AspNetCore\.Http\.HttpContext](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.httpcontext 'Microsoft\.AspNetCore\.Http\.HttpContext')
-
-#### Returns
-[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')

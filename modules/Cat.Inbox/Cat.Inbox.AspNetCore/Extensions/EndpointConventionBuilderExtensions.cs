@@ -12,16 +12,21 @@ public static class EndpointConventionBuilderExtensions
     /// Skips a call whose id was handled before. The id is the value of a header, such as <c>webhook-id</c>.
     /// </summary>
     /// <remarks>
-    /// The filter adds a row to the <c>DbContext</c> of the request scope, and the endpoint saves it with its own <c>SaveChanges</c>.
-    /// A call that fails saves nothing. A call without the header is handled without the inbox, and the filter logs a warning.
-    /// Check the signature of a webhook before this filter, with the SDK of the provider.
+    /// The filter claims the call in the inbox, in a save of its own, before the endpoint runs. The key of the row is the route and the id,
+    /// such as <c>POST /webhooks/refund|evt_123</c>. A copy that comes while the claim runs gets <c>409 Conflict</c>.
+    /// The mark of the claim rides on the <c>SaveChanges</c> of the endpoint, and the filter saves it when the endpoint saved nothing.
+    /// A call that fails releases the claim, so the provider can send it again. A call without the header is handled without the inbox,
+    /// and the filter logs a warning. Check the signature of a webhook before this filter, with the SDK of the provider.
     /// </remarks>
     /// <typeparam name="TBuilder">The type of the endpoint builder.</typeparam>
     /// <param name="builder">The endpoint builder.</param>
     /// <param name="header">The name of the header with the id of the call.</param>
     /// <param name="repeatStatusCode">The status that a repeated call gets. The body is empty.</param>
+    /// <param name="claimDuration">How long a claim lasts. After a crash, a repeat takes the claim over once it ran out.
+    /// Set it longer than the slowest work of the endpoint. Null means 5 minutes.</param>
     /// <returns>The same builder, so calls can be chained.</returns>
-    public static TBuilder WithCatInbox<TBuilder>(this TBuilder builder, string header, int repeatStatusCode = StatusCodes.Status200OK)
+    public static TBuilder WithCatInbox<TBuilder>(this TBuilder builder, string header, int repeatStatusCode = StatusCodes.Status200OK,
+        TimeSpan? claimDuration = null)
         where TBuilder : IEndpointConventionBuilder
     {
         if (string.IsNullOrWhiteSpace(header))
@@ -29,8 +34,9 @@ public static class EndpointConventionBuilderExtensions
             throw new ArgumentException("The name of the header is required.", nameof(header));
         }
 
+        var duration = ClaimDurationOf(claimDuration);
         builder.AddEndpointFilter((context, next) => CatInboxEndpointFilter.InvokeAsync(
-            context, next, ctx => ctx.HttpContext.Request.Headers[header].ToString(), $"the header {header}", repeatStatusCode));
+            context, next, ctx => ctx.HttpContext.Request.Headers[header].ToString(), $"the header {header}", repeatStatusCode, duration));
         return builder;
     }
 
@@ -46,9 +52,11 @@ public static class EndpointConventionBuilderExtensions
     /// <param name="builder">The endpoint builder.</param>
     /// <param name="idSelector">Reads the id from the argument.</param>
     /// <param name="repeatStatusCode">The status that a repeated call gets. The body is empty.</param>
+    /// <param name="claimDuration">How long a claim lasts. After a crash, a repeat takes the claim over once it ran out.
+    /// Set it longer than the slowest work of the endpoint. Null means 5 minutes.</param>
     /// <returns>The same builder, so calls can be chained.</returns>
     public static TBuilder WithCatInbox<TBuilder, TArgument>(this TBuilder builder, Func<TArgument, string?> idSelector,
-        int repeatStatusCode = StatusCodes.Status200OK)
+        int repeatStatusCode = StatusCodes.Status200OK, TimeSpan? claimDuration = null)
         where TBuilder : IEndpointConventionBuilder
     {
         if (idSelector == null)
@@ -56,6 +64,7 @@ public static class EndpointConventionBuilderExtensions
             throw new ArgumentNullException(nameof(idSelector));
         }
 
+        var duration = ClaimDurationOf(claimDuration);
         builder.AddEndpointFilter((context, next) => CatInboxEndpointFilter.InvokeAsync(
             context, next,
             ctx =>
@@ -63,7 +72,17 @@ public static class EndpointConventionBuilderExtensions
                 var argument = ctx.Arguments.OfType<TArgument>().FirstOrDefault();
                 return argument == null ? null : idSelector(argument);
             },
-            $"the argument {typeof(TArgument).Name}", repeatStatusCode));
+            $"the argument {typeof(TArgument).Name}", repeatStatusCode, duration));
         return builder;
+    }
+
+    private static TimeSpan ClaimDurationOf(TimeSpan? claimDuration)
+    {
+        if (claimDuration is { } duration && duration <= TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(nameof(claimDuration), "The claim duration must be longer than zero.");
+        }
+
+        return claimDuration ?? CatInboxEndpointFilter.DefaultClaimDuration;
     }
 }

@@ -550,9 +550,20 @@ public class AuthorizationTests
     {
         public List<(string Id, string Type)> Added { get; } = new();
 
-        public Task<bool> WasHandledAsync(string messageId, CancellationToken cancellationToken = default) => Task.FromResult(false);
+        public Task<CatHandledMessageClaim> ClaimAsync(string messageId, string messageType, string holder, CancellationToken cancellationToken = default)
+        {
+            Added.Add((messageId, messageType));
+            return Task.FromResult(CatHandledMessageClaim.Claimed);
+        }
 
-        public void MarkHandled(string messageId, string messageType) => Added.Add((messageId, messageType));
+        public Task<CatHandledMessageTakeOver> TakeOverAsync(string messageId, string holder, bool redelivery, CancellationToken cancellationToken = default) =>
+            Task.FromResult(CatHandledMessageTakeOver.None);
+
+        public void MarkHandled(string messageId)
+        {
+        }
+
+        public Task ReleaseAsync(string messageId, string holder, CancellationToken cancellationToken = default) => Task.CompletedTask;
 
         public Task SavePendingAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }

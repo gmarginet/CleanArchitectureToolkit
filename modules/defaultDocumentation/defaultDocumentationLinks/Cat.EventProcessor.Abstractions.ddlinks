@@ -10,6 +10,15 @@ M:Cat.EventProcessor.Abstractions.CatAuthorizationResult.Unauthorized(System.Str
 M:Cat.EventProcessor.Abstractions.CatAuthorizationResult.Forbidden(System.String)|CatAuthorizationResult.Forbidden.38W3H5CJQ7OZAVS722BOBDP8B.md|Forbidden(string)
 N:Cat.EventProcessor.Abstractions|Cat.EventProcessor.Abstractions.md|Cat.EventProcessor.Abstractions
 T:Cat.EventProcessor.Abstractions.CatAuthorizationResult|CatAuthorizationResult.md|CatAuthorizationResult
+F:Cat.EventProcessor.Abstractions.CatHandledMessageClaim.Claimed|CatHandledMessageClaim.md#Cat.EventProcessor.Abstractions.CatHandledMessageClaim.Claimed|Claimed
+F:Cat.EventProcessor.Abstractions.CatHandledMessageClaim.Handled|CatHandledMessageClaim.md#Cat.EventProcessor.Abstractions.CatHandledMessageClaim.Handled|Handled
+F:Cat.EventProcessor.Abstractions.CatHandledMessageClaim.Released|CatHandledMessageClaim.md#Cat.EventProcessor.Abstractions.CatHandledMessageClaim.Released|Released
+F:Cat.EventProcessor.Abstractions.CatHandledMessageClaim.Held|CatHandledMessageClaim.md#Cat.EventProcessor.Abstractions.CatHandledMessageClaim.Held|Held
+T:Cat.EventProcessor.Abstractions.CatHandledMessageClaim|CatHandledMessageClaim.md|CatHandledMessageClaim
+F:Cat.EventProcessor.Abstractions.CatHandledMessageTakeOver.None|CatHandledMessageTakeOver.md#Cat.EventProcessor.Abstractions.CatHandledMessageTakeOver.None|None
+F:Cat.EventProcessor.Abstractions.CatHandledMessageTakeOver.Retried|CatHandledMessageTakeOver.md#Cat.EventProcessor.Abstractions.CatHandledMessageTakeOver.Retried|Retried
+F:Cat.EventProcessor.Abstractions.CatHandledMessageTakeOver.TakenOver|CatHandledMessageTakeOver.md#Cat.EventProcessor.Abstractions.CatHandledMessageTakeOver.TakenOver|TakenOver
+T:Cat.EventProcessor.Abstractions.CatHandledMessageTakeOver|CatHandledMessageTakeOver.md|CatHandledMessageTakeOver
 P:Cat.EventProcessor.Abstractions.CatIncomingMessage.Body|CatIncomingMessage.Body.md|Body
 P:Cat.EventProcessor.Abstractions.CatIncomingMessage.ContentType|CatIncomingMessage.ContentType.md|ContentType
 P:Cat.EventProcessor.Abstractions.CatIncomingMessage.MessageId|CatIncomingMessage.MessageId.md|MessageId
@@ -51,8 +60,10 @@ P:Cat.EventProcessor.Abstractions.CatSettlementResult.Reason|CatSettlementResult
 P:Cat.EventProcessor.Abstractions.CatSettlementResult.Description|CatSettlementResult.Description.md|Description
 M:Cat.EventProcessor.Abstractions.CatSettlementResult.#ctor(Cat.EventProcessor.Abstractions.CatSettlement,System.String,System.String)|CatSettlementResult..ctor.8L1211XEWVENYM40Q5RLHWTC.md|CatSettlementResult(CatSettlement, string, string)
 T:Cat.EventProcessor.Abstractions.CatSettlementResult|CatSettlementResult.md|CatSettlementResult
-M:Cat.EventProcessor.Abstractions.ICatHandledMessages.WasHandledAsync(System.String,System.Threading.CancellationToken)|ICatHandledMessages.WasHandledAsync.JBNDRWBMDFI99Q1KSK1VT93T6.md|WasHandledAsync(string, CancellationToken)
-M:Cat.EventProcessor.Abstractions.ICatHandledMessages.MarkHandled(System.String,System.String)|ICatHandledMessages.MarkHandled.V2UADE1CLQW8M7YJS2VYHCE7D.md|MarkHandled(string, string)
+M:Cat.EventProcessor.Abstractions.ICatHandledMessages.ClaimAsync(System.String,System.String,System.String,System.Threading.CancellationToken)|ICatHandledMessages.ClaimAsync.T0S35L4ALUCMTINRMDFBVQ3G.md|ClaimAsync(string, string, string, CancellationToken)
+M:Cat.EventProcessor.Abstractions.ICatHandledMessages.TakeOverAsync(System.String,System.String,System.Boolean,System.Threading.CancellationToken)|ICatHandledMessages.TakeOverAsync.9I4IVLSH11RP3C9UJHM5P76PE.md|TakeOverAsync(string, string, bool, CancellationToken)
+M:Cat.EventProcessor.Abstractions.ICatHandledMessages.MarkHandled(System.String)|ICatHandledMessages.MarkHandled.HKXBIKAYKFBF5W5QXYAQG23GE.md|MarkHandled(string)
+M:Cat.EventProcessor.Abstractions.ICatHandledMessages.ReleaseAsync(System.String,System.String,System.Threading.CancellationToken)|ICatHandledMessages.ReleaseAsync.KTYLJN4TVMAP9DD2TL0XFUMA7.md|ReleaseAsync(string, string, CancellationToken)
 M:Cat.EventProcessor.Abstractions.ICatHandledMessages.SavePendingAsync(System.Threading.CancellationToken)|ICatHandledMessages.SavePendingAsync.52ANXS26708BAWLXPPHZJ4HSE.md|SavePendingAsync(CancellationToken)
 T:Cat.EventProcessor.Abstractions.ICatHandledMessages|ICatHandledMessages.md|ICatHandledMessages
 M:Cat.EventProcessor.Abstractions.ICatMessageAuthorizer.AuthorizeAsync(Cat.EventProcessor.Abstractions.CatIncomingMessage,Cat.EventProcessor.Abstractions.CatReceiveOptions,System.Threading.CancellationToken)|ICatMessageAuthorizer.AuthorizeAsync.TPMAGSOMK6XLIJQYYP93QM4O8.md|AuthorizeAsync(CatIncomingMessage, CatReceiveOptions, CancellationToken)

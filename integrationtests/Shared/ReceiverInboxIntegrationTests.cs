@@ -58,11 +58,11 @@ public class RecordVisit : CatEventMessage, ICatServiceRequest
 }
 
 /// <summary>
-/// Lets a test hold every handler just before its save, until the given number of handlers got there.
+/// Lets a test hold a handler just before its save.
 /// </summary>
 public class HandlerGate
 {
-    public Barrier? BeforeSave { get; set; }
+    public Func<Task>? BeforeSave { get; set; }
 
     /// <summary>
     /// The number of greetings that <see cref="SendGreetingHandler"/> sent.
@@ -84,7 +84,12 @@ public class RecordVisitHandler : ICatServiceRequestHandler<RecordVisit>
     public async Task<ICatResponse> HandleAsync(RecordVisit serviceRequest, CancellationToken cancellationToken = default)
     {
         _dbContext.Set<Visit>().Add(new Visit { Id = serviceRequest.VisitId ?? Guid.NewGuid(), Note = serviceRequest.Note });
-        _gate.BeforeSave?.SignalAndWait(TimeSpan.FromSeconds(10));
+        var beforeSave = _gate.BeforeSave;
+        if (beforeSave != null)
+        {
+            await beforeSave();
+        }
+
         await _dbContext.SaveChangesAsync(cancellationToken);
         return CatResponse.Ok();
     }
@@ -180,7 +185,6 @@ public partial class ReceiverInboxIntegrationTests
     [TearDown]
     public async Task TearDown()
     {
-        _gate.BeforeSave?.Dispose();
         await _provider.DisposeAsync();
     }
 
@@ -200,13 +204,14 @@ public partial class ReceiverInboxIntegrationTests
         return services.BuildServiceProvider();
     }
 
-    private Task<CatSettlementResult> ReceiveAsync<TRequest>(string messageId, TRequest request)
+    private Task<CatSettlementResult> ReceiveAsync<TRequest>(string messageId, TRequest request, int deliveryCount = 1)
     {
         var message = new CatIncomingMessage
         {
             Body = JsonSerializer.SerializeToUtf8Bytes(request, Json),
             ContentType = "application/json",
-            MessageId = messageId
+            MessageId = messageId,
+            DeliveryCount = deliveryCount
         };
 
         return _provider.GetRequiredService<ICatMessageReceiver>().ReceiveAsync(typeof(TRequest), message);
@@ -228,7 +233,7 @@ public partial class ReceiverInboxIntegrationTests
     }
 
     [Test]
-    public async Task Receive_OfAHandlerThatFailsWithUnsavedChanges_SavesNothing()
+    public async Task Receive_OfAHandlerThatFailsWithUnsavedChanges_SavesNothingAndReleasesTheClaim()
     {
         var result = await ReceiveAsync("reject-1", new RejectVisit { Note = "half" });
 
@@ -236,7 +241,8 @@ public partial class ReceiverInboxIntegrationTests
         {
             Assert.That(result.Settlement, Is.EqualTo(CatSettlement.DeadLetter));
             Assert.That(await CountAsync<Visit>(), Is.Zero);
-            Assert.That(await CountAsync<CatInboxMessage>(), Is.Zero);
+            Assert.That(await HandledAsync(), Is.Zero);
+            Assert.That(await CountAsync<CatInboxMessage>(), Is.EqualTo(1), "The released claim stays until the cleanup.");
         }
     }
 
@@ -246,8 +252,14 @@ public partial class ReceiverInboxIntegrationTests
         return await scope.ServiceProvider.GetRequiredService<ReceiverDbContext>().Set<TEntity>().CountAsync();
     }
 
+    private async Task<int> HandledAsync()
+    {
+        using var scope = _provider.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<ReceiverDbContext>().Set<CatInboxMessage>().CountAsync(row => row.ClaimExpiresAt == null);
+    }
+
     [Test]
-    public async Task Receive_SavesTheInboxRowAndTheChangeOfTheHandlerTogether()
+    public async Task Receive_SavesTheMarkOfTheInboxAndTheChangeOfTheHandlerTogether()
     {
         var result = await ReceiveAsync("message-1", new RecordVisit { Note = "first" });
 
@@ -255,7 +267,7 @@ public partial class ReceiverInboxIntegrationTests
         {
             Assert.That(result.Settlement, Is.EqualTo(CatSettlement.Complete));
             Assert.That(await CountAsync<Visit>(), Is.EqualTo(1));
-            Assert.That(await CountAsync<CatInboxMessage>(), Is.EqualTo(1));
+            Assert.That(await HandledAsync(), Is.EqualTo(1));
         }
     }
 
@@ -274,42 +286,80 @@ public partial class ReceiverInboxIntegrationTests
     }
 
     [Test]
-    public async Task Receive_WhenTheSaveOfTheHandlerFails_LeavesNoInboxRow_SoTheRetryRunsTheHandlerAgain()
+    public async Task Receive_WhenTheSaveOfTheHandlerFails_ReleasesTheClaim_SoTheRetryRunsTheHandlerAgain()
     {
         var taken = Guid.NewGuid();
         await ReceiveAsync("message-0", new RecordVisit { VisitId = taken, Note = "already there" });
 
-        // The database refuses the second row with the same key, so the save fails after the inbox row was added.
+        // The database refuses the second row with the same key, so the save of the work and the mark fails.
         var failed = await ReceiveAsync("message-1", new RecordVisit { VisitId = taken, Note = "clash" });
-        var inboxAfterTheFailure = await CountAsync<CatInboxMessage>();
-        var retried = await ReceiveAsync("message-1", new RecordVisit { Note = "retry" });
+        var handledAfterTheFailure = await HandledAsync();
+        var retried = await ReceiveAsync("message-1", new RecordVisit { Note = "retry" }, deliveryCount: 2);
 
         using (Assert.EnterMultipleScope())
         {
             Assert.That(failed.Settlement, Is.EqualTo(CatSettlement.Abandon));
-            Assert.That(inboxAfterTheFailure, Is.EqualTo(1), "Only the inbox row of message-0.");
+            Assert.That(handledAfterTheFailure, Is.EqualTo(1), "Only message-0.");
             Assert.That(retried.Settlement, Is.EqualTo(CatSettlement.Complete));
             Assert.That(await CountAsync<Visit>(), Is.EqualTo(2));
-            Assert.That(await CountAsync<CatInboxMessage>(), Is.EqualTo(2));
+            Assert.That(await HandledAsync(), Is.EqualTo(2));
+        }
+    }
+
+    /// <summary>
+    /// Runs the first delivery up to the save of its handler, then the given work, then lets the first delivery save.
+    /// </summary>
+    private async Task<CatSettlementResult> WhileTheFirstDeliveryRunsAsync(Func<Task> work)
+    {
+        var reached = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var go = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _gate.BeforeSave = async () =>
+        {
+            reached.TrySetResult();
+            await go.Task;
+        };
+
+        var first = Task.Run(() => ReceiveAsync("message-1", new RecordVisit { Note = "first" }));
+        await reached.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        _gate.BeforeSave = null;
+
+        await work();
+        go.SetResult();
+        return await first.WaitAsync(TimeSpan.FromSeconds(10));
+    }
+
+    [Test]
+    public async Task Receive_OfADuplicateWhileTheFirstDeliveryRuns_CompletesItWithoutTheHandler()
+    {
+        CatSettlementResult? duplicate = null;
+
+        var first = await WhileTheFirstDeliveryRunsAsync(async () =>
+            duplicate = await ReceiveAsync("message-1", new RecordVisit { Note = "duplicate" }, deliveryCount: 1));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(duplicate!.Settlement, Is.EqualTo(CatSettlement.Complete));
+            Assert.That(first.Settlement, Is.EqualTo(CatSettlement.Complete));
+            Assert.That(await CountAsync<Visit>(), Is.EqualTo(1));
+            Assert.That(await HandledAsync(), Is.EqualTo(1));
         }
     }
 
     [Test]
-    public async Task Receive_OfTheSameMessageTwiceAtTheSameTime_SavesTheChangeOfTheHandlerOnce()
+    public async Task Receive_OfARedeliveryWhileTheFirstDeliveryRuns_TakesTheClaimOver_SoTheSaveOfTheFirstFails()
     {
-        // Both deliveries find no inbox row and run the handler. The key of the inbox stops the second save,
-        // and its visit is rolled back with it.
-        _gate.BeforeSave = new Barrier(2);
+        CatSettlementResult? redelivery = null;
 
-        var results = await Task.WhenAll(
-            Task.Run(() => ReceiveAsync("message-1", new RecordVisit { Note = "first" })),
-            Task.Run(() => ReceiveAsync("message-1", new RecordVisit { Note = "second" })));
+        // The lock of the first delivery ran out, so the bus delivers the message again while the first still runs.
+        var first = await WhileTheFirstDeliveryRunsAsync(async () =>
+            redelivery = await ReceiveAsync("message-1", new RecordVisit { Note = "redelivery" }, deliveryCount: 2));
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(results.Select(r => r.Settlement), Is.EquivalentTo(new[] { CatSettlement.Complete, CatSettlement.Abandon }));
+            Assert.That(redelivery!.Settlement, Is.EqualTo(CatSettlement.Complete));
+            Assert.That(first.Settlement, Is.EqualTo(CatSettlement.Abandon), "The mark of the first carries a token that no longer holds the row.");
             Assert.That(await CountAsync<Visit>(), Is.EqualTo(1));
-            Assert.That(await CountAsync<CatInboxMessage>(), Is.EqualTo(1));
+            Assert.That(await HandledAsync(), Is.EqualTo(1));
         }
     }
 }

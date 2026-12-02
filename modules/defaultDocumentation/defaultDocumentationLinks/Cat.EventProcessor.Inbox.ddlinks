@@ -1,8 +1,10 @@
 ../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Inbox/
 F:Cat.EventProcessor.Inbox.InboxHandledMessages._store|InboxHandledMessages._store.md|_store
 M:Cat.EventProcessor.Inbox.InboxHandledMessages.#ctor(Cat.Inbox.Abstractions.ICatInboxStore)|InboxHandledMessages..ctor.T9U27FQMUCMXF8FG79CRDENE2.md|InboxHandledMessages(ICatInboxStore)
-M:Cat.EventProcessor.Inbox.InboxHandledMessages.WasHandledAsync(System.String,System.Threading.CancellationToken)|InboxHandledMessages.WasHandledAsync.B79SADYNEIHXQ6Z9MFXFUT0N2.md|WasHandledAsync(string, CancellationToken)
-M:Cat.EventProcessor.Inbox.InboxHandledMessages.MarkHandled(System.String,System.String)|InboxHandledMessages.MarkHandled.H9D508EPGI2VLXP65T2X9RAD2.md|MarkHandled(string, string)
+M:Cat.EventProcessor.Inbox.InboxHandledMessages.ClaimAsync(System.String,System.String,System.String,System.Threading.CancellationToken)|InboxHandledMessages.ClaimAsync.LCMSU3HYPP6X70CHG7N8UHDI3.md|ClaimAsync(string, string, string, CancellationToken)
+M:Cat.EventProcessor.Inbox.InboxHandledMessages.TakeOverAsync(System.String,System.String,System.Boolean,System.Threading.CancellationToken)|InboxHandledMessages.TakeOverAsync.NVZTEK85JVFELLVSGSVTX8BE7.md|TakeOverAsync(string, string, bool, CancellationToken)
+M:Cat.EventProcessor.Inbox.InboxHandledMessages.MarkHandled(System.String)|InboxHandledMessages.MarkHandled.LBUDF7XR2XYGNSQD6E9LJLMNB.md|MarkHandled(string)
+M:Cat.EventProcessor.Inbox.InboxHandledMessages.ReleaseAsync(System.String,System.String,System.Threading.CancellationToken)|InboxHandledMessages.ReleaseAsync.HXECCD10PW3CC998P4O2MIL44.md|ReleaseAsync(string, string, CancellationToken)
 M:Cat.EventProcessor.Inbox.InboxHandledMessages.SavePendingAsync(System.Threading.CancellationToken)|InboxHandledMessages.SavePendingAsync.X7ZX296KM00BGPQ7R187HHYK5.md|SavePendingAsync(CancellationToken)
 N:Cat.EventProcessor.Inbox|Cat.EventProcessor.Inbox.md|Cat.EventProcessor.Inbox
 T:Cat.EventProcessor.Inbox.InboxHandledMessages|InboxHandledMessages.md|InboxHandledMessages

@@ -24,29 +24,37 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor\.Abstractions Assembly](index.md 'index') >> [Cat\.EventProcessor\.Abstractions Namespace](Cat.EventProcessor.Abstractions.md 'Cat\.EventProcessor\.Abstractions') >> [ICatHandledMessages Interface](ICatHandledMessages.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages')
+##### >> [Cat\.EventProcessor\.Inbox Assembly](index.md 'index') >> [Cat\.EventProcessor\.Inbox Namespace](Cat.EventProcessor.Inbox.md 'Cat\.EventProcessor\.Inbox') >> [InboxHandledMessages Class](InboxHandledMessages.md 'Cat\.EventProcessor\.Inbox\.InboxHandledMessages')
 
-## ICatHandledMessages\.WasHandledAsync\(string, CancellationToken\) Method
+## InboxHandledMessages\.ReleaseAsync\(string, string, CancellationToken\) Method
 
-Tells whether the message was handled before\.
+Releases the claim after a failed or cancelled handling, so the retry runs\. It runs at once\.
 
 ```csharp
-System.Threading.Tasks.Task<bool> WasHandledAsync(string messageId, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+public System.Threading.Tasks.Task ReleaseAsync(string messageId, string holder, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```
 #### Parameters
 
-<a name='Cat.EventProcessor.Abstractions.ICatHandledMessages.WasHandledAsync(string,System.Threading.CancellationToken).messageId'></a>
+<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.ReleaseAsync(string,string,System.Threading.CancellationToken).messageId'></a>
 
 `messageId` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The id of the message\.
 
-<a name='Cat.EventProcessor.Abstractions.ICatHandledMessages.WasHandledAsync(string,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.ReleaseAsync(string,string,System.Threading.CancellationToken).holder'></a>
+
+`holder` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The token of the claim\.
+
+<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.ReleaseAsync(string,string,System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
 Token to cancel the work\.
 
+Implements [ReleaseAsync\(string, string, CancellationToken\)](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/ICatHandledMessages.ReleaseAsync.KTYLJN4TVMAP9DD2TL0XFUMA7.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.ReleaseAsync\(System\.String,System\.String,System\.Threading\.CancellationToken\)')
+
 #### Returns
-[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-True when the message was handled before\.
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that completes when the claim is released\.

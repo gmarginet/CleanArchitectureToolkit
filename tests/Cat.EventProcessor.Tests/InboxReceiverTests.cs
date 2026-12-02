@@ -5,6 +5,7 @@ using Cat.EventProcessor.Extensions;
 using Cat.ServiceRequests.Abstractions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
@@ -15,17 +16,23 @@ public class InboxReceiverTests
 {
     private FakeServiceRequestProcessor _processor = null!;
     private FakeInboxStore _store = null!;
+    private RecordingLoggerProvider _logs = null!;
 
     [SetUp]
     public void SetUp()
     {
         _processor = new FakeServiceRequestProcessor();
         _store = new FakeInboxStore();
+        _logs = new RecordingLoggerProvider();
     }
+
+    [TearDown]
+    public void TearDown() => _logs.Dispose();
 
     private ServiceProvider Build(Action<CatReceiveOptions>? configure, bool withStore = true, Dictionary<string, string?>? settings = null)
     {
         var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        services.AddLogging(logging => logging.AddProvider(_logs));
         services.AddScoped<ICatServiceRequestProcessor>(_ => _processor);
         if (withStore)
         {
@@ -37,18 +44,20 @@ public class InboxReceiverTests
         return services.BuildServiceProvider();
     }
 
-    private static CatIncomingMessage MessageOf(string id = "message-1") => new()
+    private static CatIncomingMessage MessageOf(string id = "message-1", int deliveryCount = 1) => new()
     {
         Body = Json.Of(new { orderNumber = "ORD-1" }),
         ContentType = "application/json",
-        MessageId = id
+        MessageId = id,
+        DeliveryCount = deliveryCount
     };
 
-    private static Task<CatSettlementResult> ReceiveAsync(ServiceProvider provider, CatIncomingMessage message) =>
-        provider.GetRequiredService<ICatMessageReceiver>().ReceiveAsync(typeof(OrderPlaced), message);
+    private static Task<CatSettlementResult> ReceiveAsync(ServiceProvider provider, CatIncomingMessage message,
+        CancellationToken cancellationToken = default) =>
+        provider.GetRequiredService<ICatMessageReceiver>().ReceiveAsync(typeof(OrderPlaced), message, cancellationToken);
 
     [Test]
-    public async Task Receive_RunsTheHandlerAndAddsTheRowForANewMessage()
+    public async Task Receive_ClaimsANewMessageAndMarksItBeforeTheHandler()
     {
         using var provider = Build(options => options.UseInbox = true);
 
@@ -56,21 +65,24 @@ public class InboxReceiverTests
 
         Assert.That(result.Settlement, Is.EqualTo(CatSettlement.Complete));
         Assert.That(_processor.SeenRequest, Is.Not.Null);
-        Assert.That(_store.Added, Is.EqualTo(new[] { ("message-1", "OrderPlaced") }));
+        Assert.That(_store.Claims, Is.EqualTo(new[] { ("message-1", "OrderPlaced") }));
+        Assert.That(_store.MarkedBeforeHandler, Is.True);
+        Assert.That(_store.Releases, Is.Zero);
     }
 
     [Test]
-    public async Task Receive_SavesThePendingRowAfterASuccess()
+    public async Task Receive_SavesThePendingMarkAfterASuccess()
     {
         using var provider = Build(options => options.UseInbox = true);
 
         await ReceiveAsync(provider, MessageOf());
 
         Assert.That(_store.SaveCalls, Is.EqualTo(1));
+        Assert.That(_store.State("message-1"), Is.EqualTo(CatHandledMessageClaim.Handled));
     }
 
     [Test]
-    public async Task Receive_DoesNotSaveAfterAFailure()
+    public async Task Receive_ReleasesTheClaimAndDoesNotSaveAfterAFailure()
     {
         _processor.Respond = _ => Cat.Responses.CatResponse.NotFound();
         using var provider = Build(options => options.UseInbox = true);
@@ -78,47 +90,109 @@ public class InboxReceiverTests
         await ReceiveAsync(provider, MessageOf());
 
         Assert.That(_store.SaveCalls, Is.Zero);
+        Assert.That(_store.Releases, Is.EqualTo(1));
+        Assert.That(_store.State("message-1"), Is.EqualTo(CatHandledMessageClaim.Released));
     }
 
     [Test]
-    public async Task Receive_DoesNotSaveWithoutTheInbox()
+    public async Task Receive_ReleasesTheClaimWhenTheHandlerThrows()
     {
-        using var provider = Build(null);
+        _processor.Respond = _ => throw new InvalidOperationException("boom");
+        using var provider = Build(options => options.UseInbox = true);
 
-        await ReceiveAsync(provider, MessageOf());
+        var result = await ReceiveAsync(provider, MessageOf());
 
-        Assert.That(_store.SaveCalls, Is.Zero);
+        Assert.That(result.Settlement, Is.EqualTo(CatSettlement.Abandon));
+        Assert.That(_store.State("message-1"), Is.EqualTo(CatHandledMessageClaim.Released));
     }
 
     [Test]
-    public async Task Receive_SkipsARepeatedMessageWithoutRunningTheHandler()
+    public async Task Receive_ReleasesTheClaimWhenTheHandlingIsCancelled()
     {
-        _store.Known.Add("message-1");
+        using var cancellation = new CancellationTokenSource();
+        _processor.Respond = _ =>
+        {
+            cancellation.Cancel();
+            throw new OperationCanceledException(cancellation.Token);
+        };
+        using var provider = Build(options => options.UseInbox = true);
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => ReceiveAsync(provider, MessageOf(), cancellation.Token));
+
+        Assert.That(_store.State("message-1"), Is.EqualTo(CatHandledMessageClaim.Released));
+    }
+
+    [Test]
+    public async Task Receive_SkipsAHandledMessageWithoutRunningTheHandler()
+    {
+        _store.Rows["message-1"] = (CatHandledMessageClaim.Handled, "earlier");
         using var provider = Build(options => options.UseInbox = true);
 
         var result = await ReceiveAsync(provider, MessageOf());
 
         Assert.That(result.Settlement, Is.EqualTo(CatSettlement.Complete));
         Assert.That(_processor.SeenRequest, Is.Null);
-        Assert.That(_store.Added, Is.Empty);
+        Assert.That(_logs.Entries, Is.Empty);
     }
 
     [Test]
-    public async Task Receive_IgnoresTheInboxForAMessageTypeWithoutTheSetting()
+    public async Task Receive_OfADuplicateWhileAClaimRuns_CompletesItWithAWarning()
     {
-        _store.Known.Add("message-1");
+        _store.Rows["message-1"] = (CatHandledMessageClaim.Held, "first delivery");
+        using var provider = Build(options => options.UseInbox = true);
+
+        var result = await ReceiveAsync(provider, MessageOf(deliveryCount: 1));
+
+        Assert.That(result.Settlement, Is.EqualTo(CatSettlement.Complete));
+        Assert.That(_processor.SeenRequest, Is.Null);
+        Assert.That(_store.TakeOvers, Is.Empty);
+        var warning = _logs.Entries.Single(entry => entry.Level == LogLevel.Warning);
+        Assert.That(warning.Message, Does.Contain("message-1").And.Contain("duplicate send"));
+    }
+
+    [Test]
+    public async Task Receive_OfARedeliveryWhileAClaimRuns_TakesTheClaimOverAndRunsTheHandler()
+    {
+        _store.Rows["message-1"] = (CatHandledMessageClaim.Held, "crashed delivery");
+        using var provider = Build(options => options.UseInbox = true);
+
+        var result = await ReceiveAsync(provider, MessageOf(deliveryCount: 2));
+
+        Assert.That(result.Settlement, Is.EqualTo(CatSettlement.Complete));
+        Assert.That(_processor.SeenRequest, Is.Not.Null);
+        Assert.That(_store.TakeOvers, Is.EqualTo(new[] { true }));
+        Assert.That(_store.State("message-1"), Is.EqualTo(CatHandledMessageClaim.Handled));
+    }
+
+    [Test]
+    public async Task Receive_OfAReleasedMessage_RetriesItOnTheFirstDeliveryToo()
+    {
+        _store.Rows["message-1"] = (CatHandledMessageClaim.Released, "failed delivery");
+        using var provider = Build(options => options.UseInbox = true);
+
+        await ReceiveAsync(provider, MessageOf(deliveryCount: 1));
+
+        Assert.That(_processor.SeenRequest, Is.Not.Null);
+        Assert.That(_store.TakeOvers, Is.EqualTo(new[] { false }));
+    }
+
+    [Test]
+    public async Task Receive_DoesNotUseTheInboxWithoutTheSetting()
+    {
+        _store.Rows["message-1"] = (CatHandledMessageClaim.Handled, "earlier");
         using var provider = Build(null);
 
         await ReceiveAsync(provider, MessageOf());
 
         Assert.That(_processor.SeenRequest, Is.Not.Null);
-        Assert.That(_store.Added, Is.Empty);
+        Assert.That(_store.Claims, Is.Empty);
+        Assert.That(_store.SaveCalls, Is.Zero);
     }
 
     [Test]
     public async Task Receive_SwitchesTheInboxOnFromTheConfiguration()
     {
-        _store.Known.Add("message-1");
+        _store.Rows["message-1"] = (CatHandledMessageClaim.Handled, "earlier");
         using var provider = Build(null, settings: new Dictionary<string, string?> { ["CatEventProcessor:Messages:OrderPlaced:UseInbox"] = "true" });
 
         await ReceiveAsync(provider, MessageOf());
@@ -129,7 +203,7 @@ public class InboxReceiverTests
     [Test]
     public async Task Receive_SwitchesTheInboxOffFromTheConfiguration()
     {
-        _store.Known.Add("message-1");
+        _store.Rows["message-1"] = (CatHandledMessageClaim.Handled, "earlier");
         using var provider = Build(options => options.UseInbox = true,
             settings: new Dictionary<string, string?> { ["CatEventProcessor:Messages:OrderPlaced:UseInbox"] = "false" });
 
@@ -154,22 +228,112 @@ public class InboxReceiverTests
         Options.Create(new CatEventProcessorServiceBusOptions()), new ListenerStatus(), NullLogger<ServiceBusListener>.Instance,
         provider.GetRequiredService<IServiceProviderIsService>());
 
+    /// <summary>
+    /// Keeps the state of each claim like the real inbox does, without a database.
+    /// </summary>
     private sealed class FakeInboxStore : ICatHandledMessages
     {
-        public HashSet<string> Known { get; } = new();
-        public List<(string Id, string Type)> Added { get; } = new();
+        private readonly Dictionary<string, CatHandledMessageClaim> _pendingMarks = new();
 
-        public Task<bool> WasHandledAsync(string messageId, CancellationToken cancellationToken = default) =>
-            Task.FromResult(Known.Contains(messageId));
+        public Dictionary<string, (CatHandledMessageClaim State, string Holder)> Rows { get; } = new();
 
-        public void MarkHandled(string messageId, string messageType) => Added.Add((messageId, messageType));
+        public List<(string Id, string Type)> Claims { get; } = new();
+
+        public List<bool> TakeOvers { get; } = new();
 
         public int SaveCalls { get; private set; }
+
+        public int Releases { get; private set; }
+
+        public bool MarkedBeforeHandler { get; private set; }
+
+        public CatHandledMessageClaim State(string messageId) => Rows[messageId].State;
+
+        public Task<CatHandledMessageClaim> ClaimAsync(string messageId, string messageType, string holder, CancellationToken cancellationToken = default)
+        {
+            Claims.Add((messageId, messageType));
+            if (Rows.TryGetValue(messageId, out var row))
+            {
+                return Task.FromResult(row.State);
+            }
+
+            Rows[messageId] = (CatHandledMessageClaim.Held, holder);
+            return Task.FromResult(CatHandledMessageClaim.Claimed);
+        }
+
+        public Task<CatHandledMessageTakeOver> TakeOverAsync(string messageId, string holder, bool redelivery, CancellationToken cancellationToken = default)
+        {
+            TakeOvers.Add(redelivery);
+            var state = Rows[messageId].State;
+            if (state == CatHandledMessageClaim.Released)
+            {
+                Rows[messageId] = (CatHandledMessageClaim.Held, holder);
+                return Task.FromResult(CatHandledMessageTakeOver.Retried);
+            }
+
+            if (state == CatHandledMessageClaim.Held && redelivery)
+            {
+                Rows[messageId] = (CatHandledMessageClaim.Held, holder);
+                return Task.FromResult(CatHandledMessageTakeOver.TakenOver);
+            }
+
+            return Task.FromResult(CatHandledMessageTakeOver.None);
+        }
+
+        public void MarkHandled(string messageId)
+        {
+            MarkedBeforeHandler = true;
+            _pendingMarks[messageId] = CatHandledMessageClaim.Handled;
+        }
+
+        public Task ReleaseAsync(string messageId, string holder, CancellationToken cancellationToken = default)
+        {
+            Releases++;
+            _pendingMarks.Remove(messageId);
+            if (Rows.TryGetValue(messageId, out var row) && row.Holder == holder)
+            {
+                Rows[messageId] = (CatHandledMessageClaim.Released, holder);
+            }
+
+            return Task.CompletedTask;
+        }
 
         public Task SavePendingAsync(CancellationToken cancellationToken = default)
         {
             SaveCalls++;
+            foreach (var (id, state) in _pendingMarks)
+            {
+                Rows[id] = (state, Rows[id].Holder);
+            }
+
+            _pendingMarks.Clear();
             return Task.CompletedTask;
+        }
+    }
+
+    private sealed class RecordingLoggerProvider : ILoggerProvider
+    {
+        public List<(LogLevel Level, string Message)> Entries { get; } = new();
+
+        public ILogger CreateLogger(string categoryName) => new RecordingLogger(Entries);
+
+        public void Dispose()
+        {
+        }
+
+        private sealed class RecordingLogger(List<(LogLevel Level, string Message)> entries) : ILogger
+        {
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+            public bool IsEnabled(LogLevel logLevel) => true;
+
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            {
+                lock (entries)
+                {
+                    entries.Add((logLevel, formatter(state, exception)));
+                }
+            }
         }
     }
 }

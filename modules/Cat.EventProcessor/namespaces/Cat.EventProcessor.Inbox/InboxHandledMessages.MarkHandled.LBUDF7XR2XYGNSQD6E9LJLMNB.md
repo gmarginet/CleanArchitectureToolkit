@@ -26,22 +26,19 @@
   
 ##### >> [Cat\.EventProcessor\.Inbox Assembly](index.md 'index') >> [Cat\.EventProcessor\.Inbox Namespace](Cat.EventProcessor.Inbox.md 'Cat\.EventProcessor\.Inbox') >> [InboxHandledMessages Class](InboxHandledMessages.md 'Cat\.EventProcessor\.Inbox\.InboxHandledMessages')
 
-## InboxHandledMessages\.WasHandledAsync\(string, CancellationToken\) Method
+## InboxHandledMessages\.MarkHandled\(string\) Method
+
+Changes the claim of this scope to handled in the unit of work of the current scope\. It does not save\.
 
 ```csharp
-public System.Threading.Tasks.Task<bool> WasHandledAsync(string messageId, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+public void MarkHandled(string messageId);
 ```
 #### Parameters
 
-<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.WasHandledAsync(string,System.Threading.CancellationToken).messageId'></a>
+<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.MarkHandled(string).messageId'></a>
 
 `messageId` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
-<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.WasHandledAsync(string,System.Threading.CancellationToken).cancellationToken'></a>
+The id of the message\.
 
-`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
-
-Implements [WasHandledAsync\(string, CancellationToken\)](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/ICatHandledMessages.WasHandledAsync.JBNDRWBMDFI99Q1KSK1VT93T6.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.WasHandledAsync\(System\.String,System\.Threading\.CancellationToken\)')
-
-#### Returns
-[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')
+Implements [MarkHandled\(string\)](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/ICatHandledMessages.MarkHandled.HKXBIKAYKFBF5W5QXYAQG23GE.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.MarkHandled\(System\.String\)')

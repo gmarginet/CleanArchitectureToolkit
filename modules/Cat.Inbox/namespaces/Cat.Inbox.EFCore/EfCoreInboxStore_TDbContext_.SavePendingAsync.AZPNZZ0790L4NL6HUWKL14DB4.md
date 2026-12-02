@@ -28,9 +28,9 @@
 
 ## EfCoreInboxStore\<TDbContext\>\.SavePendingAsync\(CancellationToken\) Method
 
-Saves a row that [Add\(string, string\)](../../../Cat.Inbox/namespaces/Cat.Inbox.Abstractions/ICatInboxStore.Add.U5V1EPHTLIOR0PP9HU7E6POH5.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore\.Add\(System\.String,System\.String\)') added and that is still not saved, such as after a handler that saves nothing\.
-A row that the handler saved with its work leaves nothing to do\. The receiver of `Cat.EventProcessor` calls it
-only after the handler succeeded\. A store on a unit of work also saves the other changes that are still pending in it\.
+Saves a row of [Add\(string, string\)](../../../Cat.Inbox/namespaces/Cat.Inbox.Abstractions/ICatInboxStore.Add.U5V1EPHTLIOR0PP9HU7E6POH5.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore\.Add\(System\.String,System\.String\)') or a mark of [MarkHandled\(string\)](../../../Cat.Inbox/namespaces/Cat.Inbox.Abstractions/ICatInboxStore.MarkHandled.1TAJJNQLPC29L0L1I0B66DF72.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore\.MarkHandled\(System\.String\)') that is still not saved, such as after a handler that saves nothing\.
+A row that the handler saved with its work leaves nothing to do\. The receiver and the endpoint filter call it only after a success\.
+A store on a unit of work also saves the other changes that are still pending in it\.
 
 ```csharp
 public System.Threading.Tasks.Task<bool> SavePendingAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));

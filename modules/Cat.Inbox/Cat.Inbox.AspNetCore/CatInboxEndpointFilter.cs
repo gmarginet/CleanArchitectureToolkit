@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Cat.Inbox.Abstractions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -11,59 +13,130 @@ namespace Cat.Inbox.AspNetCore;
 /// </summary>
 internal static class CatInboxEndpointFilter
 {
-    private const int MessageTypeMaxLength = 260;
+    /// <summary>
+    /// How long a claim lasts when the endpoint sets no duration.
+    /// </summary>
+    internal static readonly TimeSpan DefaultClaimDuration = TimeSpan.FromMinutes(5);
 
     /// <summary>
-    /// Skips the call when its id was handled before. Otherwise it adds a row for the id to the context of the request scope
-    /// and runs the endpoint. The endpoint saves the row with its own <c>SaveChanges</c>.
+    /// The most characters of an inbox key, as the column of the table holds them.
+    /// </summary>
+    internal const int InboxKeyMaxLength = 128;
+
+    private const int MessageTypeMaxLength = 260;
+
+    private const string HashPrefix = "sha256:";
+
+    /// <summary>
+    /// Claims the call in the inbox before the endpoint runs. A call that was handled before gets the repeat status, and a call that another
+    /// copy handles right now gets <c>409 Conflict</c>. After a success the mark of the claim is saved with the work, or by the filter when the
+    /// endpoint saved nothing. After a failure the claim is released, so a retry of the provider runs the endpoint again.
     /// </summary>
     internal static async ValueTask<object?> InvokeAsync(
         EndpointFilterInvocationContext context,
         EndpointFilterDelegate next,
         Func<EndpointFilterInvocationContext, string?> readId,
         string idSource,
-        int repeatStatusCode)
+        int repeatStatusCode,
+        TimeSpan claimDuration)
     {
         var http = context.HttpContext;
         var services = http.RequestServices;
-        var logger = services.GetService<ILoggerFactory>()?.CreateLogger("Cat.Inbox.AspNetCore");
-        var messageType = MessageTypeOf(http);
+        var route = RouteOf(http);
+        var messageType = route.Length <= MessageTypeMaxLength ? route : route.Substring(0, MessageTypeMaxLength);
 
         var id = readId(context);
         if (string.IsNullOrWhiteSpace(id))
         {
             // A call without an id is handled without the inbox, as a bus message without an id is.
+            var logger = services.GetService<ILoggerFactory>()?.CreateLogger("Cat.Inbox.AspNetCore");
             logger?.LogWarning(
                 "The call {Call} has no inbox id in {IdSource}, so it is handled without the inbox. Check the name of the header or the provider.",
                 messageType, idSource);
             return await next(context);
         }
 
+        var key = InboxKeyOf(route, id!);
         var store = services.GetRequiredService<ICatInboxStore>();
-        if (await store.ExistsAsync(id!, http.RequestAborted).ConfigureAwait(false))
+        var holder = Guid.NewGuid().ToString("N");
+
+        var claim = await store.ClaimAsync(key, messageType, holder, claimDuration, http.RequestAborted).ConfigureAwait(false);
+        if (claim == CatInboxClaimResult.Handled)
         {
             return Results.StatusCode(repeatStatusCode);
         }
 
-        store.Add(id!, messageType);
-        var result = await next(context);
-
-        if (!IsFailure(result) && !await store.ExistsAsync(id!, http.RequestAborted).ConfigureAwait(false))
+        if (claim != CatInboxClaimResult.Claimed)
         {
-            logger?.LogError(
-                "The call {Call} with the inbox id {InboxId} did not save its inbox row. The endpoint must save through the context of its own scope, such as with ICatCurrentScopeCommandProcessor, or a repeat of the call is not skipped.",
-                messageType, id);
+            var taken = await store.TakeOverAsync(key, holder, claimDuration, CatInboxTakeOverRule.ReleasedOrExpired, http.RequestAborted)
+                .ConfigureAwait(false);
+            if (taken == CatInboxTakeOverResult.None)
+            {
+                // Another copy handles the call right now, so the provider sends it again later.
+                return Results.StatusCode(StatusCodes.Status409Conflict);
+            }
+        }
+
+        // The mark rides on the save of the endpoint, so the work and the mark commit together.
+        store.MarkHandled(key);
+
+        object? result;
+        try
+        {
+            result = await next(context);
+        }
+        catch
+        {
+            await store.ReleaseAsync(key, holder, CancellationToken.None).ConfigureAwait(false);
+            throw;
+        }
+
+        if (IsFailure(result))
+        {
+            await store.ReleaseAsync(key, holder, CancellationToken.None).ConfigureAwait(false);
+            return result;
+        }
+
+        try
+        {
+            // An endpoint that saves nothing, such as one that only calls a payment API, still needs its mark.
+            await store.SavePendingAsync(CancellationToken.None).ConfigureAwait(false);
+        }
+        catch
+        {
+            await store.ReleaseAsync(key, holder, CancellationToken.None).ConfigureAwait(false);
+            throw;
         }
 
         return result;
     }
 
-    private static bool IsFailure(object? result) => result is IStatusCodeHttpResult { StatusCode: >= 400 };
+    /// <summary>
+    /// Builds the key of the inbox row: the route, a bar and the id, so two endpoints never share a row.
+    /// A key longer than the column becomes <c>sha256:</c> and the SHA-256 of the key in hex.
+    /// </summary>
+    internal static string InboxKeyOf(string route, string id)
+    {
+        var key = $"{route}|{id}";
+        if (key.Length <= InboxKeyMaxLength)
+        {
+            return key;
+        }
 
-    private static string MessageTypeOf(HttpContext http)
+        return HashPrefix + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
+    }
+
+    // A typed union such as Results<Ok, BadRequest> hides its status, so the filter looks inside it.
+    private static bool IsFailure(object? result) => result switch
+    {
+        IStatusCodeHttpResult { StatusCode: >= 400 } => true,
+        INestedHttpResult nested => IsFailure(nested.Result),
+        _ => false
+    };
+
+    private static string RouteOf(HttpContext http)
     {
         var route = (http.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText ?? http.Request.Path.Value ?? string.Empty;
-        var text = $"{http.Request.Method} {route}";
-        return text.Length <= MessageTypeMaxLength ? text : text.Substring(0, MessageTypeMaxLength);
+        return $"{http.Request.Method} {route}";
     }
 }

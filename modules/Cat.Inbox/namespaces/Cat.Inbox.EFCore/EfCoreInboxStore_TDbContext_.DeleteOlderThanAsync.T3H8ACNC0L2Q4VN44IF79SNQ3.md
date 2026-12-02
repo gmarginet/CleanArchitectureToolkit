@@ -28,7 +28,7 @@
 
 ## EfCoreInboxStore\<TDbContext\>\.DeleteOlderThanAsync\(DateTimeOffset, CancellationToken\) Method
 
-Deletes the rows that were handled before the given time\. It runs at once and does not wait for a `SaveChanges`\.
+Deletes the rows that were handled or claimed before the given time, the oldest first, in batches\. It runs at once and does not wait for a `SaveChanges`\.
 Call it from your own job\. Keep a row at least as long as the bus can still deliver the same message again\.
 
 ```csharp
@@ -40,7 +40,7 @@ public System.Threading.Tasks.Task<int> DeleteOlderThanAsync(System.DateTimeOffs
 
 `handledBefore` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
 
-The time limit\. A row handled before this time is deleted\.
+The time limit\. A row handled before this time is deleted\. A time with any offset works, the store turns it into UTC\.
 
 <a name='Cat.Inbox.EFCore.EfCoreInboxStore_TDbContext_.DeleteOlderThanAsync(System.DateTimeOffset,System.Threading.CancellationToken).cancellationToken'></a>
 

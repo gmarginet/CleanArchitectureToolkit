@@ -1,3 +1,4 @@
+using Cat.Inbox.Abstractions;
 using Cat.Inbox.AspNetCore.Extensions;
 using Cat.Inbox.EFCore;
 using Cat.Inbox.EFCore.Extensions;
@@ -13,7 +14,7 @@ namespace Cat.EFCore.IntegrationTests;
 
 /// <summary>
 /// An endpoint with the HTTP inbox and the real EF Core store on a real database.
-/// The inbox row and the change of the endpoint go out in one save, so a call that fails leaves no row.
+/// The mark of the claim and the change of the endpoint go out in one save, and a call that fails releases its claim.
 /// This part shares the class, the database and the clean up of <see cref="ReceiverInboxIntegrationTests"/>.
 /// </summary>
 public partial class ReceiverInboxIntegrationTests
@@ -77,22 +78,48 @@ public partial class ReceiverInboxIntegrationTests
     }
 
     [Test]
-    public async Task Endpoint_ACallThatFails_LeavesNoRowAndTheRetryIsHandled()
+    public async Task Endpoint_ACallThatFails_ReleasesTheClaimAndTheRetryIsHandled()
     {
         var (app, client) = await StartEndpointAsync();
         await using var appScope = app;
         using var clientScope = client;
 
         var failed = await CallAsync(client, "evt-1", fail: true);
-        var inboxAfterTheFailure = await CountAsync<CatInboxMessage>();
+        var handledAfterTheFailure = await HandledAsync();
         var visitsAfterTheFailure = await CountAsync<Visit>();
         var retried = await CallAsync(client, "evt-1");
 
         Assert.That(failed, Is.EqualTo(500));
-        Assert.That(inboxAfterTheFailure, Is.EqualTo(0));
+        Assert.That(handledAfterTheFailure, Is.EqualTo(0));
         Assert.That(visitsAfterTheFailure, Is.EqualTo(0));
         Assert.That(retried, Is.EqualTo(200));
         Assert.That(await CountAsync<Visit>(), Is.EqualTo(1));
-        Assert.That(await CountAsync<CatInboxMessage>(), Is.EqualTo(1));
+        Assert.That(await HandledAsync(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Endpoint_AfterACrash_ARepeatGetsAConflictUntilTheClaimRanOut_ThenTakesItOver()
+    {
+        var (app, client) = await StartEndpointAsync();
+        await using var appScope = app;
+        using var clientScope = client;
+
+        // A copy claimed the call and crashed before it marked or released it.
+        using (var scope = _provider.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<ICatInboxStore>()
+                .ClaimAsync("POST /hook|evt-1", "POST /hook", "crashed", TimeSpan.FromSeconds(1));
+        }
+
+        var whileItRuns = await CallAsync(client, "evt-1");
+        await Task.Delay(TimeSpan.FromSeconds(2));
+        var afterItRanOut = await CallAsync(client, "evt-1");
+        var repeat = await CallAsync(client, "evt-1");
+
+        Assert.That(whileItRuns, Is.EqualTo(409));
+        Assert.That(afterItRanOut, Is.EqualTo(200));
+        Assert.That(repeat, Is.EqualTo(200));
+        Assert.That(await CountAsync<Visit>(), Is.EqualTo(1));
+        Assert.That(await HandledAsync(), Is.EqualTo(1));
     }
 }

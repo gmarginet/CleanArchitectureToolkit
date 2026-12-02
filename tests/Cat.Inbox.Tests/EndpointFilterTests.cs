@@ -5,85 +5,97 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace Cat.Inbox.Tests;
 
+/// <summary>
+/// The endpoint filter on the real EF Core store, on SQLite.
+/// </summary>
 [TestFixture]
 public class EndpointFilterTests
 {
-    private FakeStore _store = null!;
+    private const string Route = "POST /webhooks/refund";
+
+    private InboxTestDatabase _database = null!;
     private RecordingLogger _logger = null!;
-    private ServiceProvider _provider = null!;
 
     [SetUp]
     public void SetUp()
     {
-        _store = new FakeStore();
         _logger = new RecordingLogger();
-        var services = new ServiceCollection();
-        services.AddSingleton<ICatInboxStore>(_store);
-        services.AddSingleton<ILoggerFactory>(new RecordingLoggerFactory(_logger));
-        _provider = services.BuildServiceProvider();
+        _database = new InboxTestDatabase(services => services.AddSingleton<ILoggerFactory>(new RecordingLoggerFactory(_logger)));
     }
 
     [TearDown]
-    public void TearDown() => _provider.Dispose();
+    public void TearDown() => _database.Dispose();
 
-    private async Task<(object? Result, int NextCalls)> RunAsync(Func<EndpointFilterInvocationContext, string?> readId, int repeatStatus = 200,
-        object? endpointResult = null, bool endpointSaves = true, object?[]? arguments = null, Action? endpoint = null)
+    /// <summary>
+    /// Runs the filter in a scope of its own, as a request does. The endpoint gets the context of that scope.
+    /// </summary>
+    private async Task<(object? Result, int Calls)> RunAsync(string? id, Func<InboxTestContext, Task<object?>>? endpoint = null,
+        int repeatStatus = 200, string path = "/webhooks/refund", Action<InboxTestContext>? beforeFilter = null)
     {
-        var http = new DefaultHttpContext { RequestServices = _provider };
+        using var scope = _database.Provider.CreateScope();
+        var http = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
         http.Request.Method = "POST";
-        http.Request.Path = "/webhooks/refund";
-        var context = new DefaultEndpointFilterInvocationContext(http, arguments ?? []);
+        http.Request.Path = path;
+        var context = scope.ServiceProvider.GetRequiredService<InboxTestContext>();
+        beforeFilter?.Invoke(context);
         var calls = 0;
-        var result = await CatInboxEndpointFilter.InvokeAsync(context, _ =>
+        var result = await CatInboxEndpointFilter.InvokeAsync(new DefaultEndpointFilterInvocationContext(http), async _ =>
         {
             calls++;
-            endpoint?.Invoke();
-            if (endpointSaves)
-            {
-                _store.SaveAdded();
-            }
-
-            return new ValueTask<object?>(endpointResult ?? Results.Ok());
-        }, readId, "the test id", repeatStatus);
+            return endpoint == null ? Results.Ok() : await endpoint(context);
+        }, _ => id, "the test id", repeatStatus, TimeSpan.FromMinutes(5));
         return (result, calls);
     }
 
-    [Test]
-    public async Task AFirstCall_RunsTheEndpointAndAddsARowWithTheRouteAsItsType()
+    private static async Task<object?> SavePaymentAsync(InboxTestContext context)
     {
-        var (_, calls) = await RunAsync(_ => "evt-1");
+        context.Add(new Payment { Id = Guid.NewGuid(), Note = "refund" });
+        await context.SaveChangesAsync();
+        return Results.Ok();
+    }
 
+    private static int StatusOf(object? result) => ((IStatusCodeHttpResult)result!).StatusCode!.Value;
+
+    [Test]
+    public async Task AFirstCall_SavesTheMarkWithTheWorkAndPutsTheRouteInTheKey()
+    {
+        var (_, calls) = await RunAsync("evt-1", SavePaymentAsync);
+
+        var row = (await _database.RowsAsync()).Single();
         Assert.That(calls, Is.EqualTo(1));
-        Assert.That(_store.Added, Is.EqualTo(new[] { ("evt-1", "POST /webhooks/refund") }));
+        Assert.That(row.MessageId, Is.EqualTo(Route + "|evt-1"));
+        Assert.That(row.MessageType, Is.EqualTo(Route));
+        Assert.That(row.ClaimExpiresAt, Is.Null, "Handled.");
+        Assert.That(await _database.PaymentsAsync(), Is.EqualTo(1));
         Assert.That(_logger.Entries, Is.Empty);
     }
 
     [Test]
     public async Task ARepeatedCall_IsSkippedAndAnswersTheRepeatStatusWithNoBody()
     {
-        _store.Saved.Add("evt-1");
+        await RunAsync("evt-1", SavePaymentAsync);
 
-        var (result, calls) = await RunAsync(_ => "evt-1", repeatStatus: 204);
+        var (result, calls) = await RunAsync("evt-1", SavePaymentAsync, repeatStatus: 204);
 
-        Assert.That(calls, Is.EqualTo(0));
-        Assert.That(result, Is.InstanceOf<IStatusCodeHttpResult>());
-        Assert.That(((IStatusCodeHttpResult)result!).StatusCode, Is.EqualTo(204));
-        Assert.That(_store.Added, Is.Empty);
+        Assert.That(calls, Is.Zero);
+        Assert.That(StatusOf(result), Is.EqualTo(204));
+        Assert.That(await _database.PaymentsAsync(), Is.EqualTo(1));
     }
 
     [Test]
     public async Task ARepeatedCall_AnswersOkByDefault()
     {
-        _store.Saved.Add("evt-1");
+        await RunAsync("evt-1");
 
-        var (result, _) = await RunAsync(_ => "evt-1");
+        var (result, _) = await RunAsync("evt-1");
 
-        Assert.That(((IStatusCodeHttpResult)result!).StatusCode, Is.EqualTo(200));
+        Assert.That(StatusOf(result), Is.EqualTo(200));
     }
 
     [TestCase(null)]
@@ -91,37 +103,142 @@ public class EndpointFilterTests
     [TestCase("  ")]
     public async Task ACallWithoutAnId_IsHandledWithoutTheInboxAndLogsAWarning(string? id)
     {
-        var (_, calls) = await RunAsync(_ => id);
+        var (_, calls) = await RunAsync(id);
 
         Assert.That(calls, Is.EqualTo(1));
-        Assert.That(_store.Added, Is.Empty);
+        Assert.That(await _database.RowsAsync(), Is.Empty);
         Assert.That(_logger.Entries.Single(), Is.EqualTo((LogLevel.Warning, "The call POST /webhooks/refund has no inbox id in the test id, so it is handled without the inbox. Check the name of the header or the provider.")));
     }
 
     [Test]
-    public async Task AnEndpointThatDoesNotSaveTheRow_LogsAnError()
+    public async Task AnEndpointThatSavesNothing_StillGetsItsMark_SoARepeatIsSkipped()
     {
-        await RunAsync(_ => "evt-1", endpointSaves: false);
+        await RunAsync("evt-1");
 
-        Assert.That(_logger.Entries.Single().Level, Is.EqualTo(LogLevel.Error));
-        Assert.That(_logger.Entries.Single().Message, Does.Contain("evt-1").And.Contain("did not save its inbox row"));
+        var (_, calls) = await RunAsync("evt-1");
+
+        Assert.That(calls, Is.Zero);
+        Assert.That((await _database.RowsAsync()).Single().ClaimExpiresAt, Is.Null);
     }
 
     [Test]
-    public async Task AnEndpointThatAnswersAFailure_LogsNoErrorForTheMissingRow()
+    public async Task AnEndpointThatAnswersAFailure_ReleasesTheClaimAndSavesNothing_SoTheRetryRuns()
     {
-        await RunAsync(_ => "evt-1", endpointResult: Results.BadRequest(), endpointSaves: false);
+        var (failed, _) = await RunAsync("evt-1", context =>
+        {
+            context.Add(new Payment { Id = Guid.NewGuid() });
+            return Task.FromResult<object?>(Results.BadRequest());
+        });
 
-        Assert.That(_logger.Entries, Is.Empty);
+        var (retried, calls) = await RunAsync("evt-1", SavePaymentAsync);
+
+        Assert.That(StatusOf(failed), Is.EqualTo(400));
+        Assert.That(StatusOf(retried), Is.EqualTo(200));
+        Assert.That(calls, Is.EqualTo(1));
+        Assert.That(await _database.PaymentsAsync(), Is.EqualTo(1));
     }
 
     [Test]
-    public async Task AnEndpointThatThrows_LeavesNoSavedRow()
+    public async Task AnEndpointThatSavedAndThenFailed_ReleasesTheMarkedRow_SoTheRetryRuns()
     {
-        await Assert.ThatAsync(() => RunAsync(_ => "evt-1", endpointSaves: false, endpoint: () => throw new InvalidOperationException("boom")),
-            Throws.InvalidOperationException);
+        await RunAsync("evt-1", async context =>
+        {
+            await SavePaymentAsync(context);
+            return Results.Problem();
+        });
 
-        Assert.That(_store.Saved, Is.Empty);
+        var (_, calls) = await RunAsync("evt-1");
+
+        Assert.That(calls, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task AnEndpointThatThrows_ReleasesTheClaim_SoTheRetryRuns()
+    {
+        await Assert.ThrowsAsync<InvalidOperationException>(() => RunAsync("evt-1", _ => throw new InvalidOperationException("boom")));
+
+        var (_, calls) = await RunAsync("evt-1");
+
+        Assert.That(calls, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task AFailureInsideATypedUnion_ReleasesTheClaim()
+    {
+        await RunAsync("evt-1", _ => Task.FromResult<object?>((Results<Ok, BadRequest>)TypedResults.BadRequest()));
+
+        var (_, calls) = await RunAsync("evt-1");
+
+        Assert.That(calls, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task ASuccessInsideATypedUnion_MarksTheCall()
+    {
+        await RunAsync("evt-1", _ => Task.FromResult<object?>((Results<Ok, BadRequest>)TypedResults.Ok()));
+
+        var (_, calls) = await RunAsync("evt-1");
+
+        Assert.That(calls, Is.Zero);
+    }
+
+    [Test]
+    public async Task TheSameIdOnTwoEndpoints_RunsBoth()
+    {
+        var (_, refund) = await RunAsync("evt-1", path: "/webhooks/refund");
+        var (_, payout) = await RunAsync("evt-1", path: "/webhooks/payout");
+
+        Assert.That(refund + payout, Is.EqualTo(2));
+        Assert.That((await _database.RowsAsync()).Select(row => row.MessageId),
+            Is.EquivalentTo(new[] { "POST /webhooks/refund|evt-1", "POST /webhooks/payout|evt-1" }));
+    }
+
+    [Test]
+    public async Task AKeyLongerThanTheColumn_IsStoredAsItsHash()
+    {
+        var id = new string('x', 200);
+
+        await RunAsync(id);
+        var (_, calls) = await RunAsync(id);
+
+        var row = (await _database.RowsAsync()).Single();
+        Assert.That(calls, Is.Zero);
+        Assert.That(row.MessageId, Does.StartWith("sha256:").And.Length.EqualTo(71));
+        Assert.That(row.MessageType, Is.EqualTo(Route));
+    }
+
+    [Test]
+    public void InboxKeyOf_KeepsAKeyThatFitsAndHashesALongerOne()
+    {
+        var fits = CatInboxEndpointFilter.InboxKeyOf(Route, new string('a', 128 - Route.Length - 1));
+        var longer = CatInboxEndpointFilter.InboxKeyOf(Route, new string('a', 128 - Route.Length));
+
+        Assert.That(fits, Has.Length.EqualTo(128).And.StartWith(Route + "|"));
+        Assert.That(longer, Has.Length.EqualTo(71).And.StartWith("sha256:"));
+        Assert.That(CatInboxEndpointFilter.InboxKeyOf(Route, new string('a', 128 - Route.Length)), Is.EqualTo(longer));
+    }
+
+    [Test]
+    public async Task ACopyWhileTheClaimRuns_GetsAConflictAndDoesNotRun()
+    {
+        using (var scope = _database.Provider.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<ICatInboxStore>().ClaimAsync(Route + "|evt-1", Route, "first", TimeSpan.FromMinutes(5));
+        }
+
+        var (result, calls) = await RunAsync("evt-1");
+
+        Assert.That(calls, Is.Zero);
+        Assert.That(StatusOf(result), Is.EqualTo(409));
+    }
+
+    [Test]
+    public async Task OtherChangesPendingBeforeTheClaim_ThrowAndNameThem()
+    {
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            RunAsync("evt-1", beforeFilter: context => context.Add(new Payment { Id = Guid.NewGuid() })));
+
+        Assert.That(exception!.Message, Does.Contain("Payment (Added)").And.Contain("put the inbox filter earlier"));
     }
 
     private async Task<(WebApplication App, HttpClient Client)> StartAsync(Action<WebApplication> map)
@@ -129,7 +246,7 @@ public class EndpointFilterTests
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         builder.Logging.ClearProviders();
-        builder.Services.AddSingleton<ICatInboxStore>(_store);
+        _database.AddTo(builder.Services);
         var app = builder.Build();
         map(app);
         await app.StartAsync();
@@ -140,10 +257,10 @@ public class EndpointFilterTests
     public async Task TheHeaderOverload_SkipsTheSecondCallWithTheSameHeader()
     {
         var calls = 0;
-        var (app, client) = await StartAsync(a => a.MapPost("/hook", () =>
+        var (app, client) = await StartAsync(a => a.MapPost("/hook", async (InboxTestContext db) =>
         {
             calls++;
-            _store.SaveAdded();
+            await SavePaymentAsync(db);
             return Results.Ok();
         }).WithCatInbox("webhook-id", StatusCodes.Status204NoContent));
         await using var appScope = app;
@@ -157,7 +274,8 @@ public class EndpointFilterTests
         Assert.That(second, Is.EqualTo(204));
         Assert.That(other, Is.EqualTo(200));
         Assert.That(calls, Is.EqualTo(2));
-        Assert.That(_store.Added.Select(added => added.Id), Is.EqualTo(new[] { "evt-7", "evt-8" }));
+        Assert.That((await _database.RowsAsync()).Select(row => row.MessageId),
+            Is.EquivalentTo(new[] { "POST /hook|evt-7", "POST /hook|evt-8" }));
     }
 
     [Test]
@@ -167,7 +285,6 @@ public class EndpointFilterTests
         var (app, client) = await StartAsync(a => a.MapPost("/hook", (RefundEvent body) =>
         {
             calls++;
-            _store.SaveAdded();
             return Results.Ok();
         }).WithCatInbox((RefundEvent e) => e.EventId));
         await using var appScope = app;
@@ -179,7 +296,7 @@ public class EndpointFilterTests
         Assert.That((int)first.StatusCode, Is.EqualTo(200));
         Assert.That((int)second.StatusCode, Is.EqualTo(200));
         Assert.That(calls, Is.EqualTo(1));
-        Assert.That(_store.Added.Single().Id, Is.EqualTo("evt-9"));
+        Assert.That((await _database.RowsAsync()).Single().MessageId, Is.EqualTo("POST /hook|evt-9"));
     }
 
     private static async Task<int> Post(HttpClient client, string id)
@@ -196,6 +313,14 @@ public class EndpointFilterTests
         Assert.Throws<ArgumentException>(() => new NoOpBuilder().WithCatInbox(" "));
     }
 
+    [Test]
+    public void BothOverloads_NeedAClaimDurationLongerThanZero()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new NoOpBuilder().WithCatInbox("webhook-id", claimDuration: TimeSpan.Zero));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new NoOpBuilder().WithCatInbox((RefundEvent e) => e.EventId, claimDuration: TimeSpan.FromSeconds(-1)));
+    }
+
     private sealed record RefundEvent(string EventId);
 
     private sealed class NoOpBuilder : IEndpointConventionBuilder
@@ -207,41 +332,6 @@ public class EndpointFilterTests
         public void Finally(Action<EndpointBuilder> finallyConvention)
         {
         }
-    }
-    private sealed class FakeStore : ICatInboxStore
-    {
-        public HashSet<string> Saved { get; } = [];
-
-        public List<(string Id, string Type)> Added { get; } = [];
-
-        private readonly List<string> _pending = [];
-
-        public Task<bool> ExistsAsync(string messageId, CancellationToken cancellationToken = default) => Task.FromResult(Saved.Contains(messageId));
-
-        public void Add(string messageId, string messageType)
-        {
-            Added.Add((messageId, messageType));
-            _pending.Add(messageId);
-        }
-
-        public void SaveAdded()
-        {
-            foreach (var id in _pending)
-            {
-                Saved.Add(id);
-            }
-
-            _pending.Clear();
-        }
-
-        public Task<bool> SavePendingAsync(CancellationToken cancellationToken = default)
-        {
-            var any = _pending.Count > 0;
-            SaveAdded();
-            return Task.FromResult(any);
-        }
-
-        public Task<int> DeleteOlderThanAsync(DateTimeOffset handledBefore, CancellationToken cancellationToken = default) => Task.FromResult(0);
     }
 
     private sealed class RecordingLogger : ILogger
@@ -262,7 +352,9 @@ public class EndpointFilterTests
         {
         }
 
-        public ILogger CreateLogger(string categoryName) => logger;
+        // Only the logs of the filter. EF Core logs to the same factory.
+        public ILogger CreateLogger(string categoryName) =>
+            categoryName == "Cat.Inbox.AspNetCore" ? logger : Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;
 
         public void Dispose()
         {

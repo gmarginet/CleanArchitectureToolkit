@@ -24,21 +24,37 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor\.Inbox Assembly](index.md 'index') >> [Cat\.EventProcessor\.Inbox Namespace](Cat.EventProcessor.Inbox.md 'Cat\.EventProcessor\.Inbox') >> [InboxHandledMessages Class](InboxHandledMessages.md 'Cat\.EventProcessor\.Inbox\.InboxHandledMessages')
+##### >> [Cat\.EventProcessor\.Abstractions Assembly](index.md 'index') >> [Cat\.EventProcessor\.Abstractions Namespace](Cat.EventProcessor.Abstractions.md 'Cat\.EventProcessor\.Abstractions')
 
-## InboxHandledMessages\.MarkHandled\(string, string\) Method
+## CatHandledMessageClaim Enum
+
+What [ClaimAsync\(string, string, string, CancellationToken\)](ICatHandledMessages.ClaimAsync.T0S35L4ALUCMTINRMDFBVQ3G.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.ClaimAsync\(string, string, string, System\.Threading\.CancellationToken\)') found\.
 
 ```csharp
-public void MarkHandled(string messageId, string messageType);
+public enum CatHandledMessageClaim
 ```
-#### Parameters
+### Fields
 
-<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.MarkHandled(string,string).messageId'></a>
+<a name='Cat.EventProcessor.Abstractions.CatHandledMessageClaim.Claimed'></a>
 
-`messageId` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+`Claimed` 0
 
-<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.MarkHandled(string,string).messageType'></a>
+The message was not seen before\. This delivery holds the claim now and runs the handler\.
 
-`messageType` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+<a name='Cat.EventProcessor.Abstractions.CatHandledMessageClaim.Handled'></a>
 
-Implements [MarkHandled\(string, string\)](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/ICatHandledMessages.MarkHandled.V2UADE1CLQW8M7YJS2VYHCE7D.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.MarkHandled\(System\.String,System\.String\)')
+`Handled` 1
+
+The message was handled before\. The receiver completes it without the handler\.
+
+<a name='Cat.EventProcessor.Abstractions.CatHandledMessageClaim.Released'></a>
+
+`Released` 2
+
+A handling failed before and released its claim, so this delivery retries it\.
+
+<a name='Cat.EventProcessor.Abstractions.CatHandledMessageClaim.Held'></a>
+
+`Held` 3
+
+Another delivery holds the claim\. It still runs, or it crashed or lost its lock\.

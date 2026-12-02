@@ -36,12 +36,20 @@ internal static class CatInboxEndpointFilter
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → CatInboxEndpointFilter
 
+| Constructors | |
+| :--- | :--- |
+| [CatInboxEndpointFilter\(\)](CatInboxEndpointFilter.CatInboxEndpointFilter().md 'Cat\.Inbox\.AspNetCore\.CatInboxEndpointFilter\.CatInboxEndpointFilter\(\)') | |
+
 | Fields | |
 | :--- | :--- |
+| [DefaultClaimDuration](CatInboxEndpointFilter.DefaultClaimDuration.md 'Cat\.Inbox\.AspNetCore\.CatInboxEndpointFilter\.DefaultClaimDuration') | How long a claim lasts when the endpoint sets no duration\. |
+| [HashPrefix](CatInboxEndpointFilter.HashPrefix.md 'Cat\.Inbox\.AspNetCore\.CatInboxEndpointFilter\.HashPrefix') | |
+| [InboxKeyMaxLength](CatInboxEndpointFilter.InboxKeyMaxLength.md 'Cat\.Inbox\.AspNetCore\.CatInboxEndpointFilter\.InboxKeyMaxLength') | The most characters of an inbox key, as the column of the table holds them\. |
 | [MessageTypeMaxLength](CatInboxEndpointFilter.MessageTypeMaxLength.md 'Cat\.Inbox\.AspNetCore\.CatInboxEndpointFilter\.MessageTypeMaxLength') | |
 
 | Methods | |
 | :--- | :--- |
-| [InvokeAsync\(EndpointFilterInvocationContext, EndpointFilterDelegate, Func&lt;EndpointFilterInvocationContext,string&gt;, string, int\)](CatInboxEndpointFilter.InvokeAsync.41LCSYPP9Q371KV72IKYKILE8.md 'Cat\.Inbox\.AspNetCore\.CatInboxEndpointFilter\.InvokeAsync\(Microsoft\.AspNetCore\.Http\.EndpointFilterInvocationContext, Microsoft\.AspNetCore\.Http\.EndpointFilterDelegate, System\.Func\<Microsoft\.AspNetCore\.Http\.EndpointFilterInvocationContext,string\>, string, int\)') | Skips the call when its id was handled before\. Otherwise it adds a row for the id to the context of the request scope and runs the endpoint\. The endpoint saves the row with its own `SaveChanges`\. |
+| [InboxKeyOf\(string, string\)](CatInboxEndpointFilter.InboxKeyOf.SYF8YSP4AEBO1QUCHMTWB9XQ6.md 'Cat\.Inbox\.AspNetCore\.CatInboxEndpointFilter\.InboxKeyOf\(string, string\)') | Builds the key of the inbox row: the route, a bar and the id, so two endpoints never share a row\. A key longer than the column becomes `sha256:` and the SHA\-256 of the key in hex\. |
+| [InvokeAsync\(EndpointFilterInvocationContext, EndpointFilterDelegate, Func&lt;EndpointFilterInvocationContext,string&gt;, string, int, TimeSpan\)](CatInboxEndpointFilter.InvokeAsync.CZPIBOBUE2PXT4U4YOH74I129.md 'Cat\.Inbox\.AspNetCore\.CatInboxEndpointFilter\.InvokeAsync\(Microsoft\.AspNetCore\.Http\.EndpointFilterInvocationContext, Microsoft\.AspNetCore\.Http\.EndpointFilterDelegate, System\.Func\<Microsoft\.AspNetCore\.Http\.EndpointFilterInvocationContext,string\>, string, int, System\.TimeSpan\)') | Claims the call in the inbox before the endpoint runs\. A call that was handled before gets the repeat status, and a call that another copy handles right now gets `409 Conflict`\. After a success the mark of the claim is saved with the work, or by the filter when the endpoint saved nothing\. After a failure the claim is released, so a retry of the provider runs the endpoint again\. |
 | [IsFailure\(object\)](CatInboxEndpointFilter.IsFailure.Z389552NJHX5N5YS9SMJX1MP3.md 'Cat\.Inbox\.AspNetCore\.CatInboxEndpointFilter\.IsFailure\(object\)') | |
-| [MessageTypeOf\(HttpContext\)](CatInboxEndpointFilter.MessageTypeOf.ZHE42MOQ58OC8MJ7CZPQTCWB7.md 'Cat\.Inbox\.AspNetCore\.CatInboxEndpointFilter\.MessageTypeOf\(Microsoft\.AspNetCore\.Http\.HttpContext\)') | |
+| [RouteOf\(HttpContext\)](CatInboxEndpointFilter.RouteOf.YJ76A2SDN23T06IAX2015R7X4.md 'Cat\.Inbox\.AspNetCore\.CatInboxEndpointFilter\.RouteOf\(Microsoft\.AspNetCore\.Http\.HttpContext\)') | |
