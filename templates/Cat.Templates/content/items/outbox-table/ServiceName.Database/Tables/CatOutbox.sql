@@ -23,7 +23,7 @@ CREATE TABLE dbo.CatOutbox
 );
 GO
 
-CREATE INDEX IX_CatOutbox_SentAt_CreatedAt ON dbo.CatOutbox (SentAt, CreatedAt);
+CREATE INDEX IX_CatOutbox_SentAt_FailedAt_CreatedAt ON dbo.CatOutbox (SentAt, FailedAt, CreatedAt);
 GO
 
 CREATE INDEX IX_CatOutbox_EntityName_SessionId_CreatedAt ON dbo.CatOutbox (EntityName, SessionId, CreatedAt);

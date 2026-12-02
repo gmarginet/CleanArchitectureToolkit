@@ -26,7 +26,9 @@ public static class ModelBuilderExtensions
             entity.Property(row => row.SessionId).HasMaxLength(128);
             entity.Property(row => row.TraceParent).HasMaxLength(CatOutboxMessage.TraceParentMaxLength);
             entity.Property(row => row.LastError).HasMaxLength(CatOutboxFailedItem.LastErrorMaxLength);
-            entity.HasIndex(row => new { row.SentAt, row.CreatedAt });
+            // The pending query looks for rows with no SentAt and no FailedAt, the oldest first. FailedAt is in the index,
+            // so the query skips the failed rows and does not look each of them up in the table.
+            entity.HasIndex(row => new { row.SentAt, row.FailedAt, row.CreatedAt });
             // The pending query looks for an older row of the same entity and session, see GetPendingAsync of the store.
             entity.HasIndex(row => new { row.EntityName, row.SessionId, row.CreatedAt });
             // GetFailedAsync and the cleanup of failed rows look for rows by the time they failed.
