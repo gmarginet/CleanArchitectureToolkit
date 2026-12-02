@@ -16,7 +16,7 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201113931_AddOutboxFailedAtIndex";
+    public override string LastMigrationId => "20261202061106_AddInboxClaim";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -273,6 +273,14 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(128)
                     .HasColumnType("nvarchar(128)");
 
+                b.Property<DateTimeOffset?>("ClaimExpiresAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("ClaimedBy")
+                    .IsConcurrencyToken()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
                 b.Property<DateTimeOffset>("HandledAt")
                     .HasColumnType("datetimeoffset");
 
@@ -282,6 +290,8 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(260)");
 
                 b.HasKey("MessageId");
+
+                b.HasIndex("HandledAt");
 
                 b.ToTable("CatInbox");
             });
