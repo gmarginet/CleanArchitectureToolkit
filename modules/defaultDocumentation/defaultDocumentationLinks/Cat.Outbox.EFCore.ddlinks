@@ -1,5 +1,7 @@
 ../../../Cat.Outbox/namespaces/Cat.Outbox.EFCore/
 F:Cat.Outbox.EFCore.CatOutboxLease.SenderLeaseName|CatOutboxLease.SenderLeaseName.md|SenderLeaseName
+F:Cat.Outbox.EFCore.CatOutboxLease.NameMaxLength|CatOutboxLease.NameMaxLength.md|NameMaxLength
+F:Cat.Outbox.EFCore.CatOutboxLease.HolderMaxLength|CatOutboxLease.HolderMaxLength.md|HolderMaxLength
 P:Cat.Outbox.EFCore.CatOutboxLease.Name|CatOutboxLease.Name.md|Name
 P:Cat.Outbox.EFCore.CatOutboxLease.Holder|CatOutboxLease.Holder.md|Holder
 P:Cat.Outbox.EFCore.CatOutboxLease.ExpiresAt|CatOutboxLease.ExpiresAt.md|ExpiresAt

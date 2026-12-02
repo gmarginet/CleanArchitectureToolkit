@@ -13,6 +13,16 @@ public class CatOutboxLease
     public const string SenderLeaseName = "sender";
 
     /// <summary>
+    /// The most characters of <see cref="Name"/>.
+    /// </summary>
+    public const int NameMaxLength = 100;
+
+    /// <summary>
+    /// The most characters of <see cref="Holder"/>.
+    /// </summary>
+    public const int HolderMaxLength = 200;
+
+    /// <summary>
     /// The name of the lease. The sender uses <see cref="SenderLeaseName"/>.
     /// </summary>
     public string Name { get; set; } = string.Empty;

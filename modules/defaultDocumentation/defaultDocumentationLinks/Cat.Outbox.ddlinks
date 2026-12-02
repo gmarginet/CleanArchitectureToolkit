@@ -9,6 +9,7 @@ P:Cat.Outbox.CatOutboxOptions.IsFinalError|CatOutboxOptions.IsFinalError.md|IsFi
 N:Cat.Outbox|Cat.Outbox.md|Cat.Outbox
 T:Cat.Outbox.CatOutboxOptions|CatOutboxOptions.md|CatOutboxOptions
 F:Cat.Outbox.CatOutboxTelemetry.SourceName|CatOutboxTelemetry.SourceName.md|SourceName
+F:Cat.Outbox.CatOutboxTelemetry.MessagesName|CatOutboxTelemetry.MessagesName.md|MessagesName
 F:Cat.Outbox.CatOutboxTelemetry.StatusSent|CatOutboxTelemetry.StatusSent.md|StatusSent
 F:Cat.Outbox.CatOutboxTelemetry.StatusRetried|CatOutboxTelemetry.StatusRetried.md|StatusRetried
 F:Cat.Outbox.CatOutboxTelemetry.StatusFailed|CatOutboxTelemetry.StatusFailed.md|StatusFailed

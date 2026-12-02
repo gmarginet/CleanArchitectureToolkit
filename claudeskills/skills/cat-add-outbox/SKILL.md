@@ -27,3 +27,4 @@ The outbox saves the message in the same transaction as the data change. A worke
 - Keep the defaults of `CatOutboxOptions` unless the developer has a reason. Change `OrderScope` or set `MaxAttempts` to `null` only when the developer needs a stricter order, and say what it costs, as "When a message cannot be sent" explains.
 - A failed message is not sent again by itself. Somebody must look at it, so the developer needs an alert or a screen.
 - Never publish a message and then fail the save, because the message would have gone without the data.
+- After an upgrade of `Cat.Outbox`, add a migration or update the table files, as "Upgrade from 1.0.0-rc.2" shows.

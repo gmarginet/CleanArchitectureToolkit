@@ -19,7 +19,7 @@ public interface ICatOutboxStore
     /// <param name="message">The message to store.</param>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>A task that completes when the message is added.</returns>
-    public Task AddAsync(CatOutgoingMessage message, CancellationToken cancellationToken = default);
+    Task AddAsync(CatOutgoingMessage message, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets the pending messages that may be sent now, oldest first.
@@ -33,7 +33,7 @@ public interface ICatOutboxStore
     /// <param name="now">The current time.</param>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>The pending messages.</returns>
-    public Task<IReadOnlyList<CatOutboxItem>> GetPendingAsync(int maxCount, CatOutboxOrderScope orderScope, DateTimeOffset now,
+    Task<IReadOnlyList<CatOutboxItem>> GetPendingAsync(int maxCount, CatOutboxOrderScope orderScope, DateTimeOffset now,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -42,7 +42,7 @@ public interface ICatOutboxStore
     /// <param name="id">The <see cref="CatOutboxItem.Id"/> of the message.</param>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>A task that completes when the change is saved.</returns>
-    public Task MarkSentAsync(Guid id, CancellationToken cancellationToken = default);
+    Task MarkSentAsync(Guid id, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Records a failed try that is tried again later. It adds one to the attempt count, keeps the error and sets the time of the next try.
@@ -53,7 +53,7 @@ public interface ICatOutboxStore
     /// <param name="nextAttemptAt">The earliest time of the next try.</param>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>A task that completes when the change is saved.</returns>
-    public Task RecordFailedAttemptAsync(Guid id, string error, DateTimeOffset nextAttemptAt, CancellationToken cancellationToken = default);
+    Task RecordFailedAttemptAsync(Guid id, string error, DateTimeOffset nextAttemptAt, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Marks a message as failed, so the sender stops trying it. It adds one to the attempt count and keeps the error.
@@ -64,7 +64,7 @@ public interface ICatOutboxStore
     /// <param name="failedAt">When the sender gave up.</param>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>A task that completes when the change is saved.</returns>
-    public Task MarkFailedAsync(Guid id, string error, DateTimeOffset failedAt, CancellationToken cancellationToken = default);
+    Task MarkFailedAsync(Guid id, string error, DateTimeOffset failedAt, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets the failed messages, the oldest failure first. Use it for an admin endpoint or a support screen.
@@ -74,7 +74,7 @@ public interface ICatOutboxStore
     /// <param name="skip">The number of messages to skip, for the next page.</param>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>The failed messages.</returns>
-    public Task<IReadOnlyList<CatOutboxFailedItem>> GetFailedAsync(int maxCount, int skip = 0, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<CatOutboxFailedItem>> GetFailedAsync(int maxCount, int skip = 0, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets the pending messages that failed at least once and that the sender still tries, the oldest first.
@@ -85,7 +85,7 @@ public interface ICatOutboxStore
     /// <param name="skip">The number of messages to skip, for the next page.</param>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>The messages that still try.</returns>
-    public Task<IReadOnlyList<CatOutboxRetryingItem>> GetRetryingAsync(int maxCount, int skip = 0, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<CatOutboxRetryingItem>> GetRetryingAsync(int maxCount, int skip = 0, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Sends a failed message again. It clears the failed time, the attempt count and the time of the next try, so the row is pending again.
@@ -94,24 +94,24 @@ public interface ICatOutboxStore
     /// <param name="id">The <see cref="CatOutboxFailedItem.Id"/> of the message.</param>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns><c>true</c> when the row was failed and is pending again, <c>false</c> when no failed row has that ID.</returns>
-    public Task<bool> RetryFailedAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<bool> RetryFailedAsync(Guid id, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Sends every failed message again, for example after a long outage of the bus. It works like <see cref="RetryFailedAsync"/> for each row.
     /// </summary>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>The number of rows that are pending again.</returns>
-    public Task<int> RetryAllFailedAsync(CancellationToken cancellationToken = default);
+    Task<int> RetryAllFailedAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Deletes the rows that were sent before the given time. A row that is pending or failed is never deleted.
     /// It runs at once and does not wait for a <c>SaveChanges</c>.
     /// Call it from your own job. Keep a sent row for a while, so you can still look up a message that went missing.
     /// </summary>
-    /// <param name="sentBefore">The time limit. A row sent before this time is deleted.</param>
+    /// <param name="sentBefore">The time limit. A row sent before this time is deleted. A time with any offset works, the store turns it into UTC.</param>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>The number of deleted rows.</returns>
-    public Task<int> DeleteOlderThanAsync(DateTimeOffset sentBefore, CancellationToken cancellationToken = default);
+    Task<int> DeleteOlderThanAsync(DateTimeOffset sentBefore, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Deletes the rows that failed before the given time. Nothing else deletes a failed row.
@@ -119,10 +119,10 @@ public interface ICatOutboxStore
     /// Call it from your own job, after the time you give your support team to look at a failed message.
     /// A failed row holds the body and the properties of the message, so this is also how you stop keeping them.
     /// </summary>
-    /// <param name="failedBefore">The time limit. A row that failed before this time is deleted.</param>
+    /// <param name="failedBefore">The time limit. A row that failed before this time is deleted. A time with any offset works, the store turns it into UTC.</param>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>The number of deleted rows.</returns>
-    public Task<int> DeleteFailedOlderThanAsync(DateTimeOffset failedBefore, CancellationToken cancellationToken = default);
+    Task<int> DeleteFailedOlderThanAsync(DateTimeOffset failedBefore, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Takes or renews the lease of the sender. Only the holder of the lease sends, so in normal work several instances of a service do not send the same row.
@@ -134,7 +134,7 @@ public interface ICatOutboxStore
     /// <param name="duration">How long the lease lasts from now.</param>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns><c>true</c> when this sender holds the lease now, <c>false</c> when another sender holds it.</returns>
-    public Task<bool> TryAcquireLeaseAsync(string holder, TimeSpan duration, CancellationToken cancellationToken = default);
+    Task<bool> TryAcquireLeaseAsync(string holder, TimeSpan duration, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gives the lease back when the sender stops, so another instance can take over at once. It does nothing when another sender holds it.
@@ -142,5 +142,5 @@ public interface ICatOutboxStore
     /// <param name="holder">The name of this sender.</param>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>A task that completes when the lease is free.</returns>
-    public Task ReleaseLeaseAsync(string holder, CancellationToken cancellationToken = default);
+    Task ReleaseLeaseAsync(string holder, CancellationToken cancellationToken = default);
 }

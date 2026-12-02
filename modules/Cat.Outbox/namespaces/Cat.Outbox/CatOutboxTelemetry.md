@@ -43,6 +43,7 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | Fields | |
 | :--- | :--- |
 | [Messages](CatOutboxTelemetry.Messages.md 'Cat\.Outbox\.CatOutboxTelemetry\.Messages') | |
+| [MessagesName](CatOutboxTelemetry.MessagesName.md 'Cat\.Outbox\.CatOutboxTelemetry\.MessagesName') | The name of the counter of the messages that the sender handled, tagged with `entity` and `status`\. Alert when the count with the status [StatusFailed](CatOutboxTelemetry.StatusFailed.md 'Cat\.Outbox\.CatOutboxTelemetry\.StatusFailed') goes up\. |
 | [Meter](CatOutboxTelemetry.Meter.md 'Cat\.Outbox\.CatOutboxTelemetry\.Meter') | |
 | [PendingAge](CatOutboxTelemetry.PendingAge.md 'Cat\.Outbox\.CatOutboxTelemetry\.PendingAge') | |
 | [PendingAgeName](CatOutboxTelemetry.PendingAgeName.md 'Cat\.Outbox\.CatOutboxTelemetry\.PendingAgeName') | The name of the gauge with the age in seconds of the oldest pending message that the sender knows, at the end of its last round\. That is the oldest message it read in the round, or the oldest message it saw fail that still tries\. It grows when a key is blocked or when the sender cannot keep up\. Only the instance that holds the lease reports it\. |

@@ -41,7 +41,7 @@ public System.Threading.Tasks.Task<int> DeleteOlderThanAsync(System.DateTimeOffs
 
 `sentBefore` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
 
-The time limit\. A row sent before this time is deleted\.
+The time limit\. A row sent before this time is deleted\. A time with any offset works, the store turns it into UTC\.
 
 <a name='Cat.Outbox.EFCore.EfCoreOutboxStore_TDbContext_.DeleteOlderThanAsync(System.DateTimeOffset,System.Threading.CancellationToken).cancellationToken'></a>
 

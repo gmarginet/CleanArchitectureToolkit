@@ -118,7 +118,7 @@ internal sealed class EfCoreOutboxStore<TDbContext> : ICatOutboxStore, IDisposab
         var rows = await query
             .OrderBy(row => row.CreatedAt)
             .Take(maxCount)
-            .ToListAsync(cancellationToken);
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
 
         return rows.Select(ToItem).ToList();
     }
@@ -185,7 +185,7 @@ internal sealed class EfCoreOutboxStore<TDbContext> : ICatOutboxStore, IDisposab
     {
         await Messages
             .Where(row => row.Id == id)
-            .ExecuteUpdateAsync(setters => setters.SetProperty(row => row.SentAt, DateTimeOffset.UtcNow), cancellationToken);
+            .ExecuteUpdateAsync(setters => setters.SetProperty(row => row.SentAt, DateTimeOffset.UtcNow), cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -198,7 +198,7 @@ internal sealed class EfCoreOutboxStore<TDbContext> : ICatOutboxStore, IDisposab
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(row => row.AttemptCount, row => row.AttemptCount + 1)
                 .SetProperty(row => row.LastError, lastError)
-                .SetProperty(row => row.NextAttemptAt, next), cancellationToken);
+                .SetProperty(row => row.NextAttemptAt, next), cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -212,7 +212,7 @@ internal sealed class EfCoreOutboxStore<TDbContext> : ICatOutboxStore, IDisposab
                 .SetProperty(row => row.AttemptCount, row => row.AttemptCount + 1)
                 .SetProperty(row => row.LastError, lastError)
                 .SetProperty(row => row.FailedAt, failed)
-                .SetProperty(row => row.NextAttemptAt, (DateTimeOffset?)null), cancellationToken);
+                .SetProperty(row => row.NextAttemptAt, (DateTimeOffset?)null), cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -236,7 +236,7 @@ internal sealed class EfCoreOutboxStore<TDbContext> : ICatOutboxStore, IDisposab
                 AttemptCount = row.AttemptCount,
                 LastError = row.LastError
             })
-            .ToListAsync(cancellationToken);
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -260,13 +260,13 @@ internal sealed class EfCoreOutboxStore<TDbContext> : ICatOutboxStore, IDisposab
                 LastError = row.LastError,
                 NextAttemptAt = row.NextAttemptAt
             })
-            .ToListAsync(cancellationToken);
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
     public async Task<bool> RetryFailedAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return await RetryAsync(Messages.Where(row => row.Id == id && row.FailedAt != null), cancellationToken) > 0;
+        return await RetryAsync(Messages.Where(row => row.Id == id && row.FailedAt != null), cancellationToken).ConfigureAwait(false) > 0;
     }
 
     /// <inheritdoc />
@@ -325,13 +325,13 @@ internal sealed class EfCoreOutboxStore<TDbContext> : ICatOutboxStore, IDisposab
                             (lease.Holder == holder || lease.ExpiresAt < DateTimeOffset.UtcNow))
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(lease => lease.Holder, holder)
-                .SetProperty(lease => lease.ExpiresAt, lease => DateTimeOffset.UtcNow.AddSeconds(seconds)), cancellationToken);
+                .SetProperty(lease => lease.ExpiresAt, lease => DateTimeOffset.UtcNow.AddSeconds(seconds)), cancellationToken).ConfigureAwait(false);
         if (updated > 0)
         {
             return true;
         }
 
-        if (await leases.AsNoTracking().AnyAsync(lease => lease.Name == CatOutboxLease.SenderLeaseName, cancellationToken))
+        if (await leases.AsNoTracking().AnyAsync(lease => lease.Name == CatOutboxLease.SenderLeaseName, cancellationToken).ConfigureAwait(false))
         {
             return false;
         }
@@ -341,7 +341,7 @@ internal sealed class EfCoreOutboxStore<TDbContext> : ICatOutboxStore, IDisposab
         leases.Add(row);
         try
         {
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            await _dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             return true;
         }
         catch (DbUpdateException)
@@ -359,6 +359,6 @@ internal sealed class EfCoreOutboxStore<TDbContext> : ICatOutboxStore, IDisposab
     {
         await _dbContext.Set<CatOutboxLease>()
             .Where(lease => lease.Name == CatOutboxLease.SenderLeaseName && lease.Holder == holder)
-            .ExecuteUpdateAsync(setters => setters.SetProperty(lease => lease.ExpiresAt, ReleasedAt), cancellationToken);
+            .ExecuteUpdateAsync(setters => setters.SetProperty(lease => lease.ExpiresAt, ReleasedAt), cancellationToken).ConfigureAwait(false);
     }
 }

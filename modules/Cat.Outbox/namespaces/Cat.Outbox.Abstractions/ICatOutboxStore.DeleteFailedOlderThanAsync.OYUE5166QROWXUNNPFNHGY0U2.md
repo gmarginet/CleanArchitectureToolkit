@@ -42,7 +42,7 @@ System.Threading.Tasks.Task<int> DeleteFailedOlderThanAsync(System.DateTimeOffse
 
 `failedBefore` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
 
-The time limit\. A row that failed before this time is deleted\.
+The time limit\. A row that failed before this time is deleted\. A time with any offset works, the store turns it into UTC\.
 
 <a name='Cat.Outbox.Abstractions.ICatOutboxStore.DeleteFailedOlderThanAsync(System.DateTimeOffset,System.Threading.CancellationToken).cancellationToken'></a>
 

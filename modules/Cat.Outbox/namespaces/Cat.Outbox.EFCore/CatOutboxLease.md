@@ -40,6 +40,8 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Fields | |
 | :--- | :--- |
+| [HolderMaxLength](CatOutboxLease.HolderMaxLength.md 'Cat\.Outbox\.EFCore\.CatOutboxLease\.HolderMaxLength') | The most characters of [Holder](CatOutboxLease.Holder.md 'Cat\.Outbox\.EFCore\.CatOutboxLease\.Holder')\. |
+| [NameMaxLength](CatOutboxLease.NameMaxLength.md 'Cat\.Outbox\.EFCore\.CatOutboxLease\.NameMaxLength') | The most characters of [Name](CatOutboxLease.Name.md 'Cat\.Outbox\.EFCore\.CatOutboxLease\.Name')\. |
 | [SenderLeaseName](CatOutboxLease.SenderLeaseName.md 'Cat\.Outbox\.EFCore\.CatOutboxLease\.SenderLeaseName') | The name of the row that the sender uses\. |
 
 | Properties | |

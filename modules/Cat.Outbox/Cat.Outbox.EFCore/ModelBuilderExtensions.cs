@@ -39,8 +39,8 @@ public static class ModelBuilderExtensions
         {
             entity.ToTable("CatOutboxLease");
             entity.HasKey(row => row.Name);
-            entity.Property(row => row.Name).HasMaxLength(100);
-            entity.Property(row => row.Holder).HasMaxLength(200).IsRequired();
+            entity.Property(row => row.Name).HasMaxLength(CatOutboxLease.NameMaxLength);
+            entity.Property(row => row.Holder).HasMaxLength(CatOutboxLease.HolderMaxLength).IsRequired();
         });
 
         return modelBuilder;

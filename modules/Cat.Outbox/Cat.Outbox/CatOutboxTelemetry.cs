@@ -16,6 +16,12 @@ public static class CatOutboxTelemetry
     public const string SourceName = "Cat.Outbox";
 
     /// <summary>
+    /// The name of the counter of the messages that the sender handled, tagged with <c>entity</c> and <c>status</c>.
+    /// Alert when the count with the status <see cref="StatusFailed"/> goes up.
+    /// </summary>
+    public const string MessagesName = "cat.outbox.messages";
+
+    /// <summary>
     /// The status of a message that the transport accepted.
     /// </summary>
     public const string StatusSent = "sent";
@@ -46,7 +52,7 @@ public static class CatOutboxTelemetry
     private static readonly Meter Meter = new Meter(SourceName);
 
     private static readonly Counter<long> Messages = Meter.CreateCounter<long>(
-        "cat.outbox.messages", description: "The number of messages the outbox sender handled, by entity and status.");
+        MessagesName, description: "The number of messages the outbox sender handled, by entity and status.");
 
     private static TimeProvider? _clock;
     private static long _lastRoundEndedTicks;

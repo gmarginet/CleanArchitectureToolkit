@@ -251,7 +251,9 @@ What to know:
 - **Failed rows only when you decide.** Nothing deletes a failed row by itself. Call `DeleteFailedOlderThanAsync` after the time you give your support team to look. A failed row keeps its token, so this is also how you stop keeping it.
 - **How long a row must live.** A sent row only helps you find a message that went missing. Keep it as long as you want that trace, and know that its token stays in the table for as long as the row does.
 - **It runs at once.** The method deletes the rows right away and does not wait for a `SaveChanges`. Call it from a scope of its own, such as a job or a worker.
-- **A big table.** The EF Core store deletes at most 1000 rows per statement, until none are left, and returns the total. So the first run after months does not run past the command timeout, and the inserts of your handlers wait only a moment.
+- **A big table.** The EF Core store deletes the oldest rows first, at most 1000 rows per statement, until none are left, and returns the total. So the first run after months does not run past the command timeout, and the inserts of your handlers wait only a moment. Each statement commits on its own, so a cleanup that stops halfway keeps its progress.
+- **The indexes.** The table has an index that starts with `SentAt` and one on `FailedAt`, so neither cleanup scans the whole table.
+- **Any offset.** The store turns the time into UTC first, so a local time such as `DateTimeOffset.Now.AddDays(-30)` works on PostgreSQL too.
 - **Your own job.** You schedule the call. Any scheduler works, and `Cat.Scheduling` can run it, but the module does not need it.
 - **Other stores.** A store of your own implements the method too.
 
