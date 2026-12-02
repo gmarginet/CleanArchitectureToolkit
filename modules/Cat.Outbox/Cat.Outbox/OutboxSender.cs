@@ -16,7 +16,8 @@ namespace Cat.Outbox;
 /// A message is marked as sent after the transport accepted it, so a crash in between sends it twice, never zero times.
 /// A receiver must handle a message more than once, and duplicate detection of the bus helps with the same message ID.
 /// Only the instance that holds the lease of the store sends, so in normal work several instances of a service do not send the same row.
-/// A send that takes longer than <see cref="CatOutboxOptions.LeaseDuration"/> lets another instance take the lease over, and then a row can go twice too.
+/// The sender renews the lease when less than half of <see cref="CatOutboxOptions.LeaseDuration"/> is left, so a send starts with at least half of it.
+/// A send that takes longer than that lets another instance take the lease over, and then a row can go twice too.
 /// </summary>
 internal sealed class OutboxSender : BackgroundService
 {
@@ -24,6 +25,10 @@ internal sealed class OutboxSender : BackgroundService
     private readonly IOptions<CatOutboxOptions> _options;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<OutboxSender> _logger;
+
+    // The rows that failed and still try, with their stored time and their next try. The store does not hand out a row
+    // before its next try, so the sender keeps them here for the gauge cat.outbox.pending.age. Only the loop of the sender uses it.
+    private readonly Dictionary<Guid, (DateTimeOffset CreatedAt, DateTimeOffset NextAttemptAt)> _retrying = new();
 
     /// <summary>
     /// Creates the sender.
@@ -123,6 +128,7 @@ internal sealed class OutboxSender : BackgroundService
     /// Sends one batch. A failing message holds back the messages with the same key for the rest of the round,
     /// and the store holds them back in later rounds until it goes or fails. The key follows <see cref="CatOutboxOptions.OrderScope"/>.
     /// The round stops when the sender does not hold the lease, or lost it.
+    /// The lease is renewed at the start, and before a message when less than half of <see cref="CatOutboxOptions.LeaseDuration"/> is left.
     /// </summary>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>The number of messages read from the store, and the number that were sent.</returns>
@@ -137,14 +143,19 @@ internal sealed class OutboxSender : BackgroundService
 
         if (!await store.TryAcquireLeaseAsync(Holder, options.LeaseDuration, cancellationToken).ConfigureAwait(false))
         {
+            // Another instance sends, so it knows the pending rows and reports their age.
+            _retrying.Clear();
+            CatOutboxTelemetry.ClearPendingAge();
             return (0, 0);
         }
+
+        var leaseRenewedAt = _timeProvider.GetUtcNow();
+        var renewAfter = TimeSpan.FromTicks(options.LeaseDuration.Ticks / 2);
 
         var pending = await store.GetPendingAsync(options.BatchSize, options.OrderScope, _timeProvider.GetUtcNow(), cancellationToken)
             .ConfigureAwait(false);
 
         var blockedKeys = new HashSet<string>(StringComparer.Ordinal);
-        var first = true;
 
         foreach (var item in pending)
         {
@@ -157,6 +168,7 @@ internal sealed class OutboxSender : BackgroundService
             if (item.ReadError is not null)
             {
                 await store.MarkFailedAsync(item.Id, item.ReadError, _timeProvider.GetUtcNow(), cancellationToken).ConfigureAwait(false);
+                _retrying.Remove(item.Id);
                 _logger.LogError(
                     "The outbox row {OutboxId} with message {MessageId} for {EntityName} cannot be read and is marked as failed. Trying again cannot fix it. Error: {Error}",
                     item.Id, item.Message.MessageId, item.Message.EntityName, item.ReadError);
@@ -164,13 +176,18 @@ internal sealed class OutboxSender : BackgroundService
                 continue;
             }
 
-            if (!first && !await store.TryAcquireLeaseAsync(Holder, options.LeaseDuration, cancellationToken).ConfigureAwait(false))
+            // Renewing before every message costs a round trip each. Half of the lease is still a safe margin for one send.
+            var now = _timeProvider.GetUtcNow();
+            if (now - leaseRenewedAt >= renewAfter)
             {
-                _logger.LogWarning("The outbox sender lost its lease and stops this round. Another instance sends now.");
-                break;
-            }
+                if (!await store.TryAcquireLeaseAsync(Holder, options.LeaseDuration, cancellationToken).ConfigureAwait(false))
+                {
+                    _logger.LogWarning("The outbox sender lost its lease and stops this round. Another instance sends now.");
+                    break;
+                }
 
-            first = false;
+                leaseRenewedAt = now;
+            }
 
             try
             {
@@ -188,11 +205,56 @@ internal sealed class OutboxSender : BackgroundService
             }
 
             await store.MarkSentAsync(item.Id, cancellationToken).ConfigureAwait(false);
+            _retrying.Remove(item.Id);
             CatOutboxTelemetry.RecordMessage(item.Message.EntityName, CatOutboxTelemetry.StatusSent);
             sent++;
         }
 
+        RecordPendingAge(pending, options);
         return (pending.Count, sent);
+    }
+
+    /// <summary>
+    /// Updates the gauge <c>cat.outbox.pending.age</c> with the oldest row read in this round or still trying.
+    /// A row that tries again is forgotten when it was not read well after its next try, such as a row that somebody deleted.
+    /// </summary>
+    /// <param name="pending">The rows read in this round.</param>
+    /// <param name="options">The settings of the outbox.</param>
+    private void RecordPendingAge(IReadOnlyList<CatOutboxItem> pending, CatOutboxOptions options)
+    {
+        var now = _timeProvider.GetUtcNow();
+        var stale = new List<Guid>();
+        foreach (var entry in _retrying)
+        {
+            if (now > entry.Value.NextAttemptAt + options.MaxRetryDelay + options.PollInterval)
+            {
+                stale.Add(entry.Key);
+            }
+        }
+
+        foreach (var id in stale)
+        {
+            _retrying.Remove(id);
+        }
+
+        DateTimeOffset? oldest = null;
+        foreach (var item in pending)
+        {
+            if (item.CreatedAt != default && (oldest is null || item.CreatedAt < oldest))
+            {
+                oldest = item.CreatedAt;
+            }
+        }
+
+        foreach (var entry in _retrying.Values)
+        {
+            if (oldest is null || entry.CreatedAt < oldest)
+            {
+                oldest = entry.CreatedAt;
+            }
+        }
+
+        CatOutboxTelemetry.RecordPendingAge(oldest is { } time ? (now - time).TotalSeconds : 0);
     }
 
     /// <summary>
@@ -222,9 +284,22 @@ internal sealed class OutboxSender : BackgroundService
         var now = _timeProvider.GetUtcNow();
         var message = item.Message;
 
+        if (IsFinal(exception, options))
+        {
+            await store.MarkFailedAsync(item.Id, error, now, cancellationToken).ConfigureAwait(false);
+            _retrying.Remove(item.Id);
+            _logger.LogError(exception,
+                "The outbox row {OutboxId} (message {MessageId}, entity {EntityName}) failed on try {Attempt} with an error that IsFinalError calls final, " +
+                "and is marked as failed. Send it again with RetryFailedAsync of the outbox store.",
+                item.Id, message.MessageId, message.EntityName, attempt);
+            CatOutboxTelemetry.RecordMessage(message.EntityName, CatOutboxTelemetry.StatusFailed);
+            return;
+        }
+
         if (options.MaxAttempts is int maxAttempts && attempt >= maxAttempts)
         {
             await store.MarkFailedAsync(item.Id, error, now, cancellationToken).ConfigureAwait(false);
+            _retrying.Remove(item.Id);
             _logger.LogError(exception,
                 "The outbox row {OutboxId} (message {MessageId}, entity {EntityName}) failed on try {Attempt} of {MaxAttempts} and is marked as failed. " +
                 "Send it again with RetryFailedAsync of the outbox store.",
@@ -235,10 +310,33 @@ internal sealed class OutboxSender : BackgroundService
 
         var nextAttemptAt = now + RetryDelay(attempt, options);
         await store.RecordFailedAttemptAsync(item.Id, error, nextAttemptAt, cancellationToken).ConfigureAwait(false);
+        if (item.CreatedAt != default)
+        {
+            _retrying[item.Id] = (item.CreatedAt, nextAttemptAt);
+        }
+
         _logger.LogWarning(exception,
             "The outbox row {OutboxId} (message {MessageId}, entity {EntityName}) failed on try {Attempt}. It tries again at {NextAttemptAt}.",
             item.Id, message.MessageId, message.EntityName, attempt, nextAttemptAt);
         CatOutboxTelemetry.RecordMessage(message.EntityName, CatOutboxTelemetry.StatusRetried);
+    }
+
+    private bool IsFinal(Exception exception, CatOutboxOptions options)
+    {
+        if (options.IsFinalError is not { } isFinalError)
+        {
+            return false;
+        }
+
+        try
+        {
+            return isFinalError(exception);
+        }
+        catch (Exception error)
+        {
+            _logger.LogWarning(error, "IsFinalError of the outbox threw. The sender treats the error as one that can pass.");
+            return false;
+        }
     }
 
     private async Task ReleaseLeaseAsync()

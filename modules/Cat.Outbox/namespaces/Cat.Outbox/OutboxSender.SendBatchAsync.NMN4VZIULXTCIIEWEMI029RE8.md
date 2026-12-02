@@ -31,6 +31,7 @@
 Sends one batch\. A failing message holds back the messages with the same key for the rest of the round,
 and the store holds them back in later rounds until it goes or fails\. The key follows [OrderScope](CatOutboxOptions.OrderScope.md 'Cat\.Outbox\.CatOutboxOptions\.OrderScope')\.
 The round stops when the sender does not hold the lease, or lost it\.
+The lease is renewed at the start, and before a message when less than half of [LeaseDuration](CatOutboxOptions.LeaseDuration.md 'Cat\.Outbox\.CatOutboxOptions\.LeaseDuration') is left\.
 
 ```csharp
 private System.Threading.Tasks.Task<(int Read,int Sent)> SendBatchAsync(System.Threading.CancellationToken cancellationToken);

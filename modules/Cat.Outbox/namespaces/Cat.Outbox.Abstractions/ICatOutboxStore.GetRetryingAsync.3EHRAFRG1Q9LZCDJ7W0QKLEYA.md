@@ -26,27 +26,35 @@
   
 ##### >> [Cat\.Outbox\.Abstractions Assembly](index.md 'index') >> [Cat\.Outbox\.Abstractions Namespace](Cat.Outbox.Abstractions.md 'Cat\.Outbox\.Abstractions') >> [ICatOutboxStore Interface](ICatOutboxStore.md 'Cat\.Outbox\.Abstractions\.ICatOutboxStore')
 
-## ICatOutboxStore\.GetFailedAsync\(int, CancellationToken\) Method
+## ICatOutboxStore\.GetRetryingAsync\(int, int, CancellationToken\) Method
 
-Gets the failed messages, the oldest failure first\. Use it for an admin endpoint or a support screen\.
+Gets the pending messages that failed at least once and that the sender still tries, the oldest first\.
+A blocked key shows up here, also when `MaxAttempts` is null and the row never fails for good\.
+Rows with the same stored time come in the order of their ID, so the pages do not overlap\.
 
 ```csharp
-System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Cat.Outbox.Abstractions.CatOutboxFailedItem>> GetFailedAsync(int maxCount, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Cat.Outbox.Abstractions.CatOutboxRetryingItem>> GetRetryingAsync(int maxCount, int skip=0, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```
 #### Parameters
 
-<a name='Cat.Outbox.Abstractions.ICatOutboxStore.GetFailedAsync(int,System.Threading.CancellationToken).maxCount'></a>
+<a name='Cat.Outbox.Abstractions.ICatOutboxStore.GetRetryingAsync(int,int,System.Threading.CancellationToken).maxCount'></a>
 
 `maxCount` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
 The maximum number of messages to get\.
 
-<a name='Cat.Outbox.Abstractions.ICatOutboxStore.GetFailedAsync(int,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='Cat.Outbox.Abstractions.ICatOutboxStore.GetRetryingAsync(int,int,System.Threading.CancellationToken).skip'></a>
+
+`skip` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of messages to skip, for the next page\.
+
+<a name='Cat.Outbox.Abstractions.ICatOutboxStore.GetRetryingAsync(int,int,System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
 Token to cancel the work\.
 
 #### Returns
-[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[CatOutboxFailedItem](CatOutboxFailedItem.md 'Cat\.Outbox\.Abstractions\.CatOutboxFailedItem')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-The failed messages\.
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[CatOutboxRetryingItem](CatOutboxRetryingItem.md 'Cat\.Outbox\.Abstractions\.CatOutboxRetryingItem')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The messages that still try\.

@@ -68,11 +68,24 @@ public interface ICatOutboxStore
 
     /// <summary>
     /// Gets the failed messages, the oldest failure first. Use it for an admin endpoint or a support screen.
+    /// Rows with the same failed time come in the order of their ID, so the pages do not overlap.
     /// </summary>
     /// <param name="maxCount">The maximum number of messages to get.</param>
+    /// <param name="skip">The number of messages to skip, for the next page.</param>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>The failed messages.</returns>
-    public Task<IReadOnlyList<CatOutboxFailedItem>> GetFailedAsync(int maxCount, CancellationToken cancellationToken = default);
+    public Task<IReadOnlyList<CatOutboxFailedItem>> GetFailedAsync(int maxCount, int skip = 0, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the pending messages that failed at least once and that the sender still tries, the oldest first.
+    /// A blocked key shows up here, also when <c>MaxAttempts</c> is null and the row never fails for good.
+    /// Rows with the same stored time come in the order of their ID, so the pages do not overlap.
+    /// </summary>
+    /// <param name="maxCount">The maximum number of messages to get.</param>
+    /// <param name="skip">The number of messages to skip, for the next page.</param>
+    /// <param name="cancellationToken">Token to cancel the work.</param>
+    /// <returns>The messages that still try.</returns>
+    public Task<IReadOnlyList<CatOutboxRetryingItem>> GetRetryingAsync(int maxCount, int skip = 0, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Sends a failed message again. It clears the failed time, the attempt count and the time of the next try, so the row is pending again.

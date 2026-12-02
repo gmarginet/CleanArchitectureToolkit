@@ -44,6 +44,8 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | :--- | :--- |
 | [Messages](CatOutboxTelemetry.Messages.md 'Cat\.Outbox\.CatOutboxTelemetry\.Messages') | |
 | [Meter](CatOutboxTelemetry.Meter.md 'Cat\.Outbox\.CatOutboxTelemetry\.Meter') | |
+| [PendingAge](CatOutboxTelemetry.PendingAge.md 'Cat\.Outbox\.CatOutboxTelemetry\.PendingAge') | |
+| [PendingAgeName](CatOutboxTelemetry.PendingAgeName.md 'Cat\.Outbox\.CatOutboxTelemetry\.PendingAgeName') | The name of the gauge with the age in seconds of the oldest pending message that the sender knows, at the end of its last round\. That is the oldest message it read in the round, or the oldest message it saw fail that still tries\. It grows when a key is blocked or when the sender cannot keep up\. Only the instance that holds the lease reports it\. |
 | [RoundAge](CatOutboxTelemetry.RoundAge.md 'Cat\.Outbox\.CatOutboxTelemetry\.RoundAge') | |
 | [RoundAgeName](CatOutboxTelemetry.RoundAgeName.md 'Cat\.Outbox\.CatOutboxTelemetry\.RoundAgeName') | The name of the gauge with the seconds since the last round of the sender that ended without an exception\. It grows when every round fails or a send hangs\. Alert when it passes a few times the poll interval\. |
 | [SourceName](CatOutboxTelemetry.SourceName.md 'Cat\.Outbox\.CatOutboxTelemetry\.SourceName') | The name of the meter\. Add it to your OpenTelemetry setup to count the sent and failed messages\. |
@@ -52,9 +54,13 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | [StatusSent](CatOutboxTelemetry.StatusSent.md 'Cat\.Outbox\.CatOutboxTelemetry\.StatusSent') | The status of a message that the transport accepted\. |
 | [\_clock](CatOutboxTelemetry._clock.md 'Cat\.Outbox\.CatOutboxTelemetry\.\_clock') | |
 | [\_lastRoundEndedTicks](CatOutboxTelemetry._lastRoundEndedTicks.md 'Cat\.Outbox\.CatOutboxTelemetry\.\_lastRoundEndedTicks') | |
+| [\_pendingAgeBits](CatOutboxTelemetry._pendingAgeBits.md 'Cat\.Outbox\.CatOutboxTelemetry\.\_pendingAgeBits') | |
 
 | Methods | |
 | :--- | :--- |
+| [ClearPendingAge\(\)](CatOutboxTelemetry.ClearPendingAge().md 'Cat\.Outbox\.CatOutboxTelemetry\.ClearPendingAge\(\)') | |
+| [ObservePendingAge\(\)](CatOutboxTelemetry.ObservePendingAge().md 'Cat\.Outbox\.CatOutboxTelemetry\.ObservePendingAge\(\)') | |
 | [ObserveRoundAge\(\)](CatOutboxTelemetry.ObserveRoundAge().md 'Cat\.Outbox\.CatOutboxTelemetry\.ObserveRoundAge\(\)') | |
 | [RecordMessage\(string, string\)](CatOutboxTelemetry.RecordMessage.85UKUARAB33UFFE1468FU6257.md 'Cat\.Outbox\.CatOutboxTelemetry\.RecordMessage\(string, string\)') | |
+| [RecordPendingAge\(double\)](CatOutboxTelemetry.RecordPendingAge.QY4G6X4ZB121ATCZGF03E9ME6.md 'Cat\.Outbox\.CatOutboxTelemetry\.RecordPendingAge\(double\)') | |
 | [RecordRoundEnded\(TimeProvider\)](CatOutboxTelemetry.RecordRoundEnded.UGWESYSPCKJ2DLBJTIR9UBPI3.md 'Cat\.Outbox\.CatOutboxTelemetry\.RecordRoundEnded\(System\.TimeProvider\)') | |

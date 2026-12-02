@@ -36,6 +36,13 @@ public static class CatOutboxTelemetry
     /// </summary>
     public const string RoundAgeName = "cat.outbox.round.age";
 
+    /// <summary>
+    /// The name of the gauge with the age in seconds of the oldest pending message that the sender knows, at the end of its last round.
+    /// That is the oldest message it read in the round, or the oldest message it saw fail that still tries.
+    /// It grows when a key is blocked or when the sender cannot keep up. Only the instance that holds the lease reports it.
+    /// </summary>
+    public const string PendingAgeName = "cat.outbox.pending.age";
+
     private static readonly Meter Meter = new Meter(SourceName);
 
     private static readonly Counter<long> Messages = Meter.CreateCounter<long>(
@@ -48,6 +55,26 @@ public static class CatOutboxTelemetry
     private static readonly ObservableGauge<double> RoundAge = Meter.CreateObservableGauge(
         RoundAgeName, ObserveRoundAge, unit: "s",
         description: "The seconds since the last round of the outbox sender that ended without an exception.");
+
+    // The bits of a double, so the value can be swapped without a lock. A negative value means nothing to report.
+    private static long _pendingAgeBits = BitConverter.DoubleToInt64Bits(-1);
+
+    // Kept in a field, so the gauge lives as long as the meter.
+    private static readonly ObservableGauge<double> PendingAge = Meter.CreateObservableGauge(
+        PendingAgeName, ObservePendingAge, unit: "s",
+        description: "The age in seconds of the oldest pending message that the outbox sender knows, at the end of its last round.");
+
+    internal static void RecordPendingAge(double seconds) =>
+        Interlocked.Exchange(ref _pendingAgeBits, BitConverter.DoubleToInt64Bits(seconds < 0 ? 0 : seconds));
+
+    // The instance does not hold the lease, so another instance reports the age.
+    internal static void ClearPendingAge() => Interlocked.Exchange(ref _pendingAgeBits, BitConverter.DoubleToInt64Bits(-1));
+
+    private static IEnumerable<Measurement<double>> ObservePendingAge()
+    {
+        var seconds = BitConverter.Int64BitsToDouble(Interlocked.Read(ref _pendingAgeBits));
+        return seconds < 0 ? [] : [new Measurement<double>(seconds)];
+    }
 
     internal static void RecordRoundEnded(TimeProvider clock)
     {

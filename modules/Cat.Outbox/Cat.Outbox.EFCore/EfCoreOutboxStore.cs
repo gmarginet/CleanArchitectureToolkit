@@ -129,6 +129,7 @@ internal sealed class EfCoreOutboxStore<TDbContext> : ICatOutboxStore, IDisposab
         {
             Id = row.Id,
             AttemptCount = row.AttemptCount,
+            CreatedAt = row.CreatedAt,
             Message = new CatOutgoingMessage
             {
                 EntityName = row.EntityName,
@@ -215,11 +216,13 @@ internal sealed class EfCoreOutboxStore<TDbContext> : ICatOutboxStore, IDisposab
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<CatOutboxFailedItem>> GetFailedAsync(int maxCount, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<CatOutboxFailedItem>> GetFailedAsync(int maxCount, int skip = 0, CancellationToken cancellationToken = default)
     {
         return await Messages.AsNoTracking()
             .Where(row => row.FailedAt != null)
             .OrderBy(row => row.FailedAt)
+            .ThenBy(row => row.Id)
+            .Skip(skip)
             .Take(maxCount)
             .Select(row => new CatOutboxFailedItem
             {
@@ -232,6 +235,30 @@ internal sealed class EfCoreOutboxStore<TDbContext> : ICatOutboxStore, IDisposab
                 FailedAt = row.FailedAt!.Value,
                 AttemptCount = row.AttemptCount,
                 LastError = row.LastError
+            })
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<CatOutboxRetryingItem>> GetRetryingAsync(int maxCount, int skip = 0, CancellationToken cancellationToken = default)
+    {
+        return await Messages.AsNoTracking()
+            .Where(row => row.SentAt == null && row.FailedAt == null && row.AttemptCount > 0)
+            .OrderBy(row => row.CreatedAt)
+            .ThenBy(row => row.Id)
+            .Skip(skip)
+            .Take(maxCount)
+            .Select(row => new CatOutboxRetryingItem
+            {
+                Id = row.Id,
+                MessageId = row.MessageId,
+                EntityName = row.EntityName,
+                Subject = row.Subject,
+                SessionId = row.SessionId,
+                CreatedAt = row.CreatedAt,
+                AttemptCount = row.AttemptCount,
+                LastError = row.LastError,
+                NextAttemptAt = row.NextAttemptAt
             })
             .ToListAsync(cancellationToken);
     }

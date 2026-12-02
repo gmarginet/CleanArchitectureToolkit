@@ -31,6 +31,15 @@ public class FakeTransport : ICatMessageTransport
 
     public void FailForSubject(string subject) => _failingSubjects.Add(subject);
 
+    /// <summary>
+    /// Accepts every message from now on, as a bus that is back.
+    /// </summary>
+    public void StopFailing()
+    {
+        _failingEntities.Clear();
+        _failingSubjects.Clear();
+    }
+
     public Task SendAsync(CatOutgoingMessage message, CancellationToken cancellationToken = default)
     {
         Tried.Add(message);

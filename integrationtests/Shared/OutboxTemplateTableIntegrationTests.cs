@@ -104,9 +104,12 @@ public partial class OutboxTemplateTableIntegrationTests
 
         Assert.That(await store.TryAcquireLeaseAsync("template", TimeSpan.FromMinutes(2)), Is.True);
         var item = (await store.GetPendingAsync(10, CatOutboxOrderScope.PerEntitySession, now)).Single();
+        Assert.That(item.CreatedAt, Is.Not.EqualTo(default(DateTimeOffset)));
         await store.RecordFailedAttemptAsync(item.Id, "first", now.AddSeconds(-1));
+        Assert.That((await store.GetRetryingAsync(10)).Single().LastError, Is.EqualTo("first"));
         await store.MarkFailedAsync(item.Id, "second", now);
-        Assert.That((await store.GetFailedAsync(10)).Single().AttemptCount, Is.EqualTo(2));
+        Assert.That(await store.GetRetryingAsync(10), Is.Empty);
+        Assert.That((await store.GetFailedAsync(10, skip: 0)).Single().AttemptCount, Is.EqualTo(2));
         Assert.That(await store.RetryFailedAsync(item.Id), Is.True);
         await store.MarkSentAsync(item.Id);
         Assert.That(await store.DeleteOlderThanAsync(DateTimeOffset.UtcNow.AddMinutes(1)), Is.EqualTo(1));

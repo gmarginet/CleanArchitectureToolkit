@@ -13,6 +13,7 @@ N:Cat.Outbox.Abstractions|Cat.Outbox.Abstractions.md|Cat.Outbox.Abstractions
 T:Cat.Outbox.Abstractions.CatOutboxFailedItem|CatOutboxFailedItem.md|CatOutboxFailedItem
 P:Cat.Outbox.Abstractions.CatOutboxItem.Id|CatOutboxItem.Id.md|Id
 P:Cat.Outbox.Abstractions.CatOutboxItem.Message|CatOutboxItem.Message.md|Message
+P:Cat.Outbox.Abstractions.CatOutboxItem.CreatedAt|CatOutboxItem.CreatedAt.md|CreatedAt
 P:Cat.Outbox.Abstractions.CatOutboxItem.AttemptCount|CatOutboxItem.AttemptCount.md|AttemptCount
 P:Cat.Outbox.Abstractions.CatOutboxItem.ReadError|CatOutboxItem.ReadError.md|ReadError
 T:Cat.Outbox.Abstractions.CatOutboxItem|CatOutboxItem.md|CatOutboxItem
@@ -20,12 +21,23 @@ F:Cat.Outbox.Abstractions.CatOutboxOrderScope.PerEntitySession|CatOutboxOrderSco
 F:Cat.Outbox.Abstractions.CatOutboxOrderScope.Global|CatOutboxOrderScope.md#Cat.Outbox.Abstractions.CatOutboxOrderScope.Global|Global
 F:Cat.Outbox.Abstractions.CatOutboxOrderScope.None|CatOutboxOrderScope.md#Cat.Outbox.Abstractions.CatOutboxOrderScope.None|None
 T:Cat.Outbox.Abstractions.CatOutboxOrderScope|CatOutboxOrderScope.md|CatOutboxOrderScope
+P:Cat.Outbox.Abstractions.CatOutboxRetryingItem.Id|CatOutboxRetryingItem.Id.md|Id
+P:Cat.Outbox.Abstractions.CatOutboxRetryingItem.MessageId|CatOutboxRetryingItem.MessageId.md|MessageId
+P:Cat.Outbox.Abstractions.CatOutboxRetryingItem.EntityName|CatOutboxRetryingItem.EntityName.md|EntityName
+P:Cat.Outbox.Abstractions.CatOutboxRetryingItem.Subject|CatOutboxRetryingItem.Subject.md|Subject
+P:Cat.Outbox.Abstractions.CatOutboxRetryingItem.SessionId|CatOutboxRetryingItem.SessionId.md|SessionId
+P:Cat.Outbox.Abstractions.CatOutboxRetryingItem.CreatedAt|CatOutboxRetryingItem.CreatedAt.md|CreatedAt
+P:Cat.Outbox.Abstractions.CatOutboxRetryingItem.AttemptCount|CatOutboxRetryingItem.AttemptCount.md|AttemptCount
+P:Cat.Outbox.Abstractions.CatOutboxRetryingItem.LastError|CatOutboxRetryingItem.LastError.md|LastError
+P:Cat.Outbox.Abstractions.CatOutboxRetryingItem.NextAttemptAt|CatOutboxRetryingItem.NextAttemptAt.md|NextAttemptAt
+T:Cat.Outbox.Abstractions.CatOutboxRetryingItem|CatOutboxRetryingItem.md|CatOutboxRetryingItem
 M:Cat.Outbox.Abstractions.ICatOutboxStore.AddAsync(Cat.Messaging.Abstractions.CatOutgoingMessage,System.Threading.CancellationToken)|ICatOutboxStore.AddAsync.57PSOWRE56DIX02KNN37FCH98.md|AddAsync(CatOutgoingMessage, CancellationToken)
 M:Cat.Outbox.Abstractions.ICatOutboxStore.GetPendingAsync(System.Int32,Cat.Outbox.Abstractions.CatOutboxOrderScope,System.DateTimeOffset,System.Threading.CancellationToken)|ICatOutboxStore.GetPendingAsync.1MV6720D25OLDI3X0FY0O68O3.md|GetPendingAsync(int, CatOutboxOrderScope, DateTimeOffset, CancellationToken)
 M:Cat.Outbox.Abstractions.ICatOutboxStore.MarkSentAsync(System.Guid,System.Threading.CancellationToken)|ICatOutboxStore.MarkSentAsync.2F803FDL0KU53NXFPHKWHKZT7.md|MarkSentAsync(Guid, CancellationToken)
 M:Cat.Outbox.Abstractions.ICatOutboxStore.RecordFailedAttemptAsync(System.Guid,System.String,System.DateTimeOffset,System.Threading.CancellationToken)|ICatOutboxStore.RecordFailedAttemptAsync.4FDPES9TYPU83KYVB9I6CZHT1.md|RecordFailedAttemptAsync(Guid, string, DateTimeOffset, CancellationToken)
 M:Cat.Outbox.Abstractions.ICatOutboxStore.MarkFailedAsync(System.Guid,System.String,System.DateTimeOffset,System.Threading.CancellationToken)|ICatOutboxStore.MarkFailedAsync.JBQW301SOQKL0WQEFI1MCZ8KA.md|MarkFailedAsync(Guid, string, DateTimeOffset, CancellationToken)
-M:Cat.Outbox.Abstractions.ICatOutboxStore.GetFailedAsync(System.Int32,System.Threading.CancellationToken)|ICatOutboxStore.GetFailedAsync.L99AG6M0BEZR7Q9BDABTDXYW9.md|GetFailedAsync(int, CancellationToken)
+M:Cat.Outbox.Abstractions.ICatOutboxStore.GetFailedAsync(System.Int32,System.Int32,System.Threading.CancellationToken)|ICatOutboxStore.GetFailedAsync.CIRZJPX3X0VAO68UZ471CAJO4.md|GetFailedAsync(int, int, CancellationToken)
+M:Cat.Outbox.Abstractions.ICatOutboxStore.GetRetryingAsync(System.Int32,System.Int32,System.Threading.CancellationToken)|ICatOutboxStore.GetRetryingAsync.3EHRAFRG1Q9LZCDJ7W0QKLEYA.md|GetRetryingAsync(int, int, CancellationToken)
 M:Cat.Outbox.Abstractions.ICatOutboxStore.RetryFailedAsync(System.Guid,System.Threading.CancellationToken)|ICatOutboxStore.RetryFailedAsync.U5MMJBVX5WXRL09KVUMDMNPK2.md|RetryFailedAsync(Guid, CancellationToken)
 M:Cat.Outbox.Abstractions.ICatOutboxStore.RetryAllFailedAsync(System.Threading.CancellationToken)|ICatOutboxStore.RetryAllFailedAsync.I16BTMU0PYVPYA854QMEV5FU3.md|RetryAllFailedAsync(CancellationToken)
 M:Cat.Outbox.Abstractions.ICatOutboxStore.DeleteOlderThanAsync(System.DateTimeOffset,System.Threading.CancellationToken)|ICatOutboxStore.DeleteOlderThanAsync.08TV8F6OJVWJDB71AKLD87UO6.md|DeleteOlderThanAsync(DateTimeOffset, CancellationToken)

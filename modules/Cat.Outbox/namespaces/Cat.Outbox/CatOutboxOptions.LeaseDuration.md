@@ -28,9 +28,11 @@
 
 ## CatOutboxOptions\.LeaseDuration Property
 
-How long the lease of the sender lasts\. Only the instance that holds the lease sends, and it renews the lease before every message\.
+How long the lease of the sender lasts\. Only the instance that holds the lease sends\.
+It renews the lease at the start of a round, and before a message when less than half of the lease is left,
+so a send always starts with at least half of the lease left\.
 When that instance stops without giving the lease back, another instance takes over after this time\. The default is 2 minutes\.
-Keep it longer than one send can take, retries of the transport included\.
+Keep half of it longer than one send can take, retries of the transport included\.
 
 ```csharp
 public System.TimeSpan LeaseDuration { get; set; }

@@ -19,6 +19,12 @@ public class CatOutboxItem
     public CatOutgoingMessage Message { get; set; } = new CatOutgoingMessage();
 
     /// <summary>
+    /// When the message was stored. The sender uses it for the gauge <c>cat.outbox.pending.age</c>.
+    /// A store fills it. The sender leaves an item with the default value out of the gauge.
+    /// </summary>
+    public DateTimeOffset CreatedAt { get; set; }
+
+    /// <summary>
     /// How many times the sender tried to send the message and failed.
     /// </summary>
     public int AttemptCount { get; set; }

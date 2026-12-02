@@ -5,6 +5,7 @@ P:Cat.Outbox.CatOutboxOptions.OrderScope|CatOutboxOptions.OrderScope.md|OrderSco
 P:Cat.Outbox.CatOutboxOptions.MaxAttempts|CatOutboxOptions.MaxAttempts.md|MaxAttempts
 P:Cat.Outbox.CatOutboxOptions.MaxRetryDelay|CatOutboxOptions.MaxRetryDelay.md|MaxRetryDelay
 P:Cat.Outbox.CatOutboxOptions.LeaseDuration|CatOutboxOptions.LeaseDuration.md|LeaseDuration
+P:Cat.Outbox.CatOutboxOptions.IsFinalError|CatOutboxOptions.IsFinalError.md|IsFinalError
 N:Cat.Outbox|Cat.Outbox.md|Cat.Outbox
 T:Cat.Outbox.CatOutboxOptions|CatOutboxOptions.md|CatOutboxOptions
 F:Cat.Outbox.CatOutboxTelemetry.SourceName|CatOutboxTelemetry.SourceName.md|SourceName
@@ -12,11 +13,17 @@ F:Cat.Outbox.CatOutboxTelemetry.StatusSent|CatOutboxTelemetry.StatusSent.md|Stat
 F:Cat.Outbox.CatOutboxTelemetry.StatusRetried|CatOutboxTelemetry.StatusRetried.md|StatusRetried
 F:Cat.Outbox.CatOutboxTelemetry.StatusFailed|CatOutboxTelemetry.StatusFailed.md|StatusFailed
 F:Cat.Outbox.CatOutboxTelemetry.RoundAgeName|CatOutboxTelemetry.RoundAgeName.md|RoundAgeName
+F:Cat.Outbox.CatOutboxTelemetry.PendingAgeName|CatOutboxTelemetry.PendingAgeName.md|PendingAgeName
 F:Cat.Outbox.CatOutboxTelemetry.Meter|CatOutboxTelemetry.Meter.md|Meter
 F:Cat.Outbox.CatOutboxTelemetry.Messages|CatOutboxTelemetry.Messages.md|Messages
 F:Cat.Outbox.CatOutboxTelemetry._clock|CatOutboxTelemetry._clock.md|_clock
 F:Cat.Outbox.CatOutboxTelemetry._lastRoundEndedTicks|CatOutboxTelemetry._lastRoundEndedTicks.md|_lastRoundEndedTicks
 F:Cat.Outbox.CatOutboxTelemetry.RoundAge|CatOutboxTelemetry.RoundAge.md|RoundAge
+F:Cat.Outbox.CatOutboxTelemetry._pendingAgeBits|CatOutboxTelemetry._pendingAgeBits.md|_pendingAgeBits
+F:Cat.Outbox.CatOutboxTelemetry.PendingAge|CatOutboxTelemetry.PendingAge.md|PendingAge
+M:Cat.Outbox.CatOutboxTelemetry.RecordPendingAge(System.Double)|CatOutboxTelemetry.RecordPendingAge.QY4G6X4ZB121ATCZGF03E9ME6.md|RecordPendingAge(double)
+M:Cat.Outbox.CatOutboxTelemetry.ClearPendingAge|CatOutboxTelemetry.ClearPendingAge().md|ClearPendingAge()
+M:Cat.Outbox.CatOutboxTelemetry.ObservePendingAge|CatOutboxTelemetry.ObservePendingAge().md|ObservePendingAge()
 M:Cat.Outbox.CatOutboxTelemetry.RecordRoundEnded(System.TimeProvider)|CatOutboxTelemetry.RecordRoundEnded.UGWESYSPCKJ2DLBJTIR9UBPI3.md|RecordRoundEnded(TimeProvider)
 M:Cat.Outbox.CatOutboxTelemetry.ObserveRoundAge|CatOutboxTelemetry.ObserveRoundAge().md|ObserveRoundAge()
 M:Cat.Outbox.CatOutboxTelemetry.RecordMessage(System.String,System.String)|CatOutboxTelemetry.RecordMessage.85UKUARAB33UFFE1468FU6257.md|RecordMessage(string, string)
@@ -30,14 +37,17 @@ F:Cat.Outbox.OutboxSender._scopeFactory|OutboxSender._scopeFactory.md|_scopeFact
 F:Cat.Outbox.OutboxSender._options|OutboxSender._options.md|_options
 F:Cat.Outbox.OutboxSender._timeProvider|OutboxSender._timeProvider.md|_timeProvider
 F:Cat.Outbox.OutboxSender._logger|OutboxSender._logger.md|_logger
+F:Cat.Outbox.OutboxSender._retrying|OutboxSender._retrying.md|_retrying
 P:Cat.Outbox.OutboxSender.Holder|OutboxSender.Holder.md|Holder
 M:Cat.Outbox.OutboxSender.#ctor(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory,Microsoft.Extensions.Options.IOptions{Cat.Outbox.CatOutboxOptions},System.TimeProvider,Microsoft.Extensions.Logging.ILogger{Cat.Outbox.OutboxSender})|OutboxSender..ctor.S0482STW23T0S81E7Z7KTTD43.md|OutboxSender(IServiceScopeFactory, IOptions<CatOutboxOptions>, TimeProvider, ILogger<OutboxSender>)
 M:Cat.Outbox.OutboxSender.ExecuteAsync(System.Threading.CancellationToken)|OutboxSender.ExecuteAsync.W8IYZUY761P4FVJOWAU248NV3.md|ExecuteAsync(CancellationToken)
 M:Cat.Outbox.OutboxSender.RunRoundAsync(System.Threading.CancellationToken)|OutboxSender.RunRoundAsync.65FS2Y65131AHFKLTY5STMO62.md|RunRoundAsync(CancellationToken)
 M:Cat.Outbox.OutboxSender.SendPendingAsync(System.Threading.CancellationToken)|OutboxSender.SendPendingAsync.TR1Z0LR1H15UXL56SVC5WUGY1.md|SendPendingAsync(CancellationToken)
 M:Cat.Outbox.OutboxSender.SendBatchAsync(System.Threading.CancellationToken)|OutboxSender.SendBatchAsync.NMN4VZIULXTCIIEWEMI029RE8.md|SendBatchAsync(CancellationToken)
+M:Cat.Outbox.OutboxSender.RecordPendingAge(System.Collections.Generic.IReadOnlyList{Cat.Outbox.Abstractions.CatOutboxItem},Cat.Outbox.CatOutboxOptions)|OutboxSender.RecordPendingAge.FHUJ9SCMVZH6LQ7LC92U1768A.md|RecordPendingAge(IReadOnlyList<CatOutboxItem>, CatOutboxOptions)
 M:Cat.Outbox.OutboxSender.RetryDelay(System.Int32,Cat.Outbox.CatOutboxOptions)|OutboxSender.RetryDelay.LWKVFHMBQZ5KNINKXU7SZT4V5.md|RetryDelay(int, CatOutboxOptions)
 M:Cat.Outbox.OutboxSender.HandleFailureAsync(Cat.Outbox.Abstractions.ICatOutboxStore,Cat.Outbox.Abstractions.CatOutboxItem,System.Exception,Cat.Outbox.CatOutboxOptions,System.Threading.CancellationToken)|OutboxSender.HandleFailureAsync.GM70Y4MH8VCC5LOWUPXX50NT6.md|HandleFailureAsync(ICatOutboxStore, CatOutboxItem, Exception, CatOutboxOptions, CancellationToken)
+M:Cat.Outbox.OutboxSender.IsFinal(System.Exception,Cat.Outbox.CatOutboxOptions)|OutboxSender.IsFinal.0ZIS3IZ63VNDOB73D753LQNJD.md|IsFinal(Exception, CatOutboxOptions)
 M:Cat.Outbox.OutboxSender.ReleaseLeaseAsync|OutboxSender.ReleaseLeaseAsync().md|ReleaseLeaseAsync()
 M:Cat.Outbox.OutboxSender.KeyOf(Cat.Outbox.Abstractions.CatOutboxItem,Cat.Outbox.Abstractions.CatOutboxOrderScope)|OutboxSender.KeyOf.L0CFW37Z71KQ3WXUQBHJCLMHB.md|KeyOf(CatOutboxItem, CatOutboxOrderScope)
 M:Cat.Outbox.OutboxSender.Describe(System.Exception)|OutboxSender.Describe.WNMA8U4PTLLRM29JWT6NSGXQ4.md|Describe(Exception)

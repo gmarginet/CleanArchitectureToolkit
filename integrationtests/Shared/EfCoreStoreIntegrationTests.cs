@@ -423,6 +423,72 @@ public partial class EfCoreStoreIntegrationTests
     }
 
     [Test]
+    public async Task Outbox_GetFailed_PagesInTheOrderOfTheFailure()
+    {
+        var now = DateTimeOffset.UtcNow;
+        Guid first = Guid.NewGuid(), second = Guid.NewGuid(), third = Guid.NewGuid();
+        await AddRowsAsync(
+            NewRow(third, now.AddMinutes(-9), null, attemptCount: 15, failedAt: now.AddMinutes(-1)),
+            NewRow(first, now.AddMinutes(-8), null, attemptCount: 15, failedAt: now.AddMinutes(-3)),
+            NewRow(second, now.AddMinutes(-7), null, attemptCount: 15, failedAt: now.AddMinutes(-2)),
+            NewRow(Guid.NewGuid(), now.AddMinutes(-6), null, attemptCount: 2, nextAttemptAt: now));
+
+        await InScopeAsync(async services =>
+        {
+            var store = services.GetRequiredService<ICatOutboxStore>();
+            var page1 = await store.GetFailedAsync(2);
+            var page2 = await store.GetFailedAsync(2, skip: 2);
+            Assert.That(page1.Select(item => item.Id), Is.EqualTo(new[] { first, second }));
+            Assert.That(page2.Select(item => item.Id), Is.EqualTo(new[] { third }));
+        });
+    }
+
+    [Test]
+    public async Task Outbox_GetRetrying_ListsThePendingRowsThatFailedAtLeastOnce_OldestFirst()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var next = new DateTimeOffset(2030, 1, 1, 8, 5, 0, TimeSpan.Zero);
+        Guid older = Guid.NewGuid(), newer = Guid.NewGuid(), oldest = Guid.NewGuid();
+        await AddRowsAsync(
+            NewRow(newer, now.AddMinutes(-2), null, entityName: "payments", attemptCount: 1, nextAttemptAt: next),
+            NewRow(oldest, now.AddMinutes(-9), null, attemptCount: 40, nextAttemptAt: next),
+            NewRow(older, now.AddMinutes(-5), null, sessionId: "b", attemptCount: 3, nextAttemptAt: next),
+            NewRow(Guid.NewGuid(), now.AddMinutes(-8), null),
+            NewRow(Guid.NewGuid(), now.AddMinutes(-7), null, attemptCount: 15, failedAt: now),
+            NewRow(Guid.NewGuid(), now.AddMinutes(-6), now, attemptCount: 2));
+        await InScopeAsync(services => services.GetRequiredService<ICatOutboxStore>().RecordFailedAttemptAsync(oldest, "the topic is missing", next));
+
+        await InScopeAsync(async services =>
+        {
+            var store = services.GetRequiredService<ICatOutboxStore>();
+            var page1 = await store.GetRetryingAsync(2);
+            var page2 = await store.GetRetryingAsync(2, skip: 2);
+
+            Assert.That(page1.Select(item => item.Id), Is.EqualTo(new[] { oldest, older }));
+            Assert.That(page2.Select(item => item.Id), Is.EqualTo(new[] { newer }));
+            Assert.That(page1[0].AttemptCount, Is.EqualTo(41));
+            Assert.That(page1[0].LastError, Is.EqualTo("the topic is missing"));
+            Assert.That(page1[0].NextAttemptAt, Is.EqualTo(next));
+            Assert.That(page1[0].EntityName, Is.EqualTo("orders"));
+            Assert.That(page1[1].SessionId, Is.EqualTo("b"));
+        });
+    }
+
+    [Test]
+    public async Task Outbox_GetPending_FillsTheStoredTime()
+    {
+        await InScopeAsync(services => services.GetRequiredService<ICatOutboxStore>().AddAsync(NewMessage("created")), save: true);
+
+        await InScopeAsync(async services =>
+        {
+            var item = (await PendingAsync(services.GetRequiredService<ICatOutboxStore>())).Single();
+            var row = await services.GetRequiredService<StoreDbContext>().Set<CatOutboxMessage>().AsNoTracking().SingleAsync();
+            Assert.That(item.CreatedAt, Is.EqualTo(row.CreatedAt));
+            Assert.That(item.CreatedAt, Is.Not.EqualTo(default(DateTimeOffset)));
+        });
+    }
+
+    [Test]
     public async Task Outbox_RetryFailed_MakesTheRowPendingAgain()
     {
         var now = DateTimeOffset.UtcNow;

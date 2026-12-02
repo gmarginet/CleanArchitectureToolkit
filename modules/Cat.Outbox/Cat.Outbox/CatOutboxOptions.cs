@@ -40,9 +40,19 @@ public class CatOutboxOptions
     public TimeSpan MaxRetryDelay { get; set; } = TimeSpan.FromMinutes(5);
 
     /// <summary>
-    /// How long the lease of the sender lasts. Only the instance that holds the lease sends, and it renews the lease before every message.
+    /// How long the lease of the sender lasts. Only the instance that holds the lease sends.
+    /// It renews the lease at the start of a round, and before a message when less than half of the lease is left,
+    /// so a send always starts with at least half of the lease left.
     /// When that instance stops without giving the lease back, another instance takes over after this time. The default is 2 minutes.
-    /// Keep it longer than one send can take, retries of the transport included.
+    /// Keep half of it longer than one send can take, retries of the transport included.
     /// </summary>
     public TimeSpan LeaseDuration { get; set; } = TimeSpan.FromMinutes(2);
+
+    /// <summary>
+    /// Says whether an error of the transport is final, so another try cannot help, such as a message that is too large for the bus.
+    /// When it returns true, the sender marks the row as failed at once, as after the last try, and the row no longer holds back its key.
+    /// The default is null: every error gets all its tries.
+    /// When the function throws, the sender logs a warning and treats the error as one that can pass.
+    /// </summary>
+    public Func<Exception, bool>? IsFinalError { get; set; }
 }

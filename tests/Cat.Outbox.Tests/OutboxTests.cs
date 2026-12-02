@@ -210,7 +210,12 @@ public class OutboxTests
     {
         _store.Add("orders", subject: "o1");
         _store.Add("orders", subject: "o2");
-        _transport.AfterSend = _ => _store.LeaseHolder = "another instance";
+        // The send takes more than half of the lease, so the sender renews before o2 and finds the lease taken.
+        _transport.AfterSend = _ =>
+        {
+            _time.Advance(TimeSpan.FromSeconds(61));
+            _store.LeaseHolder = "another instance";
+        };
         var outboxSender = CreateOutboxSender();
 
         var sent = await outboxSender.SendPendingAsync(CancellationToken.None);
@@ -220,17 +225,125 @@ public class OutboxTests
     }
 
     [Test]
-    public async Task OutboxSender_RenewsTheLeaseBeforeEveryMessage()
+    public async Task OutboxSender_WhileMoreThanHalfOfTheLeaseIsLeft_DoesNotRenewIt()
     {
         _store.Add("orders", subject: "o1");
         _store.Add("orders", subject: "o2");
         _store.Add("orders", subject: "o3");
+        _transport.AfterSend = _ => _time.Advance(TimeSpan.FromSeconds(20));
         var outboxSender = CreateOutboxSender();
 
         await outboxSender.SendPendingAsync(CancellationToken.None);
 
-        Assert.That(_store.LeaseCalls, Is.EqualTo(3));
+        Assert.That(_transport.Sent, Has.Count.EqualTo(3));
+        Assert.That(_store.LeaseCalls, Is.EqualTo(1), "Only the start of the round takes the lease. 40 seconds is less than half of 2 minutes.");
         Assert.That(_store.LeaseHolder, Is.EqualTo(outboxSender.Holder));
+    }
+
+    [Test]
+    public async Task OutboxSender_WhenHalfOfTheLeaseHasPassed_RenewsItBeforeTheNextMessage()
+    {
+        _store.Add("orders", subject: "o1");
+        _store.Add("orders", subject: "o2");
+        _store.Add("orders", subject: "o3");
+        _transport.AfterSend = _ => _time.Advance(TimeSpan.FromSeconds(61));
+        var outboxSender = CreateOutboxSender();
+
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+
+        Assert.That(_transport.Sent, Has.Count.EqualTo(3));
+        Assert.That(_store.LeaseCalls, Is.EqualTo(3), "The start of the round, then before o2 and before o3.");
+    }
+
+    [Test]
+    public async Task OutboxSender_AnErrorThatIsFinal_MarksTheRowAsFailedAtOnceAndLetsTheKeyGo()
+    {
+        var broken = _store.Add("orders", subject: "o1");
+        _store.Add("orders", subject: "o2");
+        _transport.FailForSubject("o1");
+        var outboxSender = CreateOutboxSender(options => options.IsFinalError = exception => exception is InvalidOperationException);
+
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+        Assert.That(broken.FailedAt, Is.EqualTo(Start));
+        Assert.That(broken.AttemptCount, Is.EqualTo(1));
+        Assert.That(broken.NextAttemptAt, Is.Null);
+
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+        Assert.That(_transport.Sent.Select(m => m.Subject), Is.EqualTo(new[] { "o2" }));
+    }
+
+    [Test]
+    public async Task OutboxSender_AnErrorThatIsNotFinal_IsTriedAgain()
+    {
+        var broken = _store.Add("orders");
+        _transport.FailFor("orders");
+        var outboxSender = CreateOutboxSender(options => options.IsFinalError = exception => exception is TimeoutException);
+
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+
+        Assert.That(broken.FailedAt, Is.Null);
+        Assert.That(broken.NextAttemptAt, Is.EqualTo(Start + TimeSpan.FromSeconds(5)));
+    }
+
+    [Test]
+    public async Task OutboxSender_WhenIsFinalErrorThrows_TriesAgainAndLogsAWarning()
+    {
+        var broken = _store.Add("orders");
+        _transport.FailFor("orders");
+        var logger = new ListLogger<OutboxSender>();
+        var outboxSender = CreateOutboxSender(options => options.IsFinalError = _ => throw new FormatException("bad check"), logger);
+
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+
+        Assert.That(broken.FailedAt, Is.Null);
+        Assert.That(broken.AttemptCount, Is.EqualTo(1));
+        Assert.That(logger.Lines.Any(line => line.Level == LogLevel.Warning && line.Text.Contains("IsFinalError")), Is.True);
+    }
+
+    [Test]
+    public async Task PendingAge_ABlockedKey_KeepsGrowingWhileTheRowWaitsForItsNextTry()
+    {
+        _store.Add("orders", subject: "o1");
+        _store.Add("orders", subject: "o2");
+        _transport.FailForSubject("o1");
+        var outboxSender = CreateOutboxSender(options => options.MaxAttempts = null);
+
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+        _time.Advance(TimeSpan.FromSeconds(3));
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+
+        Assert.That(_store.Items[0].NextAttemptAt, Is.GreaterThan(_time.GetUtcNow()), "The store did not hand out the row in the second round.");
+        Assert.That(ReadPendingAge(), Is.EqualTo(3).Within(0.001));
+    }
+
+    [Test]
+    public async Task PendingAge_AfterTheBlockedRowWent_DropsToZero()
+    {
+        _store.Add("orders", subject: "o1");
+        _transport.FailForSubject("o1");
+        var outboxSender = CreateOutboxSender();
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+
+        _transport.StopFailing();
+        _time.Advance(TimeSpan.FromSeconds(10));
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+        Assert.That(_transport.Sent.Select(m => m.Subject), Is.EqualTo(new[] { "o1" }));
+
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+        Assert.That(ReadPendingAge(), Is.EqualTo(0));
+    }
+
+    [Test]
+    public async Task PendingAge_WithoutTheLease_IsNotReported()
+    {
+        _store.Add("orders");
+        var outboxSender = CreateOutboxSender();
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+        _store.LeaseHolder = "another instance";
+
+        await outboxSender.SendPendingAsync(CancellationToken.None);
+
+        Assert.That(ReadPendingAgeValues(), Is.Empty);
     }
 
     [Test]
@@ -439,6 +552,25 @@ public class OutboxTests
         return values.Single();
     }
 
+    private static double ReadPendingAge() => ReadPendingAgeValues().Single();
+
+    private static List<double> ReadPendingAgeValues()
+    {
+        var values = new List<double>();
+        using var listener = new MeterListener();
+        listener.InstrumentPublished = (instrument, meterListener) =>
+        {
+            if (instrument.Meter.Name == CatOutboxTelemetry.SourceName && instrument.Name == CatOutboxTelemetry.PendingAgeName)
+            {
+                meterListener.EnableMeasurementEvents(instrument);
+            }
+        };
+        listener.SetMeasurementEventCallback<double>((_, value, _, _) => values.Add(value));
+        listener.Start();
+        listener.RecordObservableInstruments();
+        return values;
+    }
+
     /// <summary>
     /// A logger that keeps every line, so a test can check what was logged.
     /// </summary>
@@ -534,8 +666,11 @@ public class OutboxTests
             return Task.CompletedTask;
         }
 
-        public Task<IReadOnlyList<CatOutboxFailedItem>> GetFailedAsync(int maxCount, CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyList<CatOutboxFailedItem>> GetFailedAsync(int maxCount, int skip = 0, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<CatOutboxFailedItem>>([]);
+
+        public Task<IReadOnlyList<CatOutboxRetryingItem>> GetRetryingAsync(int maxCount, int skip = 0, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<CatOutboxRetryingItem>>([]);
 
         public Task<bool> RetryFailedAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(false);
 
@@ -573,8 +708,6 @@ public class OutboxTests
 
     public class StoredItem : CatOutboxItem
     {
-        public DateTimeOffset CreatedAt { get; set; }
-
         public DateTimeOffset? SentAt { get; set; }
 
         public DateTimeOffset? NextAttemptAt { get; set; }

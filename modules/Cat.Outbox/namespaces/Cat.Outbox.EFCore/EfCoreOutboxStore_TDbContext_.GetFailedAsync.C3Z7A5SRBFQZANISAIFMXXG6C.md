@@ -26,28 +26,35 @@
   
 ##### >> [Cat\.Outbox\.EFCore Assembly](index.md 'index') >> [Cat\.Outbox\.EFCore Namespace](Cat.Outbox.EFCore.md 'Cat\.Outbox\.EFCore') >> [EfCoreOutboxStore&lt;TDbContext&gt; Class](EfCoreOutboxStore_TDbContext_.md 'Cat\.Outbox\.EFCore\.EfCoreOutboxStore\<TDbContext\>')
 
-## EfCoreOutboxStore\<TDbContext\>\.GetFailedAsync\(int, CancellationToken\) Method
+## EfCoreOutboxStore\<TDbContext\>\.GetFailedAsync\(int, int, CancellationToken\) Method
 
 Gets the failed messages, the oldest failure first\. Use it for an admin endpoint or a support screen\.
+Rows with the same failed time come in the order of their ID, so the pages do not overlap\.
 
 ```csharp
-public System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Cat.Outbox.Abstractions.CatOutboxFailedItem>> GetFailedAsync(int maxCount, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+public System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Cat.Outbox.Abstractions.CatOutboxFailedItem>> GetFailedAsync(int maxCount, int skip=0, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```
 #### Parameters
 
-<a name='Cat.Outbox.EFCore.EfCoreOutboxStore_TDbContext_.GetFailedAsync(int,System.Threading.CancellationToken).maxCount'></a>
+<a name='Cat.Outbox.EFCore.EfCoreOutboxStore_TDbContext_.GetFailedAsync(int,int,System.Threading.CancellationToken).maxCount'></a>
 
 `maxCount` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
 The maximum number of messages to get\.
 
-<a name='Cat.Outbox.EFCore.EfCoreOutboxStore_TDbContext_.GetFailedAsync(int,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='Cat.Outbox.EFCore.EfCoreOutboxStore_TDbContext_.GetFailedAsync(int,int,System.Threading.CancellationToken).skip'></a>
+
+`skip` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of messages to skip, for the next page\.
+
+<a name='Cat.Outbox.EFCore.EfCoreOutboxStore_TDbContext_.GetFailedAsync(int,int,System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
 Token to cancel the work\.
 
-Implements [GetFailedAsync\(int, CancellationToken\)](../../../Cat.Outbox/namespaces/Cat.Outbox.Abstractions/ICatOutboxStore.GetFailedAsync.L99AG6M0BEZR7Q9BDABTDXYW9.md 'Cat\.Outbox\.Abstractions\.ICatOutboxStore\.GetFailedAsync\(System\.Int32,System\.Threading\.CancellationToken\)')
+Implements [GetFailedAsync\(int, int, CancellationToken\)](../../../Cat.Outbox/namespaces/Cat.Outbox.Abstractions/ICatOutboxStore.GetFailedAsync.CIRZJPX3X0VAO68UZ471CAJO4.md 'Cat\.Outbox\.Abstractions\.ICatOutboxStore\.GetFailedAsync\(System\.Int32,System\.Int32,System\.Threading\.CancellationToken\)')
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[CatOutboxFailedItem](../../../Cat.Outbox/namespaces/Cat.Outbox.Abstractions/CatOutboxFailedItem.md 'Cat\.Outbox\.Abstractions\.CatOutboxFailedItem')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  

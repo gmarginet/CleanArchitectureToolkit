@@ -34,6 +34,7 @@ The contract of the outbox store and the item it hands to the sender\.
 | :--- | :--- |
 | [CatOutboxFailedItem](CatOutboxFailedItem.md 'Cat\.Outbox\.Abstractions\.CatOutboxFailedItem') | A message that the sender gave up on\. It stays in the outbox until you send it again or delete it\. |
 | [CatOutboxItem](CatOutboxItem.md 'Cat\.Outbox\.Abstractions\.CatOutboxItem') | A message that waits in the outbox to be sent\. |
+| [CatOutboxRetryingItem](CatOutboxRetryingItem.md 'Cat\.Outbox\.Abstractions\.CatOutboxRetryingItem') | A pending message that failed at least once and that the sender still tries\. While it waits, it holds back the messages behind it with the same key\. |
 
 | Interfaces | |
 | :--- | :--- |
