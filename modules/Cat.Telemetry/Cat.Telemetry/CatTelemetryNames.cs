@@ -27,6 +27,12 @@ public static class CatTelemetryNames
     /// <summary>The meter of <c>Cat.Messaging</c>, with the number of dead letter messages.</summary>
     public const string Messaging = "Cat.Messaging";
 
+    /// <summary>
+    /// The meter of the sender of <c>Cat.Outbox</c>, with the number of sent, retried and failed messages,
+    /// the age of the last round and the age of the oldest pending message.
+    /// </summary>
+    public const string Outbox = "Cat.Outbox";
+
     /// <summary>The source and the meter of <c>Cat.Scheduling</c>.</summary>
     public const string Scheduling = "Cat.Scheduling";
 
@@ -53,6 +59,6 @@ public static class CatTelemetryNames
     /// </summary>
     public static IReadOnlyList<string> Modules { get; } = new[]
     {
-        Caching, EventProcessor, FluentWorkflows, Inbox, Messaging, Scheduling, ServiceRequests, SqlCdc
+        Caching, EventProcessor, FluentWorkflows, Inbox, Messaging, Outbox, Scheduling, ServiceRequests, SqlCdc
     };
 }

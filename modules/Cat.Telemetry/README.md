@@ -127,6 +127,7 @@ Every CAT module that traces or measures uses its own name for the source and fo
 | `Cat.FluentWorkflows` | `Cat.FluentWorkflows` | Source. A span for every run and every resume of a workflow. |
 | `Cat.Inbox` | `Cat.Inbox.AspNetCore` | Meter. The counter `cat.inbox.repeats` of the repeated calls of an endpoint with the inbox, with the tags `route` and `outcome` (`skipped`, `busy`, `retried` or `taken_over`). |
 | `Cat.Messaging` | `Cat.Messaging` | Meter. `cat.messaging.dead_letters`, the dead letter messages per entity. |
+| `Cat.Outbox` | `Cat.Outbox` | Meter. The counter `cat.outbox.messages` with the tags `entity` and `status` (`sent`, `retried` or `failed`). The gauges `cat.outbox.round.age`, the seconds since the last round of the sender, and `cat.outbox.pending.age`, the age of the oldest pending message. |
 | `Cat.Scheduling` | `Cat.Scheduling` | Source and meter. The span of a run, with the tags `cat.scheduling.job` and `cat.scheduling.attempts`. The counter `cat.scheduling.runs` with the tags `job` and `status`, and the gauge `cat.scheduling.last_run`. |
 | `Cat.ServiceRequests` | `Cat.ServiceRequests.Decorators.ActivitySource` | Source and meter. The span of a service request, with the tag `cat.service_requests.type`. The counter `cat.service_requests.calls` and the histogram `cat.service_requests.duration` with the tags `type` and `outcome` (`success`, `failed` or `exception`). |
 | `Cat.Sql.Cdc` | `Cat.Sql.Cdc` | Meter. The counters `cat.sql.cdc.changes` and `cat.sql.cdc.errors` with the tags `table`, `operation` and `kind`. |

@@ -50,6 +50,7 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | [FluentWorkflows](CatTelemetryNames.FluentWorkflows.md 'Cat\.Telemetry\.CatTelemetryNames\.FluentWorkflows') | The source of the workflow processor of `Cat.FluentWorkflows`\. |
 | [Inbox](CatTelemetryNames.Inbox.md 'Cat\.Telemetry\.CatTelemetryNames\.Inbox') | The meter of the endpoint filter of `Cat.Inbox`, with the number of repeated calls per route and outcome\. |
 | [Messaging](CatTelemetryNames.Messaging.md 'Cat\.Telemetry\.CatTelemetryNames\.Messaging') | The meter of `Cat.Messaging`, with the number of dead letter messages\. |
+| [Outbox](CatTelemetryNames.Outbox.md 'Cat\.Telemetry\.CatTelemetryNames\.Outbox') | The meter of the sender of `Cat.Outbox`, with the number of sent, retried and failed messages, the age of the last round and the age of the oldest pending message\. |
 | [Polly](CatTelemetryNames.Polly.md 'Cat\.Telemetry\.CatTelemetryNames\.Polly') | The meter of Polly, which `Cat.Resilience` uses\. Its name is outside the naming scheme of the CAT modules, because the module has no meter of its own\. |
 | [Scheduling](CatTelemetryNames.Scheduling.md 'Cat\.Telemetry\.CatTelemetryNames\.Scheduling') | The source and the meter of `Cat.Scheduling`\. |
 | [ServiceRequests](CatTelemetryNames.ServiceRequests.md 'Cat\.Telemetry\.CatTelemetryNames\.ServiceRequests') | The source and the meter of the service request decorator of `Cat.ServiceRequests`\. |

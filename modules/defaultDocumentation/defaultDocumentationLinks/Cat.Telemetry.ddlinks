@@ -4,6 +4,7 @@ F:Cat.Telemetry.CatTelemetryNames.EventProcessor|CatTelemetryNames.EventProcesso
 F:Cat.Telemetry.CatTelemetryNames.FluentWorkflows|CatTelemetryNames.FluentWorkflows.md|FluentWorkflows
 F:Cat.Telemetry.CatTelemetryNames.Inbox|CatTelemetryNames.Inbox.md|Inbox
 F:Cat.Telemetry.CatTelemetryNames.Messaging|CatTelemetryNames.Messaging.md|Messaging
+F:Cat.Telemetry.CatTelemetryNames.Outbox|CatTelemetryNames.Outbox.md|Outbox
 F:Cat.Telemetry.CatTelemetryNames.Scheduling|CatTelemetryNames.Scheduling.md|Scheduling
 F:Cat.Telemetry.CatTelemetryNames.ServiceRequests|CatTelemetryNames.ServiceRequests.md|ServiceRequests
 F:Cat.Telemetry.CatTelemetryNames.SqlCdc|CatTelemetryNames.SqlCdc.md|SqlCdc

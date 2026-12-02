@@ -233,7 +233,7 @@ What to know:
 - **After a restart** the sender only knows a row that still tries from its next try on, at most `MaxRetryDelay` later.
 - **A store of your own** fills `CreatedAt` of each item that `GetPendingAsync` returns. The sender leaves an item without it out of the gauge.
 
-The module needs no telemetry module for it. With `Cat.Telemetry`, add the name to its callbacks as for any other meter.
+The module needs no telemetry module for it. `AddCatTelemetry` of `Cat.Telemetry` adds the meter for you, through `CatTelemetryNames.Outbox`.
 
 ### Clean the outbox
 
