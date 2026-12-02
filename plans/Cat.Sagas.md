@@ -62,89 +62,19 @@ Review of 2026-12-02 by the cat-internal-review-module skill.
 - **The readme invites a start failure with two sagas.** The module readme suggests an extension file per saga for its `Receive` calls, with the timeout next to the answers. A second saga that does the same declares `CatSagaTimeout` twice, and the event processor stops the start. Module readme lines 284 and 290. Confirmed in the readme, the start failure comes from the readme of `Cat.EventProcessor`.
 
 #### Decided
+- **The timeout gets a name per service in the registration.** `AddCatSagasModule` takes the queue name of the timeout as a required argument, such as `Orders.SagaTimeout`, and wraps the name resolver so `CatSagaTimeout` resolves to it. The sender, `EnsureTopologyAsync` and the receiver all use the resolver, so they follow. The argument has no default, because a default could not move a timeout that still waits on the shared queue. It is a breaking change of the registration call, with an upgrade chapter in the module readme, a fix of the demo and of the `cat-add-saga` skill. The owner decided this on 2026-12-02.
+- **Every wait has its own correlation id.** The request carries the wait id as its `CorrelationId`, so the other service still copies one value into its answer. The dispatcher finds the instance by an open wait id, and an answer for a wait that is gone is recognized and refused. The owner decided this on 2026-12-02.
+- **The open waits get a table.** A table `CatSagaWaits` holds the wait id as its key and the instance id. The store fills and clears it with the instance in one save. `ICatSagaStore` gets a call that finds an instance by a wait id, which is a breaking change for a store of the developer, so the module readme gets an upgrade chapter. An answer whose id is no wait id falls back to the instance id, so a saga that waits during the upgrade still finishes. The table goes into both templates, with a migration, and gets integration tests on SQL Server and PostgreSQL. The owner decided this on 2026-12-02.
+- **A failed send without the outbox is documented, not undone.** The module readme names a failed send next to a stop of the process, and says that the saga then waits for an answer to a request that was never sent. The `cat-add-saga` skill sets up the outbox for every saga with a store in the database. The engine gets no undo, because an undo can fail for the same reason as the send. The owner decided this on 2026-12-02.
+- **The outbox documents name `AddCatSagasOutbox`.** The `cat-add-outbox` skill and the module readme of `Cat.Outbox` say that a service with sagas also calls `AddCatSagasOutbox`. `Cat.Outbox` keeps no saga type in its code, and `Cat.Sagas.EFCore` does not look for the outbox by itself. The change of the skill needs a raise of the plugin version before the push. The owner decided this on 2026-12-02.
+- **A saga started inside a saga keeps the outer context.** `ICatSagaRunner` saves the id and the lists of `CatSagaContext` before `Begin`, and puts them back when the inner saga is done. A child saga started from a step then works. A unit test covers it. The owner decided this on 2026-12-02.
+- **A saga name and short type names.** `AddCatSaga` takes an optional name, with the full name of the workflow class as the default, so a developer who gives a name can move the class. A wait stores the answer type without the assembly version. The module readme gets a rule that names every stored name: the saga name, the answer types and the loop state types. The dispatcher still reads the old form, so instances that wait during the upgrade keep working. Unit tests cover the new and the old form. The owner decided this on 2026-12-02.
+- **A failed saga keeps its errors and logs them.** When a saga fails on a resume, the dispatcher logs a warning with the instance id and the errors, and the instance keeps the errors in a new column of `CatSagas`. The dispatcher still answers `Ok`, so the message is completed. The column goes into both templates, with a migration, and gets integration tests on SQL Server and PostgreSQL. The owner decided this on 2026-12-02.
+- **The timeout is declared once per service.** The module readme says to declare the `Receive` of `CatSagaTimeout` once per service, apart from the answers of each saga. `Cat.Sagas` gets no link to the event processor. The owner decided this on 2026-12-02.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 1-->
-#### Question 1
-How does the timeout of a saga get a queue of its own service?
-- **A name in the registration:** `AddCatSagasModule` takes the queue name of the timeout, such as `Orders.SagaTimeout`, and wraps the name resolver so `CatSagaTimeout` resolves to it. The sender, `EnsureTopologyAsync` and the receiver all use the resolver, so they follow. A breaking change of the registration call, an upgrade chapter in the module readme, a fix of the demo and the `cat-add-saga` skill.
-- **A timeout type of the developer:** the developer derives a class from `CatSagaTimeout` in the namespace of the service, and the module takes it as `AddCatSagasModule<TTimeout>()`. No change of the resolver, but one more class per service and a breaking registration.
-- **The readme only:** say that a developer gives `CatSagaTimeout` a name per service with an own name resolver. Costs one chapter, and the trap stays for everyone who misses it.
-
-Recommendation: a name in the registration. It is one argument, every part of `Cat.Messaging` follows it, and a service can no longer forget it.
-<!-- region end: Question 1-->
-
-<!-- region start: Question 2-->
-#### Question 2
-What does the dispatcher do with an answer whose wait is gone?
-- **Check the type and document the limit:** with one open wait the dispatcher also checks the answer type, as it does for several waits, and the module readme says that two waits in a row with the same answer type can take each other's late answer. The readme shows how to tell them apart, such as an item id in the answer that the step checks. Small, no change of the table.
-- **A correlation id per wait:** the request carries the wait id as its `CorrelationId`, and the store finds the instance by an open wait id. Every late answer is then recognized. A breaking change of `ICatSagaStore`, a new column or table with an index, migrations, both template tables and integration tests.
-- **Leave it:** the trap stays, and the readme says nothing about a late answer after a timeout.
-
-Recommendation: check the type and document the limit. It catches most cases at once, and the correlation id per wait can follow as a feature when a developer needs it.
-<!-- region end: Question 2-->
-
-<!-- region start: Question 3-->
-#### Question 3
-How does a developer learn that a saga without the outbox can stall on a failed send?
-- **The readme and the skill:** the module readme names a failed send next to a stop of the process, with the result, and the `cat-add-saga` skill sets up the outbox for every saga with a store in the database. Small.
-- **Undo on a failed send:** the engine catches a failed send and writes the instance back to the version before the run. A second save that can fail too, and a concurrency check on the undo.
-- **Leave it:** the readme keeps naming only a stop of the process.
-
-Recommendation: the readme and the skill. The outbox exists for this gap, and an undo can fail for the same reason as the send.
-<!-- region end: Question 3-->
-
-<!-- region start: Question 4-->
-#### Question 4
-How does a service that turns the outbox on later keep the messages of its sagas?
-- **The documents:** the `cat-add-outbox` skill and the module readme of `Cat.Outbox` say that a service with sagas also calls `AddCatSagasOutbox`. Small, and `Cat.Outbox` names no saga type in its code.
-- **A check at the start:** `Cat.Sagas.EFCore` sees the outbox entity in the model of its context and turns `SendBeforeSave` on by itself. No step to forget, but the saga store then knows the outbox by name.
-- **Leave it:** the outbox warning stays the only sign.
-
-Recommendation: the documents. They reach the developer at the moment the outbox goes on, and a module does not learn about another module.
-<!-- region end: Question 4-->
-
-<!-- region start: Question 5-->
-#### Question 5
-What happens when a saga starts inside a running saga in the same scope?
-- **Keep and restore the context:** the runner saves the id and the lists of the context before `Begin`, and puts them back when the inner saga is done. A child saga started from a step then works. A small change and a unit test.
-- **Refuse it:** the runner throws an `InvalidOperationException` when a saga already runs in the scope, and the readme says to start a child saga with a message. Small, but a child saga needs a detour.
-- **Leave it:** the outer saga keeps waiting for an answer that goes to the inner one.
-
-Recommendation: keep and restore the context. It makes a natural use work for the same cost as the error.
-<!-- region end: Question 5-->
-
-<!-- region start: Question 6-->
-#### Question 6
-How does a stored type name survive a rename?
-- **A saga name and short type names:** `AddCatSaga` takes an optional name, with the full name of the class as the default, and a wait stores the answer type without the assembly version. The module readme gets a rule that names the stored names. A fallback in the dispatcher reads the old form, so waiting instances keep working after the upgrade.
-- **The readme only:** a rule that the workflow class, the answer types and the loop state types never move while instances wait. Small, and the names stay hidden in the table.
-- **Leave it:** a rename shows only when the answers are dead lettered.
-
-Recommendation: a saga name and short type names. A rename of a class is a normal refactoring that a developer does not connect with stored data.
-<!-- region end: Question 6-->
-
-<!-- region start: Question 7-->
-#### Question 7
-What does the dispatcher do with the errors of a saga that fails on a resume?
-- **A warning log:** the dispatcher logs a warning with the instance id and the errors, and still answers `Ok`, so the message is completed. Small and a unit test.
-- **A log and a stored error:** the instance also keeps the errors in a new column. A migration, both template tables and integration tests.
-- **Leave it:** the reason stays lost.
-
-Recommendation: a warning log. It shows the reason where a developer looks first, without a change of the table.
-<!-- region end: Question 7-->
-
-<!-- region start: Question 8-->
-#### Question 8
-Where does a developer declare `CatSagaTimeout` when a service has more than one saga?
-- **Fix the readme:** the module readme says to declare the timeout once per service, apart from the answers of each saga. One paragraph.
-- **Declare it in the module:** a call of the sagas module adds the `Receive` of the timeout, so the developer never declares it. Needs a link from `Cat.Sagas` to the event processor, which the module does not have today.
-- **Leave it:** the start fails with a clear error, and the developer finds the fix.
-
-Recommendation: fix the readme. The start failure is clear, so one paragraph is enough.
-<!-- region end: Question 8-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 1-->
 
@@ -163,38 +93,16 @@ Review of 2026-12-02 by the cat-internal-review-module skill.
 - **A late answer to a finished saga is only an information log.** A payment that arrives after the timeout cancelled the order is completed with a log at the level `Information`. Nothing warns, and the developer has no place to compensate. `CatSagaDispatcher.cs:48`. Confirmed in the code.
 
 #### Decided
+- **A cleanup call for finished instances.** A new interface next to `ICatSagaStore`, so a store of the developer does not break, gets a call that deletes completed and failed instances older than a time, in batches like the cleanup of `Cat.Inbox`. A developer runs it from a job of `Cat.Scheduling`. The table gets an index on `Status` and `UpdatedAt` in both templates. Integration tests on SQL Server and PostgreSQL, and a chapter in the module readme. The owner decided this on 2026-12-02.
+- **Stuck sagas are found the way `Cat.Outbox` finds failed rows.** The owner wants the same pattern over the modules. The owner decided this on 2026-12-02.
+  - A meter `Cat.Sagas` with a counter for the instances, such as `cat.sagas.instances` with the tags `saga` and `status` (started, completed, failed), and a counter for the answers, such as `cat.sagas.answers` with the tag `outcome` (resumed, refused, late). The exact names follow the outbox and are set in the build.
+  - The names are constants on a public class `CatSagasTelemetry` with `SourceName`, and `CatTelemetryNames.Sagas` joins `CatTelemetryNames.Modules`, so `AddCatTelemetry` of `Cat.Telemetry` adds the meter.
+  - The interface of the cleanup gets a call that lists the instances that wait longer than a time, such as `GetWaitingAsync(olderThan, take, skip)`, the oldest first, with pages like `GetFailedAsync` of `ICatOutboxStore`. The index on `Status` and `UpdatedAt` serves it. Integration tests on SQL Server and PostgreSQL.
+  - The module readme shows an admin endpoint on the call, and the same query in SQL for SQL Server and PostgreSQL for an operator.
+- **An answer to a finished saga is a warning.** The dispatcher logs it as a warning with the instance id, the status and the answer type, and the counter of the answers counts it with the outcome `late`. The module readme says how to compensate in a handler of the developer. There is no hook, because a repeated answer lands here too. The owner decided this on 2026-12-02.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 9-->
-#### Question 9
-How does a developer remove finished instances?
-- **A cleanup call:** a new interface next to `ICatSagaStore`, so a store of a developer does not break, with a call that deletes finished instances older than a time, in batches like the cleanup of `Cat.Inbox`. An index on `Status` and `UpdatedAt`, both template tables, integration tests on SQL Server and PostgreSQL and a chapter in the module readme. A developer runs it from a job of `Cat.Scheduling`.
-- **The readme only:** a SQL example for a job of the developer. Small, but each developer writes and tunes it.
-- **Leave it:** the table grows with every order.
-
-Recommendation: a cleanup call. The outbox and the inbox have one, and a saga table grows the same way.
-<!-- region end: Question 9-->
-
-<!-- region start: Question 10-->
-#### Question 10
-How does a developer see that sagas are stuck?
-- **Metrics and a readme query:** a meter with counters for started, resumed, completed, failed and refused answers, with the names in a public class like `CatEventProcessorTelemetry`, and a SQL example in the module readme that lists instances that wait longer than a time. Medium, no change of the store.
-- **Metrics and a store call:** the same meter, and a call on a new interface that lists the instances that wait longer than a time. More work, an index on `UpdatedAt`, integration tests.
-- **Leave it:** a stuck saga shows only when a user asks.
-
-Recommendation: metrics and a readme query. The counters give an alert, and the query finds the instances without a new API.
-<!-- region end: Question 10-->
-
-<!-- region start: Question 11-->
-#### Question 11
-What happens with an answer for a saga that already finished?
-- **A warning:** the dispatcher logs it as a warning with the instance id, the status and the answer type, and the meter of question 10 counts it. The module readme says how to compensate in a handler of the developer. Small.
-- **A hook:** an optional interface that the developer implements to handle a late answer, such as a refund. More API, a test and a chapter.
-- **Leave it:** the log stays at `Information`.
-
-Recommendation: a warning. A repeated answer also lands here, so a hook would need its own check, while a warning already shows the case.
-<!-- region end: Question 11-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 2-->
