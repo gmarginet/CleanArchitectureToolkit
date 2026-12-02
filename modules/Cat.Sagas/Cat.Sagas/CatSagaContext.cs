@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Cat.Messaging.Abstractions;
 using Cat.Sagas.Abstractions;
 
@@ -23,6 +24,39 @@ public sealed class CatSagaContext : ICatSagaContext
         InstanceId = instanceId;
         Pending.Clear();
         Waits.Clear();
+    }
+
+    /// <summary>
+    /// Takes a copy of the running saga, so a saga that a step starts can use the context and the outer saga gets it back.
+    /// </summary>
+    internal Snapshot Save() => new Snapshot(InstanceId, Pending.ToList(), Waits.ToList());
+
+    /// <summary>
+    /// Puts back what <see cref="Save"/> took.
+    /// </summary>
+    internal void Restore(Snapshot snapshot)
+    {
+        InstanceId = snapshot.InstanceId;
+        Pending.Clear();
+        Pending.AddRange(snapshot.Pending);
+        Waits.Clear();
+        Waits.AddRange(snapshot.Waits);
+    }
+
+    internal sealed class Snapshot
+    {
+        public Snapshot(Guid instanceId, List<CatPendingMessage> pending, List<CatSagaWait> waits)
+        {
+            InstanceId = instanceId;
+            Pending = pending;
+            Waits = waits;
+        }
+
+        public Guid InstanceId { get; }
+
+        public List<CatPendingMessage> Pending { get; }
+
+        public List<CatSagaWait> Waits { get; }
     }
 }
 

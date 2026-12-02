@@ -28,7 +28,8 @@
 
 ## CatInMemorySagaStore\.UpdateAsync\(CatSagaInstance, CancellationToken\) Method
 
-Saves the changes of an instance and raises [Version](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/CatSagaInstance.Version.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.Version') by one\.
+Saves the changes of an instance and raises [Version](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/CatSagaInstance.Version.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.Version') by one\. It saves the ids of
+[NewWaitIds](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/CatSagaInstance.NewWaitIds.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.NewWaitIds') in the same save, and keeps the ids it saved before\.
 
 ```csharp
 public System.Threading.Tasks.Task UpdateAsync(Cat.Sagas.Abstractions.CatSagaInstance instance, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));

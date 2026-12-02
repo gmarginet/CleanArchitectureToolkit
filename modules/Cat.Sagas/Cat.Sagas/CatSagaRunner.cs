@@ -36,9 +36,20 @@ internal sealed class CatSagaRunner : ICatSagaRunner
                              $"The saga {typeof(TWorkflow).Name} is not registered. Call AddCatSaga<{typeof(TWorkflow).Name}, {typeof(TWorkflowState).Name}>().");
 
         var id = correlationId ?? Guid.NewGuid();
-        _context.Begin(id);
 
-        var response = await _processor.RunAsync<TWorkflow, TWorkflowState>(state, cancellationToken);
-        return await _engine.FinishAsync(definition, null, id, state, response, null, cancellationToken);
+        // A step of another saga can start this one. Its context comes back afterwards, so its own wait still carries its own ids.
+        var outer = _context.Save();
+        try
+        {
+            _context.Begin(id);
+            CatSagasTelemetry.RecordInstance(definition.Name, CatSagasTelemetry.StatusStarted);
+
+            var response = await _processor.RunAsync<TWorkflow, TWorkflowState>(state, cancellationToken);
+            return await _engine.FinishAsync(definition, null, id, state, response, null, cancellationToken);
+        }
+        finally
+        {
+            _context.Restore(outer);
+        }
     }
 }

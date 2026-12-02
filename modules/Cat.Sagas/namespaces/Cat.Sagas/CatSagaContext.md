@@ -41,10 +41,12 @@ Implements [ICatSagaContext](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstraction
 
 | Properties | |
 | :--- | :--- |
-| [InstanceId](CatSagaContext.InstanceId.md 'Cat\.Sagas\.CatSagaContext\.InstanceId') | The id of the running instance\. It is the correlation id for every message of the saga\. |
+| [InstanceId](CatSagaContext.InstanceId.md 'Cat\.Sagas\.CatSagaContext\.InstanceId') | The id of the running instance\. The timeout message carries it as its correlation id\. A request carries the id of its wait instead\. |
 | [Pending](CatSagaContext.Pending.md 'Cat\.Sagas\.CatSagaContext\.Pending') | |
 | [Waits](CatSagaContext.Waits.md 'Cat\.Sagas\.CatSagaContext\.Waits') | |
 
 | Methods | |
 | :--- | :--- |
 | [Begin\(Guid\)](CatSagaContext.Begin.Y3FM99N7DL09F96XBT9DAX364.md 'Cat\.Sagas\.CatSagaContext\.Begin\(System\.Guid\)') | |
+| [Restore\(Snapshot\)](CatSagaContext.Restore.Q6CSBHJ0JGZQ6O597S1IW59K2.md 'Cat\.Sagas\.CatSagaContext\.Restore\(Cat\.Sagas\.CatSagaContext\.Snapshot\)') | Puts back what [Save\(\)](CatSagaContext.Save().md 'Cat\.Sagas\.CatSagaContext\.Save\(\)') took\. |
+| [Save\(\)](CatSagaContext.Save().md 'Cat\.Sagas\.CatSagaContext\.Save\(\)') | Takes a copy of the running saga, so a saga that a step starts can use the context and the outer saga gets it back\. |

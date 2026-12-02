@@ -28,7 +28,7 @@
 
 ## ICatSagaStore\.AddAsync\(CatSagaInstance, CancellationToken\) Method
 
-Saves a new instance with [Version](CatSagaInstance.Version.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.Version') 1\.
+Saves a new instance with [Version](CatSagaInstance.Version.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.Version') 1, and the ids of [NewWaitIds](CatSagaInstance.NewWaitIds.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.NewWaitIds') with it\.
 
 ```csharp
 System.Threading.Tasks.Task AddAsync(Cat.Sagas.Abstractions.CatSagaInstance instance, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));

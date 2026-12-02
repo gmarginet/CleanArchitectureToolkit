@@ -28,7 +28,7 @@
 
 ## ICatSagaDispatcher\.ResumeAsync\(Guid, object, CancellationToken\) Method
 
-Resumes the instance with the answer\.
+Resumes the instance with the answer, at the wait that the correlation id names\.
 
 ```csharp
 System.Threading.Tasks.Task<Cat.Responses.Abstractions.ICatResponse> ResumeAsync(System.Guid correlationId, object answer, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
@@ -39,7 +39,8 @@ System.Threading.Tasks.Task<Cat.Responses.Abstractions.ICatResponse> ResumeAsync
 
 `correlationId` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
 
-The id of the instance\. An answer carries it as its correlation id\.
+The id of the wait, which the request carried and the answer copied\. An id of an instance still works, for an answer
+to a request that was sent before the waits had their own id\. The answer then finds its wait by its type\.
 
 <a name='Cat.Sagas.Abstractions.ICatSagaDispatcher.ResumeAsync(System.Guid,object,System.Threading.CancellationToken).answer'></a>
 
@@ -55,8 +56,9 @@ Token to cancel the work\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[ICatResponse](../../../Cat.Responses/namespaces/Cat.Responses.Abstractions/ICatResponse.md 'Cat\.Responses\.Abstractions\.ICatResponse')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-A succeeded response when the answer was used, or when the instance is not waiting any more, which makes a repeated answer harmless\.
-A NotFound response when there is no such instance, and a Conflict response when the answer does not fit the wait step or the workflow changed\.
+A succeeded response when the answer was used\. Also a succeeded response, with a warning in the log, when its wait is closed or the instance
+is not waiting any more, which makes a repeated or late answer harmless\.
+A NotFound response when no wait or instance has that id, and a Conflict response when the answer does not fit the wait step or the workflow changed\.
 
 #### Exceptions
 

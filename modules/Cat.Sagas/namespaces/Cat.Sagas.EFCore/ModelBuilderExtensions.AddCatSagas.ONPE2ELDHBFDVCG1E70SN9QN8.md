@@ -28,8 +28,9 @@
 
 ## ModelBuilderExtensions\.AddCatSagas\(this ModelBuilder\) Method
 
-Maps [CatSagaInstance](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/CatSagaInstance.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance') to the table `CatSagas`\. The version is the concurrency token\.
-Call it from `OnModelCreating`\. Add a migration afterwards, so the table exists\.
+Maps [CatSagaInstance](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/CatSagaInstance.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance') to the table `CatSagas`, and [CatSagaWaitRow](CatSagaWaitRow.md 'Cat\.Sagas\.EFCore\.CatSagaWaitRow') to the table `CatSagaWaits`\.
+The version is the concurrency token\. A wait row goes when its instance is deleted\.
+Call it from `OnModelCreating`\. Add a migration afterwards, so the tables exist\.
 
 ```csharp
 public static Microsoft.EntityFrameworkCore.ModelBuilder AddCatSagas(this Microsoft.EntityFrameworkCore.ModelBuilder modelBuilder);

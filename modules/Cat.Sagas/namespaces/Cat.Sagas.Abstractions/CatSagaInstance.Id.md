@@ -28,7 +28,8 @@
 
 ## CatSagaInstance\.Id Property
 
-The id of the instance\. It is also the correlation id of the messages of the saga, so an answer finds its instance with it\.
+The id of the instance\. The timeout message carries it as its correlation id\.
+A request carries the id of its wait instead, see [WaitId](CatSagaWait.WaitId.md 'Cat\.Sagas\.Abstractions\.CatSagaWait\.WaitId')\.
 
 ```csharp
 public System.Guid Id { get; set; }

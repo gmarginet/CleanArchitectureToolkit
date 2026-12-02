@@ -39,7 +39,7 @@ System.Threading.Tasks.Task<Cat.Sagas.Abstractions.CatSagaInstance?> FindAsync(S
 
 `id` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
 
-The id of the instance, which is the correlation id of its messages\.
+The id of the instance\. The timeout message carries it as its correlation id\.
 
 <a name='Cat.Sagas.Abstractions.ICatSagaStore.FindAsync(System.Guid,System.Threading.CancellationToken).cancellationToken'></a>
 

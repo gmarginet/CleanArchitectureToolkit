@@ -29,6 +29,7 @@
 ## ICatSagaRunner\.StartAsync\<TWorkflow,TWorkflowState\>\(TWorkflowState, Nullable\<Guid\>, CancellationToken\) Method
 
 Runs the workflow on the state\. The workflow must be registered with `AddCatSaga`\.
+A step of another saga can call it to start a child saga\. The context of the outer saga comes back when the child is saved\.
 
 ```csharp
 System.Threading.Tasks.Task<Cat.Sagas.Abstractions.CatSagaResult> StartAsync<TWorkflow,TWorkflowState>(TWorkflowState state, System.Nullable<System.Guid> correlationId=null, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken))

@@ -36,4 +36,4 @@ public interface ICatSagaRunner
 
 | Methods | |
 | :--- | :--- |
-| [StartAsync&lt;TWorkflow,TWorkflowState&gt;\(TWorkflowState, Nullable&lt;Guid&gt;, CancellationToken\)](ICatSagaRunner.StartAsync.7WTMGWDM7ZTE80UW4C2JRXMD3.md 'Cat\.Sagas\.Abstractions\.ICatSagaRunner\.StartAsync\<TWorkflow,TWorkflowState\>\(TWorkflowState, System\.Nullable\<System\.Guid\>, System\.Threading\.CancellationToken\)') | Runs the workflow on the state\. The workflow must be registered with `AddCatSaga`\. |
+| [StartAsync&lt;TWorkflow,TWorkflowState&gt;\(TWorkflowState, Nullable&lt;Guid&gt;, CancellationToken\)](ICatSagaRunner.StartAsync.7WTMGWDM7ZTE80UW4C2JRXMD3.md 'Cat\.Sagas\.Abstractions\.ICatSagaRunner\.StartAsync\<TWorkflow,TWorkflowState\>\(TWorkflowState, System\.Nullable\<System\.Guid\>, System\.Threading\.CancellationToken\)') | Runs the workflow on the state\. The workflow must be registered with `AddCatSaga`\. A step of another saga can call it to start a child saga\. The context of the outer saga comes back when the child is saved\. |

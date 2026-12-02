@@ -28,7 +28,8 @@
 
 ## CatSagaWait\.AnswerType Property
 
-The assembly qualified name of the type of answer the step waits for\. An answer finds its step by this type\.
+The type of answer the step waits for: its full name and the name of its assembly, without the version\.
+An answer in the old form, with an instance id as its correlation id, finds its step by this type\.
 
 ```csharp
 public string AnswerType { get; set; }

@@ -46,7 +46,7 @@ public class EfCoreSagaStoreTests
         services.AddDbContext<SagaDbContext>(options => options.UseSqlite(_connection));
         services.AddCatFluentWorkflowsModule();
         services.AddCatFluentWorkflowsFlows(typeof(PaymentFlow));
-        services.AddCatSagasModule();
+        services.AddCatSagasModule(SagaTestHost.TimeoutQueue);
         services.AddCatSagasInMemoryStore();
         services.AddCatSagasEFCore<SagaDbContext>();
         services.AddSingleton<ICatMessageSender, Cat.UnitTesting.Messaging.FakeMessageSender>();

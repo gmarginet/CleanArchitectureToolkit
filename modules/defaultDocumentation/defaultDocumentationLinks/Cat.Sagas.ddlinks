@@ -1,8 +1,13 @@
 ../../../Cat.Sagas/namespaces/Cat.Sagas/
 F:Cat.Sagas.CatInMemorySagaStore._instances|CatInMemorySagaStore._instances.md|_instances
+F:Cat.Sagas.CatInMemorySagaStore._waits|CatInMemorySagaStore._waits.md|_waits
 M:Cat.Sagas.CatInMemorySagaStore.FindAsync(System.Guid,System.Threading.CancellationToken)|CatInMemorySagaStore.FindAsync.70I2TXSBRYT73J2R5VKBATBP.md|FindAsync(Guid, CancellationToken)
+M:Cat.Sagas.CatInMemorySagaStore.FindByWaitAsync(System.Guid,System.Threading.CancellationToken)|CatInMemorySagaStore.FindByWaitAsync.96UMNX2R7WU4IIUX9JPNTZEV.md|FindByWaitAsync(Guid, CancellationToken)
 M:Cat.Sagas.CatInMemorySagaStore.AddAsync(Cat.Sagas.Abstractions.CatSagaInstance,System.Threading.CancellationToken)|CatInMemorySagaStore.AddAsync.R6IX6ZUKO6D5JEBPBOJQCPGTE.md|AddAsync(CatSagaInstance, CancellationToken)
 M:Cat.Sagas.CatInMemorySagaStore.UpdateAsync(Cat.Sagas.Abstractions.CatSagaInstance,System.Threading.CancellationToken)|CatInMemorySagaStore.UpdateAsync.27K3DPON6MGXZKMC4PHDA9FG4.md|UpdateAsync(CatSagaInstance, CancellationToken)
+M:Cat.Sagas.CatInMemorySagaStore.DeleteFinishedOlderThanAsync(System.DateTimeOffset,System.Threading.CancellationToken)|CatInMemorySagaStore.DeleteFinishedOlderThanAsync.JQRO1I5FCP1Z71LWFX5RXBOB1.md|DeleteFinishedOlderThanAsync(DateTimeOffset, CancellationToken)
+M:Cat.Sagas.CatInMemorySagaStore.GetWaitingAsync(System.DateTimeOffset,System.Int32,System.Int32,System.Threading.CancellationToken)|CatInMemorySagaStore.GetWaitingAsync.1FAYGT8LLI19RJXKY23MTD0D5.md|GetWaitingAsync(DateTimeOffset, int, int, CancellationToken)
+M:Cat.Sagas.CatInMemorySagaStore.AddWaits(Cat.Sagas.Abstractions.CatSagaInstance)|CatInMemorySagaStore.AddWaits.03XJWKF0L11HLYUWHV90VRKAC.md|AddWaits(CatSagaInstance)
 M:Cat.Sagas.CatInMemorySagaStore.Copy(Cat.Sagas.Abstractions.CatSagaInstance)|CatInMemorySagaStore.Copy.73KAGJLIVHS2TPN25796MAPK9.md|Copy(CatSagaInstance)
 N:Cat.Sagas|Cat.Sagas.md|Cat.Sagas
 T:Cat.Sagas.CatInMemorySagaStore|CatInMemorySagaStore.md|CatInMemorySagaStore
@@ -14,6 +19,8 @@ P:Cat.Sagas.CatSagaContext.InstanceId|CatSagaContext.InstanceId.md|InstanceId
 P:Cat.Sagas.CatSagaContext.Pending|CatSagaContext.Pending.md|Pending
 P:Cat.Sagas.CatSagaContext.Waits|CatSagaContext.Waits.md|Waits
 M:Cat.Sagas.CatSagaContext.Begin(System.Guid)|CatSagaContext.Begin.Y3FM99N7DL09F96XBT9DAX364.md|Begin(Guid)
+M:Cat.Sagas.CatSagaContext.Save|CatSagaContext.Save().md|Save()
+M:Cat.Sagas.CatSagaContext.Restore(Cat.Sagas.CatSagaContext.Snapshot)|CatSagaContext.Restore.Q6CSBHJ0JGZQ6O597S1IW59K2.md|Restore(Snapshot)
 T:Cat.Sagas.CatSagaContext|CatSagaContext.md|CatSagaContext
 P:Cat.Sagas.CatPendingMessage.Message|CatPendingMessage.Message.md|Message
 P:Cat.Sagas.CatPendingMessage.ScheduledAt|CatPendingMessage.ScheduledAt.md|ScheduledAt
@@ -32,6 +39,9 @@ M:Cat.Sagas.CatSagaDispatcher.TimeoutAsync(System.Guid,System.Guid,System.Thread
 M:Cat.Sagas.CatSagaDispatcher.ResumeCoreAsync(Cat.Sagas.Abstractions.CatSagaInstance,System.String,System.Object,System.Threading.CancellationToken)|CatSagaDispatcher.ResumeCoreAsync.TM1RORS42QL636505J3KCSAMA.md|ResumeCoreAsync(CatSagaInstance, string, object, CancellationToken)
 M:Cat.Sagas.CatSagaDispatcher.FindWaitFor(System.Collections.Generic.List{Cat.Sagas.Abstractions.CatSagaWait},System.Object,System.String@)|CatSagaDispatcher.FindWaitFor.4RSKU8DEH2DHGRTS24G3I5QE9.md|FindWaitFor(List<CatSagaWait>, object, string)
 T:Cat.Sagas.CatSagaDispatcher|CatSagaDispatcher.md|CatSagaDispatcher
+P:Cat.Sagas.CatSagaStoredError.Code|CatSagaStoredError.Code.md|Code
+P:Cat.Sagas.CatSagaStoredError.Message|CatSagaStoredError.Message.md|Message
+T:Cat.Sagas.CatSagaStoredError|CatSagaStoredError.md|CatSagaStoredError
 F:Cat.Sagas.CatSagaEngine._store|CatSagaEngine._store.md|_store
 F:Cat.Sagas.CatSagaEngine._serializer|CatSagaEngine._serializer.md|_serializer
 F:Cat.Sagas.CatSagaEngine._context|CatSagaEngine._context.md|_context
@@ -40,6 +50,8 @@ F:Cat.Sagas.CatSagaEngine._options|CatSagaEngine._options.md|_options
 M:Cat.Sagas.CatSagaEngine.#ctor(Cat.Sagas.Abstractions.ICatSagaStore,Cat.Sagas.Abstractions.ICatSagaSerializer,Cat.Sagas.CatSagaContext,Cat.Messaging.Abstractions.ICatMessageSender,Cat.Sagas.CatSagaOptions)|CatSagaEngine..ctor.66FHRKW7SPX3KL18WCCTVL096.md|CatSagaEngine(ICatSagaStore, ICatSagaSerializer, CatSagaContext, ICatMessageSender, CatSagaOptions)
 M:Cat.Sagas.CatSagaEngine.ReadWaits(Cat.Sagas.Abstractions.CatSagaInstance)|CatSagaEngine.ReadWaits.QBTT9RVX54K1RASLMRPQ268J4.md|ReadWaits(CatSagaInstance)
 M:Cat.Sagas.CatSagaEngine.FinishAsync(Cat.Sagas.ICatSagaDefinition,Cat.Sagas.Abstractions.CatSagaInstance,System.Guid,System.Object,Cat.FluentWorkflows.Abstractions.ICatWorkflowResponse,System.String,System.Threading.CancellationToken)|CatSagaEngine.FinishAsync.XJSU3R194Z9CWS6GGY0AXPAQB.md|FinishAsync(ICatSagaDefinition, CatSagaInstance, Guid, object, ICatWorkflowResponse, string, CancellationToken)
+M:Cat.Sagas.CatSagaEngine.SerializeErrors(System.Collections.Generic.IEnumerable{Cat.Responses.Abstractions.ICatError})|CatSagaEngine.SerializeErrors.PN54TB3NT8KF4EGDBYN61P063.md|SerializeErrors(IEnumerable<ICatError>)
+M:Cat.Sagas.CatSagaEngine.Format(Cat.Responses.Abstractions.ICatError)|CatSagaEngine.Format.QCTYW8MXLEXEH1VFUYES15PL.md|Format(ICatError)
 M:Cat.Sagas.CatSagaEngine.SendPendingAsync(System.Threading.CancellationToken)|CatSagaEngine.SendPendingAsync.XX4UQ648XF76R6EZALBLUCHT9.md|SendPendingAsync(CancellationToken)
 T:Cat.Sagas.CatSagaEngine|CatSagaEngine.md|CatSagaEngine
 F:Cat.Sagas.CatSagaErrors.SagaErrorCodePrefix|CatSagaErrors.SagaErrorCodePrefix.md|SagaErrorCodePrefix
@@ -61,6 +73,22 @@ F:Cat.Sagas.CatSagaRunner._engine|CatSagaRunner._engine.md|_engine
 M:Cat.Sagas.CatSagaRunner.#ctor(Cat.FluentWorkflows.Abstractions.ICatWorkflowProcessor,Cat.Sagas.CatSagaRegistry,Cat.Sagas.CatSagaContext,Cat.Sagas.CatSagaEngine)|CatSagaRunner..ctor.ZRUQPR94IOU31XVUVH32L8A26.md|CatSagaRunner(ICatWorkflowProcessor, CatSagaRegistry, CatSagaContext, CatSagaEngine)
 M:Cat.Sagas.CatSagaRunner.StartAsync``2(``1,System.Nullable{System.Guid},System.Threading.CancellationToken)|CatSagaRunner.StartAsync.IIJ9SJKND08TSZCBLARN7W6N2.md|StartAsync<TWorkflow,TWorkflowState>(TWorkflowState, Nullable<Guid>, CancellationToken)
 T:Cat.Sagas.CatSagaRunner|CatSagaRunner.md|CatSagaRunner
+F:Cat.Sagas.CatSagasTelemetry.SourceName|CatSagasTelemetry.SourceName.md|SourceName
+F:Cat.Sagas.CatSagasTelemetry.InstancesName|CatSagasTelemetry.InstancesName.md|InstancesName
+F:Cat.Sagas.CatSagasTelemetry.StatusStarted|CatSagasTelemetry.StatusStarted.md|StatusStarted
+F:Cat.Sagas.CatSagasTelemetry.StatusCompleted|CatSagasTelemetry.StatusCompleted.md|StatusCompleted
+F:Cat.Sagas.CatSagasTelemetry.StatusFailed|CatSagasTelemetry.StatusFailed.md|StatusFailed
+F:Cat.Sagas.CatSagasTelemetry.AnswersName|CatSagasTelemetry.AnswersName.md|AnswersName
+F:Cat.Sagas.CatSagasTelemetry.OutcomeResumed|CatSagasTelemetry.OutcomeResumed.md|OutcomeResumed
+F:Cat.Sagas.CatSagasTelemetry.OutcomeRefused|CatSagasTelemetry.OutcomeRefused.md|OutcomeRefused
+F:Cat.Sagas.CatSagasTelemetry.OutcomeLate|CatSagasTelemetry.OutcomeLate.md|OutcomeLate
+F:Cat.Sagas.CatSagasTelemetry.Meter|CatSagasTelemetry.Meter.md|Meter
+F:Cat.Sagas.CatSagasTelemetry.Instances|CatSagasTelemetry.Instances.md|Instances
+F:Cat.Sagas.CatSagasTelemetry.Answers|CatSagasTelemetry.Answers.md|Answers
+M:Cat.Sagas.CatSagasTelemetry.RecordInstance(System.String,System.String)|CatSagasTelemetry.RecordInstance.4A6PAAT60TBLWKNVAFU53N3S.md|RecordInstance(string, string)
+M:Cat.Sagas.CatSagasTelemetry.RecordAnswer(System.String)|CatSagasTelemetry.RecordAnswer.YLF9EIQR7RJS4FOORDZ3057ID.md|RecordAnswer(string)
+M:Cat.Sagas.CatSagasTelemetry.#cctor|CatSagasTelemetry.CatSagasTelemetry().md|CatSagasTelemetry()
+T:Cat.Sagas.CatSagasTelemetry|CatSagasTelemetry.md|CatSagasTelemetry
 F:Cat.Sagas.CatSagaTimedOut.Instance|CatSagaTimedOut.Instance.md|Instance
 T:Cat.Sagas.CatSagaTimedOut|CatSagaTimedOut.md|CatSagaTimedOut
 P:Cat.Sagas.CatSagaTimeout.WaitId|CatSagaTimeout.WaitId.md|WaitId
@@ -70,6 +98,18 @@ F:Cat.Sagas.CatSagaTimeoutHandler._dispatcher|CatSagaTimeoutHandler._dispatcher.
 M:Cat.Sagas.CatSagaTimeoutHandler.#ctor(Cat.Sagas.Abstractions.ICatSagaDispatcher)|CatSagaTimeoutHandler..ctor.JY9GEFVU7AMR5VL8CVS3O8HX2.md|CatSagaTimeoutHandler(ICatSagaDispatcher)
 M:Cat.Sagas.CatSagaTimeoutHandler.HandleAsync(Cat.Sagas.CatSagaTimeout,System.Threading.CancellationToken)|CatSagaTimeoutHandler.HandleAsync.ZTP6NXMDC1MQW1Y5WDLXJRNA3.md|HandleAsync(CatSagaTimeout, CancellationToken)
 T:Cat.Sagas.CatSagaTimeoutHandler|CatSagaTimeoutHandler.md|CatSagaTimeoutHandler
+F:Cat.Sagas.CatSagaTimeoutNameResolver._inner|CatSagaTimeoutNameResolver._inner.md|_inner
+F:Cat.Sagas.CatSagaTimeoutNameResolver._timeoutName|CatSagaTimeoutNameResolver._timeoutName.md|_timeoutName
+P:Cat.Sagas.CatSagaTimeoutNameResolver.Inner|CatSagaTimeoutNameResolver.Inner.md|Inner
+M:Cat.Sagas.CatSagaTimeoutNameResolver.#ctor(Cat.Messaging.Abstractions.ICatMessageNameResolver,System.String)|CatSagaTimeoutNameResolver..ctor.59A1IMXP3GB4U6HE1OEZU45Q4.md|CatSagaTimeoutNameResolver(ICatMessageNameResolver, string)
+M:Cat.Sagas.CatSagaTimeoutNameResolver.GetName(System.Type)|CatSagaTimeoutNameResolver.GetName.NRHT34ZDFUBTVOEBFVAMNEA21.md|GetName(Type)
+M:Cat.Sagas.CatSagaTimeoutNameResolver.RequiresSession(System.Type)|CatSagaTimeoutNameResolver.RequiresSession.K38HL29YDUQ01V3KOZYOOCBIB.md|RequiresSession(Type)
+M:Cat.Sagas.CatSagaTimeoutNameResolver.GetKind(System.Type)|CatSagaTimeoutNameResolver.GetKind.FRC986IWKV8O9Y4KQ55JCQS7E.md|GetKind(Type)
+T:Cat.Sagas.CatSagaTimeoutNameResolver|CatSagaTimeoutNameResolver.md|CatSagaTimeoutNameResolver
+M:Cat.Sagas.CatSagaTypeNames.Of(System.Type)|CatSagaTypeNames.Of.8OX7RMGAIMHDMHM5POH4BBTGA.md|Of(Type)
+M:Cat.Sagas.CatSagaTypeNames.Find(System.String,System.Boolean)|CatSagaTypeNames.Find.1LR4V7X3QQ0P3M9PSA8ZF1IH.md|Find(string, bool)
+M:Cat.Sagas.CatSagaTypeNames.LoadByName(System.Reflection.AssemblyName)|CatSagaTypeNames.LoadByName.7XR41UKLFD8TGMJGOI6K5AHM9.md|LoadByName(AssemblyName)
+T:Cat.Sagas.CatSagaTypeNames|CatSagaTypeNames.md|CatSagaTypeNames
 P:Cat.Sagas.ICatSagaDefinition.Name|ICatSagaDefinition.Name.md|Name
 P:Cat.Sagas.ICatSagaDefinition.WorkflowType|ICatSagaDefinition.WorkflowType.md|WorkflowType
 P:Cat.Sagas.ICatSagaDefinition.StateType|ICatSagaDefinition.StateType.md|StateType
@@ -78,6 +118,7 @@ T:Cat.Sagas.ICatSagaDefinition|ICatSagaDefinition.md|ICatSagaDefinition
 P:Cat.Sagas.CatSagaDefinition`2.Name|CatSagaDefinition_TWorkflow,TWorkflowState_.Name.md|Name
 P:Cat.Sagas.CatSagaDefinition`2.WorkflowType|CatSagaDefinition_TWorkflow,TWorkflowState_.WorkflowType.md|WorkflowType
 P:Cat.Sagas.CatSagaDefinition`2.StateType|CatSagaDefinition_TWorkflow,TWorkflowState_.StateType.md|StateType
+M:Cat.Sagas.CatSagaDefinition`2.#ctor(System.String)|CatSagaDefinition_TWorkflow,TWorkflowState_..ctor.80UP96BGGCWJOS8KYW2DGJLNE.md|CatSagaDefinition(string)
 M:Cat.Sagas.CatSagaDefinition`2.ResumeAsync(Cat.FluentWorkflows.Abstractions.ICatWorkflowProcessor,System.Object,Cat.FluentWorkflows.Abstractions.CatWorkflowCheckpoint,System.Object,System.String,System.Threading.CancellationToken)|CatSagaDefinition_TWorkflow,TWorkflowState_.ResumeAsync.30L4PQ53JX00GCBZ12JEEATD1.md|ResumeAsync(ICatWorkflowProcessor, object, CatWorkflowCheckpoint, object, string, CancellationToken)
 T:Cat.Sagas.CatSagaDefinition`2|CatSagaDefinition_TWorkflow,TWorkflowState_.md|CatSagaDefinition<TWorkflow,TWorkflowState>
 F:Cat.Sagas.SystemTextJsonSagaSerializer.Options|SystemTextJsonSagaSerializer.Options.md|Options
@@ -99,10 +140,18 @@ T:Cat.Sagas.Steps.CatSendAndWaitStep`2|CatSendAndWaitStep_TRequest,TAnswer_.md|C
 M:Cat.Sagas.Extensions.CatWorkflowBuilderExtensions.SendAndWait``3(Cat.FluentWorkflows.Abstractions.ICatWorkflowBuilder{``0},System.String,System.Nullable{System.TimeSpan})|CatWorkflowBuilderExtensions.SendAndWait.9P7QYONTIGEMA5XK377GWFGT1.md|SendAndWait<TWorkflowState,TRequest,TAnswer>(this ICatWorkflowBuilder<TWorkflowState>, string, Nullable<TimeSpan>)
 N:Cat.Sagas.Extensions|Cat.Sagas.Extensions.md|Cat.Sagas.Extensions
 T:Cat.Sagas.Extensions.CatWorkflowBuilderExtensions|CatWorkflowBuilderExtensions.md|CatWorkflowBuilderExtensions
-M:Cat.Sagas.Extensions.ServiceCollectionExtensions.AddCatSagasModule(Microsoft.Extensions.DependencyInjection.IServiceCollection)|ServiceCollectionExtensions.AddCatSagasModule.OVT92BC24W6NFTKF3Z9HN100C.md|AddCatSagasModule(this IServiceCollection)
+F:Cat.Sagas.Extensions.ServiceCollectionExtensions.MaxQueueNameLength|ServiceCollectionExtensions.MaxQueueNameLength.md|MaxQueueNameLength
+M:Cat.Sagas.Extensions.ServiceCollectionExtensions.AddCatSagasModule(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String)|ServiceCollectionExtensions.AddCatSagasModule.6VD8UGGDFZYL4GEXSZXNM0GE8.md|AddCatSagasModule(this IServiceCollection, string)
+M:Cat.Sagas.Extensions.ServiceCollectionExtensions.AddTimeoutName(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String)|ServiceCollectionExtensions.AddTimeoutName.6OUNGRNMF4HFAYZDHUSOY5ZK3.md|AddTimeoutName(IServiceCollection, string)
+M:Cat.Sagas.Extensions.ServiceCollectionExtensions.CreateInner(System.IServiceProvider,Microsoft.Extensions.DependencyInjection.ServiceDescriptor)|ServiceCollectionExtensions.CreateInner.Y3HISNX4X6LMYZBWCBJXKHJBC.md|CreateInner(IServiceProvider, ServiceDescriptor)
 M:Cat.Sagas.Extensions.ServiceCollectionExtensions.AddCatSagasInMemoryStore(Microsoft.Extensions.DependencyInjection.IServiceCollection)|ServiceCollectionExtensions.AddCatSagasInMemoryStore.B2MOAM061L9HSJARSDPW3UH7C.md|AddCatSagasInMemoryStore(this IServiceCollection)
 M:Cat.Sagas.Extensions.ServiceCollectionExtensions.AddCatSagasOutbox(Microsoft.Extensions.DependencyInjection.IServiceCollection)|ServiceCollectionExtensions.AddCatSagasOutbox.XRF0E6E33NR4US961LC3QLRB9.md|AddCatSagasOutbox(this IServiceCollection)
-M:Cat.Sagas.Extensions.ServiceCollectionExtensions.AddCatSaga``2(Microsoft.Extensions.DependencyInjection.IServiceCollection)|ServiceCollectionExtensions.AddCatSaga.5AFB8QI3C5E5NTOKDOB54FI11.md|AddCatSaga<TWorkflow,TWorkflowState>(this IServiceCollection)
+M:Cat.Sagas.Extensions.ServiceCollectionExtensions.AddCatSaga``2(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String)|ServiceCollectionExtensions.AddCatSaga.YIBP7ZXC1IEUBB9JIFRPGCWAA.md|AddCatSaga<TWorkflow,TWorkflowState>(this IServiceCollection, string)
 M:Cat.Sagas.Extensions.ServiceCollectionExtensions.AddCatSagaAnswer``1(Microsoft.Extensions.DependencyInjection.IServiceCollection)|ServiceCollectionExtensions.AddCatSagaAnswer.UJ7VN14VQ0ZW7O940OGB0HC57.md|AddCatSagaAnswer<TAnswer>(this IServiceCollection)
 T:Cat.Sagas.Extensions.ServiceCollectionExtensions|ServiceCollectionExtensions.md|ServiceCollectionExtensions
+P:Cat.Sagas.CatSagaContext.Snapshot.InstanceId|CatSagaContext.Snapshot.InstanceId.md|InstanceId
+P:Cat.Sagas.CatSagaContext.Snapshot.Pending|CatSagaContext.Snapshot.Pending.md|Pending
+P:Cat.Sagas.CatSagaContext.Snapshot.Waits|CatSagaContext.Snapshot.Waits.md|Waits
+M:Cat.Sagas.CatSagaContext.Snapshot.#ctor(System.Guid,System.Collections.Generic.List{Cat.Sagas.CatPendingMessage},System.Collections.Generic.List{Cat.Sagas.Abstractions.CatSagaWait})|CatSagaContext.Snapshot..ctor.GH22MQ7I5LE5DJ6E1DG67FWT1.md|Snapshot(Guid, List<CatPendingMessage>, List<CatSagaWait>)
+T:Cat.Sagas.CatSagaContext.Snapshot|CatSagaContext.Snapshot.md|Snapshot
 ?:Cat.Sagas.CatSagaRegistry.Find|CatSagaRegistry.Find.md|Find

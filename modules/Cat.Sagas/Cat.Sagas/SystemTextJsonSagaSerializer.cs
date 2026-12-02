@@ -8,6 +8,7 @@ namespace Cat.Sagas;
 /// <summary>
 /// <see cref="ICatSagaSerializer"/> on System.Text.Json with the web defaults.
 /// It also gives the loop state of a foreach in a checkpoint its type back, because the checkpoint holds it as an object.
+/// It finds that type by its name and assembly, and ignores the assembly version that the name holds.
 /// </summary>
 public sealed class SystemTextJsonSagaSerializer : ICatSagaSerializer
 {
@@ -39,7 +40,8 @@ public sealed class SystemTextJsonSagaSerializer : ICatSagaSerializer
         {
             if (frame.LoopState is JsonElement element && frame.LoopStateType != null)
             {
-                var loopType = Type.GetType(frame.LoopStateType, throwOnError: true)!;
+                // The name holds the assembly version of the build that saved it. A newer build or a rollback must still read it.
+                var loopType = CatSagaTypeNames.Find(frame.LoopStateType, throwOnError: true)!;
                 frame.LoopState = JsonSerializer.Deserialize(element.GetRawText(), loopType, Options);
             }
 

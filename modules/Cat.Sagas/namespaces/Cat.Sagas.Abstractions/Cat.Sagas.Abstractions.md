@@ -36,14 +36,16 @@ The contracts of a long running workflow: the saga instance and its status, the 
 | [CatSagaInstance](CatSagaInstance.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance') | The saved record of one saga: the state of the workflow and the place where it waits\. A store keeps one record per instance\. |
 | [CatSagaResult](CatSagaResult.md 'Cat\.Sagas\.Abstractions\.CatSagaResult') | What a saga run came to: waiting for an answer, done, or failed\. |
 | [CatSagaWait](CatSagaWait.md 'Cat\.Sagas\.Abstractions\.CatSagaWait') | One open wait of an instance: a wait step that sent its request and has no answer yet\. An instance with a parallel step can have several\. |
+| [CatSagaWaitingItem](CatSagaWaitingItem.md 'Cat\.Sagas\.Abstractions\.CatSagaWaitingItem') | An instance that waits, as [GetWaitingAsync\(DateTimeOffset, int, int, CancellationToken\)](ICatSagaMaintenanceStore.GetWaitingAsync.CDRA4FSYP28T8TZZCZUMKFWMC.md 'Cat\.Sagas\.Abstractions\.ICatSagaMaintenanceStore\.GetWaitingAsync\(System\.DateTimeOffset, int, int, System\.Threading\.CancellationToken\)') gives it\. It leaves out the state and the checkpoint\. |
 
 | Interfaces | |
 | :--- | :--- |
-| [ICatSagaContext](ICatSagaContext.md 'Cat\.Sagas\.Abstractions\.ICatSagaContext') | The saga that is running right now\. A step reads it to know its instance\. It is empty outside a saga run\. |
+| [ICatSagaContext](ICatSagaContext.md 'Cat\.Sagas\.Abstractions\.ICatSagaContext') | The saga that is running right now\. A step reads it to know its instance\. It is empty outside a saga run\. A saga that a step starts gets its own context, and the context of the outer saga comes back when it is done\. |
 | [ICatSagaDispatcher](ICatSagaDispatcher.md 'Cat\.Sagas\.Abstractions\.ICatSagaDispatcher') | Gives an answer to a waiting saga\. It finds the instance, resumes the workflow at the wait step and saves the result\. The handler that `AddCatSagaAnswer` registers calls it for you\. |
+| [ICatSagaMaintenanceStore](ICatSagaMaintenanceStore.md 'Cat\.Sagas\.Abstractions\.ICatSagaMaintenanceStore') | The calls on the saga instances for a cleanup job and for the support team\. It sits next to [ICatSagaStore](ICatSagaStore.md 'Cat\.Sagas\.Abstractions\.ICatSagaStore'), so a store of your own keeps working without it\. Both stores of the module implement it\. |
 | [ICatSagaRunner](ICatSagaRunner.md 'Cat\.Sagas\.Abstractions\.ICatSagaRunner') | Starts a saga\. The workflow runs until it ends or reaches a wait step\. At a wait step its state is saved and the request message is sent\. |
 | [ICatSagaSerializer](ICatSagaSerializer.md 'Cat\.Sagas\.Abstractions\.ICatSagaSerializer') | Turns the workflow state and the checkpoint into text and back\. The default one uses System\.Text\.Json\. Register your own to use another format\. |
-| [ICatSagaStore](ICatSagaStore.md 'Cat\.Sagas\.Abstractions\.ICatSagaStore') | Keeps the saga instances\. A store must refuse an update when the instance changed since it was loaded\. |
+| [ICatSagaStore](ICatSagaStore.md 'Cat\.Sagas\.Abstractions\.ICatSagaStore') | Keeps the saga instances and the ids of their waits\. A store must refuse an update when the instance changed since it was loaded\. [ICatSagaMaintenanceStore](ICatSagaMaintenanceStore.md 'Cat\.Sagas\.Abstractions\.ICatSagaMaintenanceStore') holds the calls for the cleanup and for the support team\. |
 
 | Enums | |
 | :--- | :--- |

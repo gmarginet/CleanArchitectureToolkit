@@ -29,10 +29,10 @@
 ## EfCoreSagaStore\<TDbContext\> Class
 
 [ICatSagaStore](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/ICatSagaStore.md 'Cat\.Sagas\.Abstractions\.ICatSagaStore') on a `DbContext` of the service\. Every call saves at once with `SaveChangesAsync`,
-            so other pending changes of the context are saved with it\.
+            so other pending changes of the context are saved with it\. The new wait ids of an instance go into `CatSagaWaits` in the same save\.
 
 ```csharp
-internal sealed class EfCoreSagaStore<TDbContext> : Cat.Sagas.Abstractions.ICatSagaStore
+internal sealed class EfCoreSagaStore<TDbContext> : Cat.Sagas.Abstractions.ICatSagaStore, Cat.Sagas.Abstractions.ICatSagaMaintenanceStore
     where TDbContext : Microsoft.EntityFrameworkCore.DbContext
 ```
 #### Type parameters
@@ -41,11 +41,11 @@ internal sealed class EfCoreSagaStore<TDbContext> : Cat.Sagas.Abstractions.ICatS
 
 `TDbContext`
 
-The context that holds the saga table, see [AddCatSagas\(this ModelBuilder\)](ModelBuilderExtensions.AddCatSagas.ONPE2ELDHBFDVCG1E70SN9QN8.md 'Cat\.Sagas\.EFCore\.ModelBuilderExtensions\.AddCatSagas\(this Microsoft\.EntityFrameworkCore\.ModelBuilder\)')\.
+The context that holds the saga tables, see [AddCatSagas\(this ModelBuilder\)](ModelBuilderExtensions.AddCatSagas.ONPE2ELDHBFDVCG1E70SN9QN8.md 'Cat\.Sagas\.EFCore\.ModelBuilderExtensions\.AddCatSagas\(this Microsoft\.EntityFrameworkCore\.ModelBuilder\)')\.
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → EfCoreSagaStore\<TDbContext\>
 
-Implements [ICatSagaStore](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/ICatSagaStore.md 'Cat\.Sagas\.Abstractions\.ICatSagaStore')
+Implements [ICatSagaStore](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/ICatSagaStore.md 'Cat\.Sagas\.Abstractions\.ICatSagaStore'), [ICatSagaMaintenanceStore](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/ICatSagaMaintenanceStore.md 'Cat\.Sagas\.Abstractions\.ICatSagaMaintenanceStore')
 
 | Constructors | |
 | :--- | :--- |
@@ -53,10 +53,21 @@ Implements [ICatSagaStore](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/
 
 | Fields | |
 | :--- | :--- |
+| [DeleteChunkSize](EfCoreSagaStore_TDbContext_.DeleteChunkSize.md 'Cat\.Sagas\.EFCore\.EfCoreSagaStore\<TDbContext\>\.DeleteChunkSize') | The most instances that one statement of the cleanup deletes\. It stays far under the 5000 locks where SQL Server locks the whole table\. |
 | [\_dbContext](EfCoreSagaStore_TDbContext_._dbContext.md 'Cat\.Sagas\.EFCore\.EfCoreSagaStore\<TDbContext\>\.\_dbContext') | |
+
+| Properties | |
+| :--- | :--- |
+| [Instances](EfCoreSagaStore_TDbContext_.Instances.md 'Cat\.Sagas\.EFCore\.EfCoreSagaStore\<TDbContext\>\.Instances') | |
+| [Waits](EfCoreSagaStore_TDbContext_.Waits.md 'Cat\.Sagas\.EFCore\.EfCoreSagaStore\<TDbContext\>\.Waits') | |
 
 | Methods | |
 | :--- | :--- |
-| [AddAsync\(CatSagaInstance, CancellationToken\)](EfCoreSagaStore_TDbContext_.AddAsync.PJPLUY5R86E5DSRGSEVF0YBS1.md 'Cat\.Sagas\.EFCore\.EfCoreSagaStore\<TDbContext\>\.AddAsync\(Cat\.Sagas\.Abstractions\.CatSagaInstance, System\.Threading\.CancellationToken\)') | Saves a new instance with [Version](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/CatSagaInstance.Version.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.Version') 1\. |
+| [AddAsync\(CatSagaInstance, CancellationToken\)](EfCoreSagaStore_TDbContext_.AddAsync.PJPLUY5R86E5DSRGSEVF0YBS1.md 'Cat\.Sagas\.EFCore\.EfCoreSagaStore\<TDbContext\>\.AddAsync\(Cat\.Sagas\.Abstractions\.CatSagaInstance, System\.Threading\.CancellationToken\)') | Saves a new instance with [Version](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/CatSagaInstance.Version.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.Version') 1, and the ids of [NewWaitIds](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/CatSagaInstance.NewWaitIds.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.NewWaitIds') with it\. |
+| [AddWaitRows\(CatSagaInstance\)](EfCoreSagaStore_TDbContext_.AddWaitRows.D7OIG1HL91Q3656ZPQIFHKIDD.md 'Cat\.Sagas\.EFCore\.EfCoreSagaStore\<TDbContext\>\.AddWaitRows\(Cat\.Sagas\.Abstractions\.CatSagaInstance\)') | |
+| [DeleteFinishedOlderThanAsync\(DateTimeOffset, CancellationToken\)](EfCoreSagaStore_TDbContext_.DeleteFinishedOlderThanAsync.YHKGBVBQH61ABQO9T4EMCJ0W6.md 'Cat\.Sagas\.EFCore\.EfCoreSagaStore\<TDbContext\>\.DeleteFinishedOlderThanAsync\(System\.DateTimeOffset, System\.Threading\.CancellationToken\)') | Deletes the completed and failed instances that were last saved before the given time, the oldest first, in batches\. The wait ids of a deleted instance go with it\. An instance that waits is never deleted\. It runs at once and does not wait for a `SaveChanges`\. Call it from your own job\. |
+| [Detach\(List&lt;CatSagaWaitRow&gt;\)](EfCoreSagaStore_TDbContext_.Detach.X0D1QHMUMRVOZ7L7OPGKU3JJ1.md 'Cat\.Sagas\.EFCore\.EfCoreSagaStore\<TDbContext\>\.Detach\(System\.Collections\.Generic\.List\<Cat\.Sagas\.EFCore\.CatSagaWaitRow\>\)') | |
 | [FindAsync\(Guid, CancellationToken\)](EfCoreSagaStore_TDbContext_.FindAsync.CSZERNL2D2R8Q6SKJPVWKI90D.md 'Cat\.Sagas\.EFCore\.EfCoreSagaStore\<TDbContext\>\.FindAsync\(System\.Guid, System\.Threading\.CancellationToken\)') | Finds an instance\. |
-| [UpdateAsync\(CatSagaInstance, CancellationToken\)](EfCoreSagaStore_TDbContext_.UpdateAsync.P7UFYPIDOYSD10NSOMPIP0VFC.md 'Cat\.Sagas\.EFCore\.EfCoreSagaStore\<TDbContext\>\.UpdateAsync\(Cat\.Sagas\.Abstractions\.CatSagaInstance, System\.Threading\.CancellationToken\)') | Saves the changes of an instance and raises [Version](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/CatSagaInstance.Version.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.Version') by one\. |
+| [FindByWaitAsync\(Guid, CancellationToken\)](EfCoreSagaStore_TDbContext_.FindByWaitAsync.3BP21CLF7J6RU9VLF2BAQSL3.md 'Cat\.Sagas\.EFCore\.EfCoreSagaStore\<TDbContext\>\.FindByWaitAsync\(System\.Guid, System\.Threading\.CancellationToken\)') | Finds the instance that opened a wait\. It also finds it when the wait is closed, as long as the instance exists, so the dispatcher can tell a repeated or late answer from an unknown one\. |
+| [GetWaitingAsync\(DateTimeOffset, int, int, CancellationToken\)](EfCoreSagaStore_TDbContext_.GetWaitingAsync.DDYQFO6D0LOY8JDKKZ2VWLV0D.md 'Cat\.Sagas\.EFCore\.EfCoreSagaStore\<TDbContext\>\.GetWaitingAsync\(System\.DateTimeOffset, int, int, System\.Threading\.CancellationToken\)') | Gets the instances that wait and were last saved before the given time, the oldest first\. Use it to find a stuck saga, such as one whose request or answer got lost\. Instances with the same time come in the order of their id, so the pages do not overlap\. |
+| [UpdateAsync\(CatSagaInstance, CancellationToken\)](EfCoreSagaStore_TDbContext_.UpdateAsync.P7UFYPIDOYSD10NSOMPIP0VFC.md 'Cat\.Sagas\.EFCore\.EfCoreSagaStore\<TDbContext\>\.UpdateAsync\(Cat\.Sagas\.Abstractions\.CatSagaInstance, System\.Threading\.CancellationToken\)') | Saves the changes of an instance and raises [Version](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/CatSagaInstance.Version.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.Version') by one\. It saves the ids of [NewWaitIds](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/CatSagaInstance.NewWaitIds.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.NewWaitIds') in the same save, and keeps the ids it saved before\. |

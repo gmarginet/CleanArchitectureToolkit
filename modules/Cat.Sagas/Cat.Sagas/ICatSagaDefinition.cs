@@ -24,7 +24,15 @@ internal sealed class CatSagaDefinition<TWorkflow, TWorkflowState> : ICatSagaDef
     where TWorkflow : ICatWorkflow<TWorkflowState>
     where TWorkflowState : class, ICatWorkflowState<TWorkflowState>
 {
-    public string Name => typeof(TWorkflow).FullName ?? typeof(TWorkflow).Name;
+    public CatSagaDefinition(string? name = null)
+    {
+        Name = string.IsNullOrWhiteSpace(name) ? typeof(TWorkflow).FullName ?? typeof(TWorkflow).Name : name!;
+    }
+
+    /// <summary>
+    /// The name the instances store. It is the full name of the workflow class, unless the registration gave another one.
+    /// </summary>
+    public string Name { get; }
 
     public Type WorkflowType => typeof(TWorkflow);
 

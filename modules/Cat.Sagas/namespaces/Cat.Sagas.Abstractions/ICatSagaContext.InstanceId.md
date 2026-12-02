@@ -28,7 +28,7 @@
 
 ## ICatSagaContext\.InstanceId Property
 
-The id of the running instance\. It is the correlation id for every message of the saga\.
+The id of the running instance\. The timeout message carries it as its correlation id\. A request carries the id of its wait instead\.
 
 ```csharp
 System.Guid InstanceId { get; }

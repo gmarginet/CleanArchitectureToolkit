@@ -29,7 +29,7 @@
 ## ServiceCollectionExtensions\.AddCatSagasOutbox\(this IServiceCollection\) Method
 
 Tells the engine that the outbox of `Cat.Messaging` is on\. The engine then hands the request to the sender first and saves once,
-so the instance and the outbox row commit together\. Call it next to the outbox registration, in any order with [AddCatSagasModule\(this IServiceCollection\)](ServiceCollectionExtensions.AddCatSagasModule.OVT92BC24W6NFTKF3Z9HN100C.md 'Cat\.Sagas\.Extensions\.ServiceCollectionExtensions\.AddCatSagasModule\(this Microsoft\.Extensions\.DependencyInjection\.IServiceCollection\)')\.
+so the instance and the outbox row commit together\. Call it next to the outbox registration, in any order with [AddCatSagasModule\(this IServiceCollection, string\)](ServiceCollectionExtensions.AddCatSagasModule.6VD8UGGDFZYL4GEXSZXNM0GE8.md 'Cat\.Sagas\.Extensions\.ServiceCollectionExtensions\.AddCatSagasModule\(this Microsoft\.Extensions\.DependencyInjection\.IServiceCollection, string\)')\.
 Without the outbox, do not call it\. The request would go out before the instance is saved\.
 
 ```csharp

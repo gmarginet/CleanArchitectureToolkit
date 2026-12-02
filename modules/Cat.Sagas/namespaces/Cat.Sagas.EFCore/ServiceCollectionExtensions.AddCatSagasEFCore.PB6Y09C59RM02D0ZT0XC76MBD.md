@@ -28,8 +28,8 @@
 
 ## ServiceCollectionExtensions\.AddCatSagasEFCore\<TDbContext\>\(this IServiceCollection\) Method
 
-Registers the saga store on the given context\. It replaces the store in memory\.
-The context must call [AddCatSagas\(this ModelBuilder\)](ModelBuilderExtensions.AddCatSagas.ONPE2ELDHBFDVCG1E70SN9QN8.md 'Cat\.Sagas\.EFCore\.ModelBuilderExtensions\.AddCatSagas\(this Microsoft\.EntityFrameworkCore\.ModelBuilder\)') in `OnModelCreating`\.
+Registers the saga store on the given context, as [ICatSagaStore](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/ICatSagaStore.md 'Cat\.Sagas\.Abstractions\.ICatSagaStore') and as [ICatSagaMaintenanceStore](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/ICatSagaMaintenanceStore.md 'Cat\.Sagas\.Abstractions\.ICatSagaMaintenanceStore')\.
+It replaces the store in memory\. The context must call [AddCatSagas\(this ModelBuilder\)](ModelBuilderExtensions.AddCatSagas.ONPE2ELDHBFDVCG1E70SN9QN8.md 'Cat\.Sagas\.EFCore\.ModelBuilderExtensions\.AddCatSagas\(this Microsoft\.EntityFrameworkCore\.ModelBuilder\)') in `OnModelCreating`\.
 
 ```csharp
 public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddCatSagasEFCore<TDbContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services)
@@ -41,7 +41,7 @@ public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddCat
 
 `TDbContext`
 
-The context of the service that holds the saga table\.
+The context of the service that holds the saga tables\.
 #### Parameters
 
 <a name='Cat.Sagas.EFCore.Extensions.ServiceCollectionExtensions.AddCatSagasEFCore_TDbContext_(thisMicrosoft.Extensions.DependencyInjection.IServiceCollection).services'></a>

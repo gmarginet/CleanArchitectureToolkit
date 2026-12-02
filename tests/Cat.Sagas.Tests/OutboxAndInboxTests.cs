@@ -9,6 +9,7 @@ using Cat.Outbox.EFCore;
 using Cat.Outbox.EFCore.Extensions;
 using Cat.Outbox.Extensions;
 using Cat.Sagas.Abstractions;
+using Cat.Sagas.EFCore;
 using Cat.Sagas.EFCore.Extensions;
 using Cat.Sagas.Extensions;
 using Microsoft.Data.Sqlite;
@@ -43,7 +44,7 @@ public class OutboxAndInboxTests
         services.AddCatOutboxEfCore<SagaDbContext>();
         services.AddCatOutbox();
         services.AddCatInboxEfCore<SagaDbContext>();
-        services.AddCatSagasModule();
+        services.AddCatSagasModule(SagaTestHost.TimeoutQueue);
         services.AddCatSagasOutbox();
         services.AddCatSagasEFCore<SagaDbContext>();
         services.AddCatSaga<PaymentFlow, OrderState>();
@@ -84,7 +85,8 @@ public class OutboxAndInboxTests
         Assert.That(await CountAsync<CatOutboxMessage>(), Is.EqualTo(1));
         using var scope = _provider.CreateScope();
         var row = await scope.ServiceProvider.GetRequiredService<SagaDbContext>().Set<CatOutboxMessage>().SingleAsync();
-        Assert.That(row.CorrelationId, Is.EqualTo(result.InstanceId));
+        Assert.That((await scope.ServiceProvider.GetRequiredService<ICatSagaStore>().FindByWaitAsync(row.CorrelationId))!.Id, Is.EqualTo(result.InstanceId));
+        Assert.That(await CountAsync<CatSagaWaitRow>(), Is.EqualTo(1), "The wait row commits with the instance and the request.");
         Assert.That(row.SentAt, Is.Null);
     }
 

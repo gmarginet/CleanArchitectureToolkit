@@ -1,13 +1,25 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Cat.FluentWorkflows.Abstractions;
 using Cat.Messaging.Abstractions;
+using Cat.Responses.Abstractions;
 using Cat.Sagas.Abstractions;
 
 namespace Cat.Sagas;
+
+/// <summary>
+/// One error of a failed saga, as the column <c>Errors</c> holds it.
+/// </summary>
+internal sealed class CatSagaStoredError
+{
+    public string Code { get; set; } = string.Empty;
+
+    public string Message { get; set; } = string.Empty;
+}
 
 /// <summary>
 /// The part that runner and dispatcher share. It turns the outcome of a workflow run into a saved instance,
@@ -67,6 +79,8 @@ internal sealed class CatSagaEngine
             instance.Checkpoint = _serializer.Serialize(checkpoint, typeof(CatWorkflowCheckpoint));
             instance.WorkflowVersion = checkpoint.Version;
             instance.Waits = _serializer.Serialize(open, typeof(List<CatSagaWait>));
+            instance.NewWaitIds = _context.Waits.Select(w => w.WaitId).ToList();
+            instance.Errors = null;
             instance.UpdatedAt = now;
 
             // With the outbox the sender only adds a row to the context, and the save commits it together with the instance.
@@ -100,11 +114,41 @@ internal sealed class CatSagaEngine
             instance.State = _serializer.Serialize(state, definition.StateType);
             instance.Checkpoint = null;
             instance.Waits = null;
+            instance.NewWaitIds = new List<Guid>();
+            instance.Errors = status == CatSagaStatus.Failed ? SerializeErrors(response.ErrorList) : null;
             instance.UpdatedAt = now;
             await _store.UpdateAsync(instance, cancellationToken);
         }
 
+        CatSagasTelemetry.RecordInstance(definition.Name,
+            status == CatSagaStatus.Failed ? CatSagasTelemetry.StatusFailed : CatSagasTelemetry.StatusCompleted);
         return new CatSagaResult(id, status, response.ErrorList);
+    }
+
+    /// <summary>
+    /// Writes the errors as a list of code and message, with the arguments filled into the message.
+    /// </summary>
+    internal string SerializeErrors(IEnumerable<ICatError> errors)
+    {
+        var stored = errors.Select(error => new CatSagaStoredError { Code = error.Code, Message = Format(error) }).ToList();
+        return _serializer.Serialize(stored, typeof(List<CatSagaStoredError>));
+    }
+
+    internal static string Format(ICatError error)
+    {
+        if (error.Arguments == null || error.Arguments.Count == 0)
+        {
+            return error.Message;
+        }
+
+        try
+        {
+            return string.Format(CultureInfo.InvariantCulture, error.Message, error.Arguments.ToArray());
+        }
+        catch (FormatException)
+        {
+            return error.Message;
+        }
     }
 
     private async Task SendPendingAsync(CancellationToken cancellationToken)

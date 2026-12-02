@@ -51,14 +51,14 @@ public class SagaTests
         Assert.That(instance.Status, Is.EqualTo(CatSagaStatus.Waiting));
         var wait = ((List<CatSagaWait>)_provider.GetRequiredService<ICatSagaSerializer>().Deserialize(instance.Waits!, typeof(List<CatSagaWait>))).Single();
         Assert.That(wait.StepName, Is.EqualTo("payment"));
-        Assert.That(wait.AnswerType, Does.StartWith(typeof(PaymentTaken).FullName!));
+        Assert.That(wait.AnswerType, Is.EqualTo($"{typeof(PaymentTaken).FullName}, {typeof(PaymentTaken).Assembly.GetName().Name}"));
         Assert.That(wait.TimeoutAt, Is.Null);
         Assert.That(instance.WorkflowType, Is.EqualTo(typeof(PaymentFlow).FullName));
         Assert.That(StateOf(instance).Log, Is.EqualTo(new[] { "started" }));
     }
 
     [Test]
-    public async Task Start_SendsTheRequestWithTheInstanceIdAfterTheInstanceIsSaved()
+    public async Task Start_SendsTheRequestWithTheWaitIdAfterTheInstanceIsSaved()
     {
         var orderId = Guid.NewGuid();
 
@@ -66,7 +66,11 @@ public class SagaTests
 
         var sent = _provider.GetRequiredService<CheckingSender>().Sent.Single();
         var request = (TakePayment)sent.Message;
-        Assert.That(request.CorrelationId, Is.EqualTo(result.InstanceId));
+        var instance = await InstanceAsync(result.InstanceId);
+        var wait = ((List<CatSagaWait>)_provider.GetRequiredService<ICatSagaSerializer>().Deserialize(instance.Waits!, typeof(List<CatSagaWait>))).Single();
+        Assert.That(request.CorrelationId, Is.EqualTo(wait.WaitId));
+        Assert.That(request.CorrelationId, Is.Not.EqualTo(result.InstanceId));
+        Assert.That((await _provider.GetRequiredService<ICatSagaStore>().FindByWaitAsync(wait.WaitId))!.Id, Is.EqualTo(result.InstanceId));
         Assert.That(request.OrderId, Is.EqualTo(orderId));
         Assert.That(sent.InstanceWasSaved, Is.True);
     }
@@ -169,7 +173,7 @@ public class SagaTests
         services.AddSingleton(typeof(Microsoft.Extensions.Logging.ILogger<>), typeof(Microsoft.Extensions.Logging.Abstractions.NullLogger<>));
         Cat.FluentWorkflows.Extensions.ServiceCollectionExtensions.AddCatFluentWorkflowsModule(services);
         Cat.FluentWorkflows.Extensions.ServiceCollectionExtensions.AddCatFluentWorkflowsFlows(services, typeof(PaymentFlow));
-        Cat.Sagas.Extensions.ServiceCollectionExtensions.AddCatSagasModule(services);
+        Cat.Sagas.Extensions.ServiceCollectionExtensions.AddCatSagasModule(services, SagaTestHost.TimeoutQueue);
         Cat.Sagas.Extensions.ServiceCollectionExtensions.AddCatSagasInMemoryStore(services);
         services.AddSingleton<Cat.Messaging.Abstractions.ICatMessageSender, Cat.UnitTesting.Messaging.FakeMessageSender>();
         using var provider = services.BuildServiceProvider();

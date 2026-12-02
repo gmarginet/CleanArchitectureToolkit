@@ -14,12 +14,14 @@ public class CatSagaWait
     public string StepName { get; set; } = string.Empty;
 
     /// <summary>
-    /// The id of this wait. A timeout carries it, so a timeout of an earlier wait never fires a later one.
+    /// The id of this wait. The request carries it as its correlation id, and the answer copies it, so an answer finds this wait.
+    /// A timeout carries it too, so a timeout of an earlier wait never fires a later one.
     /// </summary>
     public Guid WaitId { get; set; }
 
     /// <summary>
-    /// The assembly qualified name of the type of answer the step waits for. An answer finds its step by this type.
+    /// The type of answer the step waits for: its full name and the name of its assembly, without the version.
+    /// An answer in the old form, with an instance id as its correlation id, finds its step by this type.
     /// </summary>
     public string AnswerType { get; set; } = string.Empty;
 

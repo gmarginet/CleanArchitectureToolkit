@@ -28,6 +28,8 @@
 
 ## CatSagaDefinition\<TWorkflow,TWorkflowState\>\.Name Property
 
+The name the instances store\. It is the full name of the workflow class, unless the registration gave another one\.
+
 ```csharp
 public string Name { get; }
 ```

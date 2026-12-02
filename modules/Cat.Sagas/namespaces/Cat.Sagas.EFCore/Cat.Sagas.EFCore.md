@@ -33,5 +33,6 @@ so two answers for the same instance at the same moment can never both win\.
 
 | Classes | |
 | :--- | :--- |
-| [EfCoreSagaStore&lt;TDbContext&gt;](EfCoreSagaStore_TDbContext_.md 'Cat\.Sagas\.EFCore\.EfCoreSagaStore\<TDbContext\>') | [ICatSagaStore](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/ICatSagaStore.md 'Cat\.Sagas\.Abstractions\.ICatSagaStore') on a `DbContext` of the service\. Every call saves at once with `SaveChangesAsync`,             so other pending changes of the context are saved with it\. |
-| [ModelBuilderExtensions](ModelBuilderExtensions.md 'Cat\.Sagas\.EFCore\.ModelBuilderExtensions') | Adds the saga table to the model of a `DbContext`\. |
+| [CatSagaWaitRow](CatSagaWaitRow.md 'Cat\.Sagas\.EFCore\.CatSagaWaitRow') | A row of the table `CatSagaWaits`: the id of a wait and the instance that opened it\. An answer carries the id of its wait, so the store finds the instance through this row\. The row stays until its instance is deleted\. |
+| [EfCoreSagaStore&lt;TDbContext&gt;](EfCoreSagaStore_TDbContext_.md 'Cat\.Sagas\.EFCore\.EfCoreSagaStore\<TDbContext\>') | [ICatSagaStore](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/ICatSagaStore.md 'Cat\.Sagas\.Abstractions\.ICatSagaStore') on a `DbContext` of the service\. Every call saves at once with `SaveChangesAsync`,             so other pending changes of the context are saved with it\. The new wait ids of an instance go into `CatSagaWaits` in the same save\. |
+| [ModelBuilderExtensions](ModelBuilderExtensions.md 'Cat\.Sagas\.EFCore\.ModelBuilderExtensions') | Adds the saga tables to the model of a `DbContext`\. |

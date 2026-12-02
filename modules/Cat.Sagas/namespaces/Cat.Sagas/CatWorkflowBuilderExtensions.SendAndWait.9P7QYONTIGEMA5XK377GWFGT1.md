@@ -32,7 +32,7 @@ Adds a step that sends a request message and waits for the answer\. The workflow
 When the answer arrives, the workflow goes on with the step after this one\.
 The request is created with its parameterless constructor\. Fill it with `Input`, like `.Input(s => s.OrderId, step => step.Request.OrderId)`\.
 Read the answer with `Output`, like `.Output(step => step.Answer, s => s.Payment)`\.
-The saga puts its instance id in the `CorrelationId` of the request\. The other service must copy it into its answer\.
+The saga puts the id of the wait in the `CorrelationId` of the request\. The other service must copy it into its answer\.
 
 ```csharp
 public static Cat.FluentWorkflows.Abstractions.ICatStepBuilder<TWorkflowState,Cat.Sagas.Steps.CatSendAndWaitStep<TRequest,TAnswer>> SendAndWait<TWorkflowState,TRequest,TAnswer>(this Cat.FluentWorkflows.Abstractions.ICatWorkflowBuilder<TWorkflowState> builder, string name, System.Nullable<System.TimeSpan> timeout=null)

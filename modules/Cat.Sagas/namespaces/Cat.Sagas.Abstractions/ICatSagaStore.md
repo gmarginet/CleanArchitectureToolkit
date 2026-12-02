@@ -28,7 +28,8 @@
 
 ## ICatSagaStore Interface
 
-Keeps the saga instances\. A store must refuse an update when the instance changed since it was loaded\.
+Keeps the saga instances and the ids of their waits\. A store must refuse an update when the instance changed since it was loaded\.
+[ICatSagaMaintenanceStore](ICatSagaMaintenanceStore.md 'Cat\.Sagas\.Abstractions\.ICatSagaMaintenanceStore') holds the calls for the cleanup and for the support team\.
 
 ```csharp
 public interface ICatSagaStore
@@ -36,6 +37,7 @@ public interface ICatSagaStore
 
 | Methods | |
 | :--- | :--- |
-| [AddAsync\(CatSagaInstance, CancellationToken\)](ICatSagaStore.AddAsync.7MULTR44YMMYAWMMC8WLSFFV2.md 'Cat\.Sagas\.Abstractions\.ICatSagaStore\.AddAsync\(Cat\.Sagas\.Abstractions\.CatSagaInstance, System\.Threading\.CancellationToken\)') | Saves a new instance with [Version](CatSagaInstance.Version.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.Version') 1\. |
+| [AddAsync\(CatSagaInstance, CancellationToken\)](ICatSagaStore.AddAsync.7MULTR44YMMYAWMMC8WLSFFV2.md 'Cat\.Sagas\.Abstractions\.ICatSagaStore\.AddAsync\(Cat\.Sagas\.Abstractions\.CatSagaInstance, System\.Threading\.CancellationToken\)') | Saves a new instance with [Version](CatSagaInstance.Version.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.Version') 1, and the ids of [NewWaitIds](CatSagaInstance.NewWaitIds.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.NewWaitIds') with it\. |
 | [FindAsync\(Guid, CancellationToken\)](ICatSagaStore.FindAsync.3PK0II465KD7RWQ37ZL8JNCU.md 'Cat\.Sagas\.Abstractions\.ICatSagaStore\.FindAsync\(System\.Guid, System\.Threading\.CancellationToken\)') | Finds an instance\. |
-| [UpdateAsync\(CatSagaInstance, CancellationToken\)](ICatSagaStore.UpdateAsync.607OADSCKT13JO7W8PRH4OLU3.md 'Cat\.Sagas\.Abstractions\.ICatSagaStore\.UpdateAsync\(Cat\.Sagas\.Abstractions\.CatSagaInstance, System\.Threading\.CancellationToken\)') | Saves the changes of an instance and raises [Version](CatSagaInstance.Version.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.Version') by one\. |
+| [FindByWaitAsync\(Guid, CancellationToken\)](ICatSagaStore.FindByWaitAsync.R3P8E0OTICH3OI7QX0C2I67K9.md 'Cat\.Sagas\.Abstractions\.ICatSagaStore\.FindByWaitAsync\(System\.Guid, System\.Threading\.CancellationToken\)') | Finds the instance that opened a wait\. It also finds it when the wait is closed, as long as the instance exists, so the dispatcher can tell a repeated or late answer from an unknown one\. |
+| [UpdateAsync\(CatSagaInstance, CancellationToken\)](ICatSagaStore.UpdateAsync.607OADSCKT13JO7W8PRH4OLU3.md 'Cat\.Sagas\.Abstractions\.ICatSagaStore\.UpdateAsync\(Cat\.Sagas\.Abstractions\.CatSagaInstance, System\.Threading\.CancellationToken\)') | Saves the changes of an instance and raises [Version](CatSagaInstance.Version.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.Version') by one\. It saves the ids of [NewWaitIds](CatSagaInstance.NewWaitIds.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance\.NewWaitIds') in the same save, and keeps the ids it saved before\. |

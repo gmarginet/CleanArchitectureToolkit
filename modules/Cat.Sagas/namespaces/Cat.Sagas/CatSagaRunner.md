@@ -51,4 +51,4 @@ Implements [ICatSagaRunner](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions
 
 | Methods | |
 | :--- | :--- |
-| [StartAsync&lt;TWorkflow,TWorkflowState&gt;\(TWorkflowState, Nullable&lt;Guid&gt;, CancellationToken\)](CatSagaRunner.StartAsync.IIJ9SJKND08TSZCBLARN7W6N2.md 'Cat\.Sagas\.CatSagaRunner\.StartAsync\<TWorkflow,TWorkflowState\>\(TWorkflowState, System\.Nullable\<System\.Guid\>, System\.Threading\.CancellationToken\)') | Runs the workflow on the state\. The workflow must be registered with `AddCatSaga`\. |
+| [StartAsync&lt;TWorkflow,TWorkflowState&gt;\(TWorkflowState, Nullable&lt;Guid&gt;, CancellationToken\)](CatSagaRunner.StartAsync.IIJ9SJKND08TSZCBLARN7W6N2.md 'Cat\.Sagas\.CatSagaRunner\.StartAsync\<TWorkflow,TWorkflowState\>\(TWorkflowState, System\.Nullable\<System\.Guid\>, System\.Threading\.CancellationToken\)') | Runs the workflow on the state\. The workflow must be registered with `AddCatSaga`\. A step of another saga can call it to start a child saga\. The context of the outer saga comes back when the child is saved\. |

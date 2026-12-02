@@ -67,6 +67,7 @@ public partial class EfCoreStoreIntegrationTests
         await context.Set<CatOutboxLease>().ExecuteDeleteAsync();
         await context.Set<CatInboxMessage>().ExecuteDeleteAsync();
         await context.Set<CatJobRun>().ExecuteDeleteAsync();
+        await context.Set<CatSagaWaitRow>().ExecuteDeleteAsync();
         await context.Set<CatSagaInstance>().ExecuteDeleteAsync();
     }
 
@@ -887,6 +888,144 @@ public partial class EfCoreStoreIntegrationTests
             var saved = (await services.GetRequiredService<ICatSagaStore>().FindAsync(id))!;
             Assert.That(saved.State, Is.EqualTo("winner"));
             Assert.That(saved.Version, Is.EqualTo(2));
+        });
+    }
+
+    [Test]
+    public async Task SagaStore_FindByWait_FindsTheInstanceAlsoAfterItsWaitClosed()
+    {
+        var id = Guid.NewGuid();
+        Guid first = Guid.NewGuid(), second = Guid.NewGuid();
+        var saga = NewSaga(id);
+        saga.NewWaitIds = [first];
+        await InScopeAsync(services => services.GetRequiredService<ICatSagaStore>().AddAsync(saga));
+
+        await InScopeAsync(async services =>
+        {
+            var store = services.GetRequiredService<ICatSagaStore>();
+            var instance = (await store.FindByWaitAsync(first))!;
+            Assert.That(instance.Id, Is.EqualTo(id));
+            instance.NewWaitIds = [second];
+            await store.UpdateAsync(instance);
+        });
+
+        await InScopeAsync(async services =>
+        {
+            var store = services.GetRequiredService<ICatSagaStore>();
+            Assert.That((await store.FindByWaitAsync(first))!.Id, Is.EqualTo(id), "A closed wait keeps its row until the instance goes.");
+            Assert.That((await store.FindByWaitAsync(second))!.Version, Is.EqualTo(2));
+            Assert.That(await store.FindByWaitAsync(Guid.NewGuid()), Is.Null);
+        });
+    }
+
+    [Test]
+    public async Task SagaStore_AFailedUpdate_SavesNoWaitRow()
+    {
+        var id = Guid.NewGuid();
+        await InScopeAsync(services => services.GetRequiredService<ICatSagaStore>().AddAsync(NewSaga(id)));
+        var stale = NewSaga(id);
+        stale.Version = 7;
+        var waitId = Guid.NewGuid();
+        stale.NewWaitIds = [waitId];
+
+        await InScopeAsync(async services =>
+            await Assert.ThrowsAsync<CatSagaConcurrencyException>(() => services.GetRequiredService<ICatSagaStore>().UpdateAsync(stale)));
+
+        await InScopeAsync(async services => Assert.That(await services.GetRequiredService<ICatSagaStore>().FindByWaitAsync(waitId), Is.Null));
+    }
+
+    [Test]
+    public async Task SagaStore_KeepsTheErrorsOfAFailedSaga()
+    {
+        var id = Guid.NewGuid();
+        var saga = NewSaga(id);
+        saga.Status = CatSagaStatus.Failed;
+        saga.Errors = "[{\"code\":\"ORD-1\",\"message\":\"The stock is gone.\"}]";
+        await InScopeAsync(services => services.GetRequiredService<ICatSagaStore>().AddAsync(saga));
+
+        await InScopeAsync(async services =>
+            Assert.That((await services.GetRequiredService<ICatSagaStore>().FindAsync(id))!.Errors, Is.EqualTo(saga.Errors)));
+    }
+
+    private async Task AddSagasAsync(params CatSagaInstance[] sagas) =>
+        await InScopeAsync(services =>
+        {
+            var context = services.GetRequiredService<StoreDbContext>();
+            context.Set<CatSagaInstance>().AddRange(sagas);
+            context.Set<CatSagaWaitRow>().AddRange(sagas.Select(saga => new CatSagaWaitRow { WaitId = Guid.NewGuid(), InstanceId = saga.Id }));
+            return Task.CompletedTask;
+        }, save: true);
+
+    private static CatSagaInstance Saga(CatSagaStatus status, DateTimeOffset updatedAt)
+    {
+        var saga = NewSaga(Guid.NewGuid());
+        saga.Status = status;
+        saga.UpdatedAt = updatedAt;
+        saga.Version = 1;
+        return saga;
+    }
+
+    [Test]
+    public async Task SagaStore_DeleteFinishedOlderThan_DeletesOnlyFinishedOldInstancesAndTheirWaits()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var oldCompleted = Saga(CatSagaStatus.Completed, now.AddDays(-40));
+        var oldFailed = Saga(CatSagaStatus.Failed, now.AddDays(-40));
+        var oldWaiting = Saga(CatSagaStatus.Waiting, now.AddDays(-40));
+        var newCompleted = Saga(CatSagaStatus.Completed, now.AddDays(-1));
+        await AddSagasAsync(oldCompleted, oldFailed, oldWaiting, newCompleted);
+
+        // A time with an offset, because Npgsql only writes a time with offset 0.
+        int deleted = 0;
+        await InScopeAsync(async services => deleted = await services.GetRequiredService<ICatSagaMaintenanceStore>()
+            .DeleteFinishedOlderThanAsync(now.AddDays(-30).ToOffset(TimeSpan.FromHours(2))));
+
+        Assert.That(deleted, Is.EqualTo(2));
+        await InScopeAsync(async services =>
+        {
+            var context = services.GetRequiredService<StoreDbContext>();
+            var left = await context.Set<CatSagaInstance>().Select(row => row.Id).ToListAsync();
+            Assert.That(left, Is.EquivalentTo(new[] { oldWaiting.Id, newCompleted.Id }));
+            var waitOwners = await context.Set<CatSagaWaitRow>().Select(row => row.InstanceId).ToListAsync();
+            Assert.That(waitOwners, Is.EquivalentTo(new[] { oldWaiting.Id, newCompleted.Id }), "The foreign key deletes the wait rows with their instance.");
+        });
+    }
+
+    [Test]
+    public async Task SagaStore_DeleteFinishedOlderThan_DeletesMoreInstancesThanOneBatch()
+    {
+        var old = DateTimeOffset.UtcNow.AddDays(-40);
+        await AddSagasAsync(Enumerable.Range(0, 2500).Select(i => Saga(CatSagaStatus.Completed, old.AddSeconds(i))).ToArray());
+
+        int deleted = 0;
+        await InScopeAsync(async services => deleted = await services.GetRequiredService<ICatSagaMaintenanceStore>()
+            .DeleteFinishedOlderThanAsync(DateTimeOffset.UtcNow.AddDays(-30)));
+
+        Assert.That(deleted, Is.EqualTo(2500));
+    }
+
+    [Test]
+    public async Task SagaStore_GetWaiting_PagesTheOldWaitingInstances_OldestFirst()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var oldest = Saga(CatSagaStatus.Waiting, now.AddHours(-30));
+        var older = Saga(CatSagaStatus.Waiting, now.AddHours(-20));
+        var old = Saga(CatSagaStatus.Waiting, now.AddHours(-10));
+        old.Waits = "[{\"stepName\":\"payment\"}]";
+        await AddSagasAsync(old, oldest, older,
+            Saga(CatSagaStatus.Waiting, now.AddMinutes(-5)),
+            Saga(CatSagaStatus.Failed, now.AddHours(-40)));
+
+        await InScopeAsync(async services =>
+        {
+            var store = services.GetRequiredService<ICatSagaMaintenanceStore>();
+            var page1 = await store.GetWaitingAsync(now.AddHours(-1), 2);
+            var page2 = await store.GetWaitingAsync(now.AddHours(-1), 2, skip: 2);
+
+            Assert.That(page1.Select(item => item.Id), Is.EqualTo(new[] { oldest.Id, older.Id }));
+            Assert.That(page2.Select(item => item.Id), Is.EqualTo(new[] { old.Id }));
+            Assert.That(page2[0].Waits, Is.EqualTo(old.Waits));
+            Assert.That(page2[0].WorkflowType, Is.EqualTo("Flow"));
         });
     }
 }

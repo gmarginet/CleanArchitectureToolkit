@@ -49,7 +49,7 @@ public class ReceiverInboxTests
         services.AddCatOutbox();
         services.AddCatInboxEfCore<SagaDbContext>();
         services.AddCatEventProcessorInbox();
-        services.AddCatSagasModule();
+        services.AddCatSagasModule(SagaTestHost.TimeoutQueue);
         services.AddCatSagasOutbox();
         services.AddCatSagasEFCore<SagaDbContext>();
         services.AddCatSaga<PaymentFlow, OrderState>();

@@ -45,9 +45,13 @@ internal sealed class CatSagaDefinition<TWorkflow,TWorkflowState>
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → CatSagaDefinition\<TWorkflow,TWorkflowState\>
 
+| Constructors | |
+| :--- | :--- |
+| [CatSagaDefinition\(string\)](CatSagaDefinition_TWorkflow,TWorkflowState_..ctor.80UP96BGGCWJOS8KYW2DGJLNE.md 'Cat\.Sagas\.CatSagaDefinition\<TWorkflow,TWorkflowState\>\.CatSagaDefinition\(string\)') | |
+
 | Properties | |
 | :--- | :--- |
-| [Name](CatSagaDefinition_TWorkflow,TWorkflowState_.Name.md 'Cat\.Sagas\.CatSagaDefinition\<TWorkflow,TWorkflowState\>\.Name') | |
+| [Name](CatSagaDefinition_TWorkflow,TWorkflowState_.Name.md 'Cat\.Sagas\.CatSagaDefinition\<TWorkflow,TWorkflowState\>\.Name') | The name the instances store\. It is the full name of the workflow class, unless the registration gave another one\. |
 | [StateType](CatSagaDefinition_TWorkflow,TWorkflowState_.StateType.md 'Cat\.Sagas\.CatSagaDefinition\<TWorkflow,TWorkflowState\>\.StateType') | |
 | [WorkflowType](CatSagaDefinition_TWorkflow,TWorkflowState_.WorkflowType.md 'Cat\.Sagas\.CatSagaDefinition\<TWorkflow,TWorkflowState\>\.WorkflowType') | |
 

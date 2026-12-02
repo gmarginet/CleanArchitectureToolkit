@@ -11,17 +11,20 @@ namespace Cat.Sagas.EFCore.Extensions;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers the saga store on the given context. It replaces the store in memory.
-    /// The context must call <see cref="ModelBuilderExtensions.AddCatSagas"/> in <c>OnModelCreating</c>.
+    /// Registers the saga store on the given context, as <see cref="ICatSagaStore"/> and as <see cref="ICatSagaMaintenanceStore"/>.
+    /// It replaces the store in memory. The context must call <see cref="ModelBuilderExtensions.AddCatSagas"/> in <c>OnModelCreating</c>.
     /// </summary>
-    /// <typeparam name="TDbContext">The context of the service that holds the saga table.</typeparam>
+    /// <typeparam name="TDbContext">The context of the service that holds the saga tables.</typeparam>
     /// <param name="services">The service collection to add to.</param>
     /// <returns>The same service collection, so calls can be chained.</returns>
     public static IServiceCollection AddCatSagasEFCore<TDbContext>(this IServiceCollection services)
         where TDbContext : DbContext
     {
         services.RemoveAll<ICatSagaStore>();
-        services.AddScoped<ICatSagaStore, EfCoreSagaStore<TDbContext>>();
+        services.RemoveAll<ICatSagaMaintenanceStore>();
+        services.AddScoped<EfCoreSagaStore<TDbContext>>();
+        services.AddScoped<ICatSagaStore>(provider => provider.GetRequiredService<EfCoreSagaStore<TDbContext>>());
+        services.AddScoped<ICatSagaMaintenanceStore>(provider => provider.GetRequiredService<EfCoreSagaStore<TDbContext>>());
         return services;
     }
 }

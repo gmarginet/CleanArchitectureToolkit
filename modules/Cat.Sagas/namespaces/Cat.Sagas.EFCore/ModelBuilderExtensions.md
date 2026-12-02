@@ -28,7 +28,7 @@
 
 ## ModelBuilderExtensions Class
 
-Adds the saga table to the model of a `DbContext`\.
+Adds the saga tables to the model of a `DbContext`\.
 
 ```csharp
 public static class ModelBuilderExtensions
@@ -38,4 +38,4 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Methods | |
 | :--- | :--- |
-| [AddCatSagas\(this ModelBuilder\)](ModelBuilderExtensions.AddCatSagas.ONPE2ELDHBFDVCG1E70SN9QN8.md 'Cat\.Sagas\.EFCore\.ModelBuilderExtensions\.AddCatSagas\(this Microsoft\.EntityFrameworkCore\.ModelBuilder\)') | Maps [CatSagaInstance](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/CatSagaInstance.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance') to the table `CatSagas`\. The version is the concurrency token\. Call it from `OnModelCreating`\. Add a migration afterwards, so the table exists\. |
+| [AddCatSagas\(this ModelBuilder\)](ModelBuilderExtensions.AddCatSagas.ONPE2ELDHBFDVCG1E70SN9QN8.md 'Cat\.Sagas\.EFCore\.ModelBuilderExtensions\.AddCatSagas\(this Microsoft\.EntityFrameworkCore\.ModelBuilder\)') | Maps [CatSagaInstance](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/CatSagaInstance.md 'Cat\.Sagas\.Abstractions\.CatSagaInstance') to the table `CatSagas`, and [CatSagaWaitRow](CatSagaWaitRow.md 'Cat\.Sagas\.EFCore\.CatSagaWaitRow') to the table `CatSagaWaits`\. The version is the concurrency token\. A wait row goes when its instance is deleted\. Call it from `OnModelCreating`\. Add a migration afterwards, so the tables exist\. |

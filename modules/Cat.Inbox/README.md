@@ -142,7 +142,7 @@ What to know:
 - **Changes before the filter.** The filter throws when the context of the request already holds changes that are not saved, such as from an earlier filter. Save them first, or put `WithCatInbox` earlier.
 - **The argument overload.** The filter finds the argument by its type, so the endpoint needs exactly one argument of that type.
 - **No signature check.** The module does not check the signature of a webhook. Use the SDK of the provider, and let the signature check run before the inbox, as the policy check runs before the inbox on the bus. The Standard Webhooks specification names the headers `webhook-id`, `webhook-timestamp` and `webhook-signature`. Many providers send an event id with every webhook.
-- **A webhook that resumes a saga.** It needs no inbox. `ICatSagaDispatcher.ResumeAsync` of `Cat.Sagas` ignores an answer for an instance that is not waiting any more.
+- **A webhook that resumes a saga.** It needs no inbox. `ICatSagaDispatcher.ResumeAsync` of `Cat.Sagas` ignores an answer for a wait that is closed or an instance that is not waiting any more.
 
 ### Skip a repeated bus message
 

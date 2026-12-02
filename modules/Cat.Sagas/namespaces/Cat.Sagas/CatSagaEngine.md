@@ -52,5 +52,7 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | Methods | |
 | :--- | :--- |
 | [FinishAsync\(ICatSagaDefinition, CatSagaInstance, Guid, object, ICatWorkflowResponse, string, CancellationToken\)](CatSagaEngine.FinishAsync.XJSU3R194Z9CWS6GGY0AXPAQB.md 'Cat\.Sagas\.CatSagaEngine\.FinishAsync\(Cat\.Sagas\.ICatSagaDefinition, Cat\.Sagas\.Abstractions\.CatSagaInstance, System\.Guid, object, Cat\.FluentWorkflows\.Abstractions\.ICatWorkflowResponse, string, System\.Threading\.CancellationToken\)') | Saves the result of a run and sends the messages it collected\. |
+| [Format\(ICatError\)](CatSagaEngine.Format.QCTYW8MXLEXEH1VFUYES15PL.md 'Cat\.Sagas\.CatSagaEngine\.Format\(Cat\.Responses\.Abstractions\.ICatError\)') | |
 | [ReadWaits\(CatSagaInstance\)](CatSagaEngine.ReadWaits.QBTT9RVX54K1RASLMRPQ268J4.md 'Cat\.Sagas\.CatSagaEngine\.ReadWaits\(Cat\.Sagas\.Abstractions\.CatSagaInstance\)') | |
 | [SendPendingAsync\(CancellationToken\)](CatSagaEngine.SendPendingAsync.XX4UQ648XF76R6EZALBLUCHT9.md 'Cat\.Sagas\.CatSagaEngine\.SendPendingAsync\(System\.Threading\.CancellationToken\)') | |
+| [SerializeErrors\(IEnumerable&lt;ICatError&gt;\)](CatSagaEngine.SerializeErrors.PN54TB3NT8KF4EGDBYN61P063.md 'Cat\.Sagas\.CatSagaEngine\.SerializeErrors\(System\.Collections\.Generic\.IEnumerable\<Cat\.Responses\.Abstractions\.ICatError\>\)') | Writes the errors as a list of code and message, with the arguments filled into the message\. |

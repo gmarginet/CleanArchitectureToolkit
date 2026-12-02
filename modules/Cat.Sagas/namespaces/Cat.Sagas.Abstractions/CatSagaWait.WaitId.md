@@ -28,7 +28,8 @@
 
 ## CatSagaWait\.WaitId Property
 
-The id of this wait\. A timeout carries it, so a timeout of an earlier wait never fires a later one\.
+The id of this wait\. The request carries it as its correlation id, and the answer copies it, so an answer finds this wait\.
+A timeout carries it too, so a timeout of an earlier wait never fires a later one\.
 
 ```csharp
 public System.Guid WaitId { get; set; }

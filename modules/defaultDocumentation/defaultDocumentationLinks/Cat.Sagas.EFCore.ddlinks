@@ -1,10 +1,21 @@
 ../../../Cat.Sagas/namespaces/Cat.Sagas.EFCore/
+P:Cat.Sagas.EFCore.CatSagaWaitRow.WaitId|CatSagaWaitRow.WaitId.md|WaitId
+P:Cat.Sagas.EFCore.CatSagaWaitRow.InstanceId|CatSagaWaitRow.InstanceId.md|InstanceId
+N:Cat.Sagas.EFCore|Cat.Sagas.EFCore.md|Cat.Sagas.EFCore
+T:Cat.Sagas.EFCore.CatSagaWaitRow|CatSagaWaitRow.md|CatSagaWaitRow
+F:Cat.Sagas.EFCore.EfCoreSagaStore`1.DeleteChunkSize|EfCoreSagaStore_TDbContext_.DeleteChunkSize.md|DeleteChunkSize
 F:Cat.Sagas.EFCore.EfCoreSagaStore`1._dbContext|EfCoreSagaStore_TDbContext_._dbContext.md|_dbContext
+P:Cat.Sagas.EFCore.EfCoreSagaStore`1.Instances|EfCoreSagaStore_TDbContext_.Instances.md|Instances
+P:Cat.Sagas.EFCore.EfCoreSagaStore`1.Waits|EfCoreSagaStore_TDbContext_.Waits.md|Waits
 M:Cat.Sagas.EFCore.EfCoreSagaStore`1.#ctor(`0)|EfCoreSagaStore_TDbContext_..ctor.UJLT52TPJ7ZDQ4IWMLR8AWCMD.md|EfCoreSagaStore(TDbContext)
 M:Cat.Sagas.EFCore.EfCoreSagaStore`1.FindAsync(System.Guid,System.Threading.CancellationToken)|EfCoreSagaStore_TDbContext_.FindAsync.CSZERNL2D2R8Q6SKJPVWKI90D.md|FindAsync(Guid, CancellationToken)
+M:Cat.Sagas.EFCore.EfCoreSagaStore`1.FindByWaitAsync(System.Guid,System.Threading.CancellationToken)|EfCoreSagaStore_TDbContext_.FindByWaitAsync.3BP21CLF7J6RU9VLF2BAQSL3.md|FindByWaitAsync(Guid, CancellationToken)
 M:Cat.Sagas.EFCore.EfCoreSagaStore`1.AddAsync(Cat.Sagas.Abstractions.CatSagaInstance,System.Threading.CancellationToken)|EfCoreSagaStore_TDbContext_.AddAsync.PJPLUY5R86E5DSRGSEVF0YBS1.md|AddAsync(CatSagaInstance, CancellationToken)
 M:Cat.Sagas.EFCore.EfCoreSagaStore`1.UpdateAsync(Cat.Sagas.Abstractions.CatSagaInstance,System.Threading.CancellationToken)|EfCoreSagaStore_TDbContext_.UpdateAsync.P7UFYPIDOYSD10NSOMPIP0VFC.md|UpdateAsync(CatSagaInstance, CancellationToken)
-N:Cat.Sagas.EFCore|Cat.Sagas.EFCore.md|Cat.Sagas.EFCore
+M:Cat.Sagas.EFCore.EfCoreSagaStore`1.DeleteFinishedOlderThanAsync(System.DateTimeOffset,System.Threading.CancellationToken)|EfCoreSagaStore_TDbContext_.DeleteFinishedOlderThanAsync.YHKGBVBQH61ABQO9T4EMCJ0W6.md|DeleteFinishedOlderThanAsync(DateTimeOffset, CancellationToken)
+M:Cat.Sagas.EFCore.EfCoreSagaStore`1.GetWaitingAsync(System.DateTimeOffset,System.Int32,System.Int32,System.Threading.CancellationToken)|EfCoreSagaStore_TDbContext_.GetWaitingAsync.DDYQFO6D0LOY8JDKKZ2VWLV0D.md|GetWaitingAsync(DateTimeOffset, int, int, CancellationToken)
+M:Cat.Sagas.EFCore.EfCoreSagaStore`1.AddWaitRows(Cat.Sagas.Abstractions.CatSagaInstance)|EfCoreSagaStore_TDbContext_.AddWaitRows.D7OIG1HL91Q3656ZPQIFHKIDD.md|AddWaitRows(CatSagaInstance)
+M:Cat.Sagas.EFCore.EfCoreSagaStore`1.Detach(System.Collections.Generic.List{Cat.Sagas.EFCore.CatSagaWaitRow})|EfCoreSagaStore_TDbContext_.Detach.X0D1QHMUMRVOZ7L7OPGKU3JJ1.md|Detach(List<CatSagaWaitRow>)
 T:Cat.Sagas.EFCore.EfCoreSagaStore`1|EfCoreSagaStore_TDbContext_.md|EfCoreSagaStore<TDbContext>
 M:Cat.Sagas.EFCore.ModelBuilderExtensions.AddCatSagas(Microsoft.EntityFrameworkCore.ModelBuilder)|ModelBuilderExtensions.AddCatSagas.ONPE2ELDHBFDVCG1E70SN9QN8.md|AddCatSagas(this ModelBuilder)
 T:Cat.Sagas.EFCore.ModelBuilderExtensions|ModelBuilderExtensions.md|ModelBuilderExtensions

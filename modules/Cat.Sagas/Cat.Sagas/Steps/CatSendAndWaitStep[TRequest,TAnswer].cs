@@ -12,6 +12,7 @@ namespace Cat.Sagas.Steps;
 
 /// <summary>
 /// Built-in step behind <c>SendAndWait</c>. It hands the request message to the saga and suspends the workflow.
+/// The request carries the id of the wait as its correlation id. The other service copies it into its answer.
 /// The saga saves the state first and sends the message after that. When the answer comes, the step ends and the workflow goes on.
 /// When the wait has a timeout and it passes first, the step ends with <see cref="TimedOut"/> set and no <see cref="Answer"/>.
 /// </summary>
@@ -68,18 +69,19 @@ public class CatSendAndWaitStep<TRequest, TAnswer> : CatStepBodyAsync, ICatResum
         if (property?.SetMethod == null || !property.SetMethod.IsPublic)
         {
             throw new InvalidOperationException(
-                $"The request {typeof(TRequest).Name} needs a public setter for CorrelationId, so the saga can put its id in it. Inherit CatEventMessage or CatCommandMessage.");
+                $"The request {typeof(TRequest).Name} needs a public setter for CorrelationId, so the saga can put the id of the wait in it. Inherit CatEventMessage or CatCommandMessage.");
         }
-
-        property.SetValue(Request, _context.InstanceId);
-        _context.Pending.Add(new CatPendingMessage(Request, null));
 
         var wait = new CatSagaWait
         {
             StepName = StepName,
             WaitId = Guid.NewGuid(),
-            AnswerType = typeof(TAnswer).AssemblyQualifiedName ?? typeof(TAnswer).FullName ?? typeof(TAnswer).Name
+            AnswerType = CatSagaTypeNames.Of(typeof(TAnswer))
         };
+
+        // The request carries the id of this wait, so an answer that comes after the wait closed never resumes a later wait.
+        property.SetValue(Request, wait.WaitId);
+        _context.Pending.Add(new CatPendingMessage(Request, null));
 
         if (Timeout.HasValue)
         {

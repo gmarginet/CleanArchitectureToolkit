@@ -12,6 +12,7 @@ public interface ICatSagaRunner
 {
     /// <summary>
     /// Runs the workflow on the state. The workflow must be registered with <c>AddCatSaga</c>.
+    /// A step of another saga can call it to start a child saga. The context of the outer saga comes back when the child is saved.
     /// </summary>
     /// <typeparam name="TWorkflow">The workflow to run.</typeparam>
     /// <typeparam name="TWorkflowState">The state of the workflow. It must be serializable.</typeparam>

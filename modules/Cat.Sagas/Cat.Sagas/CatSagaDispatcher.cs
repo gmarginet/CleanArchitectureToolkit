@@ -39,29 +39,59 @@ internal sealed class CatSagaDispatcher : ICatSagaDispatcher
     /// <inheritdoc />
     public async Task<ICatResponse> ResumeAsync(Guid correlationId, object answer, CancellationToken cancellationToken = default)
     {
-        var instance = await _store.FindAsync(correlationId, cancellationToken);
+        // An answer carries the id of its wait. An answer to a request from before the waits had their own id carries the id of the instance.
+        Guid? waitId = correlationId;
+        var instance = await _store.FindByWaitAsync(correlationId, cancellationToken);
         if (instance == null)
         {
+            waitId = null;
+            instance = await _store.FindAsync(correlationId, cancellationToken);
+        }
+
+        if (instance == null)
+        {
+            CatSagasTelemetry.RecordAnswer(CatSagasTelemetry.OutcomeRefused);
             return CatResponse.NotFound(CatSagaErrors.InstanceNotFound(correlationId));
         }
 
         if (instance.Status != CatSagaStatus.Waiting)
         {
-            _logger.LogInformation("The saga instance {InstanceId} is {Status}, so the answer {Answer} is ignored.",
-                correlationId, instance.Status, answer.GetType().Name);
+            _logger.LogWarning(
+                "The saga instance {InstanceId} is {Status}, so the answer {Answer} came late and is ignored. Compensate in a handler of your own when it needs undoing.",
+                instance.Id, instance.Status, answer.GetType().Name);
+            CatSagasTelemetry.RecordAnswer(CatSagasTelemetry.OutcomeLate);
             return CatResponse.Ok();
         }
 
         var waits = _engine.ReadWaits(instance);
-        string? problem = null;
-        var target = waits.Count == 1 ? waits[0] : FindWaitFor(waits, answer, out problem);
-        if (target == null)
+        CatSagaWait? target;
+        if (waitId != null)
         {
-            _logger.LogError("The saga instance {InstanceId} cannot take the answer {Answer}: {Problem}", correlationId, answer.GetType().Name, problem);
-            return CatResponse.Conflict(CatSagaErrors.ResumeFailed(problem ?? "No open wait."));
+            target = waits.FirstOrDefault(w => w.WaitId == waitId);
+            if (target == null)
+            {
+                // A repeated answer, or one that came after its wait timed out. It must not resume the wait that follows.
+                _logger.LogWarning("The wait {WaitId} of saga instance {InstanceId} is closed, so the answer {Answer} is ignored.",
+                    waitId, instance.Id, answer.GetType().Name);
+                CatSagasTelemetry.RecordAnswer(CatSagasTelemetry.OutcomeRefused);
+                return CatResponse.Ok();
+            }
+        }
+        else
+        {
+            string? problem = null;
+            target = waits.Count == 1 ? waits[0] : FindWaitFor(waits, answer, out problem);
+            if (target == null)
+            {
+                _logger.LogError("The saga instance {InstanceId} cannot take the answer {Answer}: {Problem}", instance.Id, answer.GetType().Name, problem);
+                CatSagasTelemetry.RecordAnswer(CatSagasTelemetry.OutcomeRefused);
+                return CatResponse.Conflict(CatSagaErrors.ResumeFailed(problem ?? "No open wait."));
+            }
         }
 
-        return await ResumeCoreAsync(instance, target.StepName, answer, cancellationToken);
+        var response = await ResumeCoreAsync(instance, target.StepName, answer, cancellationToken);
+        CatSagasTelemetry.RecordAnswer(response.IsSucceeded ? CatSagasTelemetry.OutcomeResumed : CatSagasTelemetry.OutcomeRefused);
+        return response;
     }
 
     /// <inheritdoc />
@@ -110,7 +140,14 @@ internal sealed class CatSagaDispatcher : ICatSagaDispatcher
             return CatResponse.Conflict(CatSagaErrors.ResumeFailed(ex.Message));
         }
 
-        await _engine.FinishAsync(definition, instance, instance.Id, state, response, target, cancellationToken);
+        var result = await _engine.FinishAsync(definition, instance, instance.Id, state, response, target, cancellationToken);
+        if (result.Status == CatSagaStatus.Failed)
+        {
+            // The message did its work, so it is completed. The instance keeps the errors, and the log says why it failed.
+            _logger.LogWarning("The saga instance {InstanceId} of {Saga} failed: {Errors}", instance.Id, definition.Name,
+                string.Join("; ", result.Errors.Select(error => $"{error.Code} {CatSagaEngine.Format(error)}")));
+        }
+
         return CatResponse.Ok();
     }
 
@@ -121,7 +158,7 @@ internal sealed class CatSagaDispatcher : ICatSagaDispatcher
     {
         var fitting = waits.Where(w =>
         {
-            var type = Type.GetType(w.AnswerType, throwOnError: false);
+            var type = CatSagaTypeNames.Find(w.AnswerType, throwOnError: false);
             return type != null && type.IsInstanceOfType(answer);
         }).ToList();
 

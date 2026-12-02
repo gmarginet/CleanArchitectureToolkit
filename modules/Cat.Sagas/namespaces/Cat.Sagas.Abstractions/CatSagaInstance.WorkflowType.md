@@ -28,7 +28,8 @@
 
 ## CatSagaInstance\.WorkflowType Property
 
-The name of the saga, as it was registered\. It tells the dispatcher which workflow to resume\.
+The name of the saga, as it was registered with `AddCatSaga`\. It tells the dispatcher which workflow to resume\.
+It is the full name of the workflow class, unless the registration gave another name\.
 
 ```csharp
 public string WorkflowType { get; set; }

@@ -49,13 +49,19 @@ A message that arrives twice, or a workflow that changed while instances wait, d
   - [Register the module](#register-the-module)
   - [Keep the instances in your database](#keep-the-instances-in-your-database)
   - [Start a saga](#start-a-saga)
+  - [Start a saga from a step](#start-a-saga-from-a-step)
   - [What happens at the wait step](#what-happens-at-the-wait-step)
   - [Use the outbox](#use-the-outbox)
   - [Answer from another service](#answer-from-another-service)
   - [Skip a repeated answer](#skip-a-repeated-answer)
   - [Wait for more than one kind of answer](#wait-for-more-than-one-kind-of-answer)
   - [Time out a wait](#time-out-a-wait)
+  - [A saga that fails](#a-saga-that-fails)
+  - [Undo a late answer](#undo-a-late-answer)
+  - [Find a stuck saga](#find-a-stuck-saga)
+  - [Clean the saga table](#clean-the-saga-table)
   - [Rules to follow](#rules-to-follow)
+  - [Upgrade to wait ids and a timeout queue per service](#upgrade-to-wait-ids-and-a-timeout-queue-per-service)
   - [Test a saga](#test-a-saga)
 
 ## NuGet packages
@@ -75,9 +81,9 @@ A message that arrives twice, or a workflow that changed while instances wait, d
 
 | Namespace | What it holds |
 |-----------|---------------|
-| [Cat.Sagas.Abstractions](namespaces/Cat.Sagas.Abstractions/index.md) | The saga instance and its status, the store, the serializer, the runner and the dispatcher. |
-| [Cat.Sagas](namespaces/Cat.Sagas/index.md) | The runner, the dispatcher, the wait step, the answer handler, the JSON serializer, an in-memory store and the registration. |
-| [Cat.Sagas.EFCore](namespaces/Cat.Sagas.EFCore/index.md) | The saga table and the store on EF Core. |
+| [Cat.Sagas.Abstractions](namespaces/Cat.Sagas.Abstractions/index.md) | The saga instance and its status, the store and the maintenance store, the serializer, the runner and the dispatcher. |
+| [Cat.Sagas](namespaces/Cat.Sagas/index.md) | The runner, the dispatcher, the wait step, the answer handler, the JSON serializer, an in-memory store, the metrics and the registration. |
+| [Cat.Sagas.EFCore](namespaces/Cat.Sagas.EFCore/index.md) | The saga tables and the store on EF Core. |
 
 <!-- region end: Namespaces-->
 
@@ -111,7 +117,9 @@ public class PaymentTaken : CatEventMessage, ICatServiceRequest
 }
 ```
 
-The saga puts its instance id in the `CorrelationId` of the request. The other service must copy it into its answer. That is how an answer finds its instance. There is no other way to match, so a service that cannot copy the id cannot answer a saga.
+Every wait step opens a wait with an id of its own. The saga puts that wait id in the `CorrelationId` of the request. The other service must copy it into its answer. That is how an answer finds its instance and its wait. There is no other way to match, so a service that cannot copy the id cannot answer a saga.
+
+Because every wait has its own id, an answer only ever resumes the wait that sent its request. An answer that comes after its wait closed, such as after a timeout, never resumes a later wait for the same answer type, such as a retry of the payment.
 
 ### Write the workflow
 A saga is a workflow of `Cat.FluentWorkflows` with a `SendAndWait` step. Give the step a name that never changes, because the saved position points at it:
@@ -136,21 +144,27 @@ public class PlaceOrderWorkflow : ICatWorkflow<PlaceOrderState>
 `Input` fills the request before it goes out. `Output` copies the answer into the state after the workflow resumes. The steps after the wait step run when the answer is there.
 
 ### Register the module
-Register the fluent workflows module and the messaging module first. Then register the sagas module, a store, every saga and every answer message:
+Register the fluent workflows module and the messaging module first. Then register the sagas module with the name of the timeout queue of this service, a store, every saga and every answer message:
 
 ```csharp
 using Cat.Sagas.Extensions;
 
-services.AddCatSagasModule();
+services.AddCatMessagingModule();
+services.AddCatSagasModule("Orders.SagaTimeout");
 services.AddCatSagasInMemoryStore();
 services.AddCatSaga<PlaceOrderWorkflow, PlaceOrderState>();
 services.AddCatSagaAnswer<PaymentTaken>();
 ```
 
+Things to know:
+- **The timeout queue is yours.** `AddCatSagasModule` takes the name of the queue of the timeouts of this service, such as `Orders.SagaTimeout`. Every service with sagas gives its own name, so two services never take each other's timeouts. See [Time out a wait](#time-out-a-wait).
+- **Call it after `AddCatMessagingModule`.** The module wraps the name resolver of the messaging module, so the timeout goes to that queue. When the messaging module comes later, the first name a service asks for fails with a message that says so. A test with a fake sender and no messaging module needs no names, so it works without it.
+- **A saga name.** `AddCatSaga` takes an optional name, such as `AddCatSaga<PlaceOrderWorkflow, PlaceOrderState>("orders.place-order")`. Every instance stores it, so the dispatcher finds the workflow again. Without a name it is the full name of the workflow class. Give a name when you want to be free to rename or move the class. See [Rules to follow](#rules-to-follow).
+
 `AddCatSagaAnswer` registers the handler that gives the answer to its saga. Declare the same message type with `Receive` on the event processor, as the [Cat.EventProcessor](../Cat.EventProcessor/README.md) readme describes.
 
 ### Keep the instances in your database
-The in-memory store loses every instance when the process stops. For a real service add the `Cat.Sagas.EFCore` package. Map the table in the context of the service, then register the store. It replaces the store in memory:
+The in-memory store loses every instance when the process stops. For a real service add the `Cat.Sagas.EFCore` package. Map the tables in the context of the service, then register the store. It replaces the store in memory:
 
 ```csharp
 using Cat.Sagas.EFCore;
@@ -167,12 +181,16 @@ public class OrdersDbContext : DbContext
 services.AddCatSagasEFCore<OrdersDbContext>();
 ```
 
-Add a migration afterwards, so the table `CatSagas` exists. The table has one row per instance. The state and the position are JSON text, and `Version` is the concurrency token.
+Add a migration afterwards, so the tables `CatSagas` and `CatSagaWaits` exist. A database first service gets them from `dotnet new cat-saga-table --Database <SqlServer|PostgreSQL>` of `gmarginet.Cat.Templates`. On PostgreSQL, run `CatSagas.sql` before `CatSagaWaits.sql`.
+
+- **`CatSagas`** has one row per instance. The state and the position are JSON text, `Errors` holds the errors of a failed saga, and `Version` is the concurrency token. An index on `Status` and `UpdatedAt` serves the cleanup and the list of waiting instances.
+- **`CatSagaWaits`** has one row per wait, with the wait id as its key and the id of its instance. An answer finds its instance through it. A row stays when its wait closes, so a repeated or late answer still finds its instance. A foreign key with a cascade deletes the rows with their instance.
 
 Things to know:
-- **The store saves at once.** `AddAsync` and `UpdateAsync` call `SaveChangesAsync` on the context of the scope. Other pending changes of that context are saved in the same call.
+- **The store saves at once.** `AddAsync` and `UpdateAsync` call `SaveChangesAsync` on the context of the scope. The new wait rows and other pending changes of that context are saved in the same call.
 - **Two answers at the same moment cannot both win.** The update checks the version it loaded. The loser gets a `CatSagaConcurrencyException`, and the event processor abandons its message. The next delivery sees the new state.
 - **The context is scoped.** The store lives in the scope of the message, so the runner and the dispatcher must run in a scope too, as they do in the event processor.
+- **A store of your own** implements `ICatSagaStore`, with `FindByWaitAsync`, and saves the ids of `CatSagaInstance.NewWaitIds` in the same save as the instance. It keeps an id until the instance is deleted. `ICatSagaMaintenanceStore` is optional, see [Clean the saga table](#clean-the-saga-table).
 
 ### Start a saga
 Ask for an `ICatSagaRunner` and start the workflow with its state:
@@ -181,51 +199,78 @@ Ask for an `ICatSagaRunner` and start the workflow with its state:
 var result = await runner.StartAsync<PlaceOrderWorkflow, PlaceOrderState>(new PlaceOrderState { OrderId = orderId, Total = 120m });
 ```
 
-The result holds the instance id and the status: `Waiting`, `Completed` or `Failed`. Pass a correlation id as the second argument when you already have the id you want to use. Only an instance that waits is saved. A workflow that never reaches a wait step just runs and returns.
+The result holds the instance id and the status: `Waiting`, `Completed` or `Failed`. Pass an id as the second argument when you already have the id you want for the instance. Only an instance that waits is saved. A workflow that never reaches a wait step just runs and returns.
+
+### Start a saga from a step
+A step of a saga can start another saga with `ICatSagaRunner`, such as a child saga per order line. Inject the runner in the step body:
+
+```csharp
+public class StartShippingStep : CatStepBodyAsync<PlaceOrderState>
+{
+    private readonly ICatSagaRunner _runner;
+
+    public StartShippingStep(ICatSagaRunner runner, ILogger<StartShippingStep> logger) : base(logger) => _runner = runner;
+
+    public override async Task<ICatWorkflowResponse> RunAsync(CancellationToken cancellationToken = default)
+    {
+        await _runner.StartAsync<ShippingWorkflow, ShippingState>(new ShippingState { OrderId = WorkflowState.OrderId }, cancellationToken: cancellationToken);
+        return CatWorkflowResponse.Succeeded(CatStepExecutionResult.Continue);
+    }
+}
+```
+
+The runner saves the running saga before the child starts and puts it back when the child is saved. The outer saga keeps its own id and its own waits, so its next `SendAndWait` carries its own wait id.
 
 ### What happens at the wait step
 The step does not send the request at once. It hands the request to the saga, and the workflow stops. The saga then does this, in this order:
 
-1. It saves the state, the position and the list of open waits.
+1. It saves the state, the position, the list of open waits and the new wait ids.
 2. It sends the request through `ICatMessageSender`.
 
-An answer can therefore never arrive before its instance exists. If the process stops between the two, the instance waits and the request is lost. The outbox of `Cat.Messaging` closes that gap, see [Use the outbox](#use-the-outbox).
+An answer can therefore never arrive before its instance exists. Without the outbox, two things leave the saga waiting for an answer to a request that was never sent:
+- **The process stops** between the save and the send.
+- **The send fails**, such as when the bus is down. The instance already waits at the new step, so a retry of the answer that started this run finds its wait closed and changes nothing. A failed send of the timeout leaves a wait without a timeout.
+
+The saga does not undo the save, because an undo can fail for the same reason as the send. The outbox of `Cat.Messaging` closes both gaps, so use it for every saga that keeps its instances in a database. See [Use the outbox](#use-the-outbox). Without the outbox, look for such a saga with [Find a stuck saga](#find-a-stuck-saga).
 
 ### Use the outbox
-With the outbox of [Cat.Messaging](../Cat.Messaging/README.md) on, `ICatMessageSender` does not send. It adds a row to the context, and the next `SaveChanges` saves it. The order above would then add the request row after the instance is saved, and nothing would save it. Tell the saga about the outbox, next to the outbox registration:
+With the outbox of [Cat.Outbox](../Cat.Outbox/README.md) on, `ICatMessageSender` does not send. It adds a row to the context, and the next `SaveChanges` saves it. The order above would then add the request row after the instance is saved, and nothing would save it. The outbox only logs a warning for such a row, and the saga waits forever. Tell the saga about the outbox, next to the outbox registration:
 
 ```csharp
 services.AddCatOutboxEfCore<OrdersDbContext>();
 services.AddCatOutbox();
-services.AddCatSagasModule();
+services.AddCatSagasModule("Orders.SagaTimeout");
 services.AddCatSagasEFCore<OrdersDbContext>();
 services.AddCatSagasOutbox();
 ```
 
-The engine then hands the request to the sender first and saves once. The instance and the request row commit in the same `SaveChanges`, so a crash loses neither or both. When the save fails, for example on a version conflict, no request row is saved either.
+The engine then hands the request to the sender first and saves once. The instance, its wait rows and the request row commit in the same `SaveChanges`, so a crash loses neither or both. When the save fails, for example on a version conflict, no request row is saved either.
 
-Call `AddCatSagasOutbox` only when the outbox is on, and use the EF Core store on the same context. Without the outbox the request would leave before the instance is saved, and a fast answer could find no instance.
+Call `AddCatSagasOutbox` only when the outbox is on, and use the EF Core store on the same context. Without the outbox the request would leave before the instance is saved, and a fast answer could find no instance. When you turn the outbox on later for a service that already has sagas, add `AddCatSagasOutbox` in the same change.
 
 ### Answer from another service
 The other service receives the request, does its work and sends the answer with the same correlation id. In your service, the event processor receives the answer and hands it to the handler of `AddCatSagaAnswer`. The handler gives it to the dispatcher, which does this:
 
-- It loads the instance by the correlation id and checks that it waits.
-- It loads the state and the position, resumes the workflow at the wait step with the answer, and saves the result.
+- It finds the instance by the wait id in the correlation id, and checks that the instance waits and the wait is open.
+- It loads the state and the position, resumes the workflow at that wait step with the answer, and saves the result.
 - It answers with a response, and the event processor settles the message from it.
 
 | Situation | The response | What the event processor does |
 |---|---|---|
 | The answer was used | Succeeded | Completes the message. |
-| The instance is not waiting any more, for example a repeated answer | Succeeded, nothing changes | Completes the message. |
-| There is no instance with that id | `NotFound` (`CAT-SAG-1001`) | Dead letters the message. |
+| The wait is closed, such as a repeated answer or one that came after a timeout | Succeeded with a warning in the log, nothing changes | Completes the message. |
+| The instance is not waiting any more, so the answer came late | Succeeded with a warning in the log, nothing changes | Completes the message. See [Undo a late answer](#undo-a-late-answer). |
+| No wait and no instance has that id | `NotFound` (`CAT-SAG-1001`) | Dead letters the message. |
 | The answer does not fit the step, or the workflow changed | `Conflict` (`CAT-SAG-1003`) | Dead letters the message. |
 | The saga is not registered in this service | `InternalServerError` (`CAT-SAG-1002`) | Abandons the message, so the bus delivers it again after a fix. |
 | Another message changed the instance at the same moment | `CatSagaConcurrencyException` is thrown | Abandons the message. The next try sees the new state. |
 
-### Skip a repeated answer
-The bus delivers a message at least once, so the same answer can arrive twice. A repeat is harmless when the instance is no longer waiting, because the dispatcher ignores it. It is not harmless when the instance waits at a later step for the same answer type. Use the inbox of [Cat.EventProcessor](../Cat.EventProcessor/README.md) for that.
+An answer whose correlation id is an instance id, and not a wait id, still works. That is an answer to a request that was sent before the waits had their own id. It finds its wait by its answer type, as before. See [Upgrade to wait ids and a timeout queue per service](#upgrade-to-wait-ids-and-a-timeout-queue-per-service).
 
-Switch the inbox on for the answer message types, and map its table in the same context as the saga table:
+### Skip a repeated answer
+The bus delivers a message at least once, so the same answer can arrive twice. A repeat is harmless: its wait is closed after the first one, so the dispatcher ignores it. A second answer that the other service sends with a new message id is ignored the same way.
+
+The inbox of [Cat.EventProcessor](../Cat.EventProcessor/README.md) skips a repeated delivery before the dispatcher, so the repeat costs no load of the instance. Switch the inbox on for the answer message types, and map its table in the same context as the saga tables:
 
 ```csharp
 builder.Services.AddCatEventProcessor(builder.Configuration, processor => processor
@@ -243,8 +288,6 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
 ```
 
 The receiver claims the id of the message in the inbox before the handler and marks it as handled in the context. The store of the saga then saves that mark in the same `SaveChanges` as the instance update. A repeated delivery of the same message id is skipped. A failed update saves no mark, and the receiver releases the claim, so the bus delivers the message again and the retry runs. The saga module needs no code for this.
-
-The inbox skips a repeated delivery of the same `MessageId`. It does not catch a second answer that the other service sends with a new id.
 
 ### Wait for more than one kind of answer
 A wait step waits for one answer type. For several outcomes, such as `PaymentTaken` and `PaymentDeclined`, give the answers a common base class or interface and wait for that:
@@ -279,31 +322,116 @@ builder.If(state => state.PaymentTimedOut,
     otherwise => otherwise.Run(state => state.Status = "Confirmed"));
 ```
 
-The timeout is a message of the module, `CatSagaTimeout`. The saga sends it to the own queue of the service with a scheduled time, in the same step that sends the request. The module registers the handler. You declare the message on the event processor, next to the answers:
+The timeout is a message of the module, `CatSagaTimeout`. The saga sends it with a scheduled time, in the same step that sends the request. It goes to the queue that you named in `AddCatSagasModule`. The sender, `EnsureTopologyAsync` and the receiver all ask the name resolver, so they all use that name. The module registers the handler.
+
+Declare the message on the event processor once per service, apart from the answers of each saga. A message type that two calls declare stops the start, so a second saga must not declare it again:
 
 ```csharp
+// Once per service, for every saga of the service.
 builder.Services.AddCatEventProcessor(builder.Configuration, processor => processor
-    .Receive<PaymentTaken>()
     .Receive<CatSagaTimeout>());
+
+// Per saga, next to its handlers.
+builder.Services.AddCatEventProcessor(builder.Configuration, processor => processor
+    .Receive<PaymentTaken>());
 ```
 
-A call to `AddCatEventProcessor` adds its message types to the calls before it, so the saga can declare its answers and its timeout in an extension file of its own, next to the handlers of the service. A message type that two calls declare stops the start.
+A call to `AddCatEventProcessor` adds its message types to the calls before it, so each saga can declare its answers in an extension file of its own.
 
 Things to know:
 - **Keep the timeout below `MaxScheduleDelay`.** With `Cat.EventProcessor.Authorization`, the timeout carries the token of the system that `CatMessageSender` gives a scheduled message. The receiver accepts it up to `CatMessageAuthorizationOptions.MaxScheduleDelay` after it expired, 7 days by default. A longer timeout is dead lettered as `Unauthorized`, so raise the setting for a longer wait.
 - **The bus cannot cancel a scheduled message.** An answer that arrives in time leaves the timeout on the bus. The dispatcher finds no open wait for it and ignores it.
-- **The instance keeps a list of open waits.** The `Waits` column holds one entry per open wait, with the step name, a wait id, the answer type and the time limit. A timeout carries the wait id, and it only fires that wait. A late timeout of an earlier step never fires the wait that follows.
-- **Waits can run side by side.** In a `Parallel` step every waiting branch has its own entry. An answer finds its wait by the answer type, so a second wait for the same answer type in the same moment is a `Conflict`.
+- **The instance keeps a list of open waits.** The `Waits` column holds one entry per open wait, with the step name, the wait id, the answer type and the time limit. A timeout carries the id of the instance and the wait id, and it only fires that wait. A late timeout of an earlier step never fires the wait that follows.
+- **Waits can run side by side.** In a `Parallel` step every waiting branch has its own entry and its own wait id, so every answer finds its own wait.
 - **With the outbox on, the timeout message is saved with the instance.** It goes into the outbox in the same `SaveChanges` as the request.
+
+### A saga that fails
+A step can end the workflow with errors after an answer, such as when the stock is gone. The instance then gets the status `Failed`, and:
+- **The instance keeps the errors.** The column `Errors` holds them as JSON, a list with a `code` and a `message` per error, with the arguments filled into the message.
+- **The log says why.** The dispatcher logs a warning with the instance id, the saga name and the errors.
+- **The message is completed.** The answer did its work, so the dispatcher answers succeeded and the bus does not deliver it again.
+
+The meter counts the instance with the status `failed`, see [Find a stuck saga](#find-a-stuck-saga).
+
+### Undo a late answer
+An answer can come after its saga is done, such as a payment that arrives after the timeout cancelled the order. The dispatcher logs a warning with the instance id, its status and the answer type, counts it with the outcome `late`, and completes the message. The saga module has no hook for it, because a repeated delivery of the last answer lands there too.
+
+When a late answer needs undoing, do it in code of your own, such as a decorator around the answer handler, or in the handler that does the work when it runs in the same service. Read the instance with `ICatSagaStore.FindByWaitAsync` and the correlation id. When it is not `Waiting`, undo the work, such as a refund of the payment, with the correlation id as the idempotency key, so a repeat undoes it once. The demo does this in the handler that takes the payment, see the [demo readme](../../demo/README.md).
+
+### Find a stuck saga
+An instance can wait forever: its answer was dead lettered, its request got lost, or the workflow changed while it waited. The module shows such a saga the way `Cat.Outbox` shows a failed row.
+
+The meter `Cat.Sagas` has two counters:
+
+| Counter | Tags | What it counts |
+|---|---|---|
+| `cat.sagas.instances` | `saga`, `status` | The instances that `started`, `completed` or `failed`. |
+| `cat.sagas.answers` | `outcome` | The answers that `resumed` a wait, were `refused` or came `late`. A refused answer is one that the saga did not take: no wait or instance has its id, its wait is closed, or it fits no open wait. |
+
+Alert when `failed` or `refused` goes up, and when `started` keeps running ahead of `completed` and `failed`. The names are constants on `CatSagasTelemetry`. `AddCatTelemetry` of `Cat.Telemetry` adds the meter for you, through `CatTelemetryNames.Sagas`.
+
+`ICatSagaMaintenanceStore` lists the instances that wait longer than a time, the oldest first, in pages. An item holds the id, the saga name, the version, the open waits and the times, and leaves out the state. You can build an admin endpoint on it:
+
+```csharp
+app.MapGet("/admin/sagas/waiting", (ICatSagaMaintenanceStore store, int skip = 0) =>
+    store.GetWaitingAsync(DateTimeOffset.UtcNow.AddHours(-24), 100, skip));
+```
+
+Protect the endpoint. The open waits name your steps. An operator can do the same with SQL. On SQL Server:
+
+```sql
+SELECT Id, WorkflowType, UpdatedAt, Waits FROM dbo.CatSagas
+WHERE Status = 0 AND UpdatedAt < DATEADD(hour, -24, SYSDATETIMEOFFSET())
+ORDER BY UpdatedAt, Id;
+```
+
+On PostgreSQL:
+
+```sql
+SELECT "Id", "WorkflowType", "UpdatedAt", "Waits" FROM "CatSagas"
+WHERE "Status" = 0 AND "UpdatedAt" < now() - interval '24 hours'
+ORDER BY "UpdatedAt", "Id";
+```
+
+`Status` 0 is `Waiting`, 1 is `Completed` and 2 is `Failed`. Choose the time longer than the longest wait of your sagas, or the list holds sagas that are fine.
+
+### Clean the saga table
+A completed or failed instance stays in `CatSagas`, with its wait rows. The module does not delete them by itself, so you run a job that does, such as a job of [Cat.Scheduling](../Cat.Scheduling/README.md):
+
+```csharp
+var deleted = await maintenanceStore.DeleteFinishedOlderThanAsync(DateTimeOffset.UtcNow.AddDays(-30), cancellationToken);
+```
+
+Things to know:
+- **Only finished instances.** It deletes the completed and failed instances that were last saved before the time limit. An instance that waits stays, however old it is.
+- **The wait rows go with them.** The foreign key of `CatSagaWaits` cascades. After the cleanup a late answer to such an instance finds nothing and is dead lettered as `NotFound`, so keep an instance at least as long as an answer can still come.
+- **It runs at once, in batches.** The EF Core store deletes the oldest instances first, at most 1000 per statement, until none are left, and returns the total. Each statement commits on its own, so a cleanup that stops halfway keeps its progress. It does not wait for a `SaveChanges`. Call it from a scope of its own.
+- **The index.** The index on `Status` and `UpdatedAt` serves the cleanup, so it does not scan the table.
+- **Both stores implement it.** `AddCatSagasEFCore` and `AddCatSagasInMemoryStore` register `ICatSagaMaintenanceStore` next to `ICatSagaStore`. A store of your own does not have to, because it is a separate interface.
+- **SQLite.** SQLite cannot compare or sort a `DateTimeOffset` in a query, so the cleanup and `GetWaitingAsync` of the EF Core store throw there. Test them on a real SQL Server or PostgreSQL, or on the in-memory store.
 
 ### Rules to follow
 - **The state must be serializable.** The default serializer is `System.Text.Json` with the web defaults. Keep services, delegates and interfaces out of the state. Replace `ICatSagaSerializer` to use another format.
 - **`Build` must give the same steps every time.** The workflow is built again on every resume, and the saved position points into those steps.
 - **Name every step that waits, and keep the names unique.** The name is how the instance finds its wait, so two wait steps in one workflow must not share a name. A name does not change when you add a step before it. Never remove or reorder a step while instances wait. Raise the version of the workflow when you must, see `ICatVersionedWorkflow` in the [Cat.FluentWorkflows](../Cat.FluentWorkflows/README.md) readme. A resume with another version fails with a `Conflict`.
+- **Keep the stored names while instances wait.** An instance stores these names, and a rename or a move breaks the instances that wait:
+  - **The saga name.** It is the full name of the workflow class, unless `AddCatSaga` got a name. A rename or a move of the class without a name makes every answer an `InternalServerError` until the old name is back. Give a name to be free to move the class.
+  - **The answer types.** A wait stores the full name of its answer type and the name of its assembly, without the version. A new build or a rollback reads it, but a rename, a move to another namespace or to another assembly does not.
+  - **The loop state types.** A `ForEach` that waits stores the type of its loop state in the checkpoint. The serializer ignores the assembly version in it, but not a rename or a move.
 - **Steps before a wait step may run twice.** When two answers race, the loser has already run its steps when the store refuses its update. Write them so that a second run does no harm.
 - **Write the other side to copy the correlation id.** Without it the answer finds no instance.
 
+### Upgrade to wait ids and a timeout queue per service
+An older version of the module put the instance id in every request and sent every timeout to the queue `Cat.Sagas.CatSagaTimeout`. Two services with sagas then took each other's timeouts, and a late answer could resume a later wait. The new version changes this, and it breaks a few things:
+
+1. **`AddCatSagasModule` needs the name of the timeout queue.** It has no default, because only you know whether a timeout still waits on the old queue. When only one service has sagas, you can pass `Cat.Sagas.CatSagaTimeout`, and nothing moves. Otherwise give every service a new name of its own, such as `Orders.SagaTimeout`. A timeout that was scheduled on the old queue before the upgrade still arrives there, and no service reads it any more. After the longest timeout of your sagas has passed, look for instances that still wait, see [Find a stuck saga](#find-a-stuck-saga).
+2. **Add the table and the column.** `AddCatSagas` maps the new table `CatSagaWaits` and the new column `Errors`, and changes the index on `Status` to one on `Status` and `UpdatedAt`. Add a migration. A database first service takes the new files of `cat-saga-table`.
+3. **A store of your own gets `FindByWaitAsync`,** and saves `CatSagaInstance.NewWaitIds` with the instance. See [Keep the instances in your database](#keep-the-instances-in-your-database).
+4. **A handler that looked up the saga by the correlation id of a request** calls `FindByWaitAsync` first, and `FindAsync` for a request from before the upgrade.
+
+An instance that waits during the upgrade still finishes. Its request carried the instance id, and an answer with an instance id still finds its wait by its answer type. A wait type that was stored with an assembly version is still read.
+
 ### Test a saga
-Use `CatInMemorySagaStore` and a fake message sender, such as `FakeMessageSender` of [Cat.UnitTesting](../Cat.UnitTesting/README.md). Start the saga, read the request from the sender, then call `ICatSagaDispatcher.ResumeAsync` with an answer that carries the same correlation id. Read the instance from the store to see the status and the state.
+Use `CatInMemorySagaStore` and a fake message sender, such as `FakeMessageSender` of [Cat.UnitTesting](../Cat.UnitTesting/README.md). Start the saga and read the request from the sender. Then call `ICatSagaDispatcher.ResumeAsync` with the correlation id of the request and an answer that carries the same id, as the other service does. Read the instance from the store to see the status and the state.
 
 <!-- region end: Usage-->

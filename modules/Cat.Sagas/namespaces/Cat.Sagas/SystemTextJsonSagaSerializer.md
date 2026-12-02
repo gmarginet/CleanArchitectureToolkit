@@ -30,6 +30,7 @@
 
 [ICatSagaSerializer](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/ICatSagaSerializer.md 'Cat\.Sagas\.Abstractions\.ICatSagaSerializer') on System\.Text\.Json with the web defaults\.
             It also gives the loop state of a foreach in a checkpoint its type back, because the checkpoint holds it as an object\.
+            It finds that type by its name and assembly, and ignores the assembly version that the name holds\.
 
 ```csharp
 public sealed class SystemTextJsonSagaSerializer : Cat.Sagas.Abstractions.ICatSagaSerializer

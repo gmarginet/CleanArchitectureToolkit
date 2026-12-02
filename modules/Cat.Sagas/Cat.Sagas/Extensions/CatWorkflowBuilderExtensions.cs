@@ -16,7 +16,7 @@ public static class CatWorkflowBuilderExtensions
     /// When the answer arrives, the workflow goes on with the step after this one.
     /// The request is created with its parameterless constructor. Fill it with <c>Input</c>, like <c>.Input(s =&gt; s.OrderId, step =&gt; step.Request.OrderId)</c>.
     /// Read the answer with <c>Output</c>, like <c>.Output(step =&gt; step.Answer, s =&gt; s.Payment)</c>.
-    /// The saga puts its instance id in the <c>CorrelationId</c> of the request. The other service must copy it into its answer.
+    /// The saga puts the id of the wait in the <c>CorrelationId</c> of the request. The other service must copy it into its answer.
     /// </summary>
     /// <typeparam name="TWorkflowState">The state of the workflow.</typeparam>
     /// <typeparam name="TRequest">The request message to send.</typeparam>

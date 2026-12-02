@@ -24,20 +24,13 @@
 
 # Code Reference  
   
-##### >> [Cat\.Sagas Assembly](index.md 'index') >> [Cat\.Sagas\.Extensions Namespace](Cat.Sagas.Extensions.md 'Cat\.Sagas\.Extensions') >> [ServiceCollectionExtensions Class](ServiceCollectionExtensions.md 'Cat\.Sagas\.Extensions\.ServiceCollectionExtensions')
+##### >> [Cat\.Sagas Assembly](index.md 'index') >> [Cat\.Sagas Namespace](Cat.Sagas.md 'Cat\.Sagas') >> [CatSagasTelemetry Class](CatSagasTelemetry.md 'Cat\.Sagas\.CatSagasTelemetry')
 
-## ServiceCollectionExtensions\.AddCatSagasModule\(this IServiceCollection\) Method
-
-Registers the runner, the dispatcher, the JSON serializer and the wait step\.
-Register a store too, such as [AddCatSagasInMemoryStore\(this IServiceCollection\)](ServiceCollectionExtensions.AddCatSagasInMemoryStore.B2MOAM061L9HSJARSDPW3UH7C.md 'Cat\.Sagas\.Extensions\.ServiceCollectionExtensions\.AddCatSagasInMemoryStore\(this Microsoft\.Extensions\.DependencyInjection\.IServiceCollection\)')\. The module needs the fluent workflows module and the messaging module as well\.
+## CatSagasTelemetry\.Answers Field
 
 ```csharp
-public static void AddCatSagasModule(this Microsoft.Extensions.DependencyInjection.IServiceCollection services);
+private static readonly Counter<long> Answers;
 ```
-#### Parameters
 
-<a name='Cat.Sagas.Extensions.ServiceCollectionExtensions.AddCatSagasModule(thisMicrosoft.Extensions.DependencyInjection.IServiceCollection).services'></a>
-
-`services` [Microsoft\.Extensions\.DependencyInjection\.IServiceCollection](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.iservicecollection 'Microsoft\.Extensions\.DependencyInjection\.IServiceCollection')
-
-The service collection to add to\.
+#### Field Value
+[System\.Diagnostics\.Metrics\.Counter&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.metrics.counter-1 'System\.Diagnostics\.Metrics\.Counter\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.metrics.counter-1 'System\.Diagnostics\.Metrics\.Counter\`1')

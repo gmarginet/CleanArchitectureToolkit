@@ -8,7 +8,7 @@ internal static class CatSagaErrors
     private const string SagaErrorCodePrefix = "CAT-SAG";
 
     public static ICatError InstanceNotFound(System.Guid id)
-        => CatError.Create($"{SagaErrorCodePrefix}-1001", "There is no saga instance with id {0}.", id);
+        => CatError.Create($"{SagaErrorCodePrefix}-1001", "There is no saga wait or instance with id {0}.", id);
 
     public static ICatError WorkflowNotRegistered(string name)
         => CatError.Create($"{SagaErrorCodePrefix}-1002", "The saga {0} is not registered. Call AddCatSaga for its workflow.", name);
