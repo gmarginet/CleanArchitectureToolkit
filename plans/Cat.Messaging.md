@@ -56,18 +56,15 @@ A check of `Cat.Messaging` and `Cat.EventProcessor` side by side found a message
 - The sender never asks the kind (`CatMessageSenderBase.cs`). `PublishAsync` sends the type to a topic and `SendAsync` sends it to a queue with the same name, without an error.
 - `CatMessageChecks.Check` does not check the kind, so `FakeMessageSender` of `Cat.UnitTesting.Messaging` accepts the type too.
 - `BadMessageTypes.EventAndCommand` in `tests/Cat.Messaging.Tests` is only tested against the topology.
+
+#### Decided
+- `CatMessageChecks.Check` refuses a type that is both an event and a command, or neither, with an `ArgumentException` that names the type. It reads the interfaces of the type. The owner decided this on 2026-12-02.
+- So the senders and `FakeMessageSender` fail for the same reason. A test covers the sender and one covers the fake.
+- A name resolver of the developer is not involved: `PublishAsync` or `SendAsync` already sets the kind.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 1-->
-#### Question 1
-Where does the sender refuse a type that is both an event and a command, or neither?
-- **In `CatMessageChecks.Check`:** an `ArgumentException` that names the type, from the interfaces of the type. The senders and `FakeMessageSender` all fail, so a unit test fails for the same reason as production. A test for the sender and one for the fake.
-- **In the sender only:** call `GetKind` of the name resolver in `CatMessageSenderBase`. Respects a name resolver of the developer, but the fake keeps accepting the type.
-
-Recommendation: in `CatMessageChecks.Check`. The readme promises that a fake fails for the same reasons as the sender, and the kind comes from the interfaces, which a name resolver does not change.
-<!-- region end: Question 1-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 1-->
 
@@ -84,26 +81,21 @@ Telemetry and culture, where the sending side does less than the receiving side.
 - `Cat.EventProcessor` has the public class `CatEventProcessorTelemetry` with the source name and the names of its metrics and tags. The names of `Cat.Messaging`, the meter `Cat.Messaging`, `cat.messaging.dead_letters` and `cat.messaging.dead_letters.read_failures`, live in the internal `DeadLetterMetricsService` and in a string literal. `CatTelemetryNames.Messaging` of `Cat.Telemetry` repeats the meter name.
 - The dead letter gauge tags the name on the bus as `entity`, such as `queue:Orders.Contracts.Messages.ReserveStock`. The metrics of `Cat.EventProcessor` tag the `ConfigurationName` as `type`, the class name by default.
 - The sender writes `CultureInfo.CurrentUICulture` in the property `Culture`. With `ApplySenderCulture` the receiver sets both `CurrentCulture` and `CurrentUICulture` to it, so the formatting of numbers and dates follows the language of the sender, and not its formatting culture when the two differ.
+- `Cat.Messaging.AzureServiceBus`, where the meter lives, references only `Cat.Messaging.Abstractions`.
+
+#### Decided
+- **A public `CatMessagingTelemetry` in `Cat.Messaging.AzureServiceBus`.** It holds the meter name, the gauge name and the counter name, next to the meter, like `CatEventProcessorTelemetry`. `DeadLetterMetricsService` uses it. The tags stay as they are. The owner decided this on 2026-12-02.
+- **The sender sends both cultures, with the names of .NET.** The owner decided this on 2026-12-02.
+  - `CatMessageProperties.Culture` holds `CurrentCulture`, the formatting of numbers and dates.
+  - A new `CatMessageProperties.UICulture` holds `CurrentUICulture`, the language.
+  - The sender writes neither for the invariant culture, as today.
+  - With `ApplySenderCulture` the receiver of `Cat.EventProcessor` sets each culture from its own property.
+  - A message without `UICulture` works as today: the receiver sets both cultures from `Culture`. So a message from a sender that is not upgraded yet, or a row in the outbox from before the upgrade, keeps its language.
+  - The other way round changes: a receiver that is not upgraded yet reads `Culture` of an upgraded sender as both cultures, so it gets the formatting culture as its language. Both module readmes tell the developer to upgrade the receivers before the senders.
+  - The XML docs of `CatMessageProperties` and the culture chapters of both module readmes change.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 2-->
-#### Question 2
-Does `Cat.Messaging` get a public class with its telemetry names?
-- **Yes:** a public `CatMessagingTelemetry` in `Cat.Messaging.AzureServiceBus` with the meter name and the metric names, like `CatEventProcessorTelemetry`. The tags stay as they are. Small change, no break.
-- **No:** a developer keeps typing the names, or uses `CatTelemetryNames.Messaging` of `Cat.Telemetry`.
-
-Recommendation: yes. A developer who builds an alert finds the names in the same way for both modules.
-<!-- region end: Question 2-->
-
-<!-- region start: Question 3-->
-#### Question 3
-Does the sender also send its formatting culture?
-- **A second property:** the sender writes `CurrentCulture` in a new property, and the receiver sets each culture from its own property. A message without the new property keeps today's behavior. Changes both modules and the outbox keeps the property by itself.
-- **Docs only:** the module readmes say that the receiver uses the culture of the language for the formatting too.
-
-Recommendation: docs only. The two cultures are the same in most services, and a second property is one more contract between the services.
-<!-- region end: Question 3-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 2-->

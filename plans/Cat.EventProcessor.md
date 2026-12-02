@@ -56,37 +56,18 @@ A check of `Cat.Messaging` and `Cat.EventProcessor` side by side found places wh
 - **Bad message types.** `EnsureTopologyAsync` of `Cat.Messaging` checks every message type before its first call to the bus, and names every bad type in one error. The receiving side checks a type only when it gets to it. A generic type without a name, a name of more than 260 characters, or a type that is no event and no command fails in `StartAsync` after the earlier processors started, and in `EnsureSubscriptionsAsync` after some subscriptions were created. `Receive<TMessage>` only asks for a class that is an `ICatMessage` and an `ICatServiceRequest`.
 - **Two deploys at once.** `EnsureTopologyAsync` counts an entity that another deploy made between the check and the create as skipped, by catching `MessagingEntityAlreadyExists`. `EnsureSubscriptionsAsync` does not catch it, so the second deploy fails.
 - **The subscription name.** `EnsureSubscriptionsAsync` throws without a `SubscriptionName`, also when the service declares no event. The listener asks it only when there is an event.
+
+#### Decided
+- **Sessions on an event are supported.** `EnsureSubscriptionsAsync` sets `RequiresSession` on the subscription from the message type, after `ConfigureSubscription`, like `ConfigureQueue` does for a queue. A unit test covers the subscription options. The owner decided this on 2026-12-02.
+- The XML docs of `CatMessageAttribute.RequiresSession`, the module readme of `Cat.Messaging` and this module readme say that sessions work for an event too.
+- The readme says that Azure Service Bus cannot turn sessions on for a subscription that exists, so an existing subscription without sessions must be deleted and created again.
+- **All declared types are checked at once.** `StartAsync` and `EnsureSubscriptionsAsync` first ask the name and the kind of every declared type from the name resolver. On any problem they throw one error that names every bad type, before the first processor or subscription exists, like `EnsureTopologyAsync`. One shared internal check in `Cat.EventProcessor.AzureServiceBus`, with a test for each caller. The owner decided this on 2026-12-02.
+- The check runs at the start and not in `AddCatEventProcessor`, because a developer can replace the name resolver in the container.
+- **`EnsureSubscriptionsAsync` acts like `EnsureTopologyAsync`.** It catches `MessagingEntityAlreadyExists` and counts the subscription as skipped, and it asks the `SubscriptionName` only when a declared type is an event, like the listener. Two unit tests. The owner decided this on 2026-12-02.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 1-->
-#### Question 1
-What happens to an event type with `RequiresSession`?
-- **Support it:** `EnsureSubscriptionsAsync` sets `RequiresSession` on the subscription after `ConfigureSubscription`, like `ConfigureQueue` does for a queue. The XML docs of `CatMessageAttribute`, the module readme of `Cat.Messaging` and this module readme change. Small change, plus a test of the subscription options.
-- **Refuse it:** the sender, `EnsureTopologyAsync` and the start of the listener throw for an event with `RequiresSession`. Changes both modules and `FakeMessageSender`, and takes away a feature that the listener has today.
-
-Recommendation: support it. The listener already handles it, and events in order per session are a normal feature of Azure Service Bus.
-<!-- region end: Question 1-->
-
-<!-- region start: Question 2-->
-#### Question 2
-When does the receiving side check the declared message types?
-- **At the start, all at once:** `StartAsync` and `EnsureSubscriptionsAsync` first ask the name, the kind and the session of every declared type, and throw one error that names every bad type before the first processor or subscription. Same behavior as `EnsureTopologyAsync`.
-- **In `AddCatEventProcessor`:** fails even earlier, but the name resolver comes from the container, and a developer can replace it, so the check would use the default rules and not theirs.
-- **As today:** each type fails when the loop gets to it.
-
-Recommendation: at the start, all at once. It matches the sending side and respects a name resolver of the developer.
-<!-- region end: Question 2-->
-
-<!-- region start: Question 3-->
-#### Question 3
-Does `EnsureSubscriptionsAsync` follow `EnsureTopologyAsync` for two deploys at once and for the subscription name?
-- **Yes:** catch `MessagingEntityAlreadyExists` and count the subscription as skipped, and ask the `SubscriptionName` only when a declared type is an event. Small change with two unit tests.
-- **No:** keep the current behavior and document it in the module readme.
-
-Recommendation: yes. A developer expects the two topology helpers to act the same in one deployment step.
-<!-- region end: Question 3-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 1-->
 
@@ -102,17 +83,13 @@ Names that differ between the sending and the receiving side, found in the same 
 #### What the code does today
 - The public mapper of the sending side is `CatServiceBusMessageMapper` in `Cat.Messaging.AzureServiceBus`. The public mapper of the receiving side is `ServiceBusIncomingMessageMapper` in `Cat.EventProcessor.AzureServiceBus`, without the `Cat` prefix.
 - Both are in the released `rc` packages, so a rename breaks code that uses them.
+- In the repository only the listener, the transport and the unit tests use them. No readme, template, developer skill or demo code does.
+
+#### Decided
+- `ServiceBusIncomingMessageMapper` becomes `CatServiceBusIncomingMessageMapper`, before `v1.0.0`. The rename uses `git mv` and fixes the listener and the tests in the same change. The owner decided this on 2026-12-02.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 4-->
-#### Question 4
-Do the two mappers get matching names?
-- **Rename the receiving mapper:** `ServiceBusIncomingMessageMapper` becomes `CatServiceBusIncomingMessageMapper`. Breaks code that calls it, so it belongs before `v1.0.0`.
-- **Keep both names:** no break, the names stay different.
-
-Recommendation: rename the receiving mapper before `v1.0.0`. Most types of the toolkit carry the `Cat` prefix, and few developers call the mapper themselves.
-<!-- region end: Question 4-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 2-->
