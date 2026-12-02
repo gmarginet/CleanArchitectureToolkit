@@ -155,6 +155,13 @@ builder.Services.AddCatOutbox(options =>
 });
 ```
 
+Some errors can never pass, such as a message that is too large. Tell the sender which ones with `IsFinalError`, and it marks the row as failed at the first try. The row then stops holding back its key at once, also with `MaxAttempts` set to `null`. For Service Bus:
+
+```csharp
+builder.Services.AddCatOutbox(options => options.IsFinalError = exception =>
+    exception is ServiceBusException { Reason: ServiceBusFailureReason.MessageSizeExceeded });
+```
+
 What to know:
 - **The order of a key.** The sender sends the rows of one key in the order they were added. The rows of one request keep that order, also when they are saved in one `SaveChanges`. Two requests whose transactions overlap can go out in either order, because their order was never fixed.
 - **The settings are checked at startup.** `MaxAttempts` is `null` or at least 1, `BatchSize` is at least 1, and `PollInterval`, `MaxRetryDelay` and `LeaseDuration` are longer than zero. A wrong value stops the host with an `OptionsValidationException` when it starts, before it takes requests.
@@ -162,20 +169,24 @@ What to know:
 - **A failed row lets the others go.** Once a row is failed, the rows behind it are sent, so the failed message loses its place in the order.
 - **Never give up.** Set `MaxAttempts` to `null` when a receiver breaks if one message is skipped, such as a projection that needs every event in order. The row keeps trying with the same waits and holds back its key until it goes.
 - **A row that cannot be read** fails at once, without a wait. An example is broken JSON in `PropertiesJson` after a change by hand. Trying again cannot fix it.
+- **A final error.** `IsFinalError` gets the exception of the transport. When it returns true, the row is failed after one try, and you send it again or delete it as any failed row. The default is null, so every error gets all its tries. `Cat.Outbox` does not know the Service Bus SDK, so you name the errors. When your function throws, the sender logs a warning and tries the row again later.
 - **Sagas.** With the default `OrderScope`, a failing request of a saga does not hold back its timeout message, because the timeout goes to another queue. The saga times out as it should. With `Global` the timeout waits behind the request.
 - **The log.** A failed try is a warning and a failed row is an error. Both name the `Id` of the row, the `MessageId` and the `EntityName`, and hold the exception.
 
 ### Send a failed message again
 
-`ICatOutboxStore` lists the failed rows and sends them again. You can build an admin endpoint or a support screen on it without knowing the table:
+`ICatOutboxStore` lists the failed rows, lists the rows that still try, and sends a failed row again. You can build an admin endpoint or a support screen on it without knowing the table:
 
 ```csharp
-app.MapGet("/admin/outbox/failed", (ICatOutboxStore store) => store.GetFailedAsync(100));
+app.MapGet("/admin/outbox/failed", (ICatOutboxStore store, int skip = 0) => store.GetFailedAsync(100, skip));
+app.MapGet("/admin/outbox/retrying", (ICatOutboxStore store, int skip = 0) => store.GetRetryingAsync(100, skip));
 app.MapPost("/admin/outbox/{id}/retry", (Guid id, ICatOutboxStore store) => store.RetryFailedAsync(id));
 app.MapPost("/admin/outbox/retry-all", (ICatOutboxStore store) => store.RetryAllFailedAsync());
 ```
 
 What to know:
+- **Failed or still trying.** `GetFailedAsync` lists the rows the sender gave up on, the oldest failure first. `GetRetryingAsync` lists the pending rows that failed at least once and still try, the oldest first, with their last error and their next try. A blocked key shows up there, also with `MaxAttempts` set to `null`. Look there first when messages of a queue or topic stop arriving.
+- **Pages.** Both lists take a `skip`, so a screen can page. Rows with the same time come in the order of their `Id`, so two pages do not overlap.
 - **What a retry does.** It clears `FailedAt`, `AttemptCount` and `NextAttemptAt`, so the row is pending again and gets all its tries again. It runs at once, with its own statement.
 - **After an outage.** An outage longer than the time of all tries leaves a failed row for every queue or topic that sent something. `RetryAllFailedAsync` sends them all again with one call.
 - **An expired token.** A row keeps the token of the user from the moment the message was accepted. A row that is sent after that token expired, after an outage or a retry, reaches the receiver with an expired token. The receiver of `Cat.EventProcessor` still accepts it for `ExpiredTokenGrace`, 1 hour by default, so a short outage does no harm. Only after a longer outage does the receiver dead letter it as `Unauthorized`. Resubmitting the dead letter does not help, because it keeps the expired token. Send the work again with a fresh token instead.
@@ -194,15 +205,15 @@ UPDATE "CatOutbox" SET "FailedAt" = NULL, "AttemptCount" = 0, "NextAttemptAt" = 
 
 ### Run several instances
 
-Only one instance of a service sends at a time. The sender holds a lease in the table `CatOutboxLease` and renews it before every message. Another instance that finds the lease taken sends nothing in that round.
+Only one instance of a service sends at a time. The sender holds a lease in the table `CatOutboxLease`. It takes or renews the lease at the start of every round, and renews it before a message when less than half of `LeaseDuration` is left. Another instance that finds the lease taken sends nothing in that round.
 
 What to know:
 - **Taking over.** An instance that stops gives the lease back, and another instance takes over in its next round. An instance that crashes keeps the lease until it runs out, after `LeaseDuration`, 2 minutes by default.
-- **Keep `LeaseDuration` longer than one send.** The Service Bus SDK waits up to a minute for a try and retries a few times. When the lease runs out during a send, another instance starts, and the message of that send can go out twice.
+- **Keep half of `LeaseDuration` longer than one send.** A send starts with at least half of the lease left, 1 minute with the default of 2 minutes. The Service Bus SDK waits up to a minute for a try and retries a few times. When the lease runs out during a send, another instance starts, and the message of that send can go out twice. Raise `LeaseDuration` when your sends can take longer.
 - **The clock of the database** decides when a lease runs out, so instances whose clocks drift apart cannot both hold it.
 - **The first round saves through your context.** The table `CatOutboxLease` starts empty. In the first round ever, the EF Core store adds the lease row and calls `SaveChangesAsync` of your context, in a background scope with no user. An override of `SaveChanges` or an interceptor of yours, such as an audit that needs a user, must allow that save. When it throws, no round gets the lease and nothing is sent, and the error log of each round shows its exception. After the first round the store changes the row with its own statement, which runs no interceptor.
 - **One sender per service.** All messages of a service go through one instance. Add instances for the work of your service, not for the outbox.
-- **Speed.** The sender reads `BatchSize` messages, 50 by default, and sends them one after the other, so the order of a key holds. After a full batch in which every message went out, it reads the next batch at once. After a batch that was not full, or one with a failure, it waits `PollInterval`, 5 seconds by default, so it does not hammer a bus that is down. A burst therefore goes out as fast as the bus accepts one message after the other. A steady stream that keeps the batches just under full waits `PollInterval` every time, so raise `BatchSize` or lower `PollInterval` when the outbox table keeps growing.
+- **Speed.** The sender reads `BatchSize` messages, 50 by default, and sends them one after the other, so the order of a key holds. Each message costs a send to the bus and an update of its row, plus a renewal of the lease when half of it has passed. After a full batch in which every message went out, it reads the next batch at once. After a batch that was not full, or one with a failure, it waits `PollInterval`, 5 seconds by default, so it does not hammer a bus that is down. A burst therefore goes out as fast as the bus accepts one message after the other. A steady stream that keeps the batches just under full waits `PollInterval` every time, so raise `BatchSize` or lower `PollInterval` when the outbox table keeps growing.
 
 ### Count failed messages
 
@@ -213,6 +224,14 @@ builder.Services.AddOpenTelemetry().WithMetrics(metrics => metrics.AddMeter(CatO
 ```
 
 The counter only counts the messages the sender handled. When every round fails, such as after an upgrade without the new columns, or a send hangs, it counts nothing. The gauge `cat.outbox.round.age` on the same meter shows that case. It holds the seconds since the last round of the sender in this process that ended without an exception. A round in which another instance held the lease also counts as ended. Alert when it passes a few times `PollInterval`, such as 1 minute with the defaults. Only the process that runs the sender reports the gauge.
+
+Neither of the two shows a backlog. A key that waits for a row that keeps failing, with `MaxAttempts` set to `null`, never counts as `failed`, and a sender that cannot keep up fails nothing at all. The gauge `cat.outbox.pending.age` shows both. It holds the age in seconds of the oldest pending message the sender knows at the end of its last round: the oldest message it read, or the oldest message it saw fail that still tries. It is 0 when nothing waits. Alert when it passes the time a message may take to arrive, such as 10 minutes. Then look at the rows that still try, see [Send a failed message again](#send-a-failed-message-again).
+
+What to know:
+- **The `retried` count** goes up at every failed try. A steady rise means a key that waits.
+- **Only the instance with the lease** reports `cat.outbox.pending.age`. The other instances report nothing, so take the highest value over the instances.
+- **After a restart** the sender only knows a row that still tries from its next try on, at most `MaxRetryDelay` later.
+- **A store of your own** fills `CreatedAt` of each item that `GetPendingAsync` returns. The sender leaves an item without it out of the gauge.
 
 The module needs no telemetry module for it. With `Cat.Telemetry`, add the name to its callbacks as for any other meter.
 
@@ -268,13 +287,16 @@ CREATE INDEX IF NOT EXISTS "IX_CatOutbox_SentAt_FailedAt_CreatedAt" ON "CatOutbo
 
 **The behavior.**
 - A wrong setting stops the host when it starts. Before, the service started and stopped a moment later.
+- The sender renews the lease when less than half of `LeaseDuration` is left, not before every message. Keep half of it longer than one send.
 - The default `OrderScope` is `PerEntitySession`. Before, one failing message held back every message. Set `Global` to keep that.
 - A message is marked as failed after 15 tries. Before, it was tried forever. Set `MaxAttempts` to `null` to keep that.
 
 **A store of your own.** `ICatOutboxStore` changed, so a store you wrote no longer compiles. The compiler shows what is missing:
 - `GetPendingAsync` gets the order scope and the current time. Leave out a row whose `NextAttemptAt` is later than now, and a row with an older pending row of the same key that failed at least once. Fill `AttemptCount` of the item, and fill `ReadError` instead of throwing when a row cannot be read.
 - `RecordFailedAttemptAsync` and `MarkFailedAsync` record a failed try and a failed row.
-- `GetFailedAsync`, `RetryFailedAsync`, `RetryAllFailedAsync` and `DeleteFailedOlderThanAsync` serve the failed rows.
+- `GetFailedAsync`, `RetryFailedAsync`, `RetryAllFailedAsync` and `DeleteFailedOlderThanAsync` serve the failed rows. `GetFailedAsync` takes a `skip` before the cancellation token, so a call that passes the token by position needs `cancellationToken:`.
+- `GetRetryingAsync` lists the pending rows with an `AttemptCount` above 0, oldest first, with a `skip`.
+- `GetPendingAsync` fills `CreatedAt` of each item, for the gauge `cat.outbox.pending.age`.
 - `TryAcquireLeaseAsync` and `ReleaseLeaseAsync` hold the lease. Without a lease that works, several instances send the same rows.
 
 The EF Core store in `Cat.Outbox.EFCore` is the example to follow.
