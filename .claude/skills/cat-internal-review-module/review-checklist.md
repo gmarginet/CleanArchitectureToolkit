@@ -20,11 +20,13 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Does the module promise "exactly once", "at least once" or "in order"? Is that promise true under a crash, a retry and two instances?
 - Can a developer's handler run twice for the same item, and does the readme say so?
 - When only a unique key guards a repeat, does the second copy run its work before its save fails? What does a copy get while the first still runs, and after a crash?
+- Can a late or repeated item with a new id reach a target that has moved on, such as the next wait of a saga, instead of the one it was meant for?
 
 ## Thread safety inside one process
 - Does a singleton or a static hold a plain `Dictionary`, a `List` or a counter that two requests can change at the same time?
 - Does the code block on async work with `.Result`, `.Wait()` or `GetAwaiter().GetResult()`?
 - Can an `AsyncLocal`, such as the current user, leak from one request or job into the next?
+- Can a call of the module nested in the same scope reset shared scoped state, such as a context that the outer call still needs?
 
 ## Transactions and repeated side effects
 - Does the module open, join or commit a transaction that the developer does not expect, such as a commit before the handler is done?
@@ -133,3 +135,5 @@ Where a class came from, so the owner can see why it is here.
 - Transactions, a guard row in the first save: the first review of `Cat.Inbox` on 2026-12-02. A handler that saved twice and failed left its inbox row saved, so the retry was skipped.
 - Public API, an outcome hidden by a common shape: the first review of `Cat.Inbox` on 2026-12-02. The filter did not see a failure inside a typed `Results<...>` union.
 - Time, a stored time without the UTC conversion: the second review of `Cat.Outbox` on 2026-12-02. The store put four times in UTC but not the scheduled time of the developer, so the save failed on PostgreSQL for an offset other than 0.
+- Several instances, a late item that reaches a target that moved on: the first review of `Cat.Sagas` on 2026-12-02. A late answer with a new message id resumed the next wait of the saga when that wait took the same answer type.
+- Thread safety, a nested call that resets scoped state: the first review of `Cat.Sagas` on 2026-12-02. A saga started from a step of another saga took over the scoped `CatSagaContext`, so the outer saga sent the wrong correlation id.
