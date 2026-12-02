@@ -19,6 +19,7 @@ public class CatEventProcessorServiceBusOptions
     /// <summary>
     /// Changes the options of a subscription that the topology helper creates, such as the lock duration or the maximum delivery count.
     /// The subscription options hold the names of the topic and the subscription.
+    /// The module sets <see cref="CreateSubscriptionOptions.RequiresSession"/> after the callback, because the message type decides it.
     /// </summary>
     public Action<CreateSubscriptionOptions>? ConfigureSubscription { get; set; }
 

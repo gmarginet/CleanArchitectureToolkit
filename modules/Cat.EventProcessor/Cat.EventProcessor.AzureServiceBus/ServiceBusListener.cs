@@ -79,9 +79,19 @@ internal sealed class ServiceBusListener : IHostedService, IAsyncDisposable
     {
         CheckInbox();
 
-        foreach (var registration in _registry.Registrations)
+        // Every declared type is checked before the first processor starts, so a bad type never leaves the listener half started.
+        var entities = DeclaredEntities.Plan(_registry.Registrations, _nameResolver);
+        var subscription = _options.Value.SubscriptionName;
+        var events = entities.Where(entity => entity.Kind == CatMessageKind.Event).Select(entity => entity.Registration.ConfigurationName).ToList();
+        if (events.Count > 0 && string.IsNullOrWhiteSpace(subscription))
         {
-            await StartListenerAsync(registration, cancellationToken);
+            throw new InvalidOperationException(
+                $"{string.Join(", ", events)} {(events.Count == 1 ? "is an event" : "are events")}, so the listener needs a SubscriptionName.");
+        }
+
+        foreach (var entity in entities)
+        {
+            await StartListenerAsync(entity, subscription, cancellationToken);
         }
     }
 
@@ -142,20 +152,15 @@ internal sealed class ServiceBusListener : IHostedService, IAsyncDisposable
         }
     }
 
-    private async Task StartListenerAsync(CatReceiveRegistration registration, CancellationToken cancellationToken)
+    private async Task StartListenerAsync(DeclaredEntity entity, string subscription, CancellationToken cancellationToken)
     {
+        var registration = entity.Registration;
         var type = registration.MessageType;
-        var name = _nameResolver.GetName(type);
-        var kind = _nameResolver.GetKind(type);
-        var subscription = _options.Value.SubscriptionName;
-
-        if (kind == CatMessageKind.Event && string.IsNullOrWhiteSpace(subscription))
-        {
-            throw new InvalidOperationException($"{registration.ConfigurationName} is an event, so the listener needs a SubscriptionName.");
-        }
+        var name = entity.Name;
+        var kind = entity.Kind;
 
         // The handler gets the token of the listener and not the one of the SDK, see StopAsync.
-        if (_nameResolver.RequiresSession(type))
+        if (entity.RequiresSession)
         {
             var sessionOptions = BuildSessionProcessorOptions(type, registration.Options.MaxConcurrentCalls, _options.Value.ConfigureSessionProcessor);
 

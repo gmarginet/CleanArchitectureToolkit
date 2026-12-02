@@ -104,8 +104,21 @@ public class ServiceBusOverrideTests
     public void Subscription_Callback_CanChangeAnOption()
     {
         var options = EventProcessorTopology.BuildSubscriptionOptions("OrderPlaced", "inventory",
-            subscription => subscription.MaxDeliveryCount = 3);
+            configure: subscription => subscription.MaxDeliveryCount = 3);
 
         Assert.That(options.MaxDeliveryCount, Is.EqualTo(3));
+        Assert.That(options.RequiresSession, Is.False);
+    }
+
+    [Test]
+    public void Subscription_SessionComesFromTheMessageType_AlsoWhenTheCallbackChangesIt()
+    {
+        var withSessions = EventProcessorTopology.BuildSubscriptionOptions("OrderStatusChanged", "inventory", requiresSession: true,
+            configure: subscription => subscription.RequiresSession = false);
+        var withoutSessions = EventProcessorTopology.BuildSubscriptionOptions("OrderPlaced", "inventory", requiresSession: false,
+            configure: subscription => subscription.RequiresSession = true);
+
+        Assert.That(withSessions.RequiresSession, Is.True);
+        Assert.That(withoutSessions.RequiresSession, Is.False);
     }
 }

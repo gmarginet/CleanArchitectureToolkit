@@ -26,18 +26,22 @@
   
 ##### >> [Cat\.EventProcessor\.AzureServiceBus Assembly](index.md 'index') >> [Cat\.EventProcessor\.AzureServiceBus Namespace](Cat.EventProcessor.AzureServiceBus.md 'Cat\.EventProcessor\.AzureServiceBus') >> [ServiceBusListener Class](ServiceBusListener.md 'Cat\.EventProcessor\.AzureServiceBus\.ServiceBusListener')
 
-## ServiceBusListener\.StartListenerAsync\(CatReceiveRegistration, CancellationToken\) Method
+## ServiceBusListener\.StartListenerAsync\(DeclaredEntity, string, CancellationToken\) Method
 
 ```csharp
-private System.Threading.Tasks.Task StartListenerAsync(Cat.EventProcessor.Abstractions.CatReceiveRegistration registration, System.Threading.CancellationToken cancellationToken);
+private System.Threading.Tasks.Task StartListenerAsync(Cat.EventProcessor.AzureServiceBus.DeclaredEntity entity, string subscription, System.Threading.CancellationToken cancellationToken);
 ```
 #### Parameters
 
-<a name='Cat.EventProcessor.AzureServiceBus.ServiceBusListener.StartListenerAsync(Cat.EventProcessor.Abstractions.CatReceiveRegistration,System.Threading.CancellationToken).registration'></a>
+<a name='Cat.EventProcessor.AzureServiceBus.ServiceBusListener.StartListenerAsync(Cat.EventProcessor.AzureServiceBus.DeclaredEntity,string,System.Threading.CancellationToken).entity'></a>
 
-`registration` [CatReceiveRegistration](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/CatReceiveRegistration.md 'Cat\.EventProcessor\.Abstractions\.CatReceiveRegistration')
+`entity` [DeclaredEntity](DeclaredEntity.md 'Cat\.EventProcessor\.AzureServiceBus\.DeclaredEntity')
 
-<a name='Cat.EventProcessor.AzureServiceBus.ServiceBusListener.StartListenerAsync(Cat.EventProcessor.Abstractions.CatReceiveRegistration,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='Cat.EventProcessor.AzureServiceBus.ServiceBusListener.StartListenerAsync(Cat.EventProcessor.AzureServiceBus.DeclaredEntity,string,System.Threading.CancellationToken).subscription'></a>
+
+`subscription` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='Cat.EventProcessor.AzureServiceBus.ServiceBusListener.StartListenerAsync(Cat.EventProcessor.AzureServiceBus.DeclaredEntity,string,System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 

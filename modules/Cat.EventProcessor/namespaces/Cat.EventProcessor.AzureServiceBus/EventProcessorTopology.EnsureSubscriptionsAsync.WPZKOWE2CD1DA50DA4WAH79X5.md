@@ -29,7 +29,9 @@
 ## EventProcessorTopology\.EnsureSubscriptionsAsync\(CancellationToken\) Method
 
 Creates the subscription of this service on the topic of every declared event, and skips what exists\.
-The topic must exist already\.
+The topic must exist already\. All declared message types are checked before the first call to the bus\.
+A subscription that another deploy made in the meantime counts as skipped\. An event that needs sessions gets a subscription with sessions\.
+The `SubscriptionName` is needed only when an event is declared\.
 
 ```csharp
 public System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string>> EnsureSubscriptionsAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
@@ -47,3 +49,9 @@ Implements [EnsureSubscriptionsAsync\(CancellationToken\)](ICatEventProcessorTop
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The names of the subscriptions that were created, as `subscription:Topic/Name`\.
+
+#### Exceptions
+
+[System\.InvalidOperationException](https://learn.microsoft.com/en-us/dotnet/api/system.invalidoperationexception 'System\.InvalidOperationException')  
+A declared message type cannot get a queue or topic, and the error names every bad type, or an event is declared and the `SubscriptionName` is empty\.
+Nothing is created then\.

@@ -163,6 +163,8 @@ builder.Services.AddCatEventProcessorAzureServiceBus(options => options.Subscrip
 
 An event is read from the subscription of the service on its topic. A command message is read from its queue. The names follow the convention of `Cat.Messaging`, so `[CatMessage(Name = "...")]` works on the receiving side too. The listener starts one Azure Service Bus processor for every declared message type, and stops them together.
 
+The listener checks every declared message type before it starts the first processor. A type that cannot get a queue or topic stops the start with one error that names every bad type, as `EnsureTopologyAsync` of `Cat.Messaging` does. Such a type is a generic type without a name, a name longer than 260 characters, or a type that is both an event and a command message. The `SubscriptionName` is needed only when the service declares an event.
+
 You can call `AddCatEventProcessor` more than once, such as once for the handlers of the service and once in an extension file of a saga. Each call adds its message types to the ones before. A message type that two calls declare stops the start, because its settings would clash. `ApplySenderCulture` is one setting for the whole service, so two calls that disagree on it stop the start too.
 
 ### Settings per message type
@@ -230,7 +232,13 @@ var topology = app.Services.GetRequiredService<ICatEventProcessorTopology>();
 var created = await topology.EnsureSubscriptionsAsync();
 ```
 
-It creates the subscription of this service on the topic of every declared event, and skips what exists. It needs the manage right on the namespace, so call it from a deployment step or a test, and not from the service itself. The topic is named after the full name of the message type, with its namespace, unless `CatMessageAttribute` sets a name. A sample with the Azure CLI:
+It creates the subscription of this service on the topic of every declared event, and skips what exists. It needs the manage right on the namespace, so call it from a deployment step or a test, and not from the service itself.
+
+It works like `EnsureTopologyAsync` of `Cat.Messaging`:
+- **All types first.** It checks every declared message type before the first call to the bus. A bad type stops it with one error that names every bad type, and nothing is created.
+- **Two deploys at once.** A subscription that another deploy made between the check and the create counts as skipped.
+- **Sessions.** An event with `[CatMessage(RequiresSession = true)]` gets a subscription with sessions. Azure Service Bus cannot turn sessions on or off for a subscription that exists, so delete an existing subscription and create it again when you change the setting.
+- **No events.** A service that only receives command messages needs no `SubscriptionName`. The method then creates nothing. The topic is named after the full name of the message type, with its namespace, unless `CatMessageAttribute` sets a name. A sample with the Azure CLI:
 
 ```powershell
 az servicebus topic subscription create --resource-group <group> --namespace-name <namespace> --topic-name Orders.Contracts.Messages.OrderPlaced --name inventory
@@ -266,7 +274,8 @@ builder.Services.AddCatEventProcessorAzureServiceBus(options =>
 Things to know:
 - **The callback wins over the settings per message type.** The listener sets `MaxConcurrentCalls`, or the number of sessions, from the declaration and the configuration first. A callback that sets it again replaces that value.
 - **The listener settles every message itself.** It sets `AutoCompleteMessages` to false after your callback runs, so a callback cannot turn it on. The table in [What happens to a message](#what-happens-to-a-message) depends on it.
-- **A subscription gets the defaults.** The listener sets only the names of the topic and the subscription.
+- **A subscription gets the defaults.** The module sets only the names of the topic and the subscription, and `RequiresSession`.
+- **The message type decides sessions.** The module sets `RequiresSession` on a subscription after your callback runs, so a callback cannot break how sessions work.
 
 ### Try a message in development
 
@@ -465,5 +474,5 @@ Let a person who knows security look at this before the module is used in produc
 ### What is not built yet
 
 - **The arrival time of the real service.** The rule for a normal message uses the time the bus received it. The emulator sets it to the scheduled time for a scheduled message, and the rule for a scheduled message does not depend on it. The documentation of Azure Service Bus does not say what the real service sets, so check it once against the real service before production use.
-- **Tests of the listener host.** Unit tests cover the settlement of the listener, the shutdown and the development endpoint. The start of the processors on a real bus has no automated test. The demo runs a message through the emulator, but that was checked by hand.
+- **Tests of the listener host.** Unit tests cover the settlement of the listener, the shutdown and the development endpoint. One test runs against the Azure Service Bus emulator: an event with sessions gets a subscription with sessions from `EnsureSubscriptionsAsync`, and the listener takes the message from it. It is explicit, so the normal test run and the build workflow skip it. Start the demo AppHost, then run `dotnet test tests/Cat.EventProcessor.Tests --filter "TestCategory=Emulator"`. The other paths of the listener, such as a queue without sessions, have no test on a bus.
 <!-- region end: Usage-->

@@ -265,7 +265,7 @@ The name is part of the contract between the services. A rename of the message t
 
 The templates and the developer skills do not write the attribute by default.
 
-Sessions are off by default. A queue with sessions handles the messages of one session in order, one receiver at a time. Turn them on with `RequiresSession` and implement `ICatSessionMessage` to say which session a message belongs to:
+Sessions are off by default. A queue or a subscription with sessions handles the messages of one session in order, one receiver at a time. Turn them on with `RequiresSession` and implement `ICatSessionMessage` to say which session a message belongs to. For a command message the queue gets sessions. For an event every subscription on its topic gets them, which `EnsureSubscriptionsAsync` of `Cat.EventProcessor` sets:
 
 ```csharp
 [CatMessage(RequiresSession = true)]
@@ -296,7 +296,7 @@ az servicebus topic create --resource-group <group> --namespace-name <namespace>
 az servicebus topic subscription create --resource-group <group> --namespace-name <namespace> --topic-name Orders.Contracts.Messages.OrderPlaced --name Inventory
 ```
 
-Add `--enable-session true` to the queue command for a queue with sessions.
+Add `--enable-session true` to the queue command for a command message with sessions, and to the subscription command for an event with sessions.
 
 ### Change the options of Azure Service Bus
 

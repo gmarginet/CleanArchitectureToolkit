@@ -41,4 +41,4 @@ Derived
 
 | Methods | |
 | :--- | :--- |
-| [EnsureSubscriptionsAsync\(CancellationToken\)](ICatEventProcessorTopology.EnsureSubscriptionsAsync.89JZG04UO47UW6NXNKN2IUQSE.md 'Cat\.EventProcessor\.AzureServiceBus\.ICatEventProcessorTopology\.EnsureSubscriptionsAsync\(System\.Threading\.CancellationToken\)') | Creates the subscription of this service on the topic of every declared event, and skips what exists\. The topic must exist already\. |
+| [EnsureSubscriptionsAsync\(CancellationToken\)](ICatEventProcessorTopology.EnsureSubscriptionsAsync.89JZG04UO47UW6NXNKN2IUQSE.md 'Cat\.EventProcessor\.AzureServiceBus\.ICatEventProcessorTopology\.EnsureSubscriptionsAsync\(System\.Threading\.CancellationToken\)') | Creates the subscription of this service on the topic of every declared event, and skips what exists\. The topic must exist already\. All declared message types are checked before the first call to the bus\. A subscription that another deploy made in the meantime counts as skipped\. An event that needs sessions gets a subscription with sessions\. The `SubscriptionName` is needed only when an event is declared\. |

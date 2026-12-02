@@ -1,3 +1,4 @@
+using Azure.Messaging.ServiceBus;
 using Azure.Messaging.ServiceBus.Administration;
 using Cat.EventProcessor.Abstractions;
 using Cat.Messaging.Abstractions;
@@ -34,44 +35,56 @@ internal sealed class EventProcessorTopology : ICatEventProcessorTopology
     /// <inheritdoc />
     public async Task<IReadOnlyList<string>> EnsureSubscriptionsAsync(CancellationToken cancellationToken = default)
     {
+        // Every declared type is checked before the first call to the bus, so a bad type never leaves the subscriptions half made.
+        var events = DeclaredEntities.Plan(_registry.Registrations, _nameResolver)
+            .Where(entity => entity.Kind == CatMessageKind.Event)
+            .ToList();
+        var created = new List<string>();
+        if (events.Count == 0)
+        {
+            return created;
+        }
+
         var subscription = _options.Value.SubscriptionName;
         if (string.IsNullOrWhiteSpace(subscription))
         {
             throw new InvalidOperationException("Set the SubscriptionName before the subscriptions are created.");
         }
 
-        var created = new List<string>();
-
-        foreach (var registration in _registry.Registrations)
+        foreach (var entity in events)
         {
-            if (_nameResolver.GetKind(registration.MessageType) != CatMessageKind.Event)
+            var topic = entity.Name;
+            try
             {
-                continue;
-            }
+                if (await _admin.SubscriptionExistsAsync(topic, subscription, cancellationToken))
+                {
+                    continue;
+                }
 
-            var topic = _nameResolver.GetName(registration.MessageType);
-            if (await _admin.SubscriptionExistsAsync(topic, subscription, cancellationToken))
+                await _admin.CreateSubscriptionAsync(
+                    BuildSubscriptionOptions(topic, subscription, entity.RequiresSession, _options.Value.ConfigureSubscription), cancellationToken);
+                created.Add($"subscription:{topic}/{subscription}");
+            }
+            catch (ServiceBusException exception) when (exception.Reason == ServiceBusFailureReason.MessagingEntityAlreadyExists)
             {
-                continue;
+                // Another deploy made it between the check and the create. It exists, so it counts as skipped.
             }
-
-            await _admin.CreateSubscriptionAsync(
-                BuildSubscriptionOptions(topic, subscription, _options.Value.ConfigureSubscription), cancellationToken);
-            created.Add($"subscription:{topic}/{subscription}");
         }
 
         return created;
     }
 
     /// <summary>
-    /// Builds the options of a subscription. The module sets only the names, so the defaults of Azure Service Bus apply
-    /// until the callback changes them.
+    /// Builds the options of a subscription. The module sets only the names and the session setting, so the defaults of
+    /// Azure Service Bus apply until the callback changes them. The session setting is applied after the callback,
+    /// because the message type decides it.
     /// </summary>
-    internal static CreateSubscriptionOptions BuildSubscriptionOptions(string topic, string subscription,
+    internal static CreateSubscriptionOptions BuildSubscriptionOptions(string topic, string subscription, bool requiresSession = false,
         Action<CreateSubscriptionOptions>? configure = null)
     {
-        var options = new CreateSubscriptionOptions(topic, subscription);
+        var options = new CreateSubscriptionOptions(topic, subscription) { RequiresSession = requiresSession };
         configure?.Invoke(options);
+        options.RequiresSession = requiresSession;
         return options;
     }
 }

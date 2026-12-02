@@ -28,8 +28,8 @@
 
 ## CatMessageAttribute\.RequiresSession Property
 
-Whether the queue needs sessions\. Only a command message uses it, because it goes to a queue\.
-The message must implement [ICatSessionMessage](ICatSessionMessage.md 'Cat\.Messaging\.Abstractions\.ICatSessionMessage') too\.
+Whether the message needs sessions: the queue of a command message, or the subscriptions on the topic of an event\.
+The messages of one session are then handled in order, one at a time\. The message must implement [ICatSessionMessage](ICatSessionMessage.md 'Cat\.Messaging\.Abstractions\.ICatSessionMessage') too\.
 
 ```csharp
 public bool RequiresSession { get; set; }

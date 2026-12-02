@@ -30,6 +30,7 @@
 
 Changes the options of a subscription that the topology helper creates, such as the lock duration or the maximum delivery count\.
 The subscription options hold the names of the topic and the subscription\.
+The module sets [Azure\.Messaging\.ServiceBus\.Administration\.CreateSubscriptionOptions\.RequiresSession](https://learn.microsoft.com/en-us/dotnet/api/azure.messaging.servicebus.administration.createsubscriptionoptions.requiressession 'Azure\.Messaging\.ServiceBus\.Administration\.CreateSubscriptionOptions\.RequiresSession') after the callback, because the message type decides it\.
 
 ```csharp
 public System.Action<CreateSubscriptionOptions>? ConfigureSubscription { get; set; }

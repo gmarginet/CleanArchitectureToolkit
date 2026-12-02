@@ -26,25 +26,30 @@
   
 ##### >> [Cat\.EventProcessor\.AzureServiceBus Assembly](index.md 'index') >> [Cat\.EventProcessor\.AzureServiceBus Namespace](Cat.EventProcessor.AzureServiceBus.md 'Cat\.EventProcessor\.AzureServiceBus') >> [EventProcessorTopology Class](EventProcessorTopology.md 'Cat\.EventProcessor\.AzureServiceBus\.EventProcessorTopology')
 
-## EventProcessorTopology\.BuildSubscriptionOptions\(string, string, Action\<CreateSubscriptionOptions\>\) Method
+## EventProcessorTopology\.BuildSubscriptionOptions\(string, string, bool, Action\<CreateSubscriptionOptions\>\) Method
 
-Builds the options of a subscription\. The module sets only the names, so the defaults of Azure Service Bus apply
-until the callback changes them\.
+Builds the options of a subscription\. The module sets only the names and the session setting, so the defaults of
+Azure Service Bus apply until the callback changes them\. The session setting is applied after the callback,
+because the message type decides it\.
 
 ```csharp
-internal static CreateSubscriptionOptions BuildSubscriptionOptions(string topic, string subscription, System.Action<CreateSubscriptionOptions>? configure=null);
+internal static CreateSubscriptionOptions BuildSubscriptionOptions(string topic, string subscription, bool requiresSession=false, System.Action<CreateSubscriptionOptions>? configure=null);
 ```
 #### Parameters
 
-<a name='Cat.EventProcessor.AzureServiceBus.EventProcessorTopology.BuildSubscriptionOptions(string,string,System.Action_CreateSubscriptionOptions_).topic'></a>
+<a name='Cat.EventProcessor.AzureServiceBus.EventProcessorTopology.BuildSubscriptionOptions(string,string,bool,System.Action_CreateSubscriptionOptions_).topic'></a>
 
 `topic` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
-<a name='Cat.EventProcessor.AzureServiceBus.EventProcessorTopology.BuildSubscriptionOptions(string,string,System.Action_CreateSubscriptionOptions_).subscription'></a>
+<a name='Cat.EventProcessor.AzureServiceBus.EventProcessorTopology.BuildSubscriptionOptions(string,string,bool,System.Action_CreateSubscriptionOptions_).subscription'></a>
 
 `subscription` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
-<a name='Cat.EventProcessor.AzureServiceBus.EventProcessorTopology.BuildSubscriptionOptions(string,string,System.Action_CreateSubscriptionOptions_).configure'></a>
+<a name='Cat.EventProcessor.AzureServiceBus.EventProcessorTopology.BuildSubscriptionOptions(string,string,bool,System.Action_CreateSubscriptionOptions_).requiresSession'></a>
+
+`requiresSession` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='Cat.EventProcessor.AzureServiceBus.EventProcessorTopology.BuildSubscriptionOptions(string,string,bool,System.Action_CreateSubscriptionOptions_).configure'></a>
 
 `configure` [System\.Action&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')[Azure\.Messaging\.ServiceBus\.Administration\.CreateSubscriptionOptions](https://learn.microsoft.com/en-us/dotnet/api/azure.messaging.servicebus.administration.createsubscriptionoptions 'Azure\.Messaging\.ServiceBus\.Administration\.CreateSubscriptionOptions')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')
 
