@@ -19,6 +19,7 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Is there a race between reading an item and marking it, so two workers take the same item?
 - Does the module promise "exactly once", "at least once" or "in order"? Is that promise true under a crash, a retry and two instances?
 - Can a developer's handler run twice for the same item, and does the readme say so?
+- When only a unique key guards a repeat, does the second copy run its work before its save fails? What does a copy get while the first still runs, and after a crash?
 
 ## Thread safety inside one process
 - Does a singleton or a static hold a plain `Dictionary`, a `List` or a counter that two requests can change at the same time?
@@ -29,6 +30,7 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Does the module open, join or commit a transaction that the developer does not expect, such as a commit before the handler is done?
 - Does a retry run a side effect again, such as an email, a payment, a call to another service or a message?
 - Does work that must succeed together, such as two stores or a context and a Dapper call, run in one transaction?
+- Does a guard row, such as an inbox row, commit with the first `SaveChanges` of the handler, so a handler that saves twice and fails leaves it saved?
 
 ## Data that outlives a deploy
 - Can the new version read what the old version wrote: a message on the bus, an outbox row, saga state, a cache entry?
@@ -91,6 +93,7 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Does an `Abstractions` project hold only abstractions, and does the core of a service only need those?
 - Does the module force another module on the developer, or depend on Aspire or the demo `ServiceDefaults`?
 - Does each project target `netstandard2.0` when it can, or `net10.0;net11.0` when it needs more?
+- Does the module read the outcome of a developer's code through an interface that a common shape hides, such as a typed `Results<...>` union?
 
 ## Database
 - Does SQL Server code have a PostgreSQL counterpart with the same API? When not, does the readme say why?
@@ -125,3 +128,6 @@ Where a class came from, so the owner can see why it is here.
 - Security, a token taken at send time and checked at delivery: the first review of `Cat.Messaging` on 2026-12-01. An outbox row sent after a long outage of the bus carries an expired user token and is dead lettered.
 - Failure handling, a "never throws" contract and an unexpected exception: the first review of `Cat.EventProcessor` on 2026-12-01. The receiver caught only `JsonException`, so another error of the reader left it and the message was retried until the bus dead lettered it with no reason.
 - Observability, a health check that does not see the failure: the first review of `Cat.EventProcessor` on 2026-12-01. The SDK keeps a processor running for a missing subscription, so the check stayed healthy or degraded.
+- Several instances, a unique key as the only guard: the first review of `Cat.Inbox` on 2026-12-02. Two copies of a webhook both ran the work, and only the save of the second failed.
+- Transactions, a guard row in the first save: the first review of `Cat.Inbox` on 2026-12-02. A handler that saved twice and failed left its inbox row saved, so the retry was skipped.
+- Public API, an outcome hidden by a common shape: the first review of `Cat.Inbox` on 2026-12-02. The filter did not see a failure inside a typed `Results<...>` union.
