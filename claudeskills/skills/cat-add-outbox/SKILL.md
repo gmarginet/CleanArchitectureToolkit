@@ -1,6 +1,6 @@
 ---
 name: cat-add-outbox
-description: Turn the outbox on with Cat.Outbox, so a message is stored with the data change and sent after it commits, with the cleanup. Use when the developer needs a message that must not get lost or sent twice with a database change, or says "add an outbox".
+description: Turn the outbox on with Cat.Outbox, so a message is stored with the data change and sent after it commits, with the cleanup. Use when the developer needs a message that must not get lost with a database change, or says "add an outbox".
 ---
 
 # Add an outbox
