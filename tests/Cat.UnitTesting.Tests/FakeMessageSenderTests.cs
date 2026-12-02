@@ -87,12 +87,23 @@ public class FakeMessageSenderTests
     }
 
     [Test]
+    public async Task PublishAsync_ShouldThrowForATypeThatIsAnEventAndACommandAsTheRealSenderDoes()
+    {
+        var sender = new FakeMessageSender();
+
+        await Assert.ThrowsAsync<ArgumentException>(() => sender.PublishAsync(new StockChanged()));
+        Assert.That(sender.Sent, Is.Empty);
+    }
+
+    [Test]
     public async Task SendAsync_ShouldThrowForANullMessage()
     {
         var sender = new FakeMessageSender();
 
         await Assert.ThrowsAsync<ArgumentNullException>(() => sender.SendAsync(null!));
     }
+
+    private sealed class StockChanged : CatEventMessage, ICatCommandMessage;
 
     [CatMessage(RequiresSession = true)]
     private sealed class ShipStep : CatCommandMessage, ICatSessionMessage

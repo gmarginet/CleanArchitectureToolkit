@@ -217,7 +217,7 @@ await worker.RunAsync();
 Assert.That(sender.Sent.Single().AsSystem, Is.True);
 ```
 
-The fake runs the same checks as the real sender, with `CatMessageChecks` of `Cat.Messaging`. A message with an empty `MessageId`, a value type, or a message for a queue with sessions without a `SessionId` throws an `ArgumentException` in the test, as it would in production. Nothing is recorded then.
+The fake runs the same checks as the real sender, with `CatMessageChecks` of `Cat.Messaging`. A message with an empty `MessageId`, a value type, a type that is both an event and a command message, or a message that needs a session without a `SessionId` throws an `ArgumentException` in the test, as it would in production. Nothing is recorded then.
 
 ### Assert on a response
 

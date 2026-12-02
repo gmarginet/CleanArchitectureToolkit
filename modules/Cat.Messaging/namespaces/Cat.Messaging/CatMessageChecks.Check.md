@@ -56,8 +56,8 @@ The message to check\.
 The message is null\.
 
 [System\.ArgumentException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentexception 'System\.ArgumentException')  
-The message is a value type, has an empty [MessageId](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatMessage.MessageId.md 'Cat\.Messaging\.Abstractions\.ICatMessage\.MessageId'),
-            or goes to a queue with sessions without a [SessionId](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatSessionMessage.SessionId.md 'Cat\.Messaging\.Abstractions\.ICatSessionMessage\.SessionId')\.
+The message is a value type, is both an event and a command message or neither,
+            has an empty [MessageId](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatMessage.MessageId.md 'Cat\.Messaging\.Abstractions\.ICatMessage\.MessageId'), or needs a session and has no [SessionId](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatSessionMessage.SessionId.md 'Cat\.Messaging\.Abstractions\.ICatSessionMessage\.SessionId')\.
 
 <a name='Cat.Messaging.CatMessageChecks.Check(Cat.Messaging.Abstractions.ICatMessage,bool)'></a>
 
@@ -88,5 +88,5 @@ Whether the queue of the message needs sessions\.
 The message is null\.
 
 [System\.ArgumentException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentexception 'System\.ArgumentException')  
-The message is a value type, has an empty [MessageId](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatMessage.MessageId.md 'Cat\.Messaging\.Abstractions\.ICatMessage\.MessageId'),
-            or goes to a queue with sessions without a [SessionId](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatSessionMessage.SessionId.md 'Cat\.Messaging\.Abstractions\.ICatSessionMessage\.SessionId')\.
+The message is a value type, is both an event and a command message or neither,
+            has an empty [MessageId](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatMessage.MessageId.md 'Cat\.Messaging\.Abstractions\.ICatMessage\.MessageId'), or needs a session and has no [SessionId](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatSessionMessage.SessionId.md 'Cat\.Messaging\.Abstractions\.ICatSessionMessage\.SessionId')\.

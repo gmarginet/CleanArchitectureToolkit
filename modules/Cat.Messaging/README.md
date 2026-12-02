@@ -120,6 +120,7 @@ A type that already inherits from something else implements `ICatEventMessage` o
 
 What the sender checks:
 - **A class.** A message is a class, records included. The sender throws an `ArgumentException` for a value type.
+- **One kind.** A message is an event or a command message. The sender throws an `ArgumentException` that names the type when it is both, because `EnsureTopologyAsync` and the receiver refuse such a type too.
 - **A `MessageId`.** The sender throws an `ArgumentException` that names the message type when `MessageId` is `Guid.Empty`. The bus would drop every such message after the first one as a duplicate.
 - **The same message twice.** Sending one instance twice is not an error. The bus drops the second one on purpose, so a retry is safe.
 

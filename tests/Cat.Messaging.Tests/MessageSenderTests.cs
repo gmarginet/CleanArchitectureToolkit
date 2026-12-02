@@ -135,6 +135,21 @@ public class MessageSenderTests
     }
 
     [Test]
+    public async Task PublishAndSend_ThrowForATypeThatIsAnEventAndACommand()
+    {
+        using var scope = _provider.CreateScope();
+        var sender = scope.ServiceProvider.GetRequiredService<ICatMessageSender>();
+        var message = Activator.CreateInstance(BadMessageTypes.EventAndCommand)!;
+
+        var published = await Assert.ThrowsAsync<ArgumentException>(() => sender.PublishAsync((ICatEventMessage)message));
+        var sent = await Assert.ThrowsAsync<ArgumentException>(() => sender.SendAsync((ICatCommandMessage)message));
+
+        Assert.That(published!.Message, Does.Contain(BadMessageTypes.EventAndCommand.FullName).And.Contain("not both"));
+        Assert.That(sent!.Message, Does.Contain(BadMessageTypes.EventAndCommand.FullName));
+        Assert.That(_transport.Sent, Is.Empty);
+    }
+
+    [Test]
     public void NewMessage_GetsNewIdsAndTheCurrentTime()
     {
         var first = new OrderPlaced();

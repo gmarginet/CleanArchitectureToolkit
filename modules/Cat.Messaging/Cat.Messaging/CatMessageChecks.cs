@@ -16,8 +16,8 @@ public static class CatMessageChecks
     /// </summary>
     /// <param name="message">The message to check.</param>
     /// <exception cref="ArgumentNullException">The message is null.</exception>
-    /// <exception cref="ArgumentException">The message is a value type, has an empty <see cref="ICatMessage.MessageId"/>,
-    /// or goes to a queue with sessions without a <see cref="ICatSessionMessage.SessionId"/>.</exception>
+    /// <exception cref="ArgumentException">The message is a value type, is both an event and a command message or neither,
+    /// has an empty <see cref="ICatMessage.MessageId"/>, or needs a session and has no <see cref="ICatSessionMessage.SessionId"/>.</exception>
     public static void Check(ICatMessage message)
     {
         if (message is null)
@@ -35,8 +35,8 @@ public static class CatMessageChecks
     /// <param name="message">The message to check.</param>
     /// <param name="requiresSession">Whether the queue of the message needs sessions.</param>
     /// <exception cref="ArgumentNullException">The message is null.</exception>
-    /// <exception cref="ArgumentException">The message is a value type, has an empty <see cref="ICatMessage.MessageId"/>,
-    /// or goes to a queue with sessions without a <see cref="ICatSessionMessage.SessionId"/>.</exception>
+    /// <exception cref="ArgumentException">The message is a value type, is both an event and a command message or neither,
+    /// has an empty <see cref="ICatMessage.MessageId"/>, or needs a session and has no <see cref="ICatSessionMessage.SessionId"/>.</exception>
     public static void Check(ICatMessage message, bool requiresSession)
     {
         if (message is null)
@@ -52,6 +52,13 @@ public static class CatMessageChecks
                 $"The message {messageType.FullName} is a value type. A message is a class, records included.", nameof(message));
         }
 
+        // The topology and the receiver refuse such a type, so the sender does too, before a message goes to a topic and a queue with one name.
+        if (message is ICatEventMessage == message is ICatCommandMessage)
+        {
+            throw new ArgumentException(
+                $"The message {messageType.FullName} must be an event or a command message, not both and not neither.", nameof(message));
+        }
+
         // The bus drops a message with a message ID it has seen, so every message with an empty ID after the first one would get lost.
         if (message.MessageId == Guid.Empty)
         {
@@ -62,7 +69,7 @@ public static class CatMessageChecks
         if (requiresSession && string.IsNullOrEmpty((message as ICatSessionMessage)?.SessionId))
         {
             throw new ArgumentException(
-                $"The message {messageType.FullName} goes to a queue with sessions, so it needs a SessionId. " +
+                $"The message {messageType.FullName} needs a session, so it needs a SessionId. " +
                 "Implement ICatSessionMessage and set SessionId.", nameof(message));
         }
     }
