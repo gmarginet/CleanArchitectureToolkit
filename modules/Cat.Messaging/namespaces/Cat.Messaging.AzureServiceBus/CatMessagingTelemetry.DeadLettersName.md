@@ -24,14 +24,14 @@
 
 # Code Reference  
   
-##### >> [Cat\.Messaging\.AzureServiceBus Assembly](index.md 'index') >> [Cat\.Messaging\.AzureServiceBus Namespace](Cat.Messaging.AzureServiceBus.md 'Cat\.Messaging\.AzureServiceBus') >> [DeadLetterMetricsService Class](DeadLetterMetricsService.md 'Cat\.Messaging\.AzureServiceBus\.DeadLetterMetricsService')
+##### >> [Cat\.Messaging\.AzureServiceBus Assembly](index.md 'index') >> [Cat\.Messaging\.AzureServiceBus Namespace](Cat.Messaging.AzureServiceBus.md 'Cat\.Messaging\.AzureServiceBus') >> [CatMessagingTelemetry Class](CatMessagingTelemetry.md 'Cat\.Messaging\.AzureServiceBus\.CatMessagingTelemetry')
 
-## DeadLetterMetricsService\.ReadFailuresName Field
+## CatMessagingTelemetry\.DeadLettersName Field
 
-The name of the counter of the entities that could not be read\.
+The name of the gauge of the dead letter messages per queue or subscription, tagged with [EntityTag](CatMessagingTelemetry.EntityTag.md 'Cat\.Messaging\.AzureServiceBus\.CatMessagingTelemetry\.EntityTag')\.
 
 ```csharp
-public const string ReadFailuresName = "cat.messaging.dead_letters.read_failures";
+public const string DeadLettersName = "cat.messaging.dead_letters";
 ```
 
 #### Field Value

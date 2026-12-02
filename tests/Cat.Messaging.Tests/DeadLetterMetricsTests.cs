@@ -42,7 +42,7 @@ public class DeadLetterMetricsTests
         using var listener = new MeterListener();
         listener.InstrumentPublished = (instrument, meterListener) =>
         {
-            if (instrument.Meter.Name == DeadLetterMetricsService.MeterName && instrument.Name == DeadLetterMetricsService.ReadFailuresName)
+            if (instrument.Meter.Name == CatMessagingTelemetry.MeterName && instrument.Name == CatMessagingTelemetry.DeadLetterReadFailuresName)
             {
                 meterListener.EnableMeasurementEvents(instrument);
             }

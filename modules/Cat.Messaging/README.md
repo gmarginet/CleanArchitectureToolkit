@@ -342,7 +342,7 @@ builder.Services.AddCatDeadLetterMetric(options =>
 });
 ```
 
-The metric is the gauge `cat.messaging.dead_letters` on the meter `Cat.Messaging`, with the tag `entity`. Any dashboard that listens to the meter shows it, such as the Aspire dashboard, without Aspire code in the module.
+The metric is the gauge `cat.messaging.dead_letters` on the meter `Cat.Messaging`, with the tag `entity`. Any dashboard that listens to the meter shows it, such as the Aspire dashboard, without Aspire code in the module. The names of the meter, the metrics and the tag are constants on `CatMessagingTelemetry`, for an alert or a test, like `CatEventProcessorTelemetry` of `Cat.EventProcessor`.
 
 Things to know:
 - **Each entity on its own.** The metric reads each queue and subscription on its own. One that cannot be read, such as a queue that was deleted, is left out of the gauge for that round and logged as a warning with its name. The others are still read, so a frozen count never hides a broken entity.

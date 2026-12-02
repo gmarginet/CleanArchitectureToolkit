@@ -14,20 +14,10 @@ namespace Cat.Messaging.AzureServiceBus;
 /// </summary>
 internal sealed class DeadLetterMetricsService : BackgroundService
 {
-    /// <summary>
-    /// The name of the meter.
-    /// </summary>
-    public const string MeterName = "Cat.Messaging";
-
-    /// <summary>
-    /// The name of the counter of the entities that could not be read.
-    /// </summary>
-    public const string ReadFailuresName = "cat.messaging.dead_letters.read_failures";
-
     private readonly ServiceBusAdministrationClient _admin;
     private readonly IOptions<CatDeadLetterMetricsOptions> _options;
     private readonly ILogger<DeadLetterMetricsService> _logger;
-    private readonly Meter _meter = new(MeterName);
+    private readonly Meter _meter = new(CatMessagingTelemetry.MeterName);
     private readonly Counter<long> _readFailures;
     private volatile IReadOnlyDictionary<string, long> _counts = new Dictionary<string, long>();
 
@@ -44,13 +34,13 @@ internal sealed class DeadLetterMetricsService : BackgroundService
         _logger = logger;
 
         _meter.CreateObservableGauge(
-            "cat.messaging.dead_letters",
-            () => _counts.Select(count => new Measurement<long>(count.Value, new KeyValuePair<string, object?>("entity", count.Key))),
+            CatMessagingTelemetry.DeadLettersName,
+            () => _counts.Select(count => new Measurement<long>(count.Value, new KeyValuePair<string, object?>(CatMessagingTelemetry.EntityTag, count.Key))),
             unit: "{message}",
             description: "The number of dead letter messages per queue or subscription.");
 
         _readFailures = _meter.CreateCounter<long>(
-            ReadFailuresName,
+            CatMessagingTelemetry.DeadLetterReadFailuresName,
             unit: "{failure}",
             description: "The number of times the dead letter count of a queue or subscription could not be read.");
     }
@@ -115,7 +105,7 @@ internal sealed class DeadLetterMetricsService : BackgroundService
         catch (Exception exception)
         {
             _logger.LogWarning(exception, "Reading the dead letter count of {Entity} failed. It is left out of the metric until it can be read again.", entity);
-            _readFailures.Add(1, new KeyValuePair<string, object?>("entity", entity));
+            _readFailures.Add(1, new KeyValuePair<string, object?>(CatMessagingTelemetry.EntityTag, entity));
         }
     }
 

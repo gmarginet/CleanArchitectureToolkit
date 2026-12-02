@@ -201,7 +201,7 @@ public class EmulatorTests
         using var listener = new MeterListener();
         listener.InstrumentPublished = (instrument, meterListener) =>
         {
-            if (instrument.Meter.Name == DeadLetterMetricsService.MeterName)
+            if (instrument.Meter.Name == CatMessagingTelemetry.MeterName)
             {
                 meterListener.EnableMeasurementEvents(instrument);
             }

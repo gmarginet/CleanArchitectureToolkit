@@ -24,14 +24,15 @@
 
 # Code Reference  
   
-##### >> [Cat\.Messaging\.AzureServiceBus Assembly](index.md 'index') >> [Cat\.Messaging\.AzureServiceBus Namespace](Cat.Messaging.AzureServiceBus.md 'Cat\.Messaging\.AzureServiceBus') >> [DeadLetterMetricsService Class](DeadLetterMetricsService.md 'Cat\.Messaging\.AzureServiceBus\.DeadLetterMetricsService')
+##### >> [Cat\.Messaging\.AzureServiceBus Assembly](index.md 'index') >> [Cat\.Messaging\.AzureServiceBus Namespace](Cat.Messaging.AzureServiceBus.md 'Cat\.Messaging\.AzureServiceBus') >> [CatMessagingTelemetry Class](CatMessagingTelemetry.md 'Cat\.Messaging\.AzureServiceBus\.CatMessagingTelemetry')
 
-## DeadLetterMetricsService\.MeterName Field
+## CatMessagingTelemetry\.EntityTag Field
 
-The name of the meter\.
+The tag with the queue or subscription, such as `queue:Orders.Contracts.Messages.ReserveStock`
+or `subscription:Orders.Contracts.Messages.OrderPlaced/inventory`\.
 
 ```csharp
-public const string MeterName = "Cat.Messaging";
+public const string EntityTag = "entity";
 ```
 
 #### Field Value

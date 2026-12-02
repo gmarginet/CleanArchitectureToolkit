@@ -45,8 +45,6 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Fields | |
 | :--- | :--- |
-| [MeterName](DeadLetterMetricsService.MeterName.md 'Cat\.Messaging\.AzureServiceBus\.DeadLetterMetricsService\.MeterName') | The name of the meter\. |
-| [ReadFailuresName](DeadLetterMetricsService.ReadFailuresName.md 'Cat\.Messaging\.AzureServiceBus\.DeadLetterMetricsService\.ReadFailuresName') | The name of the counter of the entities that could not be read\. |
 | [\_admin](DeadLetterMetricsService._admin.md 'Cat\.Messaging\.AzureServiceBus\.DeadLetterMetricsService\.\_admin') | |
 | [\_counts](DeadLetterMetricsService._counts.md 'Cat\.Messaging\.AzureServiceBus\.DeadLetterMetricsService\.\_counts') | |
 | [\_logger](DeadLetterMetricsService._logger.md 'Cat\.Messaging\.AzureServiceBus\.DeadLetterMetricsService\.\_logger') | |
