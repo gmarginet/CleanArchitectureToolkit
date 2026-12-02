@@ -55,62 +55,20 @@ What the check found for the outbox:
 - **The upgrade rule in the skill.** `cat-add-inbox` has the rule "After an upgrade, add a migration or update the table file". `cat-add-outbox` has none, although "Upgrade from 1.0.0-rc.2" adds columns and a table.
 - **The name of the counter.** `CatInboxTelemetry.RepeatsName` holds the name of its counter. `CatOutboxTelemetry` holds the names of its two gauges, but not the name `cat.outbox.messages` of its counter.
 - **Code style.** The members of `ICatOutboxStore` carry `public`, those of `ICatInboxStore` do not. Most interfaces of the modules carry none. `EfCoreInboxStore` uses `ConfigureAwait(false)` on every await, `EfCoreOutboxStore` only in the chunked delete. The length of `ClaimedBy` of the inbox is the constant `CatInboxMessage.ClaimedByMaxLength`, 64. The length of `Holder` of `CatOutboxLease` is the number 200 in `ModelBuilderExtensions`.
+
+#### Decided
+- "Clean the outbox" and the XML docs of the delete methods state what "Clean the inbox" states. The owner decided this on 2026-12-02.
+  - "Clean the outbox" gets a bullet that a time with any offset works, a bullet that each chunk commits on its own, so a cleanup that stops halfway keeps its progress, and a bullet about the indexes on `SentAt` and `FailedAt`.
+  - The XML docs of `DeleteOlderThanAsync` and `DeleteFailedOlderThanAsync` of `ICatOutboxStore` get the sentence that a time with any offset works, because the store turns it into UTC.
+  - No code changes. The namespaces pages are generated again.
+- The skill `cat-add-outbox` gets the rule "After an upgrade of `Cat.Outbox`, add a migration or update the table files, as 'Upgrade from 1.0.0-rc.2' shows", as `cat-add-inbox` has. The owner decided this on 2026-12-02.
+- `CatOutboxTelemetry` gets the constant `MessagesName` with the name `cat.outbox.messages` of its counter, and the counter is created with it, as `RepeatsName` of `CatInboxTelemetry`. The owner decided this on 2026-12-02.
+- The members of `ICatOutboxStore` lose the `public` modifier, as in `ICatInboxStore`. The compiled API stays the same. The owner decided this on 2026-12-02.
+- `EfCoreOutboxStore` uses `ConfigureAwait(false)` on every await, as `EfCoreInboxStore` does. The owner decided this on 2026-12-02.
+- `CatOutboxLease` gets the public constants `HolderMaxLength`, 200, and `NameMaxLength`, 100, and `ModelBuilderExtensions` uses them, as `CatInboxMessage.ClaimedByMaxLength` of the inbox. The column lengths stay, so no migration. The owner decided this on 2026-12-02.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 1-->
-#### Question 1
-Do "Clean the outbox" and the XML docs of the two delete methods get the facts that the inbox already states?
-- **Add them.** Bullets for any offset, for chunks that each commit on their own, and for the indexes on `SentAt` and `FailedAt`, plus the offset sentence in both XML docs. Costs a few lines, and the namespaces pages change.
-- **Leave them.** The behavior is the same, but a developer of PostgreSQL may still convert the time by hand.
-
-Recommendation: add them. The two cleanup chapters then answer the same questions.
-<!-- region end: Question 1-->
-
-<!-- region start: Question 2-->
-#### Question 2
-Does the skill `cat-add-outbox` get the rule to add a migration or update the table files after an upgrade, as `cat-add-inbox` has?
-- **Add the rule.** It points to "Upgrade from 1.0.0-rc.2". Costs one line.
-- **Leave it.** The skill only covers a first setup, and `cat-upgrade` covers upgrades.
-
-Recommendation: add the rule. Both skills then say the same, and the outbox upgrade also has `ALTER` statements for PostgreSQL that a developer must not miss.
-<!-- region end: Question 2-->
-
-<!-- region start: Question 3-->
-#### Question 3
-Does `CatOutboxTelemetry` get a constant with the name `cat.outbox.messages` of its counter, such as `MessagesName`?
-- **Add it.** It matches `RepeatsName` of the inbox and the gauge names of the outbox, and a developer can use it in an alert rule or a test. A new public member, not a breaking change.
-- **Leave it.** No change to the API.
-
-Recommendation: add it. The counter is the one the readme tells you to alert on.
-<!-- region end: Question 3-->
-
-<!-- region start: Question 4-->
-#### Question 4
-Do the members of `ICatOutboxStore` lose the `public` modifier?
-- **Remove it.** Same as `ICatInboxStore` and most interfaces of the modules. The compiled API stays the same.
-- **Keep it.** No change.
-
-Recommendation: remove it. It is a style fix with no effect on a developer, and it ends one difference between the two stores.
-<!-- region end: Question 4-->
-
-<!-- region start: Question 5-->
-#### Question 5
-Does `EfCoreOutboxStore` use `ConfigureAwait(false)` on every await, as `EfCoreInboxStore` does?
-- **Add it.** Library code that a developer may call from a context with a synchronization context, such as a test. Costs a small diff.
-- **Leave it.** ASP.NET Core and a worker have no synchronization context, so nothing breaks today.
-
-Recommendation: add it. The two stores then follow one rule.
-<!-- region end: Question 5-->
-
-<!-- region start: Question 6-->
-#### Question 6
-Does the length of `Holder` and `Name` of `CatOutboxLease` become a public constant, as `CatInboxMessage.ClaimedByMaxLength`?
-- **Constants.** Such as `CatOutboxLease.HolderMaxLength` of 200 and `NameMaxLength` of 100, used in `ModelBuilderExtensions`. The column lengths stay, so no migration.
-- **Leave the numbers.** No change.
-
-Recommendation: constants. A store of your own and the table templates can refer to them, as they can for the inbox.
-<!-- region end: Question 6-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 1-->

@@ -54,35 +54,23 @@ What the check found for the inbox:
 - **Upgrade on PostgreSQL.** The chapter "Upgrade to the claim" of the module readme tells a database first service to add the columns and the index to its `CatInbox.sql`. The PostgreSQL script of `cat-inbox-table` starts with `CREATE TABLE IF NOT EXISTS`, so running it again on an existing table adds neither `ClaimedBy`, `ClaimExpiresAt` nor the index on `HandledAt`. The chapter "Upgrade from 1.0.0-rc.2" of the outbox readme gives the `dotnet new cat-outbox-table --force` command and the `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` statements.
 - **The upgrade chapter.** The inbox calls it "Upgrade to the claim" and puts it after "Tests". The outbox calls it "Upgrade from 1.0.0-rc.2" and puts it before "Tests". Both changes ship in the version after `1.0.0-rc.2`. The skill `cat-add-inbox` names the chapter "Upgrade to the claim".
 - **Telemetry in the skill.** Step 6 of `cat-add-outbox` offers the meter of the outbox and an alert. `cat-add-inbox` does not mention `CatInboxTelemetry.SourceName`, although "See the repeats" tells the developer to watch `taken_over` and `busy`.
+
+#### Decided
+- The upgrade chapter of the module readme gives the steps for a database first service, as "Upgrade from 1.0.0-rc.2" of the outbox does. The owner decided this on 2026-12-02.
+  - SQL Server: run `dotnet new cat-inbox-table --Database SqlServer --force` in the folder of the solution and deploy the SQL project. The SQL project writes the `ALTER` statements itself.
+  - PostgreSQL: run `dotnet new cat-inbox-table --Database PostgreSQL --force`, and run these statements on the existing table:
+    - `ALTER TABLE "CatInbox" ADD COLUMN IF NOT EXISTS "ClaimedBy" varchar(64) NULL;`
+    - `ALTER TABLE "CatInbox" ADD COLUMN IF NOT EXISTS "ClaimExpiresAt" timestamp with time zone NULL;`
+    - `CREATE INDEX IF NOT EXISTS "IX_CatInbox_HandledAt" ON "CatInbox" ("HandledAt");`
+- The upgrade chapter of the module readme is named "Upgrade from 1.0.0-rc.2" and comes before "Tests", as in the module readme of `Cat.Outbox`. The owner decided this on 2026-12-02.
+  - The table of contents of the module readme and the rule in `cat-add-inbox` that names the chapter change with it.
+- The skill `cat-add-inbox` gets a step that offers the meter of the inbox, as step 6 of `cat-add-outbox` does for the outbox. The owner decided this on 2026-12-02.
+  - For a webhook, Claude offers to add `CatInboxTelemetry.SourceName` to the telemetry, or says that `AddCatTelemetry` already adds it, and names `taken_over` and `busy` as the outcomes to watch, as "See the repeats" shows.
+  - For a bus message, the step points to the counter of `Cat.EventProcessor`.
+  - The row of the skill in `claudeskills/README.md` and the eval in `claudeskills/evals/cat-add-inbox/` follow the change when needed.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 1-->
-#### Question 1
-How does the module readme tell a database first service on PostgreSQL to upgrade the `CatInbox` table?
-- **The outbox way.** The command `dotnet new cat-inbox-table --Database PostgreSQL --force`, then the `ALTER TABLE "CatInbox" ADD COLUMN IF NOT EXISTS` statements for `ClaimedBy` and `ClaimExpiresAt` and `CREATE INDEX IF NOT EXISTS` for `HandledAt`, and for SQL Server the command and a deploy of the SQL project. Costs a few lines in the readme.
-- **Only the command.** Shorter, but the script alone changes nothing on an existing table, so the claim fails at run time.
-
-Recommendation: the outbox way. It is the same steps for both modules, and the only way a PostgreSQL developer gets working columns.
-<!-- region end: Question 1-->
-
-<!-- region start: Question 2-->
-#### Question 2
-What is the name and the place of the upgrade chapter in the module readme?
-- **Like the outbox.** Rename it to "Upgrade from 1.0.0-rc.2" and move it before "Tests". The anchor changes, so the rule in `cat-add-inbox` changes with it.
-- **Keep it.** No change, but a developer who upgrades both modules looks for two different chapters.
-
-Recommendation: like the outbox. A developer upgrades from a version, so the version in the title tells them which chapter applies.
-<!-- region end: Question 2-->
-
-<!-- region start: Question 3-->
-#### Question 3
-Does the skill `cat-add-inbox` offer the meter of the inbox?
-- **Add a step.** For a webhook, offer to add `CatInboxTelemetry.SourceName` to the telemetry, or say that `AddCatTelemetry` already adds it, and name `taken_over` and `busy` as the outcomes to watch, as "See the repeats" shows. The bus case points to the counter of `Cat.EventProcessor`. Costs one step, and the eval of the skill may need a criterion.
-- **Leave it out.** The skill stays shorter, and the developer only learns about the meter from the readme.
-
-Recommendation: add a step. `cat-add-outbox` does the same for its meter, and a `taken_over` count is how a developer learns that the claim is too short.
-<!-- region end: Question 3-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 1-->

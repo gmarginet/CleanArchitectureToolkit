@@ -54,17 +54,16 @@ What the check found:
 - `CatTelemetryNames` holds `Inbox`, `Cat.Inbox`, and lists it in `Modules`, so `AddCatTelemetry` adds the counter `cat.inbox.repeats`. The table of meters in the module readme has a row for it.
 - `CatTelemetryNames` has no name for `Cat.Outbox`. The meter of the outbox holds the counter `cat.outbox.messages` and the gauges `cat.outbox.round.age` and `cat.outbox.pending.age`, which "Count failed messages" in the module readme of `Cat.Outbox` tells a developer to alert on.
 - That chapter works around it: "With `Cat.Telemetry`, add the name to its callbacks as for any other meter." "See the repeats" in the module readme of `Cat.Inbox` says that `AddCatTelemetry` does it.
+
+#### Decided
+- `AddCatTelemetry` turns on the meter `Cat.Outbox`. The owner decided this on 2026-12-02.
+  - `CatTelemetryNames` gets `Outbox`, `Cat.Outbox`, and lists it in `Modules`.
+  - The table of meters in the module readme gets a row for `Cat.Outbox`, with the counter `cat.outbox.messages` and the gauges `cat.outbox.round.age` and `cat.outbox.pending.age`.
+  - "Count failed messages" in the module readme of `Cat.Outbox` says that `AddCatTelemetry` adds the meter, as "See the repeats" in the module readme of `Cat.Inbox` does.
+  - A service without the outbox only gets a name that no meter uses, which `Modules` already allows.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 1-->
-#### Question 1
-Does `AddCatTelemetry` turn on the meter `Cat.Outbox`?
-- **Add it.** `CatTelemetryNames.Outbox` in `Modules`, a row in the table of meters of the module readme, and "Count failed messages" in the module readme of `Cat.Outbox` says that `AddCatTelemetry` adds it, as the inbox readme does. A service without the outbox only gets a name that no meter uses, which `Modules` already allows.
-- **Keep it opt-in.** No change to `Cat.Telemetry`, but the two readmes stay different, and a developer who trusts `AddCatTelemetry` misses the alert on failed messages.
-
-Recommendation: add it. The outbox meter is the one with an alert on it, and every other CAT meter is in the list.
-<!-- region end: Question 1-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 1-->
