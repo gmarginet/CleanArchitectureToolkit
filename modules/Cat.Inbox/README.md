@@ -47,8 +47,8 @@ A payment provider sends a webhook at least once, and often twice. A handler tha
   - [Skip a repeated bus message](#skip-a-repeated-bus-message)
   - [See the repeats](#see-the-repeats)
   - [Clean the inbox](#clean-the-inbox)
+  - [Upgrade from 1.0.0-rc.2](#upgrade-from-100-rc2)
   - [Tests](#tests)
-  - [Upgrade to the claim](#upgrade-to-the-claim)
 
 ## NuGet packages
 <!-- region start: NuGet-->
@@ -183,6 +183,29 @@ What to know:
 - **Released and stuck claims.** `HandledAt` holds the time of the claim while a row is not handled, so the cleanup also deletes old released claims and claims of a copy that crashed.
 - **Your own job.** You schedule the call. Any scheduler works, and `Cat.Scheduling` can run it, but the module does not need it.
 - **Other stores.** A store of your own implements the method too.
+
+### Upgrade from 1.0.0-rc.2
+
+The version after `1.0.0-rc.2` adds the claim. It changes the table, the store and the key of a webhook row. Do these steps when you upgrade.
+
+**The table.** `CatInbox` gets the columns `ClaimedBy` and `ClaimExpiresAt`, both nullable, and an index on `HandledAt`. The rows of before stay valid, as handled rows.
+- Code first: add a migration to the context that calls `AddCatInbox`.
+- Database first on SQL Server: run `dotnet new cat-inbox-table --Database SqlServer --force` in the folder of the solution and deploy the SQL project. The SQL project writes the `ALTER` statements itself.
+- Database first on PostgreSQL: run `dotnet new cat-inbox-table --Database PostgreSQL --force`, and run these statements on the existing table:
+
+```sql
+ALTER TABLE "CatInbox" ADD COLUMN IF NOT EXISTS "ClaimedBy" varchar(64) NULL;
+ALTER TABLE "CatInbox" ADD COLUMN IF NOT EXISTS "ClaimExpiresAt" timestamp with time zone NULL;
+CREATE INDEX IF NOT EXISTS "IX_CatInbox_HandledAt" ON "CatInbox" ("HandledAt");
+```
+
+**The behavior.**
+- **The key of a webhook.** The filter puts the route in front of the id. The rows of the old form no longer match, so a repeat of a call that was handled just before the deploy runs the work again. The rows of the receiver keep their form.
+- **A copy at the same moment.** It used to fail on the key with an unhandled exception and an error log. It now gets `409 Conflict`, and the work runs once.
+- **The error log is gone.** The filter no longer logs "did not save its inbox row" for an endpoint that saves nothing. It saves the mark itself.
+
+**A store of your own.** `ICatInboxStore` gets `ClaimAsync`, `TakeOverAsync`, `MarkHandled` and `ReleaseAsync`. An `ICatHandledMessages` of your own in `Cat.EventProcessor` changes too. See the module readme of `Cat.EventProcessor`.
+
 ### Tests
 
 The store is plain EF Core, so a test runs it against SQLite in memory. Map the table with `AddCatInbox`, register the store with `AddCatInboxEfCore`, and deliver the same id twice, each time in a scope of its own, as the bus does.
@@ -215,13 +238,4 @@ for (var delivery = 0; delivery < 2; delivery++)
 Keep the connection open for the whole test, because SQLite in memory drops the database when the last connection closes. A test with an id that differs must run the work again. The tests of this module hold the example in `InboxHandlingTests`.
 
 SQLite cannot translate the comparison of a `DateTimeOffset` in a query, so `DeleteOlderThanAsync` throws there, and so does the take over of a claim that ran out. A test of the cleanup or of a crash needs a real SQL Server or PostgreSQL. The claim, the mark, the release and a copy that gets `409 Conflict` work on SQLite.
-
-### Upgrade to the claim
-
-The claim changes the table, the store and the key of a webhook row. After the upgrade:
-- **Add a migration.** The table gets the columns `ClaimedBy` and `ClaimExpiresAt`, both nullable, and an index on `HandledAt`. Add a migration to the context that calls `AddCatInbox`. A database first service adds the columns and the index to its `CatInbox.sql`, as the template `cat-inbox-table` shows. The rows of before stay valid, as handled rows.
-- **A store of your own.** `ICatInboxStore` gets `ClaimAsync`, `TakeOverAsync`, `MarkHandled` and `ReleaseAsync`. An `ICatHandledMessages` of your own in `Cat.EventProcessor` changes too. See the module readme of `Cat.EventProcessor`.
-- **The key of a webhook.** The filter puts the route in front of the id. The rows of the old form no longer match, so a repeat of a call that was handled just before the deploy runs the work again. The rows of the receiver keep their form.
-- **A copy at the same moment.** It used to fail on the key with an unhandled exception and an error log. It now gets `409 Conflict`, and the work runs once.
-- **The error log is gone.** The filter no longer logs "did not save its inbox row" for an endpoint that saves nothing. It saves the mark itself.
 <!-- region end: Usage-->

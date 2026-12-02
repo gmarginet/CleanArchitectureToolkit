@@ -17,11 +17,12 @@ The inbox remembers the messages that were handled, so one that arrives twice ru
 3. Add the table. A code first service gets it through a migration. A database first service gets the table file from `dotnet new cat-inbox-table --Database <SqlServer|PostgreSQL>`, run in the folder of the solution. Run `dotnet new list cat-` first. When it shows nothing, stop and show `dotnet new install gmarginet.Cat.Templates`, and run it only when the developer says yes. Say that nothing compares the table with the model of the inbox.
 4. For a webhook, wrap the handling as "Skip a repeated webhook" shows, with the id that the sender gives each delivery.
 5. Add the cleanup, as "Clean the inbox" shows, so the table does not grow without end. The call alone does nothing until something runs it. Put it in a command handler that takes the time limit, as the demo does, and schedule it with `cat-add-job` or any scheduler the service has. The handler does not save, because the store deletes at once.
-6. Add a test that sends the same message twice and checks that the work ran once, as "Tests" shows.
-7. Run `dotnet build` and `dotnet test`. Fix what fails.
+6. Tell the developer how they see the repeats. For a webhook, offer to add the meter `CatInboxTelemetry.SourceName` to their telemetry, or say that `AddCatTelemetry` already adds it, as "See the repeats" shows. Name the outcomes to watch: `taken_over` means the claim is shorter than the work, and many `busy` answers mean slow work. For a bus message, point to the counter of `Cat.EventProcessor`. Add only what they want.
+7. Add a test that sends the same message twice and checks that the work ran once, as "Tests" shows.
+8. Run `dotnet build` and `dotnet test`. Fix what fails.
 
 ## Rules
 - The inbox claims the row before the work, and the mark of the row and the work commit together. A handler that writes to the database saves through its own context, once or in one transaction, and the mark goes in the same `SaveChanges`.
 - For a webhook with slow work, pass a `claimDuration` longer than the slowest work, as "Skip a repeated webhook" shows. A copy that comes while the work runs gets `409 Conflict`.
-- After an upgrade of `Cat.Inbox`, add a migration or update the table file, as "Upgrade to the claim" shows.
+- After an upgrade of `Cat.Inbox`, add a migration or update the table file, as "Upgrade from 1.0.0-rc.2" shows.
 - Use the id that the sender gives. Never invent an id on the receiving side, because a repeat would get a new one.
