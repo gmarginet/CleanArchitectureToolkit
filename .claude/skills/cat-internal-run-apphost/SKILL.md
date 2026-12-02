@@ -31,7 +31,7 @@ Claude needs the Aspire CLI for this: `dotnet tool install --global Aspire.Cli`.
 - Never build `Debug` while it runs. Aspire starts the services with `dotnet run --no-build --configuration Debug`, and the locked files give about 200 errors (MSB3021, MSB3027). The Debug output also loses `runtimeconfig.json`. The `Test` target builds Release and still works.
 
 ## Emulator tests
-`tests/Cat.Messaging.Tests/EmulatorTests.cs` needs the AppHost running. Start it, run `dotnet test tests/Cat.Messaging.Tests --filter "TestCategory=Emulator"`, and stop it before a Debug build.
+`tests/Cat.Messaging.Tests/EmulatorTests.cs` and `tests/Cat.EventProcessor.Tests/EmulatorTests.cs` need the AppHost running. Start it, wait until `aspire describe` shows the resource `messaging` as `Running` and `Healthy`, run `dotnet test tests/Cat.Messaging.Tests --filter "TestCategory=Emulator"` and `dotnet test tests/Cat.EventProcessor.Tests --filter "TestCategory=Emulator"`, and stop it before a Debug build.
 
 ## Telemetry
 The CLI sends usage data to Microsoft. The owner opted out with the user environment variable `ASPIRE_CLI_TELEMETRY_OPTOUT=1`.
