@@ -17,7 +17,7 @@ Run this skill only when the owner asks for a commit. Asking for the skill is th
 - **Validate the plugin.** When a block touches `.claude-plugin/` or `claudeskills/`, run `claude plugin validate . --strict` and `claude plugin validate claudeskills --strict` from the root of the repository before you commit it. Do not commit that block when one fails. A broken manifest must never reach `master`, also when only the version changed. The build workflow has no step for it, because a failure there comes after the push is live.
 - **Plugin version.** When the files in `claudeskills/skills/` differ from `origin/master` and the `version` in `claudeskills/.claude-plugin/plugin.json` does not, say so in the end report and ask whether to raise the version before the push. Several skill commits can share one raise. A developer gets a changed skill only when that version changes. Check with `git diff origin/master --stat -- claudeskills/skills` and `git diff origin/master -- claudeskills/.claude-plugin/plugin.json`.
 - **Message.** One subject line in the imperative, plain words, about 72 characters or fewer, no full stop. Start with a verb: Add, Fix, Rename, Move, Remove, Update. Match the history: `Add the Orders demo service`, `Move the demo plan to plans and add the saga plan`. Add a short body only when the reason is not obvious. Follow the style rules in CLAUDE.md.
-- **Attribution.** End every message with the attribution line that the session instructions give.
+- **No attribution.** Never add a `Co-Authored-By` line or any other attribution line. `.claude/settings.json` turns it off, and that only stops the line that Claude Code adds by itself, not one that Claude types.
 - **Nothing generated or private.** Never commit `bin`, `obj`, `node_modules`, `artifacts`, `*.user` files, `desktop.ini` or scratch files. If one is tracked or shows up as new, leave it out and tell the owner.
 - **No shortcuts.** Never use `--no-verify`, never skip signing, never amend, rebase or force unless the owner asks. If a hook fails, fix the cause.
 
@@ -44,8 +44,6 @@ Run this skill only when the owner asks for a commit. Asking for the skill is th
       Add the docs-check skill
 
       A short body when it helps.
-
-      <attribution line from the session instructions>
       '@
       ```
 5. Finish. Run `git log --oneline -n <number of commits>` and `git status --short`. The tree should be clean, except for files you left out on purpose.
