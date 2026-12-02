@@ -9,7 +9,7 @@ The inbox remembers the messages that were handled, so one that arrives twice ru
 
 ## Before you start
 1. Find the service. It is the folder with the `*.CoreService` project. When the solution holds more than one service, ask which one.
-2. Read the chapters "Set up the store", "Skip a repeated webhook", "Skip a repeated bus message", "Clean the inbox" and "Tests" in the readme of `Cat.Inbox`. The readme is `modules/Cat.Inbox/README.md` when the solution references the module as a project. Otherwise it is `README.md` in `~/.nuget/packages/gmarginet.cat.inbox/<version>/`, with the version from `CatVersion` in `Directory.Packages.Cat.props`. The readme is the truth. Follow it when it and this skill disagree.
+2. Read the chapters "Set up the store", "Skip a repeated webhook", "Skip a repeated bus message", "See the repeats", "Clean the inbox" and "Tests" in the readme of `Cat.Inbox`. The readme is `modules/Cat.Inbox/README.md` when the solution references the module as a project. Otherwise it is `README.md` in `~/.nuget/packages/gmarginet.cat.inbox/<version>/`, with the version from `CatVersion` in `Directory.Packages.Cat.props`. The readme is the truth. Follow it when it and this skill disagree.
 
 ## Steps
 1. Ask what repeats: a webhook from outside, or a bus message. The bus case has its own path through `Cat.EventProcessor`, see `cat-add-message-handler`, and its readme chapter "The inbox".
