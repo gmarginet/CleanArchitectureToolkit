@@ -38,43 +38,8 @@
 ## Table of contents <!-- omit in toc -->  
 <!-- region start: Phases-->
 <!-- no toc -->
-- [Phase 1](#phase-1)
 - [Phase 2](#phase-2)
 <!-- region end: Phases-->
-
-<!-- region start: Phase 1-->
-## Phase 1
-
-**Kind:** fix
-
-### Description
-<!-- region start: PhaseDescription-->
-Review of 2026-12-02 by the cat-internal-review-module skill.
-
-#### Findings
-1. **A scheduled message with an offset breaks the save on PostgreSQL.** The store writes `ScheduledAt` as the developer passed it. Every other time of the store goes to UTC first, but this one does not. Npgsql only writes a `DateTimeOffset` with offset 0 to a `timestamp with time zone`, so a `PublishAsync(message, scheduledAt)` with an offset such as +01:00 makes the `SaveChanges` of the handler throw. The data change of the command is lost with it. Without the outbox the same call works. Confirmed in the code. The throw is the rule of Npgsql, and no test stores a scheduled message.
-   - `modules/Cat.Outbox/Cat.Outbox.EFCore/EfCoreOutboxStore.cs:88`, `modules/Cat.Messaging/Cat.Messaging/CatMessageSenderBase.cs:70`, `modules/Cat.Outbox/README.md:119`, `integrationtests/Shared/EfCoreStoreIntegrationTests.cs:75`.
-2. **The options are not checked at startup.** The `Validate` rules have no `ValidateOnStart`, so a wrong value only throws when the sender first reads the options. The service starts and takes requests. The sender then logs "It tries again after the poll interval", but the next read of `PollInterval` throws outside the catch and ends the background service. The host stops a moment after it started. The module readme says a wrong value stops the service at startup. Confirmed. The unit test only reads `Value`.
-   - `modules/Cat.Outbox/Cat.Outbox/Extensions/ServiceCollectionExtensions.cs:35`, `modules/Cat.Outbox/Cat.Outbox/OutboxSender.cs:75` and `:109`, `modules/Cat.Outbox/README.md:160`, `tests/Cat.Outbox.Tests/OutboxTests.cs:320`.
-3. **The pending query reads every failed row in every round.** A failed or waiting row keeps `SentAt` empty, so it sits in the range of the index on `SentAt` and `CreatedAt`, before the newer pending rows. The index does not hold `FailedAt` or `NextAttemptAt`, so the database looks up each of these rows in the table, every `PollInterval`. After a long outage of the bus, with failed rows kept for 90 days as the readme shows, each round reads them all again. Confirmed from the query and the index on 2026-12-02: the index finds the rows with an empty `SentAt` in the order of `CreatedAt`, and the failed rows come first.
-   - `modules/Cat.Outbox/Cat.Outbox.EFCore/EfCoreOutboxStore.cs:102`, `modules/Cat.Outbox/Cat.Outbox.EFCore/ModelBuilderExtensions.cs:29`, the two `CatOutbox.sql` files of `templates/Cat.Templates/content/items/outbox-table/`, `modules/Cat.Outbox/README.md:226`.
-4. **The first lease row goes through the `SaveChanges` of the developer.** When the lease row does not exist yet, the store adds it and calls `SaveChangesAsync` of the context of the developer, in a background scope with no user. An override of `SaveChanges` or an interceptor that needs a user, such as an audit, can throw there. Then the lease row is never written, every round fails, and no message is ever sent. Suspected. It depends on the context of the developer.
-   - `modules/Cat.Outbox/Cat.Outbox.EFCore/EfCoreOutboxStore.cs:311` to `:316`.
-5. **Two places still promise that a message never goes twice.** The comment of both `CatOutboxLease.sql` files of the template says that several instances never send the same row. The description of the developer skill `cat-add-outbox` says the outbox is for a message that must not be sent twice. The module readme and the XML docs say a row can go twice. Confirmed.
-   - `templates/Cat.Templates/content/items/outbox-table/ServiceName.Database/Tables/CatOutboxLease.sql:1`, `templates/Cat.Templates/content/items/outbox-table/ServiceName.Database/Scripts/CatOutboxLease.sql:1`, `claudeskills/skills/cat-add-outbox/SKILL.md:3`.
-
-#### Decided
-- **Scheduled time in UTC (finding 1):** `AddAsync` of `EfCoreOutboxStore` writes `ScheduledAt.ToUniversalTime()`, as it does for the other times. An integration test on SQL Server and on PostgreSQL stores a scheduled message with an offset of +01:00 and reads it back as the same moment with offset 0. The owner decided this on 2026-12-02.
-- **Options checked at startup (finding 2):** `AddCatOutbox` adds `ValidateOnStart` to the options, so a wrong value stops the host before it takes requests, as the module readme says. A unit test checks the startup validation through `IStartupValidator`, as the tests of `Cat.Messaging` do. The owner decided this on 2026-12-02.
-- **A pending index that skips the failed rows (finding 3):** the index on `SentAt` and `CreatedAt` becomes an index on `SentAt`, `FailedAt` and `CreatedAt`, so the pending query and the check for an older blocked row skip the failed rows. The change goes in `AddCatOutbox()` of `ModelBuilderExtensions`, in both `CatOutbox.sql` files of `templates/Cat.Templates/content/items/outbox-table/` (only in the `CREATE` statements until `v1.0.0`), in a migration of the demo and in the upgrade chapter of the module readme. The owner decided this on 2026-12-02.
-- **The first lease row is documented (finding 4):** the module readme says that the first round of the sender saves one lease row through the `SaveChanges` of the context, in a background scope with no user, and that an interceptor or an override of `SaveChanges` must allow that save. The store keeps its code. After the first round it only uses `ExecuteUpdate`, which runs no interceptor. No code of the toolkit overrides `SaveChanges` or adds an interceptor. The owner decided this on 2026-12-02.
-- **No promise of "never twice" (finding 5):** the comment of both `CatOutboxLease.sql` files says that the lease keeps the instances from sending the same rows in normal work, and that a row can still go twice after a crash, so the receiver uses the inbox. The description of `cat-add-outbox` says the outbox is for a message that must not get lost with a database change. Its row in `claudeskills/README.md` makes no such promise and stays. The change in `templates/` publishes the template pack. The owner decided this on 2026-12-02.
-<!-- region end: PhaseDescription-->
-
-### Open Questions
-<!-- region start: PhaseOpenQuestions-->
-<!-- region end: PhaseOpenQuestions-->
-<!-- region end: Phase 1-->
 
 <!-- region start: Phase 2-->
 ## Phase 2

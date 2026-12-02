@@ -116,7 +116,7 @@ Add a migration afterwards, so the tables `CatOutbox` and `CatOutboxLease` exist
 
 What to know:
 - The sender marks a message as sent only after the bus accepted it. A crash in between sends the message twice, never zero times. A receiver must handle a message more than once.
-- A scheduled message keeps its `scheduledAt` in the outbox and goes to the bus when the sender picks it up.
+- A scheduled message keeps its `scheduledAt` in the outbox and goes to the bus when the sender picks it up. The store saves the time in UTC, so a time with any offset works, also on PostgreSQL. It is the same moment, and it comes back with offset 0.
 - A message that fails does not block the outbox. It holds back only the messages of its own queue or topic and session, and gives up after a while. See [When a message cannot be sent](#when-a-message-cannot-be-sent).
 - **Growth.** The sender never deletes a sent or a failed row. See [Clean the outbox](#clean-the-outbox).
 
@@ -157,7 +157,7 @@ builder.Services.AddCatOutbox(options =>
 
 What to know:
 - **The order of a key.** The sender sends the rows of one key in the order they were added. The rows of one request keep that order, also when they are saved in one `SaveChanges`. Two requests whose transactions overlap can go out in either order, because their order was never fixed.
-- **The settings are checked at startup.** `MaxAttempts` is `null` or at least 1, `BatchSize` is at least 1, and `PollInterval`, `MaxRetryDelay` and `LeaseDuration` are longer than zero. A wrong value stops the service with an `OptionsValidationException`.
+- **The settings are checked at startup.** `MaxAttempts` is `null` or at least 1, `BatchSize` is at least 1, and `PollInterval`, `MaxRetryDelay` and `LeaseDuration` are longer than zero. A wrong value stops the host with an `OptionsValidationException` when it starts, before it takes requests.
 - **Why `PerEntitySession` is the default.** Service Bus keeps the order inside a session, not over queues and topics. So a receiver can never count on an order over two queues or topics, and `Global` only adds blocking. Choose `Global` only when one process reads several of your queues and topics and needs them in the order you sent them.
 - **A failed row lets the others go.** Once a row is failed, the rows behind it are sent, so the failed message loses its place in the order.
 - **Never give up.** Set `MaxAttempts` to `null` when a receiver breaks if one message is skipped, such as a projection that needs every event in order. The row keeps trying with the same waits and holds back its key until it goes.
@@ -200,6 +200,7 @@ What to know:
 - **Taking over.** An instance that stops gives the lease back, and another instance takes over in its next round. An instance that crashes keeps the lease until it runs out, after `LeaseDuration`, 2 minutes by default.
 - **Keep `LeaseDuration` longer than one send.** The Service Bus SDK waits up to a minute for a try and retries a few times. When the lease runs out during a send, another instance starts, and the message of that send can go out twice.
 - **The clock of the database** decides when a lease runs out, so instances whose clocks drift apart cannot both hold it.
+- **The first round saves through your context.** The table `CatOutboxLease` starts empty. In the first round ever, the EF Core store adds the lease row and calls `SaveChangesAsync` of your context, in a background scope with no user. An override of `SaveChanges` or an interceptor of yours, such as an audit that needs a user, must allow that save. When it throws, no round gets the lease and nothing is sent, and the error log of each round shows its exception. After the first round the store changes the row with its own statement, which runs no interceptor.
 - **One sender per service.** All messages of a service go through one instance. Add instances for the work of your service, not for the outbox.
 - **Speed.** The sender reads `BatchSize` messages, 50 by default, and sends them one after the other, so the order of a key holds. After a full batch in which every message went out, it reads the next batch at once. After a batch that was not full, or one with a failure, it waits `PollInterval`, 5 seconds by default, so it does not hammer a bus that is down. A burst therefore goes out as fast as the bus accepts one message after the other. A steady stream that keeps the batches just under full waits `PollInterval` every time, so raise `BatchSize` or lower `PollInterval` when the outbox table keeps growing.
 
@@ -249,7 +250,7 @@ What to know:
 
 The version after `1.0.0-rc.2` adds the failed state, the order scope and the lease. Do these steps when you upgrade.
 
-**The tables.** `CatOutbox` gets the columns `AttemptCount`, `NextAttemptAt`, `FailedAt` and `LastError`, an index on `EntityName`, `SessionId` and `CreatedAt`, and an index on `FailedAt`. The new table `CatOutboxLease` holds the lease.
+**The tables.** `CatOutbox` gets the columns `AttemptCount`, `NextAttemptAt`, `FailedAt` and `LastError`, an index on `EntityName`, `SessionId` and `CreatedAt`, and an index on `FailedAt`. The index on `SentAt` and `CreatedAt` becomes an index on `SentAt`, `FailedAt` and `CreatedAt`, so the query for pending rows skips the failed rows. The new table `CatOutboxLease` holds the lease.
 - Code first: add a migration.
 - Database first on SQL Server: run `dotnet new cat-outbox-table --Database SqlServer --force` in the folder of the solution and deploy the SQL project. The SQL project writes the `ALTER` statements itself.
 - Database first on PostgreSQL: run `dotnet new cat-outbox-table --Database PostgreSQL --force`. Run `Scripts/CatOutboxLease.sql` with `psql`, and run these statements on the existing table:
@@ -261,9 +262,12 @@ ALTER TABLE "CatOutbox" ADD COLUMN IF NOT EXISTS "FailedAt" timestamp with time 
 ALTER TABLE "CatOutbox" ADD COLUMN IF NOT EXISTS "LastError" varchar(2000) NULL;
 CREATE INDEX IF NOT EXISTS "IX_CatOutbox_EntityName_SessionId_CreatedAt" ON "CatOutbox" ("EntityName", "SessionId", "CreatedAt");
 CREATE INDEX IF NOT EXISTS "IX_CatOutbox_FailedAt" ON "CatOutbox" ("FailedAt");
+DROP INDEX IF EXISTS "IX_CatOutbox_SentAt_CreatedAt";
+CREATE INDEX IF NOT EXISTS "IX_CatOutbox_SentAt_FailedAt_CreatedAt" ON "CatOutbox" ("SentAt", "FailedAt", "CreatedAt");
 ```
 
 **The behavior.**
+- A wrong setting stops the host when it starts. Before, the service started and stopped a moment later.
 - The default `OrderScope` is `PerEntitySession`. Before, one failing message held back every message. Set `Global` to keep that.
 - A message is marked as failed after 15 tries. Before, it was tried forever. Set `MaxAttempts` to `null` to keep that.
 
