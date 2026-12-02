@@ -223,7 +223,13 @@ The token of the user is taken when the message is accepted. With the outbox, th
 
 ### Send the culture of the caller
 
-Every message carries the culture of its sender in the message property `Culture`, such as `nl-BE`. The sender takes it from `CultureInfo.CurrentUICulture` at the moment of the send, and writes nothing for the invariant culture. There is no setting. A message sent from a request gets the culture of the request, a message sent from a handler gets the culture the listener set, and a message sent from a job gets the default culture of the service. The outbox keeps the property with the message. The receiver decides what to do with it, see the module readme of `Cat.EventProcessor`.
+Every message carries the two cultures of its sender, with the names that .NET uses:
+- **`Culture`:** the formatting of numbers and dates, from `CultureInfo.CurrentCulture`, such as `nl-BE`.
+- **`UICulture`:** the language, from `CultureInfo.CurrentUICulture`, such as `en`.
+
+The names are on `CatMessageProperties`. The sender takes both at the moment of the send, and writes nothing for a culture that is the invariant culture. There is no setting. A message sent from a request gets the cultures of the request, a message sent from a handler gets the cultures the listener set, and a message sent from a job gets the default cultures of the service. The outbox keeps the properties with the message. The receiver decides what to do with them, see the module readme of `Cat.EventProcessor`.
+
+Before `v1.0.0` a message had only `Culture`, and it held the language. A receiver of `v1.0.0` or later still reads such a message as before. A receiver before `v1.0.0` reads only `Culture`, so it would take the formatting culture as the language too. Upgrade the receivers before the senders.
 
 ### Send work that has no user
 

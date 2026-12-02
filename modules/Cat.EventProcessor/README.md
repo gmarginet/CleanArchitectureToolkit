@@ -419,7 +419,7 @@ The listener opens a log scope with the key `CorrelationId` for the whole handli
 
 ### Culture of the sender
 
-A message carries the culture of its sender in the property `Culture`, see the module readme of `Cat.Messaging`. The listener ignores it unless the service asks for it. Call `ApplySenderCulture` when you declare the message types:
+A message carries the two cultures of its sender, in the properties `Culture` and `UICulture`, see the module readme of `Cat.Messaging`. The listener ignores them unless the service asks for them. Call `ApplySenderCulture` when you declare the message types:
 
 ```csharp
 services.AddCatEventProcessor(configuration, processor => processor
@@ -427,7 +427,13 @@ services.AddCatEventProcessor(configuration, processor => processor
     .ApplySenderCulture());
 ```
 
-The listener then sets `CurrentCulture` and `CurrentUICulture` for the handling of each message, so `IStringLocalizer` and number formatting work in the language of the sender. The old culture comes back when the handling ends. A message without the property, or with a name .NET does not know, runs on the default culture of the service. The receiving service opts in because its formatting is what changes.
+The listener then sets the cultures for the handling of each message, and puts the old ones back when the handling ends:
+- **`CurrentCulture`** from `Culture`, so numbers and dates are formatted as the sender does.
+- **`CurrentUICulture`** from `UICulture`, so `IStringLocalizer` works in the language of the sender.
+- **A sender before `v1.0.0`.** Its message has no `UICulture`, and its `Culture` holds the language, so both cultures come from `Culture`, as before.
+- **A missing or unknown culture.** A culture that the message does not carry, or with a name .NET does not know, stays on the default of the service.
+
+The receiving service opts in because its formatting is what changes. Upgrade the receivers before the senders, because a receiver before `v1.0.0` would take the formatting culture of a new sender as the language too.
 
 ### Who sent the message and what may it do
 

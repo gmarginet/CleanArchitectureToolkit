@@ -28,9 +28,10 @@
 
 ## CatEventProcessorBuilder\.ApplySenderCulture\(\) Method
 
-Makes the receiver set `CurrentCulture` and `CurrentUICulture` to the culture of the sender, for the handler of every message\.
-The culture comes from the `Culture` property of the message, see `CatMessageProperties.Culture`\.
-Without this call, or for a message without the property, the handler runs on the default culture of the service\.
+Makes the receiver set `CurrentCulture` and `CurrentUICulture` to the cultures of the sender, for the handler of every message\.
+`CurrentCulture` comes from `CatMessageProperties.Culture` and `CurrentUICulture` from `CatMessageProperties.UICulture`\.
+A message without `UICulture` comes from a sender before `v1.0.0`, so both come from `Culture`\.
+Without this call, or for a culture the message does not carry, the handler runs on the default culture of the service\.
 
 ```csharp
 public Cat.EventProcessor.CatEventProcessorBuilder ApplySenderCulture();

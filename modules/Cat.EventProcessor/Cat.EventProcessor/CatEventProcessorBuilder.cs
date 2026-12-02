@@ -18,9 +18,10 @@ public sealed class CatEventProcessorBuilder
     internal bool SenderCultureApplied { get; private set; }
 
     /// <summary>
-    /// Makes the receiver set <c>CurrentCulture</c> and <c>CurrentUICulture</c> to the culture of the sender, for the handler of every message.
-    /// The culture comes from the <c>Culture</c> property of the message, see <c>CatMessageProperties.Culture</c>.
-    /// Without this call, or for a message without the property, the handler runs on the default culture of the service.
+    /// Makes the receiver set <c>CurrentCulture</c> and <c>CurrentUICulture</c> to the cultures of the sender, for the handler of every message.
+    /// <c>CurrentCulture</c> comes from <c>CatMessageProperties.Culture</c> and <c>CurrentUICulture</c> from <c>CatMessageProperties.UICulture</c>.
+    /// A message without <c>UICulture</c> comes from a sender before <c>v1.0.0</c>, so both come from <c>Culture</c>.
+    /// Without this call, or for a culture the message does not carry, the handler runs on the default culture of the service.
     /// </summary>
     /// <returns>The same builder, so calls can be chained.</returns>
     public CatEventProcessorBuilder ApplySenderCulture()

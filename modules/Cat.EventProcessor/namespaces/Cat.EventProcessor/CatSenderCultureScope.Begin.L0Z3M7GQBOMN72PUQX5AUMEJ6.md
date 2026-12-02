@@ -29,6 +29,10 @@
 ## CatSenderCultureScope\.Begin\(bool, CatIncomingMessage\) Method
 
 Starts the scope\. It does nothing when the service did not turn the option on, or when the message has no usable culture\.
+`CurrentCulture` comes from [Culture](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/CatMessageProperties.Culture.md 'Cat\.Messaging\.Abstractions\.CatMessageProperties\.Culture') and `CurrentUICulture` from
+[UICulture](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/CatMessageProperties.UICulture.md 'Cat\.Messaging\.Abstractions\.CatMessageProperties\.UICulture')\. A message without [UICulture](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/CatMessageProperties.UICulture.md 'Cat\.Messaging\.Abstractions\.CatMessageProperties\.UICulture') comes from a sender
+before `v1.0.0`, whose [Culture](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/CatMessageProperties.Culture.md 'Cat\.Messaging\.Abstractions\.CatMessageProperties\.Culture') held the language, so both cultures come from it\.
+A culture that is missing or that \.NET does not know keeps the default of the service\.
 
 ```csharp
 public static System.IDisposable Begin(bool enabled, Cat.EventProcessor.Abstractions.CatIncomingMessage message);

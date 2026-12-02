@@ -28,8 +28,9 @@
 
 ## CatMessageProperties\.Culture Field
 
-The property with the culture of the sender, as a culture name such as `nl-BE`\.
-The sender takes it from `CultureInfo.CurrentUICulture`\. A message without it comes from a sender on the invariant culture\.
+The property with the formatting culture of the sender, for numbers and dates, as a culture name such as `nl-BE`\.
+The sender takes it from `CultureInfo.CurrentCulture`, as \.NET names it\. A message without it comes from a sender on the invariant culture\.
+Before `v1.0.0` it held `CultureInfo.CurrentUICulture`, and a message of such a sender has no [UICulture](CatMessageProperties.UICulture.md 'Cat\.Messaging\.Abstractions\.CatMessageProperties\.UICulture')\.
 
 ```csharp
 public const string Culture = "Culture";

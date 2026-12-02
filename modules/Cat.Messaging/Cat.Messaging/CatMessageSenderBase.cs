@@ -70,10 +70,17 @@ internal abstract class CatMessageSenderBase
             ScheduledAt = scheduledAt
         };
 
-        var culture = CultureInfo.CurrentUICulture.Name;
+        // Both cultures of the sender, with the names of .NET. The invariant culture has an empty name and is not written.
+        var culture = CultureInfo.CurrentCulture.Name;
         if (culture.Length > 0)
         {
             outgoing.Properties[CatMessageProperties.Culture] = culture;
+        }
+
+        var uiCulture = CultureInfo.CurrentUICulture.Name;
+        if (uiCulture.Length > 0)
+        {
+            outgoing.Properties[CatMessageProperties.UICulture] = uiCulture;
         }
 
         if (_tokenProvider == null)

@@ -53,6 +53,7 @@ F:Cat.EventProcessor.CatSenderCultureScope._previousUICulture|CatSenderCultureSc
 M:Cat.EventProcessor.CatSenderCultureScope.#ctor(System.Globalization.CultureInfo,System.Globalization.CultureInfo)|CatSenderCultureScope.CatSenderCultureScope.md#Cat.EventProcessor.CatSenderCultureScope.CatSenderCultureScope(System.Globalization.CultureInfo,System.Globalization.CultureInfo)|CatSenderCultureScope(CultureInfo, CultureInfo)
 M:Cat.EventProcessor.CatSenderCultureScope.#ctor|CatSenderCultureScope.CatSenderCultureScope.md#Cat.EventProcessor.CatSenderCultureScope.CatSenderCultureScope()|CatSenderCultureScope()
 M:Cat.EventProcessor.CatSenderCultureScope.Begin(System.Boolean,Cat.EventProcessor.Abstractions.CatIncomingMessage)|CatSenderCultureScope.Begin.L0Z3M7GQBOMN72PUQX5AUMEJ6.md|Begin(bool, CatIncomingMessage)
+M:Cat.EventProcessor.CatSenderCultureScope.Find(Cat.EventProcessor.Abstractions.CatIncomingMessage,System.String)|CatSenderCultureScope.Find.1PEWKED3AO4R4PR9FRVPS6LV1.md|Find(CatIncomingMessage, string)
 M:Cat.EventProcessor.CatSenderCultureScope.Dispose|CatSenderCultureScope.Dispose().md|Dispose()
 T:Cat.EventProcessor.CatSenderCultureScope|CatSenderCultureScope.md|CatSenderCultureScope
 F:Cat.EventProcessor.ReceiveRegistry._registrations|ReceiveRegistry._registrations.md|_registrations

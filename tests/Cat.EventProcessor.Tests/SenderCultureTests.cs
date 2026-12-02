@@ -35,7 +35,7 @@ public class SenderCultureTests
         CultureInfo.CurrentUICulture = _originalUICulture;
     }
 
-    private async Task ReceiveAsync(bool apply, string? culture)
+    private async Task ReceiveAsync(bool apply, string? culture, string? uiCulture = null)
     {
         var processor = new FakeServiceRequestProcessor
         {
@@ -69,11 +69,25 @@ public class SenderCultureTests
             message.Properties[CatMessageProperties.Culture] = culture;
         }
 
+        if (uiCulture != null)
+        {
+            message.Properties[CatMessageProperties.UICulture] = uiCulture;
+        }
+
         await provider.GetRequiredService<ICatMessageReceiver>().ReceiveAsync(typeof(OrderPlaced), message);
     }
 
     [Test]
-    public async Task Receive_SetsBothCulturesOfTheSenderForTheHandlerWhenTheOptionIsOn()
+    public async Task Receive_SetsEachCultureFromItsOwnPropertyWhenTheOptionIsOn()
+    {
+        await ReceiveAsync(apply: true, culture: "nl-BE", uiCulture: "en");
+
+        Assert.That(_handlerCulture, Is.EqualTo("nl-BE"));
+        Assert.That(_handlerUICulture, Is.EqualTo("en"));
+    }
+
+    [Test]
+    public async Task Receive_SetsBothCulturesFromCultureForAMessageOfAnOlderSender()
     {
         await ReceiveAsync(apply: true, culture: "nl-BE");
 
@@ -82,9 +96,18 @@ public class SenderCultureTests
     }
 
     [Test]
+    public async Task Receive_SetsOnlyTheLanguageWhenTheSenderFormatsOnTheInvariantCulture()
+    {
+        await ReceiveAsync(apply: true, culture: null, uiCulture: "nl");
+
+        Assert.That(_handlerCulture, Is.EqualTo("en-US"));
+        Assert.That(_handlerUICulture, Is.EqualTo("nl"));
+    }
+
+    [Test]
     public async Task Receive_PutsTheOldCultureBackAfterTheHandling()
     {
-        await ReceiveAsync(apply: true, culture: "nl-BE");
+        await ReceiveAsync(apply: true, culture: "nl-BE", uiCulture: "en");
 
         Assert.That(CultureInfo.CurrentCulture.Name, Is.EqualTo("en-US"));
         Assert.That(CultureInfo.CurrentUICulture.Name, Is.EqualTo("en-US"));
@@ -93,7 +116,7 @@ public class SenderCultureTests
     [Test]
     public async Task Receive_IgnoresTheCultureWhenTheOptionIsOff()
     {
-        await ReceiveAsync(apply: false, culture: "nl-BE");
+        await ReceiveAsync(apply: false, culture: "nl-BE", uiCulture: "nl");
 
         Assert.That(_handlerUICulture, Is.EqualTo("en-US"));
     }

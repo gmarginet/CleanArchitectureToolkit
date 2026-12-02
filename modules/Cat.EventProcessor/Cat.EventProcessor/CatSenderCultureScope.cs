@@ -25,33 +25,60 @@ internal sealed class CatSenderCultureScope : IDisposable
 
     /// <summary>
     /// Starts the scope. It does nothing when the service did not turn the option on, or when the message has no usable culture.
+    /// <c>CurrentCulture</c> comes from <see cref="CatMessageProperties.Culture"/> and <c>CurrentUICulture</c> from
+    /// <see cref="CatMessageProperties.UICulture"/>. A message without <see cref="CatMessageProperties.UICulture"/> comes from a sender
+    /// before <c>v1.0.0</c>, whose <see cref="CatMessageProperties.Culture"/> held the language, so both cultures come from it.
+    /// A culture that is missing or that .NET does not know keeps the default of the service.
     /// </summary>
     /// <param name="enabled">True when the service applies the culture of the sender.</param>
     /// <param name="message">The incoming message.</param>
     /// <returns>A scope to dispose when the handling ends.</returns>
     public static IDisposable Begin(bool enabled, CatIncomingMessage message)
     {
-        if (!enabled
-            || !message.Properties.TryGetValue(CatMessageProperties.Culture, out var name)
-            || string.IsNullOrWhiteSpace(name))
+        if (!enabled)
         {
             return new CatSenderCultureScope();
         }
 
-        CultureInfo culture;
-        try
-        {
-            culture = CultureInfo.GetCultureInfo(name);
-        }
-        catch (CultureNotFoundException)
+        var culture = Find(message, CatMessageProperties.Culture);
+        var uiCulture = message.Properties.ContainsKey(CatMessageProperties.UICulture)
+            ? Find(message, CatMessageProperties.UICulture)
+            : culture;
+
+        if (culture == null && uiCulture == null)
         {
             return new CatSenderCultureScope();
         }
 
         var scope = new CatSenderCultureScope(CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture);
-        CultureInfo.CurrentCulture = culture;
-        CultureInfo.CurrentUICulture = culture;
+        if (culture != null)
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
+
+        if (uiCulture != null)
+        {
+            CultureInfo.CurrentUICulture = uiCulture;
+        }
+
         return scope;
+    }
+
+    private static CultureInfo? Find(CatIncomingMessage message, string property)
+    {
+        if (!message.Properties.TryGetValue(property, out var name) || string.IsNullOrWhiteSpace(name))
+        {
+            return null;
+        }
+
+        try
+        {
+            return CultureInfo.GetCultureInfo(name);
+        }
+        catch (CultureNotFoundException)
+        {
+            return null;
+        }
     }
 
     /// <inheritdoc />
