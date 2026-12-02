@@ -41,6 +41,7 @@ When a review or a bug report finds a class of failure that is not here, add it,
 ## Time
 - Does the code use `TimeProvider` or the database clock where it compares times across instances?
 - Are times `DateTimeOffset` in UTC?
+- Does every time the module stores go through the same UTC conversion, also a time that comes from the developer?
 - Can a time setting be zero, negative or shorter than another setting it depends on?
 
 ## Cancellation and shutdown
@@ -131,3 +132,4 @@ Where a class came from, so the owner can see why it is here.
 - Several instances, a unique key as the only guard: the first review of `Cat.Inbox` on 2026-12-02. Two copies of a webhook both ran the work, and only the save of the second failed.
 - Transactions, a guard row in the first save: the first review of `Cat.Inbox` on 2026-12-02. A handler that saved twice and failed left its inbox row saved, so the retry was skipped.
 - Public API, an outcome hidden by a common shape: the first review of `Cat.Inbox` on 2026-12-02. The filter did not see a failure inside a typed `Results<...>` union.
+- Time, a stored time without the UTC conversion: the second review of `Cat.Outbox` on 2026-12-02. The store put four times in UTC but not the scheduled time of the developer, so the save failed on PostgreSQL for an offset other than 0.
