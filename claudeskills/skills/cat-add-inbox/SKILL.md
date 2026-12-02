@@ -21,5 +21,7 @@ The inbox remembers the messages that were handled, so one that arrives twice ru
 7. Run `dotnet build` and `dotnet test`. Fix what fails.
 
 ## Rules
-- The inbox row and the work commit together. A handler that writes to the database saves through its own context, and the row goes in the same `SaveChanges`.
+- The inbox claims the row before the work, and the mark of the row and the work commit together. A handler that writes to the database saves through its own context, once or in one transaction, and the mark goes in the same `SaveChanges`.
+- For a webhook with slow work, pass a `claimDuration` longer than the slowest work, as "Skip a repeated webhook" shows. A copy that comes while the work runs gets `409 Conflict`.
+- After an upgrade of `Cat.Inbox`, add a migration or update the table file, as "Upgrade to the claim" shows.
 - Use the id that the sender gives. Never invent an id on the receiving side, because a repeat would get a new one.
