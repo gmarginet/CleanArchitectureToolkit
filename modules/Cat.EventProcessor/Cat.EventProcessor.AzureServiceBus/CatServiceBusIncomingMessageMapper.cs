@@ -6,7 +6,7 @@ namespace Cat.EventProcessor.AzureServiceBus;
 /// <summary>
 /// Turns a received Service Bus message into a <see cref="CatIncomingMessage"/>.
 /// </summary>
-public static class ServiceBusIncomingMessageMapper
+public static class CatServiceBusIncomingMessageMapper
 {
     /// <summary>
     /// Maps the message. The application properties are copied as text.

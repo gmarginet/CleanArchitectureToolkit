@@ -17,7 +17,7 @@ public class AzureServiceBusTests
             deliveryCount: 3,
             properties: new Dictionary<string, object> { ["tenant"] = "a" });
 
-        var incoming = ServiceBusIncomingMessageMapper.ToIncomingMessage(received);
+        var incoming = CatServiceBusIncomingMessageMapper.ToIncomingMessage(received);
 
         Assert.That(incoming.MessageId, Is.EqualTo("id-1"));
         Assert.That(incoming.ContentType, Is.EqualTo("application/json"));

@@ -24,9 +24,9 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor\.AzureServiceBus Assembly](index.md 'index') >> [Cat\.EventProcessor\.AzureServiceBus Namespace](Cat.EventProcessor.AzureServiceBus.md 'Cat\.EventProcessor\.AzureServiceBus') >> [ServiceBusIncomingMessageMapper Class](ServiceBusIncomingMessageMapper.md 'Cat\.EventProcessor\.AzureServiceBus\.ServiceBusIncomingMessageMapper')
+##### >> [Cat\.EventProcessor\.AzureServiceBus Assembly](index.md 'index') >> [Cat\.EventProcessor\.AzureServiceBus Namespace](Cat.EventProcessor.AzureServiceBus.md 'Cat\.EventProcessor\.AzureServiceBus') >> [CatServiceBusIncomingMessageMapper Class](CatServiceBusIncomingMessageMapper.md 'Cat\.EventProcessor\.AzureServiceBus\.CatServiceBusIncomingMessageMapper')
 
-## ServiceBusIncomingMessageMapper\.ToIncomingMessage\(ServiceBusReceivedMessage\) Method
+## CatServiceBusIncomingMessageMapper\.ToIncomingMessage\(ServiceBusReceivedMessage\) Method
 
 Maps the message\. The application properties are copied as text\.
 
@@ -35,7 +35,7 @@ public static Cat.EventProcessor.Abstractions.CatIncomingMessage ToIncomingMessa
 ```
 #### Parameters
 
-<a name='Cat.EventProcessor.AzureServiceBus.ServiceBusIncomingMessageMapper.ToIncomingMessage(ServiceBusReceivedMessage).message'></a>
+<a name='Cat.EventProcessor.AzureServiceBus.CatServiceBusIncomingMessageMapper.ToIncomingMessage(ServiceBusReceivedMessage).message'></a>
 
 `message` [Azure\.Messaging\.ServiceBus\.ServiceBusReceivedMessage](https://learn.microsoft.com/en-us/dotnet/api/azure.messaging.servicebus.servicebusreceivedmessage 'Azure\.Messaging\.ServiceBus\.ServiceBusReceivedMessage')
 

@@ -248,7 +248,7 @@ internal sealed class ServiceBusListener : IHostedService, IAsyncDisposable
         Func<ServiceBusReceivedMessage, string, string, CancellationToken, Task> deadLetter)
     {
         var name = registration.ConfigurationName;
-        var incoming = ServiceBusIncomingMessageMapper.ToIncomingMessage(received);
+        var incoming = CatServiceBusIncomingMessageMapper.ToIncomingMessage(received);
 
         CatSettlementResult result;
         try

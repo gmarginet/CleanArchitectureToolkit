@@ -532,8 +532,8 @@ public class AuthorizationTests
             enqueuedTime: enqueued, scheduledEnqueueTime: enqueued);
         var immediate = ServiceBusModelFactory.ServiceBusReceivedMessage(body: BinaryData.FromString("{}"), messageId: "m", enqueuedTime: enqueued);
 
-        var mappedScheduled = ServiceBusIncomingMessageMapper.ToIncomingMessage(scheduled);
-        var mappedImmediate = ServiceBusIncomingMessageMapper.ToIncomingMessage(immediate);
+        var mappedScheduled = CatServiceBusIncomingMessageMapper.ToIncomingMessage(scheduled);
+        var mappedImmediate = CatServiceBusIncomingMessageMapper.ToIncomingMessage(immediate);
 
         Assert.That(mappedScheduled.IsScheduled, Is.True);
         Assert.That(mappedScheduled.EnqueuedTime, Is.EqualTo(enqueued));

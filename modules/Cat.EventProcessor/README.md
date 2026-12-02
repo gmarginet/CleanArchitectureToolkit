@@ -276,6 +276,7 @@ Things to know:
 - **The listener settles every message itself.** It sets `AutoCompleteMessages` to false after your callback runs, so a callback cannot turn it on. The table in [What happens to a message](#what-happens-to-a-message) depends on it.
 - **A subscription gets the defaults.** The module sets only the names of the topic and the subscription, and `RequiresSession`.
 - **The message type decides sessions.** The module sets `RequiresSession` on a subscription after your callback runs, so a callback cannot break how sessions work.
+- **The mapper.** `CatServiceBusIncomingMessageMapper` turns a received message into a `CatIncomingMessage`, for a test or a listener of your own. It is the counterpart of `CatServiceBusMessageMapper` of `Cat.Messaging`. Before `v1.0.0` it was named `ServiceBusIncomingMessageMapper`.
 
 ### Try a message in development
 

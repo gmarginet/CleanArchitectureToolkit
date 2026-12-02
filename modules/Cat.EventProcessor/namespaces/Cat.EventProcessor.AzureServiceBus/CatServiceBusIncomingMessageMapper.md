@@ -26,16 +26,16 @@
   
 ##### >> [Cat\.EventProcessor\.AzureServiceBus Assembly](index.md 'index') >> [Cat\.EventProcessor\.AzureServiceBus Namespace](Cat.EventProcessor.AzureServiceBus.md 'Cat\.EventProcessor\.AzureServiceBus')
 
-## ServiceBusIncomingMessageMapper Class
+## CatServiceBusIncomingMessageMapper Class
 
 Turns a received Service Bus message into a [CatIncomingMessage](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/CatIncomingMessage.md 'Cat\.EventProcessor\.Abstractions\.CatIncomingMessage')\.
 
 ```csharp
-public static class ServiceBusIncomingMessageMapper
+public static class CatServiceBusIncomingMessageMapper
 ```
 
-Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → ServiceBusIncomingMessageMapper
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → CatServiceBusIncomingMessageMapper
 
 | Methods | |
 | :--- | :--- |
-| [ToIncomingMessage\(ServiceBusReceivedMessage\)](ServiceBusIncomingMessageMapper.ToIncomingMessage.J0MQ9SCPIYHH2LXWRNT7YG1E9.md 'Cat\.EventProcessor\.AzureServiceBus\.ServiceBusIncomingMessageMapper\.ToIncomingMessage\(ServiceBusReceivedMessage\)') | Maps the message\. The application properties are copied as text\. |
+| [ToIncomingMessage\(ServiceBusReceivedMessage\)](CatServiceBusIncomingMessageMapper.ToIncomingMessage.G0P6Z2Q6SM5Y7MDWP8UMZQAJD.md 'Cat\.EventProcessor\.AzureServiceBus\.CatServiceBusIncomingMessageMapper\.ToIncomingMessage\(ServiceBusReceivedMessage\)') | Maps the message\. The application properties are copied as text\. |
