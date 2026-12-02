@@ -320,6 +320,31 @@ public class OutboxTests
         Assert.Throws<OptionsValidationException>(() => _ = provider.GetRequiredService<IOptions<CatOutboxOptions>>().Value);
     }
 
+    // IStartupValidator runs the checks of ValidateOnStart, as the host does at startup. .NET 11 marks it obsolete
+    // in favor of IAsyncStartupValidator, which .NET 10 does not have, and this project tests both.
+#pragma warning disable SYSLIB0066
+    [Test]
+    public void AddCatOutbox_ChecksTheSettingsAtStartup()
+    {
+        var services = new ServiceCollection();
+        services.AddCatOutbox(options => options.BatchSize = 0);
+        using var provider = services.BuildServiceProvider();
+
+        var exception = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IStartupValidator>().Validate());
+        Assert.That(exception!.Message, Does.Contain("BatchSize"));
+    }
+
+    [Test]
+    public void AddCatOutbox_PassesTheStartupCheckWithTheDefaults()
+    {
+        var services = new ServiceCollection();
+        services.AddCatOutbox();
+        using var provider = services.BuildServiceProvider();
+
+        Assert.DoesNotThrow(() => provider.GetRequiredService<IStartupValidator>().Validate());
+    }
+#pragma warning restore SYSLIB0066
+
     [TestCase(0, 120)]
     [TestCase(-1, 120)]
     [TestCase(300, 0)]

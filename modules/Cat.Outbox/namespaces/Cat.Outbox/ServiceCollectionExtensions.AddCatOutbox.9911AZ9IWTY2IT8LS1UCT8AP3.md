@@ -32,6 +32,7 @@ Turns the outbox on\. The message sender then stores messages instead of sending
 and a background service sends the stored messages to the transport\.
 Call it after `AddCatMessagingModule`, and register an [ICatOutboxStore](../../../Cat.Outbox/namespaces/Cat.Outbox.Abstractions/ICatOutboxStore.md 'Cat\.Outbox\.Abstractions\.ICatOutboxStore') too,
 such as the one from `Cat.Outbox.EFCore`\.
+The settings are checked when the host starts, so a wrong value stops the host before it takes requests\.
 
 ```csharp
 public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddCatOutbox(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<Cat.Outbox.CatOutboxOptions>? configure=null);
