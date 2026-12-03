@@ -1,7 +1,16 @@
 ../../../Cat.Messaging/namespaces/Cat.Messaging/
+F:Cat.Messaging.CatDirectMessageSender._nameResolver|CatDirectMessageSender._nameResolver.md|_nameResolver
+F:Cat.Messaging.CatDirectMessageSender._serializer|CatDirectMessageSender._serializer.md|_serializer
+F:Cat.Messaging.CatDirectMessageSender._transport|CatDirectMessageSender._transport.md|_transport
+F:Cat.Messaging.CatDirectMessageSender._tokenProvider|CatDirectMessageSender._tokenProvider.md|_tokenProvider
+M:Cat.Messaging.CatDirectMessageSender.#ctor(Cat.Messaging.Abstractions.ICatMessageNameResolver,Cat.Messaging.ICatMessageSerializer,Cat.Messaging.Abstractions.ICatMessageTransport,Cat.Messaging.Abstractions.ICatTokenProvider)|CatDirectMessageSender..ctor.3NKO7BGKCETVV6BJXJMX42707.md|CatDirectMessageSender(ICatMessageNameResolver, ICatMessageSerializer, ICatMessageTransport, ICatTokenProvider)
+M:Cat.Messaging.CatDirectMessageSender.PublishAsync(Cat.Messaging.Abstractions.ICatEventMessage,System.Nullable{Cat.Messaging.Abstractions.CatTokenSubject},System.Threading.CancellationToken)|CatDirectMessageSender.PublishAsync.523EA1NN9LCSP9OEGLLWD8636.md|PublishAsync(ICatEventMessage, Nullable<CatTokenSubject>, CancellationToken)
+M:Cat.Messaging.CatDirectMessageSender.SendAsync(Cat.Messaging.Abstractions.ICatCommandMessage,System.Nullable{Cat.Messaging.Abstractions.CatTokenSubject},System.Threading.CancellationToken)|CatDirectMessageSender.SendAsync.JOJ7CP29CI47Z4RYHK4EFVY1.md|SendAsync(ICatCommandMessage, Nullable<CatTokenSubject>, CancellationToken)
+M:Cat.Messaging.CatDirectMessageSender.SendNowAsync(Cat.Messaging.Abstractions.ICatMessage,Cat.Messaging.Abstractions.CatMessageKind,System.Nullable{Cat.Messaging.Abstractions.CatTokenSubject},System.Threading.CancellationToken)|CatDirectMessageSender.SendNowAsync.1ZMZ3XR5N5OAXPARVD00YHNKE.md|SendNowAsync(ICatMessage, CatMessageKind, Nullable<CatTokenSubject>, CancellationToken)
+N:Cat.Messaging|Cat.Messaging.md|Cat.Messaging
+T:Cat.Messaging.CatDirectMessageSender|CatDirectMessageSender.md|CatDirectMessageSender
 M:Cat.Messaging.CatMessageChecks.Check(Cat.Messaging.Abstractions.ICatMessage)|CatMessageChecks.Check.md#Cat.Messaging.CatMessageChecks.Check(Cat.Messaging.Abstractions.ICatMessage)|Check(ICatMessage)
 M:Cat.Messaging.CatMessageChecks.Check(Cat.Messaging.Abstractions.ICatMessage,System.Boolean)|CatMessageChecks.Check.md#Cat.Messaging.CatMessageChecks.Check(Cat.Messaging.Abstractions.ICatMessage,bool)|Check(ICatMessage, bool)
-N:Cat.Messaging|Cat.Messaging.md|Cat.Messaging
 T:Cat.Messaging.CatMessageChecks|CatMessageChecks.md|CatMessageChecks
 F:Cat.Messaging.CatMessageNameResolver.MaxNameLength|CatMessageNameResolver.MaxNameLength.md|MaxNameLength
 M:Cat.Messaging.CatMessageNameResolver.GetName(System.Type)|CatMessageNameResolver.GetName.4IX62DO8VM2WWZ1FIDI9VT4J9.md|GetName(Type)
@@ -22,6 +31,9 @@ M:Cat.Messaging.CatMessageSenderBase.AcceptAsync(Cat.Messaging.Abstractions.ICat
 M:Cat.Messaging.CatMessageSenderBase.ChooseSubject(System.Nullable{System.DateTimeOffset})|CatMessageSenderBase.ChooseSubject.FHBXR3GMPDIOOTZN5FTL9A26E.md|ChooseSubject(Nullable<DateTimeOffset>)
 M:Cat.Messaging.CatMessageSenderBase.RequireNoTokenProvider|CatMessageSenderBase.RequireNoTokenProvider().md|RequireNoTokenProvider()
 T:Cat.Messaging.CatMessageSenderBase|CatMessageSenderBase.md|CatMessageSenderBase
+M:Cat.Messaging.CatOutgoingMessageFactory.Create(Cat.Messaging.Abstractions.ICatMessage,Cat.Messaging.Abstractions.CatMessageKind,System.Nullable{System.DateTimeOffset},Cat.Messaging.Abstractions.ICatMessageNameResolver,Cat.Messaging.ICatMessageSerializer)|CatOutgoingMessageFactory.Create.RTKSJ1HOQIPUZC4W8IUU72BD7.md|Create(ICatMessage, CatMessageKind, Nullable<DateTimeOffset>, ICatMessageNameResolver, ICatMessageSerializer)
+M:Cat.Messaging.CatOutgoingMessageFactory.SetToken(Cat.Messaging.Abstractions.CatOutgoingMessage,System.String)|CatOutgoingMessageFactory.SetToken.AHGOPIMKZM8SL2GVOHYWG9S3B.md|SetToken(CatOutgoingMessage, string)
+T:Cat.Messaging.CatOutgoingMessageFactory|CatOutgoingMessageFactory.md|CatOutgoingMessageFactory
 M:Cat.Messaging.CatSystemMessageSender.#ctor(Cat.Messaging.Abstractions.ICatMessageNameResolver,Cat.Messaging.ICatMessageSerializer,Cat.Messaging.Abstractions.ICatOutgoingMessageSink,Cat.Messaging.Abstractions.ICatTokenProvider)|CatSystemMessageSender..ctor.GZR9FZHSQHUFRKMJRVY87FBBA.md|CatSystemMessageSender(ICatMessageNameResolver, ICatMessageSerializer, ICatOutgoingMessageSink, ICatTokenProvider)
 M:Cat.Messaging.CatSystemMessageSender.ChooseSubject(System.Nullable{System.DateTimeOffset})|CatSystemMessageSender.ChooseSubject.6VU8R72RLQT6YRK7KLAPHK87C.md|ChooseSubject(Nullable<DateTimeOffset>)
 M:Cat.Messaging.CatSystemMessageSender.RequireNoTokenProvider|CatSystemMessageSender.RequireNoTokenProvider().md|RequireNoTokenProvider()

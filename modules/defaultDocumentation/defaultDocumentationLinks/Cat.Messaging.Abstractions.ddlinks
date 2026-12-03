@@ -33,6 +33,9 @@ F:Cat.Messaging.Abstractions.CatTokenSubject.CurrentUser|CatTokenSubject.md#Cat.
 F:Cat.Messaging.Abstractions.CatTokenSubject.System|CatTokenSubject.md#Cat.Messaging.Abstractions.CatTokenSubject.System|System
 T:Cat.Messaging.Abstractions.CatTokenSubject|CatTokenSubject.md|CatTokenSubject
 T:Cat.Messaging.Abstractions.ICatCommandMessage|ICatCommandMessage.md|ICatCommandMessage
+M:Cat.Messaging.Abstractions.ICatDirectMessageSender.PublishAsync(Cat.Messaging.Abstractions.ICatEventMessage,System.Nullable{Cat.Messaging.Abstractions.CatTokenSubject},System.Threading.CancellationToken)|ICatDirectMessageSender.PublishAsync.BTA0KW1YKQPVH4LEDKLBZ1FR9.md|PublishAsync(ICatEventMessage, Nullable<CatTokenSubject>, CancellationToken)
+M:Cat.Messaging.Abstractions.ICatDirectMessageSender.SendAsync(Cat.Messaging.Abstractions.ICatCommandMessage,System.Nullable{Cat.Messaging.Abstractions.CatTokenSubject},System.Threading.CancellationToken)|ICatDirectMessageSender.SendAsync.T7OYX1U0DIRMHQ3EQDW35APR9.md|SendAsync(ICatCommandMessage, Nullable<CatTokenSubject>, CancellationToken)
+T:Cat.Messaging.Abstractions.ICatDirectMessageSender|ICatDirectMessageSender.md|ICatDirectMessageSender
 T:Cat.Messaging.Abstractions.ICatEventMessage|ICatEventMessage.md|ICatEventMessage
 P:Cat.Messaging.Abstractions.ICatMessage.MessageId|ICatMessage.MessageId.md|MessageId
 P:Cat.Messaging.Abstractions.ICatMessage.CorrelationId|ICatMessage.CorrelationId.md|CorrelationId

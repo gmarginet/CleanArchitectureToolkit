@@ -55,6 +55,7 @@ The outbox is optional. With it, a message is saved in the same `SaveChanges` as
   - [Create the queues and topics](#create-the-queues-and-topics)
   - [Change the options of Azure Service Bus](#change-the-options-of-azure-service-bus)
   - [Use the outbox](#use-the-outbox)
+  - [Send past the outbox](#send-past-the-outbox)
   - [Watch the dead letters](#watch-the-dead-letters)
   - [Where to publish from](#where-to-publish-from)
   - [The emulator](#the-emulator)
@@ -333,6 +334,20 @@ Things to know:
 ### Use the outbox
 
 Without the outbox, a message is sent at once, and a crash between saving the data and sending the message loses it. The outbox of the module `Cat.Outbox` closes that gap. It plugs into the sender through `ICatOutgoingMessageSink`, so your code does not change. `Cat.Messaging` never references it. See the [module readme of Cat.Outbox](../Cat.Outbox/README.md#turn-the-outbox-on).
+
+### Send past the outbox
+
+Some background work already has its own way to repeat a failed send, such as a reader with a saved position. With the outbox on, `ICatMessageSender` would only store its message in a unit of work that nothing saves, so the message is lost. Inject `ICatDirectMessageSender` there. It builds the message like `ICatMessageSender` and gives it straight to the transport, also when the outbox is on. The call returns when the broker took the message, or it throws.
+
+```csharp
+await directSender.PublishAsync(new StockChanged { ProductId = id }, CatTokenSubject.System, cancellationToken);
+```
+
+What to know:
+- **Only with a way to repeat.** Nothing saves the message for later. A handler that changes data uses `ICatMessageSender`, so the message is stored with the change.
+- **The token is your choice.** The second argument says whose token the message carries. Null, the default, sends no token and does not ask `ICatTokenProvider`. `CatTokenSubject.System` needs a provider that gives a system token, or the call throws, as with `ICatSystemMessageSender`.
+- **No schedule.** The message goes out now. There is no `scheduledAt`.
+- `Cat.Sql.Cdc.Messaging` uses it to send the changes of a table.
 
 ### Watch the dead letters
 

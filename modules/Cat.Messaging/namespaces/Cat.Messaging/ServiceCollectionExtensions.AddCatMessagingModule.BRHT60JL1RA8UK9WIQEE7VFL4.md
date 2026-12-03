@@ -32,6 +32,7 @@ Registers the message sender and the name convention\.
 Messages go straight to the [ICatMessageTransport](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatMessageTransport.md 'Cat\.Messaging\.Abstractions\.ICatMessageTransport'), so register a transport too,
 such as the one from `Cat.Messaging.AzureServiceBus`\.
 Add the outbox after this call when messages must not get lost\.
+[ICatDirectMessageSender](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatDirectMessageSender.md 'Cat\.Messaging\.Abstractions\.ICatDirectMessageSender') always sends to the transport, also when the outbox is on\.
 
 ```csharp
 public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddCatMessagingModule(this Microsoft.Extensions.DependencyInjection.IServiceCollection services);

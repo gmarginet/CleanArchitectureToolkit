@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Cat.Messaging.Abstractions;
@@ -47,41 +46,8 @@ internal abstract class CatMessageSenderBase
 
     private async Task AcceptAsync(ICatMessage message, CatMessageKind kind, DateTimeOffset? scheduledAt, CancellationToken cancellationToken)
     {
-        if (message is null)
-        {
-            throw new ArgumentNullException(nameof(message));
-        }
-
+        var outgoing = CatOutgoingMessageFactory.Create(message, kind, scheduledAt, _nameResolver, _serializer);
         var messageType = message.GetType();
-        CatMessageChecks.Check(message, _nameResolver.RequiresSession(messageType));
-
-        var name = _nameResolver.GetName(messageType);
-
-        var outgoing = new CatOutgoingMessage
-        {
-            EntityName = name,
-            Kind = kind,
-            Subject = name,
-            Body = _serializer.Serialize(message, messageType),
-            ContentType = _serializer.ContentType,
-            MessageId = message.MessageId,
-            CorrelationId = message.CorrelationId,
-            SessionId = (message as ICatSessionMessage)?.SessionId,
-            ScheduledAt = scheduledAt
-        };
-
-        // Both cultures of the sender, with the names of .NET. The invariant culture has an empty name and is not written.
-        var culture = CultureInfo.CurrentCulture.Name;
-        if (culture.Length > 0)
-        {
-            outgoing.Properties[CatMessageProperties.Culture] = culture;
-        }
-
-        var uiCulture = CultureInfo.CurrentUICulture.Name;
-        if (uiCulture.Length > 0)
-        {
-            outgoing.Properties[CatMessageProperties.UICulture] = uiCulture;
-        }
 
         if (_tokenProvider == null)
         {
@@ -93,7 +59,7 @@ internal abstract class CatMessageSenderBase
             var token = await _tokenProvider.GetTokenAsync(subject, cancellationToken).ConfigureAwait(false);
             if (!string.IsNullOrWhiteSpace(token))
             {
-                outgoing.Properties[CatMessageProperties.Authorization] = "Bearer " + token;
+                CatOutgoingMessageFactory.SetToken(outgoing, token!);
             }
             else if (subject == CatTokenSubject.System)
             {

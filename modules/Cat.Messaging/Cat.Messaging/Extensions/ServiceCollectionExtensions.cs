@@ -14,6 +14,7 @@ public static class ServiceCollectionExtensions
     /// Messages go straight to the <see cref="ICatMessageTransport"/>, so register a transport too,
     /// such as the one from <c>Cat.Messaging.AzureServiceBus</c>.
     /// Add the outbox after this call when messages must not get lost.
+    /// <see cref="ICatDirectMessageSender"/> always sends to the transport, also when the outbox is on.
     /// </summary>
     /// <param name="services">The service collection to add to.</param>
     /// <returns>The same service collection, so calls can be chained.</returns>
@@ -24,6 +25,7 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<ICatOutgoingMessageSink, DirectMessageSink>();
         services.TryAddScoped<ICatMessageSender, CatMessageSender>();
         services.TryAddScoped<ICatSystemMessageSender, CatSystemMessageSender>();
+        services.TryAddScoped<ICatDirectMessageSender, CatDirectMessageSender>();
 
         return services;
     }
