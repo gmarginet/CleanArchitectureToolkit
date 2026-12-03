@@ -82,6 +82,12 @@ public class ItemTemplateTests
             {
                 await _runner.RunItemAsync(folder, $"cat-{table}-table", table, service, $"--Database {databaseName}");
             }
+
+            // Change data capture is SQL Server only, so its position table has no database option.
+            if (database == "SqlServer")
+            {
+                await _runner.RunItemAsync(folder, "cat-cdcposition-table", "cdcposition", service);
+            }
         }
 
         // The messaging items need the abstractions in the Contracts and the core project, the saga needs its module and its fake.
@@ -163,6 +169,10 @@ public class ItemTemplateTests
                 .. new[] { "Product", "CatInbox", "CatOutbox", "CatOutboxLease", "CatSagas", "Translation", "CatJobRun" }
                     .Select(table => $"{service}.Database/{tableFolder}/{table}.sql")
             ];
+            if (database == "SqlServer")
+            {
+                files = [.. files, $"{service}.Database/Tables/CatCdcPosition.sql"];
+            }
         }
         foreach (var file in files)
         {

@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Gert Marginet",
+  "classifications": [ "Clean Architecture" ],
+  "identity": "gmarginet.Cat.Templates.CdcPositionTable",
+  "name": "CAT change data capture position table",
+  "shortName": "cat-cdcposition-table",
+  "description": "The schema catcdc and the table catcdc.Position of Cat.Sql.Cdc, for a database first service on SQL Server. It goes into the SQL project. Run it in the folder of the solution of a service.",
+  "tags": { "language": "C#", "type": "item" },
+  "preferNameDirectory": false,
+  "symbols": {
+    "ServiceName": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The full name of the service, such as Contoso.Shop.Orders.",
+      "isRequired": true,
+      "replaces": "ServiceName",
+      "fileRename": "ServiceName"
+    }
+  }
+}
