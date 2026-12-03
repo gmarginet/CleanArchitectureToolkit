@@ -12,6 +12,7 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Can an item that cannot be read, such as broken JSON, stop the module?
 - Is an exception swallowed without a log, or does it end a background loop for good?
 - Can the module accept an item into a unit of work that nothing ever saves, so the item is lost without an error or a log?
+- Does a background worker send through a shared service that another module can turn into a deferred write, such as a sender that the outbox replaces? Does the worker then take the send as done while nothing saves it?
 - Does a contract that says "never throws" also hold for an exception type the code does not expect, such as a `NotSupportedException` next to the `JsonException` it catches?
 
 ## Several instances and concurrency
@@ -22,6 +23,7 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - When only a unique key guards a repeat, does the second copy run its work before its save fails? What does a copy get while the first still runs, and after a crash?
 - Can a late or repeated item with a new id reach a target that has moved on, such as the next wait of a saga, instead of the one it was meant for?
 - When an instance claims work and dies, or fails to record the end, is the claim found and freed soon? Or does it block the next items until a long timeout, and stay "in progress" for good?
+- Is a lease renewed only at the start of a round? Can a round outlast the lease, so two instances own the work at once and take turns on it forever?
 
 ## Thread safety inside one process
 - Does a singleton or a static hold a plain `Dictionary`, a `List` or a counter that two requests can change at the same time?
@@ -141,3 +143,5 @@ Where a class came from, so the owner can see why it is here.
 - Thread safety, a nested call that resets scoped state: the first review of `Cat.Sagas` on 2026-12-02. A saga started from a step of another saga took over the scoped `CatSagaContext`, so the outer saga sent the wrong correlation id.
 - Several instances, a claim that is never freed: the first review of `Cat.Scheduling` on 2026-12-02. A run that was killed or could not record its end stayed `Running` and blocked its job for the full `DeadAfter` of one hour.
 - Configuration, shared defaults built for another use: the first review of `Cat.Scheduling` on 2026-12-02. The retry of a job ran in the `Internal` profile of `Cat.Resilience`, made for calls, so every job was cut off after 10 seconds and shared its circuit breaker with the commands.
+- Failure handling, a send turned into a deferred write: the first review of `Cat.Sql.Cdc` on 2026-12-03. With `AddCatOutbox`, the sink's send became an outbox row that nothing saved, while the reader saved its position, so every change was lost.
+- Several instances, a lease renewed only at the start of a round: the first review of `Cat.Sql.Cdc` on 2026-12-03. A round longer than `ClaimLease` let two instances take turns on the same batch, so they kept sending it and might never save.
