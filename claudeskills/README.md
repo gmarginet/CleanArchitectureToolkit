@@ -86,7 +86,7 @@ dotnet new install gmarginet.Cat.Templates
 | `cat-add-message` | Declares a message and sends it with `Cat.Messaging`. | `cat-message` |
 | `cat-add-message-handler` | Adds the handler of a received message with `Cat.EventProcessor`, and offers the dead letter metric for the entity it reads. | `cat-message-handler` |
 | `cat-add-saga` | Adds a saga with its messages, workflow, test, outbox and cleanup with `Cat.Sagas`. | `cat-saga`, `cat-saga-table` |
-| `cat-add-job` | Adds a scheduled job with `Cat.Scheduling`. | |
+| `cat-add-job` | Adds a scheduled job with `Cat.Scheduling`, and the cleanup of its run history. | |
 | `cat-use-user` | Reads the user in a handler and sets it in a worker with `Cat.Users`. | |
 | `cat-add-inbox` | Skips a repeated webhook or message with `Cat.Inbox`. | |
 | `cat-add-outbox` | Turns the outbox on with `Cat.Outbox`. | |
