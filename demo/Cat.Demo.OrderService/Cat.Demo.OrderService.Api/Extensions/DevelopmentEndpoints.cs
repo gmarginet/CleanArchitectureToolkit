@@ -31,6 +31,8 @@ public static class DevelopmentEndpoints
             .WithName("CleanUpInbox");
         schedulerGroup.MapCatPost<CleanUpOutboxRequest>("/clean-up-outbox", CatResponseType.NoContent)
             .WithName("CleanUpOutbox");
+        schedulerGroup.MapCatPost<CleanUpJobRunsRequest>("/clean-up-job-runs", CatResponseType.NoContent)
+            .WithName("CleanUpJobRuns");
         schedulerGroup.MapCatPost<CancelStuckOrdersRequest>("/cancel-stuck-orders", CatResponseType.NoContent)
             .WithName("CancelStuckOrders");
         schedulerGroup.MapCatPost<ShipConfirmedOrdersRequest>("/ship-confirmed-orders", CatResponseType.NoContent)

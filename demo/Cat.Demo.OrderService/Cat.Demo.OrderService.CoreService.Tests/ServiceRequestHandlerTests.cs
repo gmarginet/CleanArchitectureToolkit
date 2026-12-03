@@ -344,6 +344,36 @@ public class ServiceRequestHandlerTests
 
     #endregion CleanUpOutbox
 
+    #region CleanUpJobRuns
+
+    [Test]
+    public async Task CleanUpJobRuns_ShouldSendTheCommandWithTheRetentionLimit()
+    {
+        var now = new DateTimeOffset(2026, 11, 19, 0, 20, 0, TimeSpan.Zero);
+        var handler = new CleanUpJobRunsRequestHandler(_commandProcessor, new FixedTimeProvider(now));
+
+        var response = await handler.HandleAsync(new CleanUpJobRunsRequest());
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(response, CatIs.SucceededWith(CatResponseType.NoContent));
+            Assert.That(_commandProcessor.Of<JobRunCleanUpCommand>().Single().DueBefore, Is.EqualTo(now - CleanUpJobRunsRequestHandler.Retention));
+        }
+    }
+
+    [Test]
+    public async Task CleanUpJobRuns_WhenTheCommandFails_ShouldPassTheFailureOn()
+    {
+        _commandProcessor.Respond<JobRunCleanUpCommand>(CatResponse.InternalServerError());
+        var handler = new CleanUpJobRunsRequestHandler(_commandProcessor, TimeProvider.System);
+
+        var response = await handler.HandleAsync(new CleanUpJobRunsRequest());
+
+        Assert.That(response, CatIs.Failed);
+    }
+
+    #endregion CleanUpJobRuns
+
     #region CancelStuckOrders
 
     private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider

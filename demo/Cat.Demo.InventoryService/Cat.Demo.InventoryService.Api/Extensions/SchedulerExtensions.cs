@@ -17,10 +17,16 @@ public static class SchedulerExtensions
     public const string LowStockReportJob = "low-stock-report";
 
     /// <summary>
-    /// Switches the scheduler on. Every night at 02:00 UTC it sends <see cref="LowStockReportRequest"/> as the system user <c>inventory</c>.
+    /// The name of the job that deletes the old runs of the scheduler. It runs every night at 02:20 UTC.
+    /// </summary>
+    public const string CleanUpJobRunsJob = "clean-up-job-runs";
+
+    /// <summary>
+    /// Switches the scheduler on. Every night at 02:00 UTC it sends <see cref="LowStockReportRequest"/>, and at 02:20 UTC
+    /// <see cref="CleanUpJobRunsRequest"/>, as the system user <c>inventory</c>.
     /// The runs are claimed in the inventory database, table <c>CatJobRun</c> of the SQL project, so two instances of Inventory never run the job twice.
     /// The limit comes from <c>Inventory:LowStockLimit</c>, with <see cref="LowStockSettings.DefaultLimit"/> as the default.
-    /// The development endpoint <c>POST /development/scheduler/low-stock-report</c> still triggers the request without the scheduler.
+    /// The development endpoints under <c>/development/scheduler</c> still trigger the requests without the scheduler.
     /// </summary>
     public static IServiceCollection AddCatDemoInventoryScheduler(this IServiceCollection services, IConfiguration configuration)
     {
@@ -29,7 +35,8 @@ public static class SchedulerExtensions
         services.AddCatSchedulingEFCore<InventoryDbContext>();
         services.AddCatScheduling(configuration, scheduler => scheduler
             .RunAs("inventory")
-            .Job<LowStockReportRequest>(LowStockReportJob, "0 2 * * *"));
+            .Job<LowStockReportRequest>(LowStockReportJob, "0 2 * * *")
+            .Job<CleanUpJobRunsRequest>(CleanUpJobRunsJob, "20 2 * * *"));
 
         return services;
     }

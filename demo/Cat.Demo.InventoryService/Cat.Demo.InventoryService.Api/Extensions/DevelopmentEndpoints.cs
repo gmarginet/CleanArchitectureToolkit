@@ -22,11 +22,13 @@ public static class DevelopmentEndpoints
     {
         var developmentGroup = builder.MapGroup("/development").WithGroupName(DevDocumentName);
 
-        // Simulates the scheduler. The scheduler runs this request every night. This endpoint stays, so a developer
-        // can try the request at once, without the scheduler and without waiting for the schedule.
+        // Simulates the scheduler. The scheduler runs these requests every night. These endpoints stay, so a developer
+        // can try a request at once, without the scheduler and without waiting for the schedule.
         var schedulerGroup = developmentGroup.MapGroup("/scheduler");
         schedulerGroup.MapCatPost<LowStockReportRequest>("/low-stock-report", CatResponseType.NoContent)
             .WithName("LowStockReport");
+        schedulerGroup.MapCatPost<CleanUpJobRunsRequest>("/clean-up-job-runs", CatResponseType.NoContent)
+            .WithName("CleanUpJobRuns");
 
         return builder;
     }
