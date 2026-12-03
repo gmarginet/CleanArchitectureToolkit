@@ -18,25 +18,20 @@ public static class ChangeCaptureExtensions
     /// so the AppHost deploys the SQL project and sets <see cref="ConfigurationKey"/> to <c>true</c>.
     /// </summary>
     /// <remarks>
-    /// The reader uses the inventory connection string. The messages go through <c>ICatMessageSender</c>.
+    /// The reader uses the inventory connection string, named by <c>CatSqlCdc:ConnectionStringName</c> in the settings.
+    /// The messages go through <c>ICatDirectMessageSender</c>, straight to the bus.
     /// </remarks>
     /// <returns><c>true</c> when the reader is registered.</returns>
-    public static bool AddCatDemoInventoryChangeCapture(this IServiceCollection services, IConfiguration configuration, string connectionString)
+    public static bool AddCatDemoInventoryChangeCapture(this IServiceCollection services, IConfiguration configuration)
     {
         if (!configuration.GetValue(ConfigurationKey, false))
         {
             return false;
         }
 
-        // The reader takes its connection string from the section CatSqlCdc. Inventory reads its own database, so it fills the key itself.
-        var cdcConfiguration = new ConfigurationBuilder()
-            .AddConfiguration(configuration)
-            .AddInMemoryCollection([new("CatSqlCdc:ConnectionString", connectionString)])
-            .Build();
-
         var limit = configuration.GetValue(LowStockSettings.ConfigurationKey, LowStockSettings.DefaultLimit);
 
-        services.AddCatSqlCdc(cdcConfiguration, cdc => cdc
+        services.AddCatSqlCdc(configuration, cdc => cdc
             .AddTable<StockChanged>(StockChangeMapper.CaptureInstance, table => table.Map(change => StockChangeMapper.Map(change, limit))));
         services.AddCatSqlCdcMessaging();
         services.AddHealthChecks().AddCatSqlCdcHealthCheck();

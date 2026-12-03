@@ -45,7 +45,7 @@ builder.Services.AddCatDemoInventoryEventProcessor(builder.Configuration);
 builder.Services.AddCatDemoInventoryScheduler(builder.Configuration);
 
 // The change capture sends every change of the stock table as a message. It is on when Inventory:ChangeCapture is true.
-builder.Services.AddCatDemoInventoryChangeCapture(builder.Configuration, connectionString);
+builder.Services.AddCatDemoInventoryChangeCapture(builder.Configuration);
 
 // The development endpoints, of the scheduler and of the event processor, are not in the default OpenAPI document,
 // so no client gets them. The dev document holds them, and Scalar shows it next to the default one.
