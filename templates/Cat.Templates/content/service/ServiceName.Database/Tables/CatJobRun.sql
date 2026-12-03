@@ -7,6 +7,7 @@ CREATE TABLE dbo.CatJobRun
     DueTime    datetime2     NOT NULL,
     Status     nvarchar(20)  NOT NULL,
     StartedAt  datetime2     NOT NULL,
+    LeaseUntil datetime2     NULL,
     FinishedAt datetime2     NULL,
     ErrorCode  nvarchar(200) NULL,
     Attempts   int           NOT NULL,
@@ -15,3 +16,6 @@ CREATE TABLE dbo.CatJobRun
 GO
 
 CREATE INDEX IX_CatJobRun_JobName_Status_StartedAt ON dbo.CatJobRun (JobName, Status, StartedAt);
+GO
+
+CREATE INDEX IX_CatJobRun_DueTime ON dbo.CatJobRun (DueTime);

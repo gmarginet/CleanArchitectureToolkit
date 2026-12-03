@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS "CatJobRun"
     "DueTime"    timestamp with time zone NOT NULL,
     "Status"     varchar(20)              NOT NULL,
     "StartedAt"  timestamp with time zone NOT NULL,
+    "LeaseUntil" timestamp with time zone NULL,
     "FinishedAt" timestamp with time zone NULL,
     "ErrorCode"  varchar(200)             NULL,
     "Attempts"   integer                  NOT NULL,
@@ -14,3 +15,4 @@ CREATE TABLE IF NOT EXISTS "CatJobRun"
 );
 
 CREATE INDEX IF NOT EXISTS "IX_CatJobRun_JobName_Status_StartedAt" ON "CatJobRun" ("JobName", "Status", "StartedAt");
+CREATE INDEX IF NOT EXISTS "IX_CatJobRun_DueTime" ON "CatJobRun" ("DueTime");
