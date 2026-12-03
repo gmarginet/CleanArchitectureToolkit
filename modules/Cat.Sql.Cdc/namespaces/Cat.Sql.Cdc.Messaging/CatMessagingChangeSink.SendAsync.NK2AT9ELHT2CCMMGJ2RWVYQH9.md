@@ -28,7 +28,7 @@
 
 ## CatMessagingChangeSink\.SendAsync\(CatChange, object, CancellationToken\) Method
 
-Sends one change\. When it throws, the module does not move its position and tries the same change again\.
+Sends one change\. When it throws, the module does not move its position and tries the same change again, after a wait that grows\.
 
 ```csharp
 public System.Threading.Tasks.Task SendAsync(Cat.Sql.Cdc.Abstractions.CatChange change, object message, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));

@@ -25,10 +25,20 @@ internal interface ICatCdcDatabase
     Task<CatCdcPosition?> GetPositionAsync(string captureInstance, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Saves the position, only while the owner still holds the claim.
+    /// Saves the position and renews the claim for <paramref name="lease"/>, only while the owner still holds the claim.
     /// </summary>
     /// <returns><c>false</c> when the owner lost the claim.</returns>
-    Task<bool> SavePositionAsync(string captureInstance, string owner, CatCdcPosition position, CancellationToken cancellationToken);
+    Task<bool> SavePositionAsync(string captureInstance, string owner, CatCdcPosition position, TimeSpan lease, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Clears the claim of <paramref name="owner"/>, so another instance takes the table at its next poll.
+    /// </summary>
+    Task ReleaseAsync(string captureInstance, string owner, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The name of the captured database.
+    /// </summary>
+    Task<string> GetDatabaseNameAsync(CancellationToken cancellationToken);
 
     /// <summary>
     /// The oldest LSN that is still in the change table, or <c>null</c> when the capture instance does not exist.

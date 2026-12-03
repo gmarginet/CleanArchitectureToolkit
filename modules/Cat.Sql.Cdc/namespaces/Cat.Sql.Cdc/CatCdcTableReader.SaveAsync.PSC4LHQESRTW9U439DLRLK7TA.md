@@ -29,7 +29,7 @@
 ## CatCdcTableReader\.SaveAsync\(CatCdcPosition, CancellationToken\) Method
 
 ```csharp
-private System.Threading.Tasks.Task SaveAsync(Cat.Sql.Cdc.CatCdcPosition position, System.Threading.CancellationToken cancellationToken);
+private System.Threading.Tasks.Task<bool> SaveAsync(Cat.Sql.Cdc.CatCdcPosition position, System.Threading.CancellationToken cancellationToken);
 ```
 #### Parameters
 
@@ -42,4 +42,4 @@ private System.Threading.Tasks.Task SaveAsync(Cat.Sql.Cdc.CatCdcPosition positio
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
 #### Returns
-[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')

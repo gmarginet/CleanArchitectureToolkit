@@ -131,7 +131,7 @@ Every CAT module that traces or measures uses its own name for the source and fo
 | `Cat.Sagas` | `Cat.Sagas` | Meter. The counter `cat.sagas.instances` with the tags `saga` and `status` (`started`, `completed` or `failed`), and the counter `cat.sagas.answers` with the tag `outcome` (`resumed`, `refused` or `late`). |
 | `Cat.Scheduling` | `Cat.Scheduling` | Source and meter. The span of a run, with the tags `cat.scheduling.job` and `cat.scheduling.attempts`. The counter `cat.scheduling.runs` with the tags `job` and `status`, where `Skipped` counts a due time skipped as busy, and the gauge `cat.scheduling.last_run`, which lives per process. |
 | `Cat.ServiceRequests` | `Cat.ServiceRequests.Decorators.ActivitySource` | Source and meter. The span of a service request, with the tag `cat.service_requests.type`. The counter `cat.service_requests.calls` and the histogram `cat.service_requests.duration` with the tags `type` and `outcome` (`success`, `failed` or `exception`). |
-| `Cat.Sql.Cdc` | `Cat.Sql.Cdc` | Meter. The counters `cat.sql.cdc.changes` and `cat.sql.cdc.errors` with the tags `table`, `operation` and `kind`. |
+| `Cat.Sql.Cdc` | `Cat.Sql.Cdc` | Meter. The counters `cat.sql.cdc.changes` and `cat.sql.cdc.errors` with the tags `table`, `operation` and `kind`, and the gauge `cat.sql.cdc.lag` in seconds with the tag `table`. |
 | `Polly` | `Cat.Resilience` | Meter of Polly. The module has no meter of its own. Its name is outside the naming scheme above. |
 
 The naming scheme: the source and the meter equal the module name. A span tag is `cat.<module>.<name>` in lowercase snake case. A metric tag is short, such as `job` and `table`, because the meter already names the module.

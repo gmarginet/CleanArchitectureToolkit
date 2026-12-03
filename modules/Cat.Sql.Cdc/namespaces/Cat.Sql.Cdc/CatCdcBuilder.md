@@ -36,6 +36,12 @@ public sealed class CatCdcBuilder
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → CatCdcBuilder
 
+| Constructors | |
+| :--- | :--- |
+| [CatCdcBuilder\(\)](CatCdcBuilder.CatCdcBuilder.md#Cat.Sql.Cdc.CatCdcBuilder.CatCdcBuilder() 'Cat\.Sql\.Cdc\.CatCdcBuilder\.CatCdcBuilder\(\)') | Creates an empty builder\. |
+| [CatCdcBuilder\(\)](CatCdcBuilder.CatCdcBuilder.md#Cat.Sql.Cdc.CatCdcBuilder.CatCdcBuilder() 'Cat\.Sql\.Cdc\.CatCdcBuilder\.CatCdcBuilder\(\)') | |
+| [CatCdcBuilder\(List&lt;CatCdcTable&gt;\)](CatCdcBuilder.CatCdcBuilder.md#Cat.Sql.Cdc.CatCdcBuilder.CatCdcBuilder(System.Collections.Generic.List_Cat.Sql.Cdc.CatCdcTable_) 'Cat\.Sql\.Cdc\.CatCdcBuilder\.CatCdcBuilder\(System\.Collections\.Generic\.List\<Cat\.Sql\.Cdc\.CatCdcTable\>\)') | Creates a builder that adds to the tables of an earlier call, so a table added twice is found\. |
+
 | Fields | |
 | :--- | :--- |
 | [NamePattern](CatCdcBuilder.NamePattern.md 'Cat\.Sql\.Cdc\.CatCdcBuilder\.NamePattern') | |

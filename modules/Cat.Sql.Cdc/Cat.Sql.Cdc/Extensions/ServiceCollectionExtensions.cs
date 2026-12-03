@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -16,34 +18,51 @@ public static class ServiceCollectionExtensions
     /// <see cref="Abstractions.ICatChangeSink"/>. Register a sink too, such as the one of <c>Cat.Sql.Cdc.Messaging</c>.
     /// The module never enables change data capture. Do that yourself with <c>sys.sp_cdc_enable_table</c>.
     /// </summary>
+    /// <remarks>
+    /// Call it as often as you like, such as once per feature. Every call adds its tables to the same reader.
+    /// The settings are read and checked on the first call. A capture instance that two calls add throws.
+    /// </remarks>
     /// <param name="services">The service collection to add to.</param>
     /// <param name="configuration">Gives the settings from the section <c>CatSqlCdc</c>, see <see cref="CatCdcSettings"/>.</param>
     /// <param name="declare">Adds the tables to capture.</param>
     /// <returns>The service collection.</returns>
+    /// <exception cref="InvalidOperationException">A setting has a value the reader cannot work with, or a table is added twice.</exception>
     public static IServiceCollection AddCatSqlCdc(this IServiceCollection services, IConfiguration configuration, Action<CatCdcBuilder> declare)
     {
-        var settings = new CatCdcSettings();
-        configuration.GetSection(CatCdcSettings.ConfigurationSectionName).Bind(settings);
+        var tables = services
+            .Where(descriptor => descriptor.ServiceType == typeof(CatCdcTableList))
+            .Select(descriptor => descriptor.ImplementationInstance)
+            .OfType<CatCdcTableList>()
+            .FirstOrDefault();
 
-        var builder = new CatCdcBuilder();
-        declare(builder);
-
-        if (settings.BatchSize < 1)
+        if (tables == null)
         {
-            throw new InvalidOperationException("The batch size must be at least 1.");
+            var settings = new CatCdcSettings();
+            configuration.GetSection(CatCdcSettings.ConfigurationSectionName).Bind(settings);
+            if (string.IsNullOrWhiteSpace(settings.ConnectionString) && !string.IsNullOrWhiteSpace(settings.ConnectionStringName))
+            {
+                settings.ConnectionString = configuration.GetConnectionString(settings.ConnectionStringName) ?? string.Empty;
+            }
+
+            settings.Validate();
+
+            tables = new CatCdcTableList();
+            services.AddSingleton(tables);
+            services.AddSingleton<IReadOnlyList<CatCdcTable>>(tables);
+            services.AddSingleton(settings);
+            services.AddSingleton<CatCdcStatus>();
+            services.TryAddSingleton<ICatCdcDatabase, SqlServerCdcDatabase>();
+            services.AddHostedService<CatCdcService>();
         }
 
-        services.AddSingleton(settings);
-        services.AddSingleton(builder.Tables);
-        services.AddSingleton<CatCdcStatus>();
-        services.TryAddSingleton<ICatCdcDatabase, SqlServerCdcDatabase>();
-        services.AddHostedService<CatCdcService>();
+        declare(new CatCdcBuilder(tables));
 
         return services;
     }
 
     /// <summary>
-    /// Adds a health check that is unhealthy when a table stopped reading, and degraded when the last poll of a table failed.
+    /// Adds a health check that is unhealthy when a table stopped reading or waits on a change that keeps failing,
+    /// and degraded when the last poll of a table failed.
     /// </summary>
     /// <param name="builder">The health checks builder.</param>
     /// <param name="name">The name of the check. The default is <c>cat-sql-cdc</c>.</param>

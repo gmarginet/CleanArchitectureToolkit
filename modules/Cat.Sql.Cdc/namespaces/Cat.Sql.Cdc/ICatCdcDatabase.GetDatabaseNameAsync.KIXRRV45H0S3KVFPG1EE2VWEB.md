@@ -26,31 +26,18 @@
   
 ##### >> [Cat\.Sql\.Cdc Assembly](index.md 'index') >> [Cat\.Sql\.Cdc Namespace](Cat.Sql.Cdc.md 'Cat\.Sql\.Cdc') >> [ICatCdcDatabase Interface](ICatCdcDatabase.md 'Cat\.Sql\.Cdc\.ICatCdcDatabase')
 
-## ICatCdcDatabase\.SavePositionAsync\(string, string, CatCdcPosition, CancellationToken\) Method
+## ICatCdcDatabase\.GetDatabaseNameAsync\(CancellationToken\) Method
 
-Saves the position, only while the owner still holds the claim\.
+The name of the captured database\.
 
 ```csharp
-System.Threading.Tasks.Task<bool> SavePositionAsync(string captureInstance, string owner, Cat.Sql.Cdc.CatCdcPosition position, System.Threading.CancellationToken cancellationToken);
+System.Threading.Tasks.Task<string> GetDatabaseNameAsync(System.Threading.CancellationToken cancellationToken);
 ```
 #### Parameters
 
-<a name='Cat.Sql.Cdc.ICatCdcDatabase.SavePositionAsync(string,string,Cat.Sql.Cdc.CatCdcPosition,System.Threading.CancellationToken).captureInstance'></a>
-
-`captureInstance` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
-
-<a name='Cat.Sql.Cdc.ICatCdcDatabase.SavePositionAsync(string,string,Cat.Sql.Cdc.CatCdcPosition,System.Threading.CancellationToken).owner'></a>
-
-`owner` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
-
-<a name='Cat.Sql.Cdc.ICatCdcDatabase.SavePositionAsync(string,string,Cat.Sql.Cdc.CatCdcPosition,System.Threading.CancellationToken).position'></a>
-
-`position` [CatCdcPosition](CatCdcPosition.md 'Cat\.Sql\.Cdc\.CatCdcPosition')
-
-<a name='Cat.Sql.Cdc.ICatCdcDatabase.SavePositionAsync(string,string,Cat.Sql.Cdc.CatCdcPosition,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='Cat.Sql.Cdc.ICatCdcDatabase.GetDatabaseNameAsync(System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
 #### Returns
-[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-`false` when the owner lost the claim\.
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')

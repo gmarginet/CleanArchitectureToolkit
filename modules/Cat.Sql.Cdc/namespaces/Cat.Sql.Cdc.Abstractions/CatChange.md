@@ -45,6 +45,7 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | [Old](CatChange.Old.md 'Cat\.Sql\.Cdc\.Abstractions\.CatChange\.Old') | The values before the change\. It is `null` for an insert\. |
 | [Operation](CatChange.Operation.md 'Cat\.Sql\.Cdc\.Abstractions\.CatChange\.Operation') | What happened to the row\. |
 | [SequenceValue](CatChange.SequenceValue.md 'Cat\.Sql\.Cdc\.Abstractions\.CatChange\.SequenceValue') | The sequence value that orders the row changes inside one transaction\. It is 10 bytes\. |
+| [Source](CatChange.Source.md 'Cat\.Sql\.Cdc\.Abstractions\.CatChange\.Source') | Where the change comes from: the setting `CatSqlCdc:Source`, or the name of the captured database when that is empty\. Two services can both have a table `dbo_Item`, so a receiver tells them apart by the source\. It is not part of [MessageId](CatChange.MessageId.md 'Cat\.Sql\.Cdc\.Abstractions\.CatChange\.MessageId')\. |
 | [Table](CatChange.Table.md 'Cat\.Sql\.Cdc\.Abstractions\.CatChange\.Table') | The capture instance the change comes from, such as `dbo_BookPrice`\. |
 | [TransactionId](CatChange.TransactionId.md 'Cat\.Sql\.Cdc\.Abstractions\.CatChange\.TransactionId') | The id of the transaction, from `cdc.lsn_time_mapping`\. All changes of one transaction share it\. |
 | [TransactionTime](CatChange.TransactionTime.md 'Cat\.Sql\.Cdc\.Abstractions\.CatChange\.TransactionTime') | When the transaction committed\. |

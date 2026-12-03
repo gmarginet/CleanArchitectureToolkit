@@ -10,10 +10,12 @@ using Microsoft.Extensions.Logging;
 namespace Cat.Sql.Cdc;
 
 /// <summary>
-/// The hosted service. It runs one loop for every captured table.
+/// The hosted service. It runs one loop for every captured table, and frees the tables it holds when it stops.
 /// </summary>
 internal sealed class CatCdcService : BackgroundService
 {
+    private static readonly TimeSpan ReleaseTimeout = TimeSpan.FromSeconds(5);
+
     private readonly IReadOnlyList<CatCdcTable> _tables;
     private readonly ICatCdcDatabase _database;
     private readonly ICatChangeSink _sink;
@@ -52,6 +54,35 @@ internal sealed class CatCdcService : BackgroundService
 
     private async Task RunLoopAsync(CatCdcTableReader reader, CancellationToken cancellationToken)
     {
+        try
+        {
+            await RunRoundsAsync(reader, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            await ReleaseAsync(reader).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Frees the table when the loop ends, so another instance takes over at its next poll and not after <see cref="CatCdcSettings.ClaimLease"/>.
+    /// It has its own short timeout, because the stop token is already cancelled. When it fails, the lease runs out as before.
+    /// </summary>
+    private async Task ReleaseAsync(CatCdcTableReader reader)
+    {
+        try
+        {
+            using var timeout = new CancellationTokenSource(ReleaseTimeout);
+            await reader.ReleaseAsync(timeout.Token).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "The reader of {Table} could not release its claim. Another instance takes over when the lease runs out.", reader.Name);
+        }
+    }
+
+    private async Task RunRoundsAsync(CatCdcTableReader reader, CancellationToken cancellationToken)
+    {
         var initialized = false;
 
         while (!cancellationToken.IsCancellationRequested)
@@ -86,6 +117,27 @@ internal sealed class CatCdcService : BackgroundService
                 _status.Stop(reader.Name, exception.Message);
                 return;
             }
+            catch (CatCdcChangeFailedException exception)
+            {
+                // The changes before it are saved. The next round starts with this change, after a wait that grows.
+                var change = exception.Change;
+                if (exception.GivenUp)
+                {
+                    _logger.LogError(exception.InnerException,
+                        "The change {MessageId} at LSN 0x{Lsn} of {Table} failed {Attempts} times. The table waits on it and tries again in {RetryAfter}.",
+                        change.MessageId, Convert.ToHexString(change.Lsn), reader.Name, exception.Attempts, exception.RetryAfter);
+                }
+                else
+                {
+                    _logger.LogWarning(exception.InnerException,
+                        "The change {MessageId} at LSN 0x{Lsn} of {Table} failed {Attempts} time(s). It tries again in {RetryAfter}.",
+                        change.MessageId, Convert.ToHexString(change.Lsn), reader.Name, exception.Attempts, exception.RetryAfter);
+                }
+
+                CatSqlCdcTelemetry.RecordError(reader.Name, "change");
+                _status.Fail(reader.Name, exception, exception.GivenUp);
+                delay = exception.RetryAfter;
+            }
             catch (Exception exception)
             {
                 // The position did not move, so the next round tries the same changes again.
@@ -94,17 +146,54 @@ internal sealed class CatCdcService : BackgroundService
                 _status.Fail(reader.Name, exception);
             }
 
-            if (delay > TimeSpan.Zero)
+            if (delay > TimeSpan.Zero && !await WaitAsync(reader, delay, cancellationToken).ConfigureAwait(false))
+            {
+                return;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Waits before the next round. A reader that holds the claim renews it every half lease, so a long wait to try a change again
+    /// does not hand the table to another instance.
+    /// </summary>
+    /// <returns><c>false</c> when the service is stopping.</returns>
+    private async Task<bool> WaitAsync(CatCdcTableReader reader, TimeSpan delay, CancellationToken cancellationToken)
+    {
+        var half = TimeSpan.FromTicks(_settings.ClaimLease.Ticks / 2);
+        var remaining = delay;
+
+        while (remaining > TimeSpan.Zero)
+        {
+            var step = remaining < half ? remaining : half;
+            try
+            {
+                await Task.Delay(step, cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                return false;
+            }
+
+            remaining -= step;
+            if (remaining > TimeSpan.Zero && reader.HoldsClaim)
             {
                 try
                 {
-                    await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
+                    await reader.RenewAsync(cancellationToken).ConfigureAwait(false);
                 }
-                catch (OperationCanceledException)
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
-                    return;
+                    return false;
+                }
+                catch (Exception exception)
+                {
+                    // The next round claims again. Until then the lease may run out, and another instance may take over.
+                    _logger.LogWarning(exception, "The reader of {Table} could not renew its claim while it waits.", reader.Name);
                 }
             }
         }
+
+        return true;
     }
 }

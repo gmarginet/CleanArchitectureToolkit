@@ -24,24 +24,16 @@
 
 # Code Reference  
   
-##### >> [Cat\.Sql\.Cdc\.Messaging Assembly](index.md 'index') >> [Cat\.Sql\.Cdc\.Messaging\.Extensions Namespace](Cat.Sql.Cdc.Messaging.Extensions.md 'Cat\.Sql\.Cdc\.Messaging\.Extensions') >> [ServiceCollectionExtensions Class](ServiceCollectionExtensions.md 'Cat\.Sql\.Cdc\.Messaging\.Extensions\.ServiceCollectionExtensions')
+##### >> [Cat\.Sql\.Cdc Assembly](index.md 'index') >> [Cat\.Sql\.Cdc Namespace](Cat.Sql.Cdc.md 'Cat\.Sql\.Cdc') >> [CatCdcSettings Class](CatCdcSettings.md 'Cat\.Sql\.Cdc\.CatCdcSettings')
 
-## ServiceCollectionExtensions\.AddCatSqlCdcMessaging\(this IServiceCollection\) Method
+## CatCdcSettings\.ConnectionStringName Property
 
-Registers the sink that sends every change as an event message through `ICatMessageSender`\.
-Register `Cat.Messaging` as well\.
+The name of a connection string in the section `ConnectionStrings`, such as `inventory`\.
+It is used when [ConnectionString](CatCdcSettings.ConnectionString.md 'Cat\.Sql\.Cdc\.CatCdcSettings\.ConnectionString') is empty, so a service and Aspire keep the connection string in one place\.
 
 ```csharp
-public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddCatSqlCdcMessaging(this Microsoft.Extensions.DependencyInjection.IServiceCollection services);
+public string ConnectionStringName { get; set; }
 ```
-#### Parameters
 
-<a name='Cat.Sql.Cdc.Messaging.Extensions.ServiceCollectionExtensions.AddCatSqlCdcMessaging(thisMicrosoft.Extensions.DependencyInjection.IServiceCollection).services'></a>
-
-`services` [Microsoft\.Extensions\.DependencyInjection\.IServiceCollection](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.iservicecollection 'Microsoft\.Extensions\.DependencyInjection\.IServiceCollection')
-
-The service collection to add to\.
-
-#### Returns
-[Microsoft\.Extensions\.DependencyInjection\.IServiceCollection](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.iservicecollection 'Microsoft\.Extensions\.DependencyInjection\.IServiceCollection')  
-The service collection\.
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')

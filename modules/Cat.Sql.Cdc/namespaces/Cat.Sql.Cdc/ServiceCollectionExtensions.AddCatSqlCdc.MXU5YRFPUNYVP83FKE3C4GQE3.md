@@ -58,3 +58,12 @@ Adds the tables to capture\.
 #### Returns
 [Microsoft\.Extensions\.DependencyInjection\.IServiceCollection](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.iservicecollection 'Microsoft\.Extensions\.DependencyInjection\.IServiceCollection')  
 The service collection\.
+
+#### Exceptions
+
+[System\.InvalidOperationException](https://learn.microsoft.com/en-us/dotnet/api/system.invalidoperationexception 'System\.InvalidOperationException')  
+A setting has a value the reader cannot work with, or a table is added twice\.
+
+### Remarks
+Call it as often as you like, such as once per feature\. Every call adds its tables to the same reader\.
+The settings are read and checked on the first call\. A capture instance that two calls add throws\.

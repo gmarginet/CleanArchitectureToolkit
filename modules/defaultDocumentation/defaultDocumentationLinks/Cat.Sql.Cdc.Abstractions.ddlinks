@@ -1,5 +1,6 @@
 ../../../Cat.Sql.Cdc/namespaces/Cat.Sql.Cdc.Abstractions/
 P:Cat.Sql.Cdc.Abstractions.CatChange.Table|CatChange.Table.md|Table
+P:Cat.Sql.Cdc.Abstractions.CatChange.Source|CatChange.Source.md|Source
 P:Cat.Sql.Cdc.Abstractions.CatChange.Operation|CatChange.Operation.md|Operation
 P:Cat.Sql.Cdc.Abstractions.CatChange.Lsn|CatChange.Lsn.md|Lsn
 P:Cat.Sql.Cdc.Abstractions.CatChange.SequenceValue|CatChange.SequenceValue.md|SequenceValue

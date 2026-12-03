@@ -41,9 +41,12 @@ public System.Threading.Tasks.Task<int> PollAsync(System.Threading.CancellationT
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-The number of changes handed to the sink, or \-1 when another instance holds the claim\.
+The number of changes handed to the sink or skipped, or \-1 when another instance holds the claim\.
 
 #### Exceptions
 
 [CatCdcGapException](CatCdcGapException.md 'Cat\.Sql\.Cdc\.CatCdcGapException')  
 The position is older than the oldest change, and the setting says to fail\.
+
+[CatCdcChangeFailedException](CatCdcChangeFailedException.md 'Cat\.Sql\.Cdc\.CatCdcChangeFailedException')  
+A change could not be mapped or sent\. The changes before it are saved\.

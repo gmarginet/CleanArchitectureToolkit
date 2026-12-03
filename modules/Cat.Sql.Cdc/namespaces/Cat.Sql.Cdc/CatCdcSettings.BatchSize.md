@@ -28,7 +28,8 @@
 
 ## CatCdcSettings\.BatchSize Property
 
-The most changes handed to the sink before the position is saved\. The default is 1000\.
+The most changes one round reads\. From 1 to [MaxBatchSize](CatCdcSettings.MaxBatchSize.md 'Cat\.Sql\.Cdc\.CatCdcSettings\.MaxBatchSize')\. The default is 1000\.
+The position is saved after every change\.
 
 ```csharp
 public int BatchSize { get; set; }

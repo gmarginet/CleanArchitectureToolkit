@@ -20,6 +20,11 @@ internal sealed class CatCdcHealthCheck : IHealthCheck
             return Task.FromResult(HealthCheckResult.Unhealthy($"A table stopped reading. {_status.StoppedDescription}"));
         }
 
+        if (_status.Stuck > 0)
+        {
+            return Task.FromResult(HealthCheckResult.Unhealthy($"A table waits on a change that keeps failing. {_status.StuckDescription}"));
+        }
+
         if (_status.Failing > 0)
         {
             return Task.FromResult(HealthCheckResult.Degraded($"The last poll of a table failed. {_status.FailingDescription}"));

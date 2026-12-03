@@ -28,7 +28,7 @@
 
 ## CatCdcService Class
 
-The hosted service\. It runs one loop for every captured table\.
+The hosted service\. It runs one loop for every captured table, and frees the tables it holds when it stops\.
 
 ```csharp
 internal sealed class CatCdcService : Microsoft.Extensions.Hosting.BackgroundService
@@ -42,6 +42,7 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Fields | |
 | :--- | :--- |
+| [ReleaseTimeout](CatCdcService.ReleaseTimeout.md 'Cat\.Sql\.Cdc\.CatCdcService\.ReleaseTimeout') | |
 | [\_database](CatCdcService._database.md 'Cat\.Sql\.Cdc\.CatCdcService\.\_database') | |
 | [\_logger](CatCdcService._logger.md 'Cat\.Sql\.Cdc\.CatCdcService\.\_logger') | |
 | [\_owner](CatCdcService._owner.md 'Cat\.Sql\.Cdc\.CatCdcService\.\_owner') | |
@@ -53,4 +54,7 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | Methods | |
 | :--- | :--- |
 | [ExecuteAsync\(CancellationToken\)](CatCdcService.ExecuteAsync.FT9AU6UP1EXPCXPZWDG0BUKE2.md 'Cat\.Sql\.Cdc\.CatCdcService\.ExecuteAsync\(System\.Threading\.CancellationToken\)') | |
+| [ReleaseAsync\(CatCdcTableReader\)](CatCdcService.ReleaseAsync.O75P29NQFH6HXF6XKVGLZQKH2.md 'Cat\.Sql\.Cdc\.CatCdcService\.ReleaseAsync\(Cat\.Sql\.Cdc\.CatCdcTableReader\)') | Frees the table when the loop ends, so another instance takes over at its next poll and not after [ClaimLease](CatCdcSettings.ClaimLease.md 'Cat\.Sql\.Cdc\.CatCdcSettings\.ClaimLease')\. It has its own short timeout, because the stop token is already cancelled\. When it fails, the lease runs out as before\. |
 | [RunLoopAsync\(CatCdcTableReader, CancellationToken\)](CatCdcService.RunLoopAsync.XPXVLZYRD2DAZG1N2XHI8SWYD.md 'Cat\.Sql\.Cdc\.CatCdcService\.RunLoopAsync\(Cat\.Sql\.Cdc\.CatCdcTableReader, System\.Threading\.CancellationToken\)') | |
+| [RunRoundsAsync\(CatCdcTableReader, CancellationToken\)](CatCdcService.RunRoundsAsync.79SL8ZYXIIYTTKPPI8SJEXGTE.md 'Cat\.Sql\.Cdc\.CatCdcService\.RunRoundsAsync\(Cat\.Sql\.Cdc\.CatCdcTableReader, System\.Threading\.CancellationToken\)') | |
+| [WaitAsync\(CatCdcTableReader, TimeSpan, CancellationToken\)](CatCdcService.WaitAsync.5A63XDYKSACEP7FQ0HOHJQTS9.md 'Cat\.Sql\.Cdc\.CatCdcService\.WaitAsync\(Cat\.Sql\.Cdc\.CatCdcTableReader, System\.TimeSpan, System\.Threading\.CancellationToken\)') | Waits before the next round\. A reader that holds the claim renews it every half lease, so a long wait to try a change again does not hand the table to another instance\. |

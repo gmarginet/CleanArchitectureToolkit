@@ -97,7 +97,7 @@ internal sealed class SqlServerCdcDatabase : ICatCdcDatabase
             """;
         command.Parameters.Add(new SqlParameter("@ci", SqlDbType.NVarChar, 128) { Value = captureInstance });
         command.Parameters.Add(new SqlParameter("@owner", SqlDbType.NVarChar, 200) { Value = owner });
-        command.Parameters.Add(new SqlParameter("@lease", SqlDbType.Int) { Value = (int)Math.Ceiling(lease.TotalSeconds) });
+        command.Parameters.Add(LeaseParameter(lease));
 
         return await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false) == 1;
     }
@@ -118,21 +118,44 @@ internal sealed class SqlServerCdcDatabase : ICatCdcDatabase
         return new CatCdcPosition((byte[])reader[0], reader.IsDBNull(1) ? null : (byte[])reader[1]);
     }
 
-    public async Task<bool> SavePositionAsync(string captureInstance, string owner, CatCdcPosition position, CancellationToken cancellationToken)
+    public async Task<bool> SavePositionAsync(string captureInstance, string owner, CatCdcPosition position, TimeSpan lease, CancellationToken cancellationToken)
     {
         await using var connection = await OpenAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = $"""
             UPDATE [{_schema}].[Position]
-            SET [LastLsn] = @lsn, [LastSequenceValue] = @seq, [UpdatedAt] = SYSUTCDATETIME()
+            SET [LastLsn] = @lsn, [LastSequenceValue] = @seq, [UpdatedAt] = SYSUTCDATETIME(),
+                [ClaimedUntil] = DATEADD(SECOND, @lease, SYSUTCDATETIME())
             WHERE [CaptureInstance] = @ci AND [ClaimedBy] = @owner;
             """;
         command.Parameters.Add(new SqlParameter("@ci", SqlDbType.NVarChar, 128) { Value = captureInstance });
         command.Parameters.Add(new SqlParameter("@owner", SqlDbType.NVarChar, 200) { Value = owner });
         command.Parameters.Add(BinaryParameter("@lsn", position.Lsn));
         command.Parameters.Add(BinaryParameter("@seq", position.SequenceValue));
+        command.Parameters.Add(LeaseParameter(lease));
 
         return await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false) == 1;
+    }
+
+    public async Task ReleaseAsync(string captureInstance, string owner, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = $"""
+            UPDATE [{_schema}].[Position]
+            SET [ClaimedBy] = NULL, [ClaimedUntil] = NULL
+            WHERE [CaptureInstance] = @ci AND [ClaimedBy] = @owner;
+            """;
+        command.Parameters.Add(new SqlParameter("@ci", SqlDbType.NVarChar, 128) { Value = captureInstance });
+        command.Parameters.Add(new SqlParameter("@owner", SqlDbType.NVarChar, 200) { Value = owner });
+
+        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<string> GetDatabaseNameAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken).ConfigureAwait(false);
+        return connection.Database;
     }
 
     public async Task<byte[]?> GetMinLsnAsync(string captureInstance, CancellationToken cancellationToken)
@@ -233,7 +256,7 @@ internal sealed class SqlServerCdcDatabase : ICatCdcDatabase
                         row.TransactionId = reader.IsDBNull(i) ? Array.Empty<byte>() : (byte[])reader[i];
                         break;
                     default:
-                        row.Values[name] = reader.IsDBNull(i) ? null : reader[i];
+                        row.Values[name] = reader.IsDBNull(i) ? null : ReadValue(reader, i);
                         break;
                 }
             }
@@ -242,6 +265,28 @@ internal sealed class SqlServerCdcDatabase : ICatCdcDatabase
         }
 
         return CatCdcRowMapper.ToChanges(captureInstance, rows, batchSize, keyColumns);
+    }
+
+    /// <summary>
+    /// Reads one column. A <c>geography</c>, <c>geometry</c> or <c>hierarchyid</c> column is a .NET type of SQL Server that the client
+    /// can only turn into an object with <c>Microsoft.SqlServer.Types</c>, which the module does not reference. Without it every read
+    /// of the table fails. So those columns are read as their raw bytes. A receiver turns them back with <c>Microsoft.SqlServer.Types</c>.
+    /// </summary>
+    private static object ReadValue(SqlDataReader reader, int ordinal)
+    {
+        return IsUserDefinedType(reader.GetDataTypeName(ordinal))
+            ? reader.GetSqlBytes(ordinal).Value
+            : reader[ordinal];
+    }
+
+    private static bool IsUserDefinedType(string dataTypeName)
+    {
+        // The client gives a user defined type with its database and schema, such as Bookshop.sys.geography.
+        var dot = dataTypeName.LastIndexOf('.');
+        var name = dot < 0 ? dataTypeName : dataTypeName.Substring(dot + 1);
+        return name.Equals("geography", StringComparison.OrdinalIgnoreCase)
+               || name.Equals("geometry", StringComparison.OrdinalIgnoreCase)
+               || name.Equals("hierarchyid", StringComparison.OrdinalIgnoreCase);
     }
 
     private async Task<SqlConnection> OpenAsync(CancellationToken cancellationToken)
@@ -257,6 +302,11 @@ internal sealed class SqlServerCdcDatabase : ICatCdcDatabase
             await connection.DisposeAsync().ConfigureAwait(false);
             throw;
         }
+    }
+
+    private static SqlParameter LeaseParameter(TimeSpan lease)
+    {
+        return new SqlParameter("@lease", SqlDbType.Int) { Value = (int)Math.Ceiling(lease.TotalSeconds) };
     }
 
     private static SqlParameter BinaryParameter(string name, byte[]? value)

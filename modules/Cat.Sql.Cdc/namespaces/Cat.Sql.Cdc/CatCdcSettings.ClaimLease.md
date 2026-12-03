@@ -28,8 +28,10 @@
 
 ## CatCdcSettings\.ClaimLease Property
 
-How long one instance owns a table after it claimed it\. A running reader renews the claim on every poll\.
-If the reader dies, another instance takes over when the lease has run out\. The default is 30 seconds\.
+How long one instance owns a table after it claimed it\. A running reader renews the claim after every saved change,
+and at least every half lease, also while it waits to try a change again\.
+If the reader dies, another instance takes over when the lease has run out\. At least twice [PollInterval](CatCdcSettings.PollInterval.md 'Cat\.Sql\.Cdc\.CatCdcSettings\.PollInterval')\.
+The default is 30 seconds\.
 
 ```csharp
 public System.TimeSpan ClaimLease { get; set; }

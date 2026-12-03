@@ -28,7 +28,7 @@
 
 ## CatCdcSettings\.PollInterval Property
 
-How long the reader waits after a poll that found nothing\. The default is 1 second\.
+How long the reader waits after a poll that found nothing\. Longer than zero\. The default is 1 second\.
 
 ```csharp
 public System.TimeSpan PollInterval { get; set; }

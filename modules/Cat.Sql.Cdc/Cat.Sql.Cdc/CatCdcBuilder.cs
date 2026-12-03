@@ -28,6 +28,11 @@ public sealed class CatCdcTable
 }
 
 /// <summary>
+/// The tables of every <c>AddCatSqlCdc</c> call. It is registered once, so a second call finds it and adds to it.
+/// </summary>
+internal sealed class CatCdcTableList : List<CatCdcTable>;
+
+/// <summary>
 /// Sets the mapping of one table to a message type.
 /// </summary>
 /// <typeparam name="TMessage">The message type.</typeparam>
@@ -55,7 +60,23 @@ public sealed class CatCdcBuilder
 {
     private static readonly Regex NamePattern = new(@"^[A-Za-z0-9_]+$", RegexOptions.Compiled);
 
-    private readonly List<CatCdcTable> _tables = [];
+    private readonly List<CatCdcTable> _tables;
+
+    /// <summary>
+    /// Creates an empty builder.
+    /// </summary>
+    public CatCdcBuilder()
+        : this([])
+    {
+    }
+
+    /// <summary>
+    /// Creates a builder that adds to the tables of an earlier call, so a table added twice is found.
+    /// </summary>
+    internal CatCdcBuilder(List<CatCdcTable> tables)
+    {
+        _tables = tables;
+    }
 
     internal IReadOnlyList<CatCdcTable> Tables => _tables;
 

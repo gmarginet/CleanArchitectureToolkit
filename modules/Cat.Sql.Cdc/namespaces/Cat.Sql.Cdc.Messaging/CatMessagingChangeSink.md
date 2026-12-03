@@ -28,9 +28,11 @@
 
 ## CatMessagingChangeSink Class
 
-Sends the changes as event messages through [ICatMessageSender](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatMessageSender.md 'Cat\.Messaging\.Abstractions\.ICatMessageSender')\.
+Sends the changes as event messages through [ICatDirectMessageSender](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatDirectMessageSender.md 'Cat\.Messaging\.Abstractions\.ICatDirectMessageSender')\.
 The message id is always the id of the change, so the bus can drop a repeat\.
-It sends straight to the transport and does not use an outbox: the position of the reader is the safety net, and a failed send repeats the change\.
+It sends straight to the transport and never through the outbox, also when the outbox is on\.
+The change table and the position of the reader already do the work of an outbox: a failed send is read again with the same message id\.
+It is safe to call for several tables at the same time\.
 
 ```csharp
 public class CatMessagingChangeSink : Cat.Sql.Cdc.Abstractions.ICatChangeSink
@@ -42,13 +44,15 @@ Implements [ICatChangeSink](../../../Cat.Sql.Cdc/namespaces/Cat.Sql.Cdc.Abstract
 
 | Constructors | |
 | :--- | :--- |
-| [CatMessagingChangeSink\(IServiceScopeFactory\)](CatMessagingChangeSink..ctor.0UNTVYNH9ASDW2OJZK4S00ZV.md 'Cat\.Sql\.Cdc\.Messaging\.CatMessagingChangeSink\.CatMessagingChangeSink\(Microsoft\.Extensions\.DependencyInjection\.IServiceScopeFactory\)') | Creates the sink\. |
+| [CatMessagingChangeSink\(IServiceScopeFactory\)](CatMessagingChangeSink.CatMessagingChangeSink.md#Cat.Sql.Cdc.Messaging.CatMessagingChangeSink.CatMessagingChangeSink(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory) 'Cat\.Sql\.Cdc\.Messaging\.CatMessagingChangeSink\.CatMessagingChangeSink\(Microsoft\.Extensions\.DependencyInjection\.IServiceScopeFactory\)') | Creates the sink that sends without a token\. |
+| [CatMessagingChangeSink\(IServiceScopeFactory, CatSqlCdcMessagingOptions, IServiceProviderIsService\)](CatMessagingChangeSink.CatMessagingChangeSink.md#Cat.Sql.Cdc.Messaging.CatMessagingChangeSink.CatMessagingChangeSink(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory,Cat.Sql.Cdc.Messaging.CatSqlCdcMessagingOptions,Microsoft.Extensions.DependencyInjection.IServiceProviderIsService) 'Cat\.Sql\.Cdc\.Messaging\.CatMessagingChangeSink\.CatMessagingChangeSink\(Microsoft\.Extensions\.DependencyInjection\.IServiceScopeFactory, Cat\.Sql\.Cdc\.Messaging\.CatSqlCdcMessagingOptions, Microsoft\.Extensions\.DependencyInjection\.IServiceProviderIsService\)') | Creates the sink with its options\. |
 
 | Fields | |
 | :--- | :--- |
 | [\_scopeFactory](CatMessagingChangeSink._scopeFactory.md 'Cat\.Sql\.Cdc\.Messaging\.CatMessagingChangeSink\.\_scopeFactory') | |
+| [\_tokenSubject](CatMessagingChangeSink._tokenSubject.md 'Cat\.Sql\.Cdc\.Messaging\.CatMessagingChangeSink\.\_tokenSubject') | |
 
 | Methods | |
 | :--- | :--- |
 | [Convert\(CatChange\)](CatMessagingChangeSink.Convert.011XK7JMH4G20YZPK5WJ8EG58.md 'Cat\.Sql\.Cdc\.Messaging\.CatMessagingChangeSink\.Convert\(Cat\.Sql\.Cdc\.Abstractions\.CatChange\)') | |
-| [SendAsync\(CatChange, object, CancellationToken\)](CatMessagingChangeSink.SendAsync.NK2AT9ELHT2CCMMGJ2RWVYQH9.md 'Cat\.Sql\.Cdc\.Messaging\.CatMessagingChangeSink\.SendAsync\(Cat\.Sql\.Cdc\.Abstractions\.CatChange, object, System\.Threading\.CancellationToken\)') | Sends one change\. When it throws, the module does not move its position and tries the same change again\. |
+| [SendAsync\(CatChange, object, CancellationToken\)](CatMessagingChangeSink.SendAsync.NK2AT9ELHT2CCMMGJ2RWVYQH9.md 'Cat\.Sql\.Cdc\.Messaging\.CatMessagingChangeSink\.SendAsync\(Cat\.Sql\.Cdc\.Abstractions\.CatChange, object, System\.Threading\.CancellationToken\)') | Sends one change\. When it throws, the module does not move its position and tries the same change again, after a wait that grows\. |

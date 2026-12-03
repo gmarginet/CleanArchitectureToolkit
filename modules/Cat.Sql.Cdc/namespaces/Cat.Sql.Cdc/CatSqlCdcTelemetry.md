@@ -43,11 +43,20 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | Fields | |
 | :--- | :--- |
 | [Changes](CatSqlCdcTelemetry.Changes.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry\.Changes') | |
+| [ChangesName](CatSqlCdcTelemetry.ChangesName.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry\.ChangesName') | The name of the counter of the changes handed to the sink, with the tags `table` and `operation`\. |
 | [Errors](CatSqlCdcTelemetry.Errors.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry\.Errors') | |
+| [ErrorsName](CatSqlCdcTelemetry.ErrorsName.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry\.ErrorsName') | The name of the counter of the errors, with the tags `table` and `kind`\. |
+| [Lag](CatSqlCdcTelemetry.Lag.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry\.Lag') | |
+| [LagName](CatSqlCdcTelemetry.LagName.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry\.LagName') | The name of the gauge of the lag in seconds, with the tag `table`\. |
 | [Meter](CatSqlCdcTelemetry.Meter.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry\.Meter') | |
+| [Pending](CatSqlCdcTelemetry.Pending.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry\.Pending') | |
 | [SourceName](CatSqlCdcTelemetry.SourceName.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry\.SourceName') | The name of the meter\. |
 
 | Methods | |
 | :--- | :--- |
+| [Forget\(string\)](CatSqlCdcTelemetry.Forget.0UZN6T812TGUHC3N1ADZBFJFE.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry\.Forget\(string\)') | |
+| [Measure\(DateTimeOffset\)](CatSqlCdcTelemetry.Measure.DKJC8E4BILP0Z42LG91IUTJX4.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry\.Measure\(System\.DateTimeOffset\)') | The lag of every table this instance owns, at [now](CatSqlCdcTelemetry.Measure.DKJC8E4BILP0Z42LG91IUTJX4.md#Cat.Sql.Cdc.CatSqlCdcTelemetry.Measure(System.DateTimeOffset).now 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry\.Measure\(System\.DateTimeOffset\)\.now')\. A change with a commit time in the future, because the clocks differ, counts as zero\. |
 | [RecordChange\(string, CatChangeOperation\)](CatSqlCdcTelemetry.RecordChange.VCRXNNNHETZ3414TRGZ76S3G2.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry\.RecordChange\(string, Cat\.Sql\.Cdc\.Abstractions\.CatChangeOperation\)') | |
 | [RecordError\(string, string\)](CatSqlCdcTelemetry.RecordError.ZCFJYHMWHT63PCY5MOGV5V8ND.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry\.RecordError\(string, string\)') | |
+| [SetCaughtUp\(string\)](CatSqlCdcTelemetry.SetCaughtUp.PCTTRJYHZ5ZC2EAGS6WSWL3Y8.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry\.SetCaughtUp\(string\)') | |
+| [SetPending\(string, DateTimeOffset\)](CatSqlCdcTelemetry.SetPending.UB8PD7G8P19183HSLM7IZ3F5D.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry\.SetPending\(string, System\.DateTimeOffset\)') | |

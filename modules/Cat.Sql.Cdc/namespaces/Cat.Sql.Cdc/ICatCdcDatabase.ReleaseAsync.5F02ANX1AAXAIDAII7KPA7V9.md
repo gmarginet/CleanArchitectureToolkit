@@ -24,30 +24,28 @@
 
 # Code Reference  
   
-##### >> [Cat\.Sql\.Cdc Assembly](index.md 'index') >> [Cat\.Sql\.Cdc Namespace](Cat.Sql.Cdc.md 'Cat\.Sql\.Cdc') >> [SqlServerCdcDatabase Class](SqlServerCdcDatabase.md 'Cat\.Sql\.Cdc\.SqlServerCdcDatabase')
+##### >> [Cat\.Sql\.Cdc Assembly](index.md 'index') >> [Cat\.Sql\.Cdc Namespace](Cat.Sql.Cdc.md 'Cat\.Sql\.Cdc') >> [ICatCdcDatabase Interface](ICatCdcDatabase.md 'Cat\.Sql\.Cdc\.ICatCdcDatabase')
 
-## SqlServerCdcDatabase\.SavePositionAsync\(string, string, CatCdcPosition, CancellationToken\) Method
+## ICatCdcDatabase\.ReleaseAsync\(string, string, CancellationToken\) Method
+
+Clears the claim of [owner](ICatCdcDatabase.ReleaseAsync.5F02ANX1AAXAIDAII7KPA7V9.md#Cat.Sql.Cdc.ICatCdcDatabase.ReleaseAsync(string,string,System.Threading.CancellationToken).owner 'Cat\.Sql\.Cdc\.ICatCdcDatabase\.ReleaseAsync\(string, string, System\.Threading\.CancellationToken\)\.owner'), so another instance takes the table at its next poll\.
 
 ```csharp
-public System.Threading.Tasks.Task<bool> SavePositionAsync(string captureInstance, string owner, Cat.Sql.Cdc.CatCdcPosition position, System.Threading.CancellationToken cancellationToken);
+System.Threading.Tasks.Task ReleaseAsync(string captureInstance, string owner, System.Threading.CancellationToken cancellationToken);
 ```
 #### Parameters
 
-<a name='Cat.Sql.Cdc.SqlServerCdcDatabase.SavePositionAsync(string,string,Cat.Sql.Cdc.CatCdcPosition,System.Threading.CancellationToken).captureInstance'></a>
+<a name='Cat.Sql.Cdc.ICatCdcDatabase.ReleaseAsync(string,string,System.Threading.CancellationToken).captureInstance'></a>
 
 `captureInstance` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
-<a name='Cat.Sql.Cdc.SqlServerCdcDatabase.SavePositionAsync(string,string,Cat.Sql.Cdc.CatCdcPosition,System.Threading.CancellationToken).owner'></a>
+<a name='Cat.Sql.Cdc.ICatCdcDatabase.ReleaseAsync(string,string,System.Threading.CancellationToken).owner'></a>
 
 `owner` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
-<a name='Cat.Sql.Cdc.SqlServerCdcDatabase.SavePositionAsync(string,string,Cat.Sql.Cdc.CatCdcPosition,System.Threading.CancellationToken).position'></a>
-
-`position` [CatCdcPosition](CatCdcPosition.md 'Cat\.Sql\.Cdc\.CatCdcPosition')
-
-<a name='Cat.Sql.Cdc.SqlServerCdcDatabase.SavePositionAsync(string,string,Cat.Sql.Cdc.CatCdcPosition,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='Cat.Sql.Cdc.ICatCdcDatabase.ReleaseAsync(string,string,System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
 #### Returns
-[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')

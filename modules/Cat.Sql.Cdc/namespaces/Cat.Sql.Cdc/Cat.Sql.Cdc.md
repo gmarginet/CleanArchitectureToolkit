@@ -34,17 +34,19 @@ Reads the change data capture tables of SQL Server and hands every row change to
 | :--- | :--- |
 | [CatCdcBinary](CatCdcBinary.md 'Cat\.Sql\.Cdc\.CatCdcBinary') | |
 | [CatCdcBuilder](CatCdcBuilder.md 'Cat\.Sql\.Cdc\.CatCdcBuilder') | Collects the tables to capture\. You get one in `AddCatSqlCdc`\. |
+| [CatCdcChangeFailedException](CatCdcChangeFailedException.md 'Cat\.Sql\.Cdc\.CatCdcChangeFailedException') | One change could not be mapped or sent\. The reader stays on it and tries it again after [RetryAfter](CatCdcChangeFailedException.RetryAfter.md 'Cat\.Sql\.Cdc\.CatCdcChangeFailedException\.RetryAfter')\. |
 | [CatCdcGapException](CatCdcGapException.md 'Cat\.Sql\.Cdc\.CatCdcGapException') | The change tables were cleaned up past the position of the reader, so changes may be lost\. The reader of the table stops and reports unhealthy\. See [CatCdcGapBehavior](CatCdcGapBehavior.md 'Cat\.Sql\.Cdc\.CatCdcGapBehavior')\. |
 | [CatCdcHealthCheck](CatCdcHealthCheck.md 'Cat\.Sql\.Cdc\.CatCdcHealthCheck') | |
 | [CatCdcPosition](CatCdcPosition.md 'Cat\.Sql\.Cdc\.CatCdcPosition') | The place the reader has come to: everything up to and including this LSN and sequence value is handed over\. A `null` sequence value means the whole LSN is still to be read\. |
 | [CatCdcRawRow](CatCdcRawRow.md 'Cat\.Sql\.Cdc\.CatCdcRawRow') | A row as it comes out of the change function\. Operation 1 is a delete, 2 an insert, 3 the old values of an update and 4 the new values\. |
 | [CatCdcRowMapper](CatCdcRowMapper.md 'Cat\.Sql\.Cdc\.CatCdcRowMapper') | |
-| [CatCdcService](CatCdcService.md 'Cat\.Sql\.Cdc\.CatCdcService') | The hosted service\. It runs one loop for every captured table\. |
+| [CatCdcService](CatCdcService.md 'Cat\.Sql\.Cdc\.CatCdcService') | The hosted service\. It runs one loop for every captured table, and frees the tables it holds when it stops\. |
 | [CatCdcSettings](CatCdcSettings.md 'Cat\.Sql\.Cdc\.CatCdcSettings') | The settings of the reader\. Bind them from the configuration section `CatSqlCdc`\. |
-| [CatCdcStatus](CatCdcStatus.md 'Cat\.Sql\.Cdc\.CatCdcStatus') | What the readers report: which table stopped for good, and which one failed on its last poll\. The health check reads it\. |
+| [CatCdcStatus](CatCdcStatus.md 'Cat\.Sql\.Cdc\.CatCdcStatus') | What the readers report: which table stopped for good, and which one is failing\. A failing table is unhealthy when a change reached [MaxAttempts](CatCdcSettings.MaxAttempts.md 'Cat\.Sql\.Cdc\.CatCdcSettings\.MaxAttempts'), and degraded before that\. The health check reads it\. |
 | [CatCdcTable](CatCdcTable.md 'Cat\.Sql\.Cdc\.CatCdcTable') | One captured table and what its changes become\. |
 | [CatCdcTableBuilder&lt;TMessage&gt;](CatCdcTableBuilder_TMessage_.md 'Cat\.Sql\.Cdc\.CatCdcTableBuilder\<TMessage\>') | Sets the mapping of one table to a message type\. |
-| [CatCdcTableReader](CatCdcTableReader.md 'Cat\.Sql\.Cdc\.CatCdcTableReader') | Reads one capture instance\. One call of [PollAsync\(CancellationToken\)](CatCdcTableReader.PollAsync.L0BOLLOUDHMFKYKZEEK2KDWBA.md 'Cat\.Sql\.Cdc\.CatCdcTableReader\.PollAsync\(System\.Threading\.CancellationToken\)') is one round: claim, read, hand over, save the position\. The position is saved after the changes were handed to the sink, so a crash in between repeats them \(at least once\)\. |
+| [CatCdcTableList](CatCdcTableList.md 'Cat\.Sql\.Cdc\.CatCdcTableList') | The tables of every `AddCatSqlCdc` call\. It is registered once, so a second call finds it and adds to it\. |
+| [CatCdcTableReader](CatCdcTableReader.md 'Cat\.Sql\.Cdc\.CatCdcTableReader') | Reads one capture instance\. One call of [PollAsync\(CancellationToken\)](CatCdcTableReader.PollAsync.L0BOLLOUDHMFKYKZEEK2KDWBA.md 'Cat\.Sql\.Cdc\.CatCdcTableReader\.PollAsync\(System\.Threading\.CancellationToken\)') is one round: claim, read, and for every change hand it over and save the position\. The position is saved after each change was handed to the sink, so a crash in between repeats only that change \(at least once\)\. A change that fails is not skipped: the round ends there and the next round starts with it, after a wait that grows\. |
 | [CatSqlCdcTelemetry](CatSqlCdcTelemetry.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry') | The meter of the module\. Add [SourceName](CatSqlCdcTelemetry.SourceName.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry\.SourceName') to your OpenTelemetry setup to collect the metrics\. |
 | [SqlServerCdcDatabase](SqlServerCdcDatabase.md 'Cat\.Sql\.Cdc\.SqlServerCdcDatabase') | The SQL Server side of the reader\. It calls the change data capture functions and keeps the position in a table of its own\. A capture instance name is part of a function name, so it is checked before it goes into the SQL text\. Every other value goes in as a parameter\. |
 
@@ -55,3 +57,5 @@ Reads the change data capture tables of SQL Server and hands every row change to
 | Enums | |
 | :--- | :--- |
 | [CatCdcGapBehavior](CatCdcGapBehavior.md 'Cat\.Sql\.Cdc\.CatCdcGapBehavior') | What to do when the change tables were cleaned up past the position of the reader, so changes may be lost\. |
+| [CatCdcPoisonBehavior](CatCdcPoisonBehavior.md 'Cat\.Sql\.Cdc\.CatCdcPoisonBehavior') | What to do with a change that still fails after [MaxAttempts](CatCdcSettings.MaxAttempts.md 'Cat\.Sql\.Cdc\.CatCdcSettings\.MaxAttempts') tries\. |
+| [CatCdcStartAt](CatCdcStartAt.md 'Cat\.Sql\.Cdc\.CatCdcStartAt') | Where the reader starts a table that has no saved position yet\. |

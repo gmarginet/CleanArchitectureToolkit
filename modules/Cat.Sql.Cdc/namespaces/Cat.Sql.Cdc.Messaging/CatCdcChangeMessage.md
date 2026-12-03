@@ -29,7 +29,8 @@
 ## CatCdcChangeMessage Class
 
 The message a table gets when it is added without a mapping\. It carries the change as column dictionaries\.
-Map the table to a message of your own to get a typed message instead\.
+Every table without a mapping, in every service, sends it to the one topic `cat-sql-cdc-change`\.
+Map the table to a message of your own to get a typed message and a topic of its own\.
 
 ```csharp
 public class CatCdcChangeMessage : Cat.Messaging.Abstractions.CatEventMessage
@@ -43,6 +44,7 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | [New](CatCdcChangeMessage.New.md 'Cat\.Sql\.Cdc\.Messaging\.CatCdcChangeMessage\.New') | The values after the change, or `null` for a delete\. |
 | [Old](CatCdcChangeMessage.Old.md 'Cat\.Sql\.Cdc\.Messaging\.CatCdcChangeMessage\.Old') | The values before the change, or `null` for an insert\. |
 | [Operation](CatCdcChangeMessage.Operation.md 'Cat\.Sql\.Cdc\.Messaging\.CatCdcChangeMessage\.Operation') | What happened to the row\. |
+| [Source](CatCdcChangeMessage.Source.md 'Cat\.Sql\.Cdc\.Messaging\.CatCdcChangeMessage\.Source') | Where the change comes from: the setting `CatSqlCdc:Source`, or the name of the captured database\. Together with [Table](CatCdcChangeMessage.Table.md 'Cat\.Sql\.Cdc\.Messaging\.CatCdcChangeMessage\.Table') it tells the changes of two services apart\. |
 | [Table](CatCdcChangeMessage.Table.md 'Cat\.Sql\.Cdc\.Messaging\.CatCdcChangeMessage\.Table') | The capture instance the change comes from\. |
 | [TransactionId](CatCdcChangeMessage.TransactionId.md 'Cat\.Sql\.Cdc\.Messaging\.CatCdcChangeMessage\.TransactionId') | The id of the transaction\. All changes of one transaction share it\. |
 | [TransactionTime](CatCdcChangeMessage.TransactionTime.md 'Cat\.Sql\.Cdc\.Messaging\.CatCdcChangeMessage\.TransactionTime') | When the transaction committed\. |

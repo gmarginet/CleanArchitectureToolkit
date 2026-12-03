@@ -24,19 +24,15 @@
 
 # Code Reference  
   
-##### >> [Cat\.Sql\.Cdc\.Messaging Assembly](index.md 'index') >> [Cat\.Sql\.Cdc\.Messaging Namespace](Cat.Sql.Cdc.Messaging.md 'Cat\.Sql\.Cdc\.Messaging') >> [CatMessagingChangeSink Class](CatMessagingChangeSink.md 'Cat\.Sql\.Cdc\.Messaging\.CatMessagingChangeSink')
+##### >> [Cat\.Sql\.Cdc Assembly](index.md 'index') >> [Cat\.Sql\.Cdc Namespace](Cat.Sql.Cdc.md 'Cat\.Sql\.Cdc') >> [CatSqlCdcTelemetry Class](CatSqlCdcTelemetry.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry')
 
-## CatMessagingChangeSink\(IServiceScopeFactory\) Constructor
+## CatSqlCdcTelemetry\.LagName Field
 
-Creates the sink\.
+The name of the gauge of the lag in seconds, with the tag `table`\.
 
 ```csharp
-public CatMessagingChangeSink(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory scopeFactory);
+public const string LagName = "cat.sql.cdc.lag";
 ```
-#### Parameters
 
-<a name='Cat.Sql.Cdc.Messaging.CatMessagingChangeSink.CatMessagingChangeSink(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory).scopeFactory'></a>
-
-`scopeFactory` [Microsoft\.Extensions\.DependencyInjection\.IServiceScopeFactory](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.iservicescopefactory 'Microsoft\.Extensions\.DependencyInjection\.IServiceScopeFactory')
-
-Gives a scope for every message, because the message sender is scoped\.
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')

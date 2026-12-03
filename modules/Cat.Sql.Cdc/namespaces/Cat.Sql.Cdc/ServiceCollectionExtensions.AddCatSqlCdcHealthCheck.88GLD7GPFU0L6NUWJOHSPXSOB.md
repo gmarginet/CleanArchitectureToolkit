@@ -28,7 +28,8 @@
 
 ## ServiceCollectionExtensions\.AddCatSqlCdcHealthCheck\(this IHealthChecksBuilder, string\) Method
 
-Adds a health check that is unhealthy when a table stopped reading, and degraded when the last poll of a table failed\.
+Adds a health check that is unhealthy when a table stopped reading or waits on a change that keeps failing,
+and degraded when the last poll of a table failed\.
 
 ```csharp
 public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddCatSqlCdcHealthCheck(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, string name="cat-sql-cdc");

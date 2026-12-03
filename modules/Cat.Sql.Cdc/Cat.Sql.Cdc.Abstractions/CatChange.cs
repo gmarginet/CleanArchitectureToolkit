@@ -15,6 +15,13 @@ public class CatChange
     public string Table { get; set; } = string.Empty;
 
     /// <summary>
+    /// Where the change comes from: the setting <c>CatSqlCdc:Source</c>, or the name of the captured database when that is empty.
+    /// Two services can both have a table <c>dbo_Item</c>, so a receiver tells them apart by the source.
+    /// It is not part of <see cref="MessageId"/>.
+    /// </summary>
+    public string Source { get; set; } = string.Empty;
+
+    /// <summary>
     /// What happened to the row.
     /// </summary>
     public CatChangeOperation Operation { get; set; }

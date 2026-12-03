@@ -24,19 +24,13 @@
 
 # Code Reference  
   
-##### >> [Cat\.Sql\.Cdc Assembly](index.md 'index') >> [Cat\.Sql\.Cdc Namespace](Cat.Sql.Cdc.md 'Cat\.Sql\.Cdc') >> [CatCdcStatus Class](CatCdcStatus.md 'Cat\.Sql\.Cdc\.CatCdcStatus')
+##### >> [Cat\.Sql\.Cdc Assembly](index.md 'index') >> [Cat\.Sql\.Cdc Namespace](Cat.Sql.Cdc.md 'Cat\.Sql\.Cdc') >> [CatSqlCdcTelemetry Class](CatSqlCdcTelemetry.md 'Cat\.Sql\.Cdc\.CatSqlCdcTelemetry')
 
-## CatCdcStatus\.Fail\(string, Exception\) Method
+## CatSqlCdcTelemetry\.Pending Field
 
 ```csharp
-public void Fail(string table, System.Exception exception);
+private static readonly ConcurrentDictionary<string,Nullable<DateTimeOffset>> Pending;
 ```
-#### Parameters
 
-<a name='Cat.Sql.Cdc.CatCdcStatus.Fail(string,System.Exception).table'></a>
-
-`table` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
-
-<a name='Cat.Sql.Cdc.CatCdcStatus.Fail(string,System.Exception).exception'></a>
-
-`exception` [System\.Exception](https://learn.microsoft.com/en-us/dotnet/api/system.exception 'System\.Exception')
+#### Field Value
+[System\.Collections\.Concurrent\.ConcurrentDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.concurrent.concurrentdictionary-2 'System\.Collections\.Concurrent\.ConcurrentDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.concurrent.concurrentdictionary-2 'System\.Collections\.Concurrent\.ConcurrentDictionary\`2')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.concurrent.concurrentdictionary-2 'System\.Collections\.Concurrent\.ConcurrentDictionary\`2')

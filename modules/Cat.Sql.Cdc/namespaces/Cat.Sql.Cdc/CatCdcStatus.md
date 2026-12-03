@@ -28,7 +28,8 @@
 
 ## CatCdcStatus Class
 
-What the readers report: which table stopped for good, and which one failed on its last poll\.
+What the readers report: which table stopped for good, and which one is failing\.
+A failing table is unhealthy when a change reached [MaxAttempts](CatCdcSettings.MaxAttempts.md 'Cat\.Sql\.Cdc\.CatCdcSettings\.MaxAttempts'), and degraded before that\.
 The health check reads it\.
 
 ```csharp
@@ -48,9 +49,11 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | [FailingDescription](CatCdcStatus.FailingDescription.md 'Cat\.Sql\.Cdc\.CatCdcStatus\.FailingDescription') | |
 | [Stopped](CatCdcStatus.Stopped.md 'Cat\.Sql\.Cdc\.CatCdcStatus\.Stopped') | |
 | [StoppedDescription](CatCdcStatus.StoppedDescription.md 'Cat\.Sql\.Cdc\.CatCdcStatus\.StoppedDescription') | |
+| [Stuck](CatCdcStatus.Stuck.md 'Cat\.Sql\.Cdc\.CatCdcStatus\.Stuck') | |
+| [StuckDescription](CatCdcStatus.StuckDescription.md 'Cat\.Sql\.Cdc\.CatCdcStatus\.StuckDescription') | |
 
 | Methods | |
 | :--- | :--- |
-| [Fail\(string, Exception\)](CatCdcStatus.Fail.RWKUS9ZA0ZIKQW1HKRGX8L0W8.md 'Cat\.Sql\.Cdc\.CatCdcStatus\.Fail\(string, System\.Exception\)') | |
+| [Fail\(string, Exception, bool\)](CatCdcStatus.Fail.TZIH4OADRJZPF6TE54Z7QQKRB.md 'Cat\.Sql\.Cdc\.CatCdcStatus\.Fail\(string, System\.Exception, bool\)') | |
 | [Stop\(string, string\)](CatCdcStatus.Stop.UOJS0Z7KM2WTDHA0WB49VEILD.md 'Cat\.Sql\.Cdc\.CatCdcStatus\.Stop\(string, string\)') | |
 | [Succeed\(string\)](CatCdcStatus.Succeed.4E426SMMDZUCHPRPGB9D7FY9E.md 'Cat\.Sql\.Cdc\.CatCdcStatus\.Succeed\(string\)') | |

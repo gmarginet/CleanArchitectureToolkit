@@ -29,6 +29,7 @@
 ## CatCdcSettings\.ConnectionString Property
 
 The connection string of the captured database\. The module keeps its position in this database too\.
+When it is empty, the module reads the connection string named by [ConnectionStringName](CatCdcSettings.ConnectionStringName.md 'Cat\.Sql\.Cdc\.CatCdcSettings\.ConnectionStringName')\.
 
 ```csharp
 public string ConnectionString { get; set; }

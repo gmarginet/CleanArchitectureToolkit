@@ -35,6 +35,10 @@ The module delivers at least once\. After a crash the same change can arrive aga
 public interface ICatChangeSink
 ```
 
+### Remarks
+The module registers one sink and calls it from one loop per table\. [SendAsync\(CatChange, object, CancellationToken\)](ICatChangeSink.SendAsync.KY62MICCI5DHYOSMRH4EJVNFB.md 'Cat\.Sql\.Cdc\.Abstractions\.ICatChangeSink\.SendAsync\(Cat\.Sql\.Cdc\.Abstractions\.CatChange, object, System\.Threading\.CancellationToken\)') runs at the same time for different tables,
+and one call at a time, in order, within one table\. So the sink must be thread safe, for example when it keeps a list or a connection\.
+
 | Methods | |
 | :--- | :--- |
-| [SendAsync\(CatChange, object, CancellationToken\)](ICatChangeSink.SendAsync.KY62MICCI5DHYOSMRH4EJVNFB.md 'Cat\.Sql\.Cdc\.Abstractions\.ICatChangeSink\.SendAsync\(Cat\.Sql\.Cdc\.Abstractions\.CatChange, object, System\.Threading\.CancellationToken\)') | Sends one change\. When it throws, the module does not move its position and tries the same change again\. |
+| [SendAsync\(CatChange, object, CancellationToken\)](ICatChangeSink.SendAsync.KY62MICCI5DHYOSMRH4EJVNFB.md 'Cat\.Sql\.Cdc\.Abstractions\.ICatChangeSink\.SendAsync\(Cat\.Sql\.Cdc\.Abstractions\.CatChange, object, System\.Threading\.CancellationToken\)') | Sends one change\. When it throws, the module does not move its position and tries the same change again, after a wait that grows\. |
