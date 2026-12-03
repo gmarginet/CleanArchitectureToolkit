@@ -16,7 +16,7 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202152056_AddSagaWaitsAndErrors";
+    public override string LastMigrationId => "20261203064530_AddJobRunLeaseAndDueTimeIndex";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -473,6 +473,9 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime?>("FinishedAt")
                     .HasColumnType("datetime2");
 
+                b.Property<DateTime?>("LeaseUntil")
+                    .HasColumnType("datetime2");
+
                 b.Property<DateTime>("StartedAt")
                     .HasColumnType("datetime2");
 
@@ -482,6 +485,8 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(20)");
 
                 b.HasKey("JobName", "DueTime");
+
+                b.HasIndex("DueTime");
 
                 b.HasIndex("JobName", "Status", "StartedAt");
 
