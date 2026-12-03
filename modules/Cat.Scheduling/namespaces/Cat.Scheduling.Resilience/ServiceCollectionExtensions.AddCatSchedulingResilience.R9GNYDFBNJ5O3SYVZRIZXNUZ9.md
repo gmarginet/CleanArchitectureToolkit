@@ -28,7 +28,9 @@
 
 ## ServiceCollectionExtensions\.AddCatSchedulingResilience\(this IServiceCollection, Action\<CatSchedulingResilienceOptions\>\) Method
 
-Retries a failed run of every job through a resilience profile\.
+Retries a failed run of every job through a resilience profile\. A job without a profile of its own uses
+[JobProfile](CatSchedulingResilienceOptions.JobProfile.md 'Cat\.Scheduling\.Resilience\.CatSchedulingResilienceOptions\.JobProfile'), which this call adds with long timeouts for a job\.
+It never changes a profile that your code defined before this call\.
 Register the resilience module too, with `AddCatResilienceModule` of `Cat.Resilience`,
 because the pipelines come from there\. Call this before or after `AddCatScheduling`\.
 

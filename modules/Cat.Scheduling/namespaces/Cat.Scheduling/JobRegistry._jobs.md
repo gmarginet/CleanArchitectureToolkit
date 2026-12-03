@@ -24,23 +24,13 @@
 
 # Code Reference  
   
-##### >> [Cat\.Scheduling Assembly](index.md 'index') >> [Cat\.Scheduling Namespace](Cat.Scheduling.md 'Cat\.Scheduling') >> [InMemoryJobClaimStore Class](InMemoryJobClaimStore.md 'Cat\.Scheduling\.InMemoryJobClaimStore')
+##### >> [Cat\.Scheduling Assembly](index.md 'index') >> [Cat\.Scheduling Namespace](Cat.Scheduling.md 'Cat\.Scheduling') >> [JobRegistry Class](JobRegistry.md 'Cat\.Scheduling\.JobRegistry')
 
-## InMemoryJobClaimStore\.Run Class
+## JobRegistry\.\_jobs Field
 
 ```csharp
-private sealed class InMemoryJobClaimStore.Run
+private readonly List<CatJobRegistration> _jobs;
 ```
 
-Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Run
-
-| Constructors | |
-| :--- | :--- |
-| [Run\(string, DateTimeOffset, DateTimeOffset\)](InMemoryJobClaimStore.Run..ctor.QJRPJUR7XQADL4POY2QNS9R23.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.Run\.Run\(string, System\.DateTimeOffset, System\.DateTimeOffset\)') | |
-
-| Properties | |
-| :--- | :--- |
-| [DueTime](InMemoryJobClaimStore.Run.DueTime.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.Run\.DueTime') | |
-| [JobName](InMemoryJobClaimStore.Run.JobName.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.Run\.JobName') | |
-| [StartedAt](InMemoryJobClaimStore.Run.StartedAt.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.Run\.StartedAt') | |
-| [Status](InMemoryJobClaimStore.Run.Status.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.Run\.Status') | |
+#### Field Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[CatJobRegistration](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/CatJobRegistration.md 'Cat\.Scheduling\.Abstractions\.CatJobRegistration')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')

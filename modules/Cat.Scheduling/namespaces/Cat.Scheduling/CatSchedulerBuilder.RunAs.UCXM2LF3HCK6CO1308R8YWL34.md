@@ -30,6 +30,7 @@
 
 Sets the name of the system user every job runs as, so `ICatUser` always has a value\.
 Use the name of the service, such as `orders`\. The default is [DefaultSystemUserName](CatSchedulerBuilder.DefaultSystemUserName.md 'Cat\.Scheduling\.CatSchedulerBuilder\.DefaultSystemUserName')\.
+It is one setting for the service\. A call of `AddCatScheduling` without it takes the name of another call\.
 
 ```csharp
 public Cat.Scheduling.CatSchedulerBuilder RunAs(string systemUserName);

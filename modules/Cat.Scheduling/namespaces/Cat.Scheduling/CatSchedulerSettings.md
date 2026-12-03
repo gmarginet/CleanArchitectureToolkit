@@ -28,7 +28,7 @@
 
 ## CatSchedulerSettings Class
 
-The settings that are not per job\.
+The settings that are not per job\. They are one setting for the service, shared by every call of `AddCatScheduling`\.
 
 ```csharp
 internal sealed class CatSchedulerSettings
@@ -43,3 +43,4 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | Properties | |
 | :--- | :--- |
 | [SystemUserName](CatSchedulerSettings.SystemUserName.md 'Cat\.Scheduling\.CatSchedulerSettings\.SystemUserName') | The name of the system user every job runs as\. |
+| [SystemUserNameSet](CatSchedulerSettings.SystemUserNameSet.md 'Cat\.Scheduling\.CatSchedulerSettings\.SystemUserNameSet') | Whether a call of `AddCatScheduling` set the name with `RunAs`\. |

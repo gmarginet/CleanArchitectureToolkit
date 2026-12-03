@@ -30,7 +30,14 @@ public class CatJobRun
     public DateTime StartedAt { get; set; }
 
     /// <summary>
-    /// When the run ended. <c>null</c> while it runs.
+    /// Until when the run counts as busy. The running instance moves it forward every half of <c>DeadAfter</c>.
+    /// When it passes without a renewal, the next claim of the job marks the run as failed with the code <c>Abandoned</c>.
+    /// <c>null</c> on a row from a version without the lease. Such a row counts as dead.
+    /// </summary>
+    public DateTime? LeaseUntil { get; set; }
+
+    /// <summary>
+    /// When the run ended. <c>null</c> while it runs, and for a run that was abandoned.
     /// </summary>
     public DateTime? FinishedAt { get; set; }
 

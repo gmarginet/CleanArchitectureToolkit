@@ -24,22 +24,15 @@
 
 # Code Reference  
   
-##### >> [Cat\.Scheduling Assembly](index.md 'index') >> [Cat\.Scheduling Namespace](Cat.Scheduling.md 'Cat\.Scheduling') >> [InMemoryJobClaimStore Class](InMemoryJobClaimStore.md 'Cat\.Scheduling\.InMemoryJobClaimStore')
+##### >> [Cat\.Scheduling\.EFCore Assembly](index.md 'index') >> [Cat\.Scheduling\.EFCore Namespace](Cat.Scheduling.EFCore.md 'Cat\.Scheduling\.EFCore') >> [EfCoreJobClaimStore&lt;TDbContext&gt; Class](EfCoreJobClaimStore_TDbContext_.md 'Cat\.Scheduling\.EFCore\.EfCoreJobClaimStore\<TDbContext\>')
 
-## InMemoryJobClaimStore\.Key\(string, DateTimeOffset\) Method
+## EfCoreJobClaimStore\<TDbContext\>\.DeleteChunkSize Field
+
+The number of rows one delete of the cleanup removes at most\.
 
 ```csharp
-private static string Key(string jobName, System.DateTimeOffset dueTime);
+internal const int DeleteChunkSize = 1000;
 ```
-#### Parameters
 
-<a name='Cat.Scheduling.InMemoryJobClaimStore.Key(string,System.DateTimeOffset).jobName'></a>
-
-`jobName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
-
-<a name='Cat.Scheduling.InMemoryJobClaimStore.Key(string,System.DateTimeOffset).dueTime'></a>
-
-`dueTime` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
-
-#### Returns
-[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')

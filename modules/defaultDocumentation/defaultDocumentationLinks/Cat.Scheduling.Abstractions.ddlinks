@@ -34,6 +34,8 @@ P:Cat.Scheduling.Abstractions.CatJobRegistration.RequestFactory|CatJobRegistrati
 P:Cat.Scheduling.Abstractions.CatJobRegistration.Options|CatJobRegistration.Options.md|Options
 M:Cat.Scheduling.Abstractions.CatJobRegistration.#ctor(System.String,System.Func{Cat.ServiceRequests.Abstractions.ICatServiceRequest},Cat.Scheduling.Abstractions.CatJobOptions)|CatJobRegistration..ctor.S6WVB6L2NC6J51UZSNJW6D437.md|CatJobRegistration(string, Func<ICatServiceRequest>, CatJobOptions)
 T:Cat.Scheduling.Abstractions.CatJobRegistration|CatJobRegistration.md|CatJobRegistration
+F:Cat.Scheduling.Abstractions.CatJobRunResult.CanceledErrorCode|CatJobRunResult.CanceledErrorCode.md|CanceledErrorCode
+F:Cat.Scheduling.Abstractions.CatJobRunResult.AbandonedErrorCode|CatJobRunResult.AbandonedErrorCode.md|AbandonedErrorCode
 P:Cat.Scheduling.Abstractions.CatJobRunResult.Status|CatJobRunResult.Status.md|Status
 P:Cat.Scheduling.Abstractions.CatJobRunResult.ErrorCode|CatJobRunResult.ErrorCode.md|ErrorCode
 P:Cat.Scheduling.Abstractions.CatJobRunResult.Attempts|CatJobRunResult.Attempts.md|Attempts
@@ -56,3 +58,6 @@ P:Cat.Scheduling.Abstractions.ICatJobRegistry.Jobs|ICatJobRegistry.Jobs.md|Jobs
 T:Cat.Scheduling.Abstractions.ICatJobRegistry|ICatJobRegistry.md|ICatJobRegistry
 M:Cat.Scheduling.Abstractions.ICatJobRunner.RunAsync(System.String,System.Threading.CancellationToken)|ICatJobRunner.RunAsync.0EKJBOM11MQCEYU81GJIFI5I8.md|RunAsync(string, CancellationToken)
 T:Cat.Scheduling.Abstractions.ICatJobRunner|ICatJobRunner.md|ICatJobRunner
+M:Cat.Scheduling.Abstractions.ICatJobRunStore.RenewLeaseAsync(Cat.Scheduling.Abstractions.CatJobClaim,System.DateTimeOffset,System.Threading.CancellationToken)|ICatJobRunStore.RenewLeaseAsync.DCZ4W410LYN6SK5SGLBLVR9A1.md|RenewLeaseAsync(CatJobClaim, DateTimeOffset, CancellationToken)
+M:Cat.Scheduling.Abstractions.ICatJobRunStore.DeleteOlderThanAsync(System.DateTimeOffset,System.Threading.CancellationToken)|ICatJobRunStore.DeleteOlderThanAsync.2FZNTCFEPJS8E5IDNZUXDTE9D.md|DeleteOlderThanAsync(DateTimeOffset, CancellationToken)
+T:Cat.Scheduling.Abstractions.ICatJobRunStore|ICatJobRunStore.md|ICatJobRunStore

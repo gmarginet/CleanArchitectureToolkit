@@ -40,6 +40,11 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | :--- | :--- |
 | [CatJobRunResult\(CatJobRunStatus, string, int\)](CatJobRunResult..ctor.I0Z1D6CKK297NQZ2KAU05Y3X4.md 'Cat\.Scheduling\.Abstractions\.CatJobRunResult\.CatJobRunResult\(Cat\.Scheduling\.Abstractions\.CatJobRunStatus, string, int\)') | Creates a result\. |
 
+| Fields | |
+| :--- | :--- |
+| [AbandonedErrorCode](CatJobRunResult.AbandonedErrorCode.md 'Cat\.Scheduling\.Abstractions\.CatJobRunResult\.AbandonedErrorCode') | The error code of a run whose lease ran out without a renewal, because its instance died\. The next claim of the job marks such a run as failed with this code, see [ICatJobRunStore](ICatJobRunStore.md 'Cat\.Scheduling\.Abstractions\.ICatJobRunStore')\. |
+| [CanceledErrorCode](CatJobRunResult.CanceledErrorCode.md 'Cat\.Scheduling\.Abstractions\.CatJobRunResult\.CanceledErrorCode') | The error code of a run that stopped with the service, for example at a deploy\. |
+
 | Properties | |
 | :--- | :--- |
 | [Attempts](CatJobRunResult.Attempts.md 'Cat\.Scheduling\.Abstractions\.CatJobRunResult\.Attempts') | The number of times the service request ran, at least 1\. |

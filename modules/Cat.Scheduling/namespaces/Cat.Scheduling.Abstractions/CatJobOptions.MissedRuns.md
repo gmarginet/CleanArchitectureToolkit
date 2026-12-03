@@ -28,7 +28,10 @@
 
 ## CatJobOptions\.MissedRuns Property
 
-What the job does at startup when a due time passed\. The default is [RunOnce](CatMissedRunBehavior.md#Cat.Scheduling.Abstractions.CatMissedRunBehavior.RunOnce 'Cat\.Scheduling\.Abstractions\.CatMissedRunBehavior\.RunOnce')\.
+What the job does when due times passed while it could not run: at startup, or after a pause such as a suspended VM
+or a clock that jumps forward\. The default is [RunOnce](CatMissedRunBehavior.md#Cat.Scheduling.Abstractions.CatMissedRunBehavior.RunOnce 'Cat\.Scheduling\.Abstractions\.CatMissedRunBehavior\.RunOnce')\.
+At startup it needs a claim store that survives a restart, such as the one of `Cat.Scheduling.EFCore`\.
+The store in memory forgets every run at a restart, so it finds no missed run then\.
 The service request of the job must be safe to run more than once\.
 
 ```csharp

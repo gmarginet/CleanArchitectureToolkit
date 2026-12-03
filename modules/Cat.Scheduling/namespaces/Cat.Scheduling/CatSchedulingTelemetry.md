@@ -47,9 +47,11 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | [LastRuns](CatSchedulingTelemetry.LastRuns.md 'Cat\.Scheduling\.CatSchedulingTelemetry\.LastRuns') | |
 | [Meter](CatSchedulingTelemetry.Meter.md 'Cat\.Scheduling\.CatSchedulingTelemetry\.Meter') | |
 | [Runs](CatSchedulingTelemetry.Runs.md 'Cat\.Scheduling\.CatSchedulingTelemetry\.Runs') | |
+| [SkippedStatus](CatSchedulingTelemetry.SkippedStatus.md 'Cat\.Scheduling\.CatSchedulingTelemetry\.SkippedStatus') | The value of the tag `status` of `cat.scheduling.runs` for a due time that was skipped, because the previous run was still busy\. |
 | [SourceName](CatSchedulingTelemetry.SourceName.md 'Cat\.Scheduling\.CatSchedulingTelemetry\.SourceName') | The name of the trace source and the meter\. Add it to your OpenTelemetry setup to see the runs\. |
 
 | Methods | |
 | :--- | :--- |
 | [ObserveLastRuns\(\)](CatSchedulingTelemetry.ObserveLastRuns().md 'Cat\.Scheduling\.CatSchedulingTelemetry\.ObserveLastRuns\(\)') | |
 | [RecordRun\(string, CatJobRunStatus, DateTimeOffset\)](CatSchedulingTelemetry.RecordRun.RVXU10Q8PZWDQTT3ZIEM0F9DC.md 'Cat\.Scheduling\.CatSchedulingTelemetry\.RecordRun\(string, Cat\.Scheduling\.Abstractions\.CatJobRunStatus, System\.DateTimeOffset\)') | |
+| [RecordSkipped\(string\)](CatSchedulingTelemetry.RecordSkipped.KDKWY0OM1B8ES2KM5XLKQTSU1.md 'Cat\.Scheduling\.CatSchedulingTelemetry\.RecordSkipped\(string\)') | |

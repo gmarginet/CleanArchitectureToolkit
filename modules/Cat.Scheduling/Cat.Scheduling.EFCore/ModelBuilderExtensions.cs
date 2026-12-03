@@ -9,7 +9,7 @@ public static class ModelBuilderExtensions
 {
     /// <summary>
     /// Maps <see cref="CatJobRun"/> to the table <c>CatJobRun</c>. Call it from <c>OnModelCreating</c>.
-    /// Add a migration afterwards, so the table exists.
+    /// Add a migration afterwards, so the table exists. The index on <c>DueTime</c> serves the cleanup.
     /// </summary>
     /// <param name="modelBuilder">The model builder of the context.</param>
     /// <returns>The same model builder, so calls can be chained.</returns>
@@ -24,8 +24,10 @@ public static class ModelBuilderExtensions
             entity.Property(row => row.ErrorCode).HasMaxLength(200);
             entity.Property(row => row.DueTime).HasConversion(AsUtc);
             entity.Property(row => row.StartedAt).HasConversion(AsUtc);
+            entity.Property(row => row.LeaseUntil).HasConversion(AsNullableUtc);
             entity.Property(row => row.FinishedAt).HasConversion(AsNullableUtc);
             entity.HasIndex(row => new { row.JobName, row.Status, row.StartedAt });
+            entity.HasIndex(row => row.DueTime);
         });
         return modelBuilder;
     }

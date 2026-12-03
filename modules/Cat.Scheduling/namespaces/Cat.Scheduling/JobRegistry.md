@@ -28,7 +28,7 @@
 
 ## JobRegistry Class
 
-Default [ICatJobRegistry](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/ICatJobRegistry.md 'Cat\.Scheduling\.Abstractions\.ICatJobRegistry')\.
+Default [ICatJobRegistry](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/ICatJobRegistry.md 'Cat\.Scheduling\.Abstractions\.ICatJobRegistry')\. Every call of `AddCatScheduling` adds its jobs to the same registry\.
 
 ```csharp
 internal sealed class JobRegistry : Cat.Scheduling.Abstractions.ICatJobRegistry
@@ -38,10 +38,14 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 Implements [ICatJobRegistry](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/ICatJobRegistry.md 'Cat\.Scheduling\.Abstractions\.ICatJobRegistry')
 
-| Constructors | |
+| Fields | |
 | :--- | :--- |
-| [JobRegistry\(IReadOnlyList&lt;CatJobRegistration&gt;\)](JobRegistry..ctor.H1P7UGFBAPVCS801ETVI961C4.md 'Cat\.Scheduling\.JobRegistry\.JobRegistry\(System\.Collections\.Generic\.IReadOnlyList\<Cat\.Scheduling\.Abstractions\.CatJobRegistration\>\)') | Creates the registry\. |
+| [\_jobs](JobRegistry._jobs.md 'Cat\.Scheduling\.JobRegistry\.\_jobs') | |
 
 | Properties | |
 | :--- | :--- |
 | [Jobs](JobRegistry.Jobs.md 'Cat\.Scheduling\.JobRegistry\.Jobs') | Every declared job\. |
+
+| Methods | |
+| :--- | :--- |
+| [Add\(IEnumerable&lt;CatJobRegistration&gt;\)](JobRegistry.Add.5Z0UBEV9NC9H3DDSQANWM18D.md 'Cat\.Scheduling\.JobRegistry\.Add\(System\.Collections\.Generic\.IEnumerable\<Cat\.Scheduling\.Abstractions\.CatJobRegistration\>\)') | Adds the jobs of one call of `AddCatScheduling`\. |

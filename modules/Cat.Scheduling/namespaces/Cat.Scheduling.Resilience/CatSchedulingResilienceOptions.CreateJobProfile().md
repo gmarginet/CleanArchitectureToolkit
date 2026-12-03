@@ -24,19 +24,16 @@
 
 # Code Reference  
   
-##### >> [Cat\.Scheduling Assembly](index.md 'index') >> [Cat\.Scheduling Namespace](Cat.Scheduling.md 'Cat\.Scheduling') >> [JobRegistry Class](JobRegistry.md 'Cat\.Scheduling\.JobRegistry')
+##### >> [Cat\.Scheduling\.Resilience Assembly](index.md 'index') >> [Cat\.Scheduling\.Resilience Namespace](Cat.Scheduling.Resilience.md 'Cat\.Scheduling\.Resilience') >> [CatSchedulingResilienceOptions Class](CatSchedulingResilienceOptions.md 'Cat\.Scheduling\.Resilience\.CatSchedulingResilienceOptions')
 
-## JobRegistry\(IReadOnlyList\<CatJobRegistration\>\) Constructor
+## CatSchedulingResilienceOptions\.CreateJobProfile\(\) Method
 
-Creates the registry\.
+Creates the settings of the [JobProfile](CatSchedulingResilienceOptions.JobProfile.md 'Cat\.Scheduling\.Resilience\.CatSchedulingResilienceOptions\.JobProfile') profile\.
 
 ```csharp
-public JobRegistry(System.Collections.Generic.IReadOnlyList<Cat.Scheduling.Abstractions.CatJobRegistration> jobs);
+internal static Cat.Resilience.Abstractions.CatResilienceProfileOptions CreateJobProfile();
 ```
-#### Parameters
 
-<a name='Cat.Scheduling.JobRegistry.JobRegistry(System.Collections.Generic.IReadOnlyList_Cat.Scheduling.Abstractions.CatJobRegistration_).jobs'></a>
-
-`jobs` [System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[CatJobRegistration](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/CatJobRegistration.md 'Cat\.Scheduling\.Abstractions\.CatJobRegistration')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
-
-The declared jobs\.
+#### Returns
+[CatResilienceProfileOptions](../../../Cat.Resilience/namespaces/Cat.Resilience.Abstractions/CatResilienceProfileOptions.md 'Cat\.Resilience\.Abstractions\.CatResilienceProfileOptions')  
+The settings\.

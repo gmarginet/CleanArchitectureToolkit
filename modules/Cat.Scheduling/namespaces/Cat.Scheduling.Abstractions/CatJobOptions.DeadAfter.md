@@ -28,8 +28,10 @@
 
 ## CatJobOptions\.DeadAfter Property
 
-The time after which a run that never finished counts as dead, for example because its instance crashed\.
-A dead run no longer blocks the next one\. The default is one hour\.
+The time without a renewal of its lease after which a run counts as dead, for example because its instance crashed\.
+A running job renews its lease every half of this time, so a long job needs no long value\.
+A dead run no longer blocks the next one\. The default is 2 minutes\. It must be more than zero\.
+A claim store without [ICatJobRunStore](ICatJobRunStore.md 'Cat\.Scheduling\.Abstractions\.ICatJobRunStore') has no lease, and counts a run as dead this long after its start\.
 
 ```csharp
 public System.TimeSpan DeadAfter { get; set; }

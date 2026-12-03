@@ -6,8 +6,9 @@ namespace Cat.Scheduling.Abstractions;
 
 /// <summary>
 /// Makes sure that only one instance of a service runs a job at a due time, and remembers how every run ended.
-/// The module ships a store in memory, for a service with one instance. The optional EF Core project keeps the claims
-/// in the database of the service. Write your own store, for example on a blob lease, and register it before the module.
+/// The module ships a store in memory, for a service with one instance. It forgets every run at a restart, so it finds no missed run at startup.
+/// The optional EF Core project keeps the claims in the database of the service. Write your own store, for example on a blob lease,
+/// and register it before the module. Implement <see cref="ICatJobRunStore"/> too to give every run a lease.
 /// </summary>
 public interface ICatJobClaimStore
 {
@@ -17,8 +18,10 @@ public interface ICatJobClaimStore
     /// <param name="jobName">The name of the job.</param>
     /// <param name="dueTime">The due time to claim.</param>
     /// <param name="now">The current time.</param>
-    /// <param name="allowOverlap">When <c>false</c> and a run that started less than <paramref name="deadAfter"/> ago has not finished, the result is <see cref="CatJobClaimStatus.Busy"/>.</param>
-    /// <param name="deadAfter">The time after which a run that never finished counts as dead.</param>
+    /// <param name="allowOverlap">When <c>false</c> and a run of the job is still busy, the result is <see cref="CatJobClaimStatus.Busy"/>.
+    /// A run is busy until it ends or counts as dead.</param>
+    /// <param name="deadAfter">The time without a renewal after which a run counts as dead. A store without <see cref="ICatJobRunStore"/>
+    /// counts it from the start of the run.</param>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>The outcome of the request for the claim.</returns>
     Task<CatJobClaimResult> TryClaimAsync(string jobName, DateTimeOffset dueTime, DateTimeOffset now, bool allowOverlap,
@@ -35,7 +38,8 @@ public interface ICatJobClaimStore
     Task CompleteAsync(CatJobClaim claim, CatJobRunResult result, DateTimeOffset finishedAt, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Gets the latest due time that was claimed for a job. The scheduler uses it at startup to find missed runs.
+    /// Gets the latest due time that was claimed for a job. The scheduler uses it at startup to find missed runs,
+    /// and the health check of <c>AddCatSchedulingHealthCheck</c> to find a job that stopped running.
     /// </summary>
     /// <param name="jobName">The name of the job.</param>
     /// <param name="cancellationToken">Token to cancel the work.</param>

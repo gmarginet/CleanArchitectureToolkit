@@ -28,7 +28,7 @@
 
 ## CatJobRun\.FinishedAt Property
 
-When the run ended\. `null` while it runs\.
+When the run ended\. `null` while it runs, and for a run that was abandoned\.
 
 ```csharp
 public System.Nullable<System.DateTime> FinishedAt { get; set; }

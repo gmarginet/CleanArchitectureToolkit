@@ -57,13 +57,15 @@ The current time\.
 
 `allowOverlap` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
-When `false` and a run that started less than [deadAfter](InMemoryJobClaimStore.TryClaimAsync.SE1UXJOEB11N8HDMX3FZEAN15.md#Cat.Scheduling.InMemoryJobClaimStore.TryClaimAsync(string,System.DateTimeOffset,System.DateTimeOffset,bool,System.TimeSpan,System.Threading.CancellationToken).deadAfter 'Cat\.Scheduling\.InMemoryJobClaimStore\.TryClaimAsync\(string, System\.DateTimeOffset, System\.DateTimeOffset, bool, System\.TimeSpan, System\.Threading\.CancellationToken\)\.deadAfter') ago has not finished, the result is [Busy](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/CatJobClaimStatus.md#Cat.Scheduling.Abstractions.CatJobClaimStatus.Busy 'Cat\.Scheduling\.Abstractions\.CatJobClaimStatus\.Busy')\.
+When `false` and a run of the job is still busy, the result is [Busy](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/CatJobClaimStatus.md#Cat.Scheduling.Abstractions.CatJobClaimStatus.Busy 'Cat\.Scheduling\.Abstractions\.CatJobClaimStatus\.Busy')\.
+            A run is busy until it ends or counts as dead\.
 
 <a name='Cat.Scheduling.InMemoryJobClaimStore.TryClaimAsync(string,System.DateTimeOffset,System.DateTimeOffset,bool,System.TimeSpan,System.Threading.CancellationToken).deadAfter'></a>
 
 `deadAfter` [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
-The time after which a run that never finished counts as dead\.
+The time without a renewal after which a run counts as dead\. A store without [ICatJobRunStore](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/ICatJobRunStore.md 'Cat\.Scheduling\.Abstractions\.ICatJobRunStore')
+            counts it from the start of the run\.
 
 <a name='Cat.Scheduling.InMemoryJobClaimStore.TryClaimAsync(string,System.DateTimeOffset,System.DateTimeOffset,bool,System.TimeSpan,System.Threading.CancellationToken).cancellationToken'></a>
 

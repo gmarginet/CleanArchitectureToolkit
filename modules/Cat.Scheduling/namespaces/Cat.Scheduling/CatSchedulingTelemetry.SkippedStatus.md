@@ -24,13 +24,15 @@
 
 # Code Reference  
   
-##### >> [Cat\.Scheduling Assembly](index.md 'index') >> [Cat\.Scheduling Namespace](Cat.Scheduling.md 'Cat\.Scheduling') >> [InMemoryJobClaimStore Class](InMemoryJobClaimStore.md 'Cat\.Scheduling\.InMemoryJobClaimStore') >> [Run Class](InMemoryJobClaimStore.Run.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.Run')
+##### >> [Cat\.Scheduling Assembly](index.md 'index') >> [Cat\.Scheduling Namespace](Cat.Scheduling.md 'Cat\.Scheduling') >> [CatSchedulingTelemetry Class](CatSchedulingTelemetry.md 'Cat\.Scheduling\.CatSchedulingTelemetry')
 
-## InMemoryJobClaimStore\.Run\.JobName Property
+## CatSchedulingTelemetry\.SkippedStatus Field
+
+The value of the tag `status` of `cat.scheduling.runs` for a due time that was skipped, because the previous run was still busy\.
 
 ```csharp
-public string JobName { get; }
+public const string SkippedStatus = "Skipped";
 ```
 
-#### Property Value
+#### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')

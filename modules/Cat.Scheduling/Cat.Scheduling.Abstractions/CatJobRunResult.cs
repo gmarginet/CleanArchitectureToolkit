@@ -6,6 +6,17 @@ namespace Cat.Scheduling.Abstractions;
 public class CatJobRunResult
 {
     /// <summary>
+    /// The error code of a run that stopped with the service, for example at a deploy.
+    /// </summary>
+    public const string CanceledErrorCode = "Canceled";
+
+    /// <summary>
+    /// The error code of a run whose lease ran out without a renewal, because its instance died.
+    /// The next claim of the job marks such a run as failed with this code, see <see cref="ICatJobRunStore"/>.
+    /// </summary>
+    public const string AbandonedErrorCode = "Abandoned";
+
+    /// <summary>
     /// Creates a result.
     /// </summary>
     /// <param name="status">Succeeded or failed.</param>

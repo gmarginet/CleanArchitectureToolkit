@@ -143,6 +143,103 @@ public class BuilderTests
     }
 
     [Test]
+    public void Job_DefaultDeadAfter_IsTwoMinutes()
+    {
+        var builder = new CatSchedulerBuilder().Job<PingRequest>("ping", "5 0 * * *");
+
+        Assert.That(builder.Registrations.Single().Options.DeadAfter, Is.EqualTo(TimeSpan.FromMinutes(2)));
+    }
+
+    [Test]
+    public void Job_NameOf200Characters_IsAccepted()
+    {
+        Assert.DoesNotThrow(() => new CatSchedulerBuilder().Job<PingRequest>(new string('a', CatSchedulerBuilder.MaxJobNameLength), "5 0 * * *"));
+    }
+
+    [Test]
+    public void Job_NameLongerThan200Characters_ThrowsWithTheName()
+    {
+        var name = new string('a', CatSchedulerBuilder.MaxJobNameLength + 1);
+
+        var exception = Assert.Throws<ArgumentException>(() => new CatSchedulerBuilder().Job<PingRequest>(name, "5 0 * * *"));
+
+        Assert.That(exception!.Message, Does.Contain(name));
+    }
+
+    [TestCase(0)]
+    [TestCase(-5)]
+    public void AddCatScheduling_DeadAfterOfZeroOrLess_ThrowsWithTheName(int seconds)
+    {
+        var exception = Assert.Throws<ArgumentException>(() => TestHost.Build(new ProcessorState(), TestHost.NewClock(),
+            builder => builder.Job<PingRequest>("ping", "5 0 * * *", options => options.DeadAfter = TimeSpan.FromSeconds(seconds))));
+
+        Assert.That(exception!.Message, Does.Contain("ping"));
+    }
+
+    [Test]
+    public void AddCatScheduling_DeadAfterOfZeroInConfiguration_Throws()
+    {
+        var configuration = TestHost.Configuration(("CatScheduling:Jobs:ping:DeadAfter", "00:00:00"));
+
+        Assert.Throws<ArgumentException>(() =>
+            TestHost.Build(new ProcessorState(), TestHost.NewClock(), builder => builder.Job<PingRequest>("ping", "5 0 * * *"), configuration));
+    }
+
+    [Test]
+    public void AddCatScheduling_TwoCalls_AddTheJobsOfBoth()
+    {
+        using var provider = BuildTwoCalls(
+            first => first.RunAs("orders").Job<PingRequest>("ping", "5 0 * * *"),
+            second => second.Job("greet", "10 0 * * *", () => new GreetRequest("Ada")));
+
+        Assert.That(provider.GetRequiredService<ICatJobRegistry>().Jobs.Select(job => job.Name), Is.EqualTo(new[] { "ping", "greet" }));
+        Assert.That(provider.GetServices<Microsoft.Extensions.Hosting.IHostedService>().Count(), Is.EqualTo(1));
+        Assert.That(provider.GetRequiredService<CatSchedulerSettings>().SystemUserName, Is.EqualTo("orders"));
+    }
+
+    [Test]
+    public void AddCatScheduling_SecondCallSetsTheSystemUser_TheFirstCallTakesIt()
+    {
+        using var provider = BuildTwoCalls(
+            first => first.Job<PingRequest>("ping", "5 0 * * *"),
+            second => second.RunAs("orders").Job("greet", "10 0 * * *", () => new GreetRequest("Ada")));
+
+        Assert.That(provider.GetRequiredService<CatSchedulerSettings>().SystemUserName, Is.EqualTo("orders"));
+    }
+
+    [Test]
+    public void AddCatScheduling_TwoCallsWithTheSameSystemUser_AreFine()
+    {
+        Assert.DoesNotThrow(() => BuildTwoCalls(
+            first => first.RunAs("orders").Job<PingRequest>("ping", "5 0 * * *"),
+            second => second.RunAs("orders").Job("greet", "10 0 * * *", () => new GreetRequest("Ada"))).Dispose());
+    }
+
+    [Test]
+    public void AddCatScheduling_TwoCallsWithADifferentSystemUser_Throw()
+    {
+        Assert.Throws<InvalidOperationException>(() => BuildTwoCalls(
+            first => first.RunAs("orders").Job<PingRequest>("ping", "5 0 * * *"),
+            second => second.RunAs("shipping").Job("greet", "10 0 * * *", () => new GreetRequest("Ada"))));
+    }
+
+    [Test]
+    public void AddCatScheduling_TwoCallsDeclareTheSameJob_Throw()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => BuildTwoCalls(
+            first => first.Job<PingRequest>("ping", "5 0 * * *"),
+            second => second.Job<PingRequest>("PING", "10 0 * * *")));
+
+        Assert.That(exception!.Message, Does.Contain("PING"));
+    }
+
+    private static ServiceProvider BuildTwoCalls(Action<CatSchedulerBuilder> first, Action<CatSchedulerBuilder> second)
+    {
+        return TestHost.Build(new ProcessorState(), TestHost.NewClock(), second,
+            more: services => services.AddCatScheduling(TestHost.Configuration(), first));
+    }
+
+    [Test]
     public void CronSchedule_SixFields_IncludesSeconds()
     {
         var schedule = CronSchedule.Create("fast", new CatJobOptions { Cron = "*/30 * * * * *" });

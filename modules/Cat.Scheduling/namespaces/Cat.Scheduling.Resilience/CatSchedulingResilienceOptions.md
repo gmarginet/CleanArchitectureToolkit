@@ -36,7 +36,15 @@ public sealed class CatSchedulingResilienceOptions
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → CatSchedulingResilienceOptions
 
+| Fields | |
+| :--- | :--- |
+| [JobProfile](CatSchedulingResilienceOptions.JobProfile.md 'Cat\.Scheduling\.Resilience\.CatSchedulingResilienceOptions\.JobProfile') | The name of the resilience profile for jobs\. `AddCatSchedulingResilience` adds it, unless your code defined a profile with this name before\. A job is not a call to another service, so it gets long timeouts and a circuit breaker of its own: \.\.\. Configuration under `Cat:Resilience:Profiles:Job` changes it\. |
+
 | Properties | |
 | :--- | :--- |
-| [DefaultProfile](CatSchedulingResilienceOptions.DefaultProfile.md 'Cat\.Scheduling\.Resilience\.CatSchedulingResilienceOptions\.DefaultProfile') | Gets or sets the profile for every job that has no profile of its own\. The default is [Internal](../../../Cat.Resilience/namespaces/Cat.Resilience.Abstractions/CatResilienceProfile.Internal.md 'Cat\.Resilience\.Abstractions\.CatResilienceProfile\.Internal')\. |
+| [DefaultProfile](CatSchedulingResilienceOptions.DefaultProfile.md 'Cat\.Scheduling\.Resilience\.CatSchedulingResilienceOptions\.DefaultProfile') | Gets or sets the profile for every job that has no profile of its own\. The default is [JobProfile](CatSchedulingResilienceOptions.JobProfile.md 'Cat\.Scheduling\.Resilience\.CatSchedulingResilienceOptions\.JobProfile')\. |
 | [JobProfiles](CatSchedulingResilienceOptions.JobProfiles.md 'Cat\.Scheduling\.Resilience\.CatSchedulingResilienceOptions\.JobProfiles') | Gets the profile of a job by job name\. The job name is not case sensitive\. |
+
+| Methods | |
+| :--- | :--- |
+| [CreateJobProfile\(\)](CatSchedulingResilienceOptions.CreateJobProfile().md 'Cat\.Scheduling\.Resilience\.CatSchedulingResilienceOptions\.CreateJobProfile\(\)') | Creates the settings of the [JobProfile](CatSchedulingResilienceOptions.JobProfile.md 'Cat\.Scheduling\.Resilience\.CatSchedulingResilienceOptions\.JobProfile') profile\. |

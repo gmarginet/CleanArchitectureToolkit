@@ -24,13 +24,15 @@
 
 # Code Reference  
   
-##### >> [Cat\.Scheduling Assembly](index.md 'index') >> [Cat\.Scheduling Namespace](Cat.Scheduling.md 'Cat\.Scheduling') >> [InMemoryJobClaimStore Class](InMemoryJobClaimStore.md 'Cat\.Scheduling\.InMemoryJobClaimStore')
+##### >> [Cat\.Scheduling\.Abstractions Assembly](index.md 'index') >> [Cat\.Scheduling\.Abstractions Namespace](Cat.Scheduling.Abstractions.md 'Cat\.Scheduling\.Abstractions') >> [CatJobRunResult Class](CatJobRunResult.md 'Cat\.Scheduling\.Abstractions\.CatJobRunResult')
 
-## InMemoryJobClaimStore\.\_runs Field
+## CatJobRunResult\.CanceledErrorCode Field
+
+The error code of a run that stopped with the service, for example at a deploy\.
 
 ```csharp
-private readonly Dictionary<string,Run> _runs;
+public const string CanceledErrorCode = "Canceled";
 ```
 
 #### Field Value
-[System\.Collections\.Generic\.Dictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[Run](InMemoryJobClaimStore.Run.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.Run')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')

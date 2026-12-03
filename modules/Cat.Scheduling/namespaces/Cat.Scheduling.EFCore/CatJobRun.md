@@ -43,7 +43,8 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | [Attempts](CatJobRun.Attempts.md 'Cat\.Scheduling\.EFCore\.CatJobRun\.Attempts') | The number of times the service request ran, with the retries\. |
 | [DueTime](CatJobRun.DueTime.md 'Cat\.Scheduling\.EFCore\.CatJobRun\.DueTime') | The due time the run is for\. |
 | [ErrorCode](CatJobRun.ErrorCode.md 'Cat\.Scheduling\.EFCore\.CatJobRun\.ErrorCode') | The code of the first error of a failed run\. `null` when it did not fail\. |
-| [FinishedAt](CatJobRun.FinishedAt.md 'Cat\.Scheduling\.EFCore\.CatJobRun\.FinishedAt') | When the run ended\. `null` while it runs\. |
+| [FinishedAt](CatJobRun.FinishedAt.md 'Cat\.Scheduling\.EFCore\.CatJobRun\.FinishedAt') | When the run ended\. `null` while it runs, and for a run that was abandoned\. |
 | [JobName](CatJobRun.JobName.md 'Cat\.Scheduling\.EFCore\.CatJobRun\.JobName') | The name of the job\. |
+| [LeaseUntil](CatJobRun.LeaseUntil.md 'Cat\.Scheduling\.EFCore\.CatJobRun\.LeaseUntil') | Until when the run counts as busy\. The running instance moves it forward every half of `DeadAfter`\. When it passes without a renewal, the next claim of the job marks the run as failed with the code `Abandoned`\. `null` on a row from a version without the lease\. Such a row counts as dead\. |
 | [StartedAt](CatJobRun.StartedAt.md 'Cat\.Scheduling\.EFCore\.CatJobRun\.StartedAt') | When the run started\. |
 | [Status](CatJobRun.Status.md 'Cat\.Scheduling\.EFCore\.CatJobRun\.Status') | Running, succeeded or failed\. |

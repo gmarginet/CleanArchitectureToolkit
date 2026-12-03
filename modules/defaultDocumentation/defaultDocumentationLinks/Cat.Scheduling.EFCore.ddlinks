@@ -3,16 +3,21 @@ P:Cat.Scheduling.EFCore.CatJobRun.JobName|CatJobRun.JobName.md|JobName
 P:Cat.Scheduling.EFCore.CatJobRun.DueTime|CatJobRun.DueTime.md|DueTime
 P:Cat.Scheduling.EFCore.CatJobRun.Status|CatJobRun.Status.md|Status
 P:Cat.Scheduling.EFCore.CatJobRun.StartedAt|CatJobRun.StartedAt.md|StartedAt
+P:Cat.Scheduling.EFCore.CatJobRun.LeaseUntil|CatJobRun.LeaseUntil.md|LeaseUntil
 P:Cat.Scheduling.EFCore.CatJobRun.FinishedAt|CatJobRun.FinishedAt.md|FinishedAt
 P:Cat.Scheduling.EFCore.CatJobRun.ErrorCode|CatJobRun.ErrorCode.md|ErrorCode
 P:Cat.Scheduling.EFCore.CatJobRun.Attempts|CatJobRun.Attempts.md|Attempts
 N:Cat.Scheduling.EFCore|Cat.Scheduling.EFCore.md|Cat.Scheduling.EFCore
 T:Cat.Scheduling.EFCore.CatJobRun|CatJobRun.md|CatJobRun
+F:Cat.Scheduling.EFCore.EfCoreJobClaimStore`1.DeleteChunkSize|EfCoreJobClaimStore_TDbContext_.DeleteChunkSize.md|DeleteChunkSize
+F:Cat.Scheduling.EFCore.EfCoreJobClaimStore`1.MaxErrorCodeLength|EfCoreJobClaimStore_TDbContext_.MaxErrorCodeLength.md|MaxErrorCodeLength
 F:Cat.Scheduling.EFCore.EfCoreJobClaimStore`1._scopeFactory|EfCoreJobClaimStore_TDbContext_._scopeFactory.md|_scopeFactory
 M:Cat.Scheduling.EFCore.EfCoreJobClaimStore`1.#ctor(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory)|EfCoreJobClaimStore_TDbContext_..ctor.2BK1CYY5G1EJ009QRYNQQB4AE.md|EfCoreJobClaimStore(IServiceScopeFactory)
 M:Cat.Scheduling.EFCore.EfCoreJobClaimStore`1.TryClaimAsync(System.String,System.DateTimeOffset,System.DateTimeOffset,System.Boolean,System.TimeSpan,System.Threading.CancellationToken)|EfCoreJobClaimStore_TDbContext_.TryClaimAsync.8XQHWC8KZP7YXN7BKF2WY4XO6.md|TryClaimAsync(string, DateTimeOffset, DateTimeOffset, bool, TimeSpan, CancellationToken)
 M:Cat.Scheduling.EFCore.EfCoreJobClaimStore`1.CompleteAsync(Cat.Scheduling.Abstractions.CatJobClaim,Cat.Scheduling.Abstractions.CatJobRunResult,System.DateTimeOffset,System.Threading.CancellationToken)|EfCoreJobClaimStore_TDbContext_.CompleteAsync.Q6Z7B87Q52KVVTYKSTRA682D7.md|CompleteAsync(CatJobClaim, CatJobRunResult, DateTimeOffset, CancellationToken)
 M:Cat.Scheduling.EFCore.EfCoreJobClaimStore`1.GetLastDueTimeAsync(System.String,System.Threading.CancellationToken)|EfCoreJobClaimStore_TDbContext_.GetLastDueTimeAsync.LYOZ2P4TPWUTP1PK6CYO3HECC.md|GetLastDueTimeAsync(string, CancellationToken)
+M:Cat.Scheduling.EFCore.EfCoreJobClaimStore`1.RenewLeaseAsync(Cat.Scheduling.Abstractions.CatJobClaim,System.DateTimeOffset,System.Threading.CancellationToken)|EfCoreJobClaimStore_TDbContext_.RenewLeaseAsync.Y51OYW42M3LA1BZ9A250YHXA5.md|RenewLeaseAsync(CatJobClaim, DateTimeOffset, CancellationToken)
+M:Cat.Scheduling.EFCore.EfCoreJobClaimStore`1.DeleteOlderThanAsync(System.DateTimeOffset,System.Threading.CancellationToken)|EfCoreJobClaimStore_TDbContext_.DeleteOlderThanAsync.L51OKSWOXYN6POBOGY86U1N3A.md|DeleteOlderThanAsync(DateTimeOffset, CancellationToken)
 M:Cat.Scheduling.EFCore.EfCoreJobClaimStore`1.ExistsAsync(System.String,System.DateTime,System.Threading.CancellationToken)|EfCoreJobClaimStore_TDbContext_.ExistsAsync.OS9YAY5KMENO1FADOU2IDHOI6.md|ExistsAsync(string, DateTime, CancellationToken)
 T:Cat.Scheduling.EFCore.EfCoreJobClaimStore`1|EfCoreJobClaimStore_TDbContext_.md|EfCoreJobClaimStore<TDbContext>
 F:Cat.Scheduling.EFCore.ModelBuilderExtensions.AsUtc|ModelBuilderExtensions.AsUtc.md|AsUtc

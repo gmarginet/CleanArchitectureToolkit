@@ -6,6 +6,7 @@ using Cat.Scheduling.Abstractions;
 using Cat.Scheduling.Resilience;
 using Cat.Scheduling.Resilience.Extensions;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Cat.Scheduling.Tests;
@@ -27,6 +28,8 @@ public class ResilienceBridgeTests
     {
         return TestHost.Build(_state, _clock, builder => builder.Job<PingRequest>("ping", "5 0 * * *"), more: services =>
         {
+            // The bridge first, so its profile Job exists when the code below removes the waits of every profile.
+            services.AddCatSchedulingResilience(configure);
             services.AddCatResilienceModule(options =>
             {
                 // No waiting between tries, so the test does not need the fake clock.
@@ -39,8 +42,93 @@ public class ResilienceBridgeTests
 
                 options.AddProfile("NoRetry", profile => profile.Retry.MaxRetryAttempts = 0);
             });
-            services.AddCatSchedulingResilience(configure);
         });
+    }
+
+    private static CatResilienceProfileOptions JobProfileOf(ServiceProvider provider) =>
+        provider.GetRequiredService<IOptions<CatResilienceOptions>>().Value.Profiles[CatSchedulingResilienceOptions.JobProfile];
+
+    [Test]
+    public void AddCatSchedulingResilience_AddsTheJobProfileAndMakesItTheDefault()
+    {
+        using var provider = TestHost.Build(_state, _clock, builder => builder.Job<PingRequest>("ping", "5 0 * * *"), more: services =>
+        {
+            services.AddCatResilienceModule();
+            services.AddCatSchedulingResilience();
+        });
+
+        var profile = JobProfileOf(provider);
+        Assert.That(provider.GetRequiredService<CatSchedulingResilienceOptions>().DefaultProfile, Is.EqualTo(CatSchedulingResilienceOptions.JobProfile));
+        Assert.That(profile.Retry.MaxRetryAttempts, Is.EqualTo(2));
+        Assert.That(profile.Retry.BackoffType, Is.EqualTo(CatBackoffType.Exponential));
+        Assert.That(profile.AttemptTimeout.Timeout, Is.EqualTo(TimeSpan.FromMinutes(25)));
+        Assert.That(profile.TotalTimeout.Timeout, Is.EqualTo(TimeSpan.FromMinutes(50)));
+    }
+
+    [Test]
+    public void AddCatSchedulingResilience_AJobProfileOfTheDeveloper_IsKept()
+    {
+        using var provider = TestHost.Build(_state, _clock, builder => builder.Job<PingRequest>("ping", "5 0 * * *"), more: services =>
+        {
+            services.AddCatResilienceModule(options => options.AddProfile(CatSchedulingResilienceOptions.JobProfile,
+                profile => profile.AttemptTimeout.Timeout = TimeSpan.FromMinutes(3)));
+            services.AddCatSchedulingResilience();
+        });
+
+        var profile = JobProfileOf(provider);
+        Assert.That(profile.AttemptTimeout.Timeout, Is.EqualTo(TimeSpan.FromMinutes(3)));
+        Assert.That(profile.Retry.MaxRetryAttempts, Is.EqualTo(3), "The profile of the developer starts from the defaults of Internal.");
+    }
+
+    [Test]
+    public void AddCatSchedulingResilience_InternalSetInCode_StaysTheDefault()
+    {
+        using var provider = TestHost.Build(_state, _clock, builder => builder.Job<PingRequest>("ping", "5 0 * * *"), more: services =>
+        {
+            services.AddCatResilienceModule();
+            services.AddCatSchedulingResilience(options => options.DefaultProfile = CatResilienceProfile.Internal);
+        });
+
+        Assert.That(provider.GetRequiredService<CatSchedulingResilienceOptions>().DefaultProfile, Is.EqualTo(CatResilienceProfile.Internal));
+    }
+
+    [Test]
+    public async Task RunAsync_AJobLongerThanTenSeconds_SucceedsOnTheJobProfile()
+    {
+        _state.Respond = async (_, token) =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(15), _clock, token);
+            return CatResponse.Ok();
+        };
+        using var provider = TestHost.Build(_state, _clock, builder => builder.Job<PingRequest>("ping", "5 0 * * *"), more: services =>
+        {
+            services.AddCatResilienceModule();
+            services.AddCatSchedulingResilience();
+        });
+
+        var run = provider.GetRequiredService<ICatJobRunner>().RunAsync("ping");
+        await TestHost.AdvanceUntilAsync(_clock, TimeSpan.FromSeconds(30), () => run.IsCompleted);
+        var result = await run;
+
+        Assert.That(result.Status, Is.EqualTo(CatJobRunStatus.Succeeded));
+        Assert.That(result.Attempts, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task RunAsync_AJobLongerThanTenSeconds_TimesOutOnTheInternalProfile()
+    {
+        _state.Respond = async (_, token) =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(15), _clock, token);
+            return CatResponse.Ok();
+        };
+        using var provider = Build(options => options.DefaultProfile = CatResilienceProfile.Internal);
+
+        var run = provider.GetRequiredService<ICatJobRunner>().RunAsync("ping");
+        await TestHost.AdvanceUntilAsync(_clock, TimeSpan.FromSeconds(60), () => run.IsCompleted);
+        var result = await run;
+
+        Assert.That(result.Status, Is.EqualTo(CatJobRunStatus.Failed));
     }
 
     private static ICatResponse ServerError() => CatResponse.InternalServerError(CatError.Create("TST-500", "Boom"));
@@ -92,7 +180,7 @@ public class ResilienceBridgeTests
 
         Assert.That(result.Status, Is.EqualTo(CatJobRunStatus.Failed));
         Assert.That(result.ErrorCode, Is.EqualTo("TST-500"));
-        Assert.That(result.Attempts, Is.EqualTo(4), "One try and three retries of the Internal profile.");
+        Assert.That(result.Attempts, Is.EqualTo(3), "One try and two retries of the Job profile.");
     }
 
     [Test]

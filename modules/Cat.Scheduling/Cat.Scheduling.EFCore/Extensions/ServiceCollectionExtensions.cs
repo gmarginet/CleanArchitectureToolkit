@@ -11,7 +11,8 @@ namespace Cat.Scheduling.EFCore.Extensions;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers the claim store on the given context. It replaces the store in memory.
+    /// Registers the claim store on the given context, as <see cref="ICatJobClaimStore"/> and as <see cref="ICatJobRunStore"/>.
+    /// It replaces the store in memory. Inject <see cref="ICatJobRunStore"/> to clean up the table from a job of your own.
     /// The context must call <see cref="ModelBuilderExtensions.AddCatScheduling"/> in <c>OnModelCreating</c>.
     /// </summary>
     /// <typeparam name="TDbContext">The context of the service that holds the job run table.</typeparam>
@@ -21,7 +22,10 @@ public static class ServiceCollectionExtensions
         where TDbContext : DbContext
     {
         services.RemoveAll<ICatJobClaimStore>();
-        services.AddSingleton<ICatJobClaimStore, EfCoreJobClaimStore<TDbContext>>();
+        services.RemoveAll<ICatJobRunStore>();
+        services.TryAddSingleton<EfCoreJobClaimStore<TDbContext>>();
+        services.AddSingleton<ICatJobClaimStore>(provider => provider.GetRequiredService<EfCoreJobClaimStore<TDbContext>>());
+        services.AddSingleton<ICatJobRunStore>(provider => provider.GetRequiredService<EfCoreJobClaimStore<TDbContext>>());
         return services;
     }
 }

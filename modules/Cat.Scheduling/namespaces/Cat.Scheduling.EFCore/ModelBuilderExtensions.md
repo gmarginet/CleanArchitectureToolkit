@@ -47,4 +47,4 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Methods | |
 | :--- | :--- |
-| [AddCatScheduling\(this ModelBuilder\)](ModelBuilderExtensions.AddCatScheduling.AIU68307FR4A2EMPKCIBK347A.md 'Cat\.Scheduling\.EFCore\.ModelBuilderExtensions\.AddCatScheduling\(this Microsoft\.EntityFrameworkCore\.ModelBuilder\)') | Maps [CatJobRun](CatJobRun.md 'Cat\.Scheduling\.EFCore\.CatJobRun') to the table `CatJobRun`\. Call it from `OnModelCreating`\. Add a migration afterwards, so the table exists\. |
+| [AddCatScheduling\(this ModelBuilder\)](ModelBuilderExtensions.AddCatScheduling.AIU68307FR4A2EMPKCIBK347A.md 'Cat\.Scheduling\.EFCore\.ModelBuilderExtensions\.AddCatScheduling\(this Microsoft\.EntityFrameworkCore\.ModelBuilder\)') | Maps [CatJobRun](CatJobRun.md 'Cat\.Scheduling\.EFCore\.CatJobRun') to the table `CatJobRun`\. Call it from `OnModelCreating`\. Add a migration afterwards, so the table exists\. The index on `DueTime` serves the cleanup\. |

@@ -28,7 +28,8 @@
 
 ## InMemoryJobClaimStore\.GetLastDueTimeAsync\(string, CancellationToken\) Method
 
-Gets the latest due time that was claimed for a job\. The scheduler uses it at startup to find missed runs\.
+Gets the latest due time that was claimed for a job\. The scheduler uses it at startup to find missed runs,
+and the health check of `AddCatSchedulingHealthCheck` to find a job that stopped running\.
 
 ```csharp
 public System.Threading.Tasks.Task<System.Nullable<System.DateTimeOffset>> GetLastDueTimeAsync(string jobName, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));

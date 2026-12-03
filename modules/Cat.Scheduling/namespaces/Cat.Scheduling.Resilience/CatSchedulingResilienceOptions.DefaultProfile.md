@@ -29,7 +29,7 @@
 ## CatSchedulingResilienceOptions\.DefaultProfile Property
 
 Gets or sets the profile for every job that has no profile of its own\.
-The default is [Internal](../../../Cat.Resilience/namespaces/Cat.Resilience.Abstractions/CatResilienceProfile.Internal.md 'Cat\.Resilience\.Abstractions\.CatResilienceProfile\.Internal')\.
+The default is [JobProfile](CatSchedulingResilienceOptions.JobProfile.md 'Cat\.Scheduling\.Resilience\.CatSchedulingResilienceOptions\.JobProfile')\.
 
 ```csharp
 public string DefaultProfile { get; set; }

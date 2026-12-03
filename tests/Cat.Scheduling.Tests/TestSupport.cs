@@ -8,6 +8,7 @@ using Cat.Users.Abstractions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Cat.Scheduling.Tests;
@@ -89,6 +90,99 @@ internal sealed class FakeProcessor : ICatServiceRequestProcessor
     public ICatResponse Process(ICatServiceRequest catServiceRequest) => throw new NotSupportedException();
 
     public ICatResponse<TResponse> Process<TResponse>(ICatServiceRequest<TResponse> catServiceRequest) => throw new NotSupportedException();
+}
+
+/// <summary>
+/// Keeps every log entry, so a test can check a warning or an error.
+/// </summary>
+internal sealed class ListLoggerProvider : ILoggerProvider
+{
+    private readonly List<(LogLevel Level, string Message)> _entries = new List<(LogLevel, string)>();
+
+    public IReadOnlyList<(LogLevel Level, string Message)> Entries
+    {
+        get { lock (_entries) { return _entries.ToList(); } }
+    }
+
+    public ILogger CreateLogger(string categoryName) => new ListLogger(this);
+
+    public void Dispose()
+    {
+    }
+
+    private sealed class ListLogger : ILogger
+    {
+        private readonly ListLoggerProvider _provider;
+
+        public ListLogger(ListLoggerProvider provider)
+        {
+            _provider = provider;
+        }
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            lock (_provider._entries)
+            {
+                _provider._entries.Add((logLevel, formatter(state, exception)));
+            }
+        }
+    }
+}
+
+/// <summary>
+/// A claim store with a lease, on top of the store in memory. It records the renewals, and can fail the first saves of the end of a run.
+/// </summary>
+internal sealed class LeaseRecordingStore : ICatJobClaimStore, ICatJobRunStore
+{
+    private readonly List<(DateTimeOffset DueTime, DateTimeOffset LeaseUntil)> _renewals = new List<(DateTimeOffset, DateTimeOffset)>();
+    private int _completeCalls;
+
+    public InMemoryJobClaimStore Inner { get; } = new InMemoryJobClaimStore();
+
+    /// <summary>
+    /// The number of calls of <see cref="CompleteAsync"/> that throw before one succeeds.
+    /// </summary>
+    public int FailingCompletes { get; set; }
+
+    public int CompleteCalls => Volatile.Read(ref _completeCalls);
+
+    public IReadOnlyList<(DateTimeOffset DueTime, DateTimeOffset LeaseUntil)> Renewals
+    {
+        get { lock (_renewals) { return _renewals.ToList(); } }
+    }
+
+    public Task<CatJobClaimResult> TryClaimAsync(string jobName, DateTimeOffset dueTime, DateTimeOffset now, bool allowOverlap,
+        TimeSpan deadAfter, CancellationToken cancellationToken = default) =>
+        Inner.TryClaimAsync(jobName, dueTime, now, allowOverlap, deadAfter, cancellationToken);
+
+    public Task CompleteAsync(CatJobClaim claim, CatJobRunResult result, DateTimeOffset finishedAt, CancellationToken cancellationToken = default)
+    {
+        if (Interlocked.Increment(ref _completeCalls) <= FailingCompletes)
+        {
+            throw new InvalidOperationException("The database is down.");
+        }
+
+        return Inner.CompleteAsync(claim, result, finishedAt, cancellationToken);
+    }
+
+    public Task<DateTimeOffset?> GetLastDueTimeAsync(string jobName, CancellationToken cancellationToken = default) =>
+        Inner.GetLastDueTimeAsync(jobName, cancellationToken);
+
+    public Task<bool> RenewLeaseAsync(CatJobClaim claim, DateTimeOffset leaseUntil, CancellationToken cancellationToken = default)
+    {
+        lock (_renewals)
+        {
+            _renewals.Add((claim.DueTime, leaseUntil));
+        }
+
+        return Task.FromResult(true);
+    }
+
+    public Task<int> DeleteOlderThanAsync(DateTimeOffset dueBefore, CancellationToken cancellationToken = default) => Task.FromResult(0);
 }
 
 internal static class TestHost

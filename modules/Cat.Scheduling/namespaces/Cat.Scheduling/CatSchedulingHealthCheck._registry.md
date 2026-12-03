@@ -24,23 +24,13 @@
 
 # Code Reference  
   
-##### >> [Cat\.Scheduling Assembly](index.md 'index') >> [Cat\.Scheduling Namespace](Cat.Scheduling.md 'Cat\.Scheduling') >> [InMemoryJobClaimStore Class](InMemoryJobClaimStore.md 'Cat\.Scheduling\.InMemoryJobClaimStore') >> [Run Class](InMemoryJobClaimStore.Run.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.Run')
+##### >> [Cat\.Scheduling Assembly](index.md 'index') >> [Cat\.Scheduling Namespace](Cat.Scheduling.md 'Cat\.Scheduling') >> [CatSchedulingHealthCheck Class](CatSchedulingHealthCheck.md 'Cat\.Scheduling\.CatSchedulingHealthCheck')
 
-## Run\(string, DateTimeOffset, DateTimeOffset\) Constructor
+## CatSchedulingHealthCheck\.\_registry Field
 
 ```csharp
-public Run(string jobName, System.DateTimeOffset dueTime, System.DateTimeOffset startedAt);
+private readonly ICatJobRegistry _registry;
 ```
-#### Parameters
 
-<a name='Cat.Scheduling.InMemoryJobClaimStore.Run.Run(string,System.DateTimeOffset,System.DateTimeOffset).jobName'></a>
-
-`jobName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
-
-<a name='Cat.Scheduling.InMemoryJobClaimStore.Run.Run(string,System.DateTimeOffset,System.DateTimeOffset).dueTime'></a>
-
-`dueTime` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
-
-<a name='Cat.Scheduling.InMemoryJobClaimStore.Run.Run(string,System.DateTimeOffset,System.DateTimeOffset).startedAt'></a>
-
-`startedAt` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
+#### Field Value
+[ICatJobRegistry](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/ICatJobRegistry.md 'Cat\.Scheduling\.Abstractions\.ICatJobRegistry')

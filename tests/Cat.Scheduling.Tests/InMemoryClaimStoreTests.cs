@@ -68,13 +68,56 @@ public class InMemoryClaimStoreTests
     }
 
     [Test]
-    public async Task TryClaim_PreviousRunIsDead_Claims()
+    public async Task TryClaim_PreviousRunBusyLongerThanDeadAfter_IsStillBusy()
     {
-        await _store.TryClaimAsync("job", Due, Now, false, TimeSpan.FromHours(1));
+        // A run and the store in memory stop together, so a run that has not ended is alive, however long it takes.
+        await _store.TryClaimAsync("job", Due, Now, false, TimeSpan.FromMinutes(2));
 
-        var next = await _store.TryClaimAsync("job", Due.AddDays(1), Now.AddDays(1), false, TimeSpan.FromHours(1));
+        var next = await _store.TryClaimAsync("job", Due.AddDays(1), Now.AddDays(1), false, TimeSpan.FromMinutes(2));
 
-        Assert.That(next.Status, Is.EqualTo(CatJobClaimStatus.Claimed));
+        Assert.That(next.Status, Is.EqualTo(CatJobClaimStatus.Busy));
+    }
+
+    [Test]
+    public async Task TryClaim_DueTimeBeforeTheLastOne_IsTaken()
+    {
+        await _store.TryClaimAsync("job", Due, Now, true, TimeSpan.FromHours(1));
+
+        var earlier = await _store.TryClaimAsync("job", Due.AddMinutes(-1), Now, true, TimeSpan.FromHours(1));
+
+        Assert.That(earlier.Status, Is.EqualTo(CatJobClaimStatus.TakenByOther));
+    }
+
+    [Test]
+    public async Task ManyRuns_KeepOnlyTheLastDueTimeAndTheBusyRuns()
+    {
+        for (var minute = 0; minute < 10_000; minute++)
+        {
+            var due = Due.AddMinutes(minute);
+            var claim = (await _store.TryClaimAsync("job", due, due, false, TimeSpan.FromMinutes(2))).Claim!;
+            await _store.CompleteAsync(claim, new CatJobRunResult(CatJobRunStatus.Succeeded, null, 1), due.AddSeconds(1));
+        }
+
+        var busy = await _store.TryClaimAsync("job", Due.AddMinutes(10_000), Due.AddMinutes(10_000), false, TimeSpan.FromMinutes(2));
+
+        Assert.That(busy.Status, Is.EqualTo(CatJobClaimStatus.Claimed));
+        Assert.That(_store.BusyCount("job"), Is.EqualTo(1));
+        Assert.That(await _store.GetLastDueTimeAsync("job"), Is.EqualTo(Due.AddMinutes(10_000)));
+        Assert.That((await _store.TryClaimAsync("job", Due.AddMinutes(10_001), Due.AddMinutes(10_001), false, TimeSpan.FromMinutes(2))).Status,
+            Is.EqualTo(CatJobClaimStatus.Busy));
+    }
+
+    [Test]
+    public async Task Complete_OverlappingRuns_FreesTheJobAfterTheLastOneEnds()
+    {
+        var first = (await _store.TryClaimAsync("job", Due, Now, true, TimeSpan.FromHours(1))).Claim!;
+        var second = (await _store.TryClaimAsync("job", Due.AddMinutes(1), Now.AddMinutes(1), true, TimeSpan.FromHours(1))).Claim!;
+
+        await _store.CompleteAsync(first, new CatJobRunResult(CatJobRunStatus.Succeeded, null, 1), Now.AddMinutes(2));
+        Assert.That(_store.BusyCount("job"), Is.EqualTo(1));
+        await _store.CompleteAsync(second, new CatJobRunResult(CatJobRunStatus.Succeeded, null, 1), Now.AddMinutes(2));
+
+        Assert.That(_store.BusyCount("job"), Is.EqualTo(0));
     }
 
     [Test]

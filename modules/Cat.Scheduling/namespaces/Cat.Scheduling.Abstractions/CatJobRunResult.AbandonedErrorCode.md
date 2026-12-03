@@ -24,13 +24,16 @@
 
 # Code Reference  
   
-##### >> [Cat\.Scheduling Assembly](index.md 'index') >> [Cat\.Scheduling Namespace](Cat.Scheduling.md 'Cat\.Scheduling') >> [InMemoryJobClaimStore Class](InMemoryJobClaimStore.md 'Cat\.Scheduling\.InMemoryJobClaimStore') >> [Run Class](InMemoryJobClaimStore.Run.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.Run')
+##### >> [Cat\.Scheduling\.Abstractions Assembly](index.md 'index') >> [Cat\.Scheduling\.Abstractions Namespace](Cat.Scheduling.Abstractions.md 'Cat\.Scheduling\.Abstractions') >> [CatJobRunResult Class](CatJobRunResult.md 'Cat\.Scheduling\.Abstractions\.CatJobRunResult')
 
-## InMemoryJobClaimStore\.Run\.DueTime Property
+## CatJobRunResult\.AbandonedErrorCode Field
+
+The error code of a run whose lease ran out without a renewal, because its instance died\.
+The next claim of the job marks such a run as failed with this code, see [ICatJobRunStore](ICatJobRunStore.md 'Cat\.Scheduling\.Abstractions\.ICatJobRunStore')\.
 
 ```csharp
-public System.DateTimeOffset DueTime { get; }
+public const string AbandonedErrorCode = "Abandoned";
 ```
 
-#### Property Value
-[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')

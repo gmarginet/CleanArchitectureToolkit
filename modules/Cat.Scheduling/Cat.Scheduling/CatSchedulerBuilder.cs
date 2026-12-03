@@ -17,13 +17,21 @@ public sealed class CatSchedulerBuilder
     /// </summary>
     public const string DefaultSystemUserName = "scheduler";
 
+    /// <summary>
+    /// The longest job name. The job name is a column of 200 characters in the table <c>CatJobRun</c> of <c>Cat.Scheduling.EFCore</c>.
+    /// </summary>
+    public const int MaxJobNameLength = 200;
+
     internal IReadOnlyList<CatJobRegistration> Registrations => _registrations;
 
     internal string SystemUserName { get; private set; } = DefaultSystemUserName;
 
+    internal bool SystemUserNameSet { get; private set; }
+
     /// <summary>
     /// Sets the name of the system user every job runs as, so <c>ICatUser</c> always has a value.
     /// Use the name of the service, such as <c>orders</c>. The default is <see cref="DefaultSystemUserName"/>.
+    /// It is one setting for the service. A call of <c>AddCatScheduling</c> without it takes the name of another call.
     /// </summary>
     /// <param name="systemUserName">The name of the system user.</param>
     /// <returns>The same builder, so calls can be chained.</returns>
@@ -35,6 +43,7 @@ public sealed class CatSchedulerBuilder
         }
 
         SystemUserName = systemUserName;
+        SystemUserNameSet = true;
         return this;
     }
 
@@ -66,6 +75,12 @@ public sealed class CatSchedulerBuilder
         if (string.IsNullOrWhiteSpace(name))
         {
             throw new ArgumentException("The name of a job cannot be empty.", nameof(name));
+        }
+
+        if (name.Length > MaxJobNameLength)
+        {
+            throw new ArgumentException(
+                $"The name of job {name} has {name.Length} characters. A job name has at most {MaxJobNameLength}.", nameof(name));
         }
 
         if (requestFactory == null)

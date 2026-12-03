@@ -804,6 +804,128 @@ public partial class EfCoreStoreIntegrationTests
         Assert.That(results.Count(r => r.Status == CatJobClaimStatus.TakenByOther), Is.EqualTo(7));
     }
 
+    private async Task<CatJobRun> ReadJobRunAsync(string job, DateTimeOffset due)
+    {
+        using var scope = _provider.CreateScope();
+        var utc = due.UtcDateTime;
+        return await scope.ServiceProvider.GetRequiredService<StoreDbContext>().Set<CatJobRun>().AsNoTracking()
+            .SingleAsync(row => row.JobName == job && row.DueTime == utc);
+    }
+
+    [Test]
+    public async Task ClaimStore_ARenewedLease_KeepsALongRunBusy()
+    {
+        var store = _provider.GetRequiredService<ICatJobClaimStore>();
+        var runStore = _provider.GetRequiredService<ICatJobRunStore>();
+        var claim = (await store.TryClaimAsync("job", Due, Due, false, TimeSpan.FromMinutes(2))).Claim!;
+
+        // The run works for ten minutes and renews its lease every minute.
+        for (var minute = 1; minute <= 10; minute++)
+        {
+            Assert.That(await runStore.RenewLeaseAsync(claim, Due.AddMinutes(minute + 2)), Is.True);
+        }
+
+        var next = await store.TryClaimAsync("job", Due.AddMinutes(11), Due.AddMinutes(11), false, TimeSpan.FromMinutes(2));
+
+        Assert.That(next.Status, Is.EqualTo(CatJobClaimStatus.Busy));
+        var row = await ReadJobRunAsync("job", Due);
+        Assert.That(row.Status, Is.EqualTo(CatJobRunStatus.Running));
+        Assert.That(row.LeaseUntil, Is.EqualTo(Due.AddMinutes(12).UtcDateTime));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task ClaimStore_ADeadRun_IsMarkedAbandonedByTheNextClaim(bool allowOverlap)
+    {
+        var store = _provider.GetRequiredService<ICatJobClaimStore>();
+        await store.TryClaimAsync("job", Due, Due, allowOverlap, TimeSpan.FromMinutes(2));
+        await store.TryClaimAsync("other", Due, Due, allowOverlap, TimeSpan.FromMinutes(2));
+
+        // The instance died, so the lease ran out without a renewal.
+        var next = await store.TryClaimAsync("job", Due.AddMinutes(5), Due.AddMinutes(5), allowOverlap, TimeSpan.FromMinutes(2));
+
+        Assert.That(next.Status, Is.EqualTo(CatJobClaimStatus.Claimed));
+        var dead = await ReadJobRunAsync("job", Due);
+        Assert.That(dead.Status, Is.EqualTo(CatJobRunStatus.Failed));
+        Assert.That(dead.ErrorCode, Is.EqualTo(CatJobRunResult.AbandonedErrorCode));
+        Assert.That(dead.FinishedAt, Is.Null);
+        Assert.That((await ReadJobRunAsync("other", Due)).Status, Is.EqualTo(CatJobRunStatus.Running), "Only the runs of the claimed job are marked.");
+        Assert.That((await ReadJobRunAsync("job", Due.AddMinutes(5))).Status, Is.EqualTo(CatJobRunStatus.Running));
+    }
+
+    [Test]
+    public async Task ClaimStore_RenewalOfAnAbandonedRun_ReturnsFalse()
+    {
+        var store = _provider.GetRequiredService<ICatJobClaimStore>();
+        var claim = (await store.TryClaimAsync("job", Due, Due, true, TimeSpan.FromMinutes(2))).Claim!;
+        await store.TryClaimAsync("job", Due.AddMinutes(5), Due.AddMinutes(5), true, TimeSpan.FromMinutes(2));
+
+        Assert.That(await _provider.GetRequiredService<ICatJobRunStore>().RenewLeaseAsync(claim, Due.AddMinutes(7)), Is.False);
+    }
+
+    [Test]
+    public async Task ClaimStore_Complete_CutsALongErrorCode()
+    {
+        var store = _provider.GetRequiredService<ICatJobClaimStore>();
+        var claim = (await store.TryClaimAsync("job", Due, Due, false, TimeSpan.FromMinutes(2))).Claim!;
+
+        await store.CompleteAsync(claim, new CatJobRunResult(CatJobRunStatus.Failed, new string('E', 300), 1), Due.AddSeconds(5));
+
+        Assert.That((await ReadJobRunAsync("job", Due)).ErrorCode, Has.Length.EqualTo(200));
+    }
+
+    [Test]
+    public async Task ClaimStore_DeleteOlderThan_KeepsTheLastRunOfEveryJob()
+    {
+        var store = _provider.GetRequiredService<ICatJobClaimStore>();
+        for (var hour = 0; hour < 3; hour++)
+        {
+            await store.TryClaimAsync("job", Due.AddHours(hour), Due, true, TimeSpan.FromMinutes(2));
+        }
+
+        await store.TryClaimAsync("other", Due, Due, true, TimeSpan.FromMinutes(2));
+        await store.TryClaimAsync("new", Due.AddDays(30), Due, true, TimeSpan.FromMinutes(2));
+        await store.TryClaimAsync("new", Due.AddDays(31), Due, true, TimeSpan.FromMinutes(2));
+
+        // A time with an offset, because Npgsql only writes a time with offset 0.
+        var deleted = await _provider.GetRequiredService<ICatJobRunStore>().DeleteOlderThanAsync(Due.AddDays(1).ToOffset(TimeSpan.FromHours(2)));
+
+        Assert.That(deleted, Is.EqualTo(2));
+        using var scope = _provider.CreateScope();
+        var left = await scope.ServiceProvider.GetRequiredService<StoreDbContext>().Set<CatJobRun>().AsNoTracking()
+            .Select(row => new { row.JobName, row.DueTime }).ToListAsync();
+        Assert.That(left.Select(row => (row.JobName, row.DueTime)), Is.EquivalentTo(new[]
+        {
+            ("job", Due.AddHours(2).UtcDateTime),
+            ("other", Due.UtcDateTime),
+            ("new", Due.AddDays(30).UtcDateTime),
+            ("new", Due.AddDays(31).UtcDateTime)
+        }));
+        Assert.That(await store.GetLastDueTimeAsync("job"), Is.EqualTo(Due.AddHours(2)));
+    }
+
+    [Test]
+    public async Task ClaimStore_DeleteOlderThan_DeletesMoreRunsThanOneBatch()
+    {
+        await InScopeAsync(services =>
+        {
+            services.GetRequiredService<StoreDbContext>().Set<CatJobRun>().AddRange(Enumerable.Range(0, 2500).Select(minute => new CatJobRun
+            {
+                JobName = "job",
+                DueTime = Due.AddMinutes(minute).UtcDateTime,
+                Status = CatJobRunStatus.Succeeded,
+                StartedAt = Due.AddMinutes(minute).UtcDateTime,
+                FinishedAt = Due.AddMinutes(minute).UtcDateTime,
+                Attempts = 1
+            }));
+            return Task.CompletedTask;
+        }, save: true);
+
+        var deleted = await _provider.GetRequiredService<ICatJobRunStore>().DeleteOlderThanAsync(Due.AddDays(10));
+
+        Assert.That(deleted, Is.EqualTo(2499), "Every run but the last one of the job.");
+    }
+
     private static CatSagaInstance NewSaga(Guid id) => new()
     {
         Id = id,

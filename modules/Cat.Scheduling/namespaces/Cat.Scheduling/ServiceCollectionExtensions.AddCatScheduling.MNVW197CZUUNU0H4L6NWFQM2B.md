@@ -30,7 +30,11 @@
 
 Registers the scheduler, the jobs the service declares and the runner\. The scheduler starts with the host\.
 The settings per job come from the code\. The configuration wins, so whoever runs the service can change a cron expression
-or switch a job off without a build\. A cron expression or a time zone that is not valid throws here, so the service fails at startup\.
+or switch a job off without a build\. A cron expression or a time zone that is not valid throws here, so the service fails at startup,
+and so does a [DeadAfter](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/CatJobOptions.DeadAfter.md 'Cat\.Scheduling\.Abstractions\.CatJobOptions\.DeadAfter') of zero or less\.
+A second call adds its jobs to the first, so a feature can declare its own job\. A job name that two calls declare throws,
+and so do two calls that set a different system user with [RunAs\(string\)](CatSchedulerBuilder.RunAs.UCXM2LF3HCK6CO1308R8YWL34.md 'Cat\.Scheduling\.CatSchedulerBuilder\.RunAs\(string\)'), because that is one setting
+for the service\. A call without [RunAs\(string\)](CatSchedulerBuilder.RunAs.UCXM2LF3HCK6CO1308R8YWL34.md 'Cat\.Scheduling\.CatSchedulerBuilder\.RunAs\(string\)') takes the name of the other call\.
 Register the service request module too\. The claim store is in memory unless you register another one, such as
 the EF Core store of `Cat.Scheduling.EFCore`\.
 
@@ -60,3 +64,11 @@ Declares the jobs\.
 #### Returns
 [Microsoft\.Extensions\.DependencyInjection\.IServiceCollection](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.iservicecollection 'Microsoft\.Extensions\.DependencyInjection\.IServiceCollection')  
 The same service collection, so calls can be chained\.
+
+#### Exceptions
+
+[System\.ArgumentException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentexception 'System\.ArgumentException')  
+A cron expression, a time zone or a [DeadAfter](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/CatJobOptions.DeadAfter.md 'Cat\.Scheduling\.Abstractions\.CatJobOptions\.DeadAfter') is not valid\.
+
+[System\.InvalidOperationException](https://learn.microsoft.com/en-us/dotnet/api/system.invalidoperationexception 'System\.InvalidOperationException')  
+Two calls declare the same job name, or set a different system user\.

@@ -28,7 +28,8 @@
 
 ## CatMissedRunBehavior Enum
 
-What a job does at startup when a due time passed while the service was not running\.
+What a job does when due times passed while it could not run: at startup, or after a pause such as a suspended VM
+or a clock that jumps forward\. At startup it needs a claim store that survives a restart\.
 
 ```csharp
 public enum CatMissedRunBehavior
@@ -45,4 +46,4 @@ Run the job once for the latest missed due time\. Not once for every missed time
 
 `Skip` 1
 
-Do not run the missed due times\. The job waits for the next one\.
+Do not run the missed due times\. The job waits for the next one\. The skipped due times are logged in one warning\.

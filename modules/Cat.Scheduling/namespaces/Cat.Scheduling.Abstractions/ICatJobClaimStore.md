@@ -29,8 +29,9 @@
 ## ICatJobClaimStore Interface
 
 Makes sure that only one instance of a service runs a job at a due time, and remembers how every run ended\.
-The module ships a store in memory, for a service with one instance\. The optional EF Core project keeps the claims
-in the database of the service\. Write your own store, for example on a blob lease, and register it before the module\.
+The module ships a store in memory, for a service with one instance\. It forgets every run at a restart, so it finds no missed run at startup\.
+The optional EF Core project keeps the claims in the database of the service\. Write your own store, for example on a blob lease,
+and register it before the module\. Implement [ICatJobRunStore](ICatJobRunStore.md 'Cat\.Scheduling\.Abstractions\.ICatJobRunStore') too to give every run a lease\.
 
 ```csharp
 public interface ICatJobClaimStore
@@ -39,5 +40,5 @@ public interface ICatJobClaimStore
 | Methods | |
 | :--- | :--- |
 | [CompleteAsync\(CatJobClaim, CatJobRunResult, DateTimeOffset, CancellationToken\)](ICatJobClaimStore.CompleteAsync.CQM3U3SVUJ1ATMS0RBFYADC32.md 'Cat\.Scheduling\.Abstractions\.ICatJobClaimStore\.CompleteAsync\(Cat\.Scheduling\.Abstractions\.CatJobClaim, Cat\.Scheduling\.Abstractions\.CatJobRunResult, System\.DateTimeOffset, System\.Threading\.CancellationToken\)') | Records how a claimed run ended\. |
-| [GetLastDueTimeAsync\(string, CancellationToken\)](ICatJobClaimStore.GetLastDueTimeAsync.U4K9715BAMBGZN57UGXLKIHE.md 'Cat\.Scheduling\.Abstractions\.ICatJobClaimStore\.GetLastDueTimeAsync\(string, System\.Threading\.CancellationToken\)') | Gets the latest due time that was claimed for a job\. The scheduler uses it at startup to find missed runs\. |
+| [GetLastDueTimeAsync\(string, CancellationToken\)](ICatJobClaimStore.GetLastDueTimeAsync.U4K9715BAMBGZN57UGXLKIHE.md 'Cat\.Scheduling\.Abstractions\.ICatJobClaimStore\.GetLastDueTimeAsync\(string, System\.Threading\.CancellationToken\)') | Gets the latest due time that was claimed for a job\. The scheduler uses it at startup to find missed runs, and the health check of `AddCatSchedulingHealthCheck` to find a job that stopped running\. |
 | [TryClaimAsync\(string, DateTimeOffset, DateTimeOffset, bool, TimeSpan, CancellationToken\)](ICatJobClaimStore.TryClaimAsync.3IGCHZF8DNHB1ZTJ9PSA7L5MD.md 'Cat\.Scheduling\.Abstractions\.ICatJobClaimStore\.TryClaimAsync\(string, System\.DateTimeOffset, System\.DateTimeOffset, bool, System\.TimeSpan, System\.Threading\.CancellationToken\)') | Tries to claim the job for a due time\. Exactly one caller gets [Claimed](CatJobClaimStatus.md#Cat.Scheduling.Abstractions.CatJobClaimStatus.Claimed 'Cat\.Scheduling\.Abstractions\.CatJobClaimStatus\.Claimed') for the same job and due time\. |

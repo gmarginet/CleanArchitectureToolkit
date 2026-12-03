@@ -181,6 +181,92 @@ public class EfCoreClaimStoreTests
     }
 
     [Test]
+    public async Task TryClaim_SetsTheLeaseToNowPlusDeadAfter()
+    {
+        await _store.TryClaimAsync("job", Due, Now, false, TimeSpan.FromMinutes(2));
+
+        Assert.That((await ReadRowAsync("job", Due)).LeaseUntil, Is.EqualTo(Now.AddMinutes(2).UtcDateTime));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task TryClaim_ARunWhoseLeaseRanOut_IsMarkedAbandoned(bool allowOverlap)
+    {
+        await _store.TryClaimAsync("job", Due, Now, allowOverlap, TimeSpan.FromMinutes(2));
+
+        var next = await _store.TryClaimAsync("job", Due.AddMinutes(5), Now.AddMinutes(5), allowOverlap, TimeSpan.FromMinutes(2));
+
+        Assert.That(next.Status, Is.EqualTo(CatJobClaimStatus.Claimed));
+        var dead = await ReadRowAsync("job", Due);
+        Assert.That(dead.Status, Is.EqualTo(CatJobRunStatus.Failed));
+        Assert.That(dead.ErrorCode, Is.EqualTo(CatJobRunResult.AbandonedErrorCode));
+        Assert.That(dead.FinishedAt, Is.Null);
+    }
+
+    [Test]
+    public async Task TryClaim_ARunWithARenewedLease_IsBusyAfterDeadAfter()
+    {
+        var claim = (await _store.TryClaimAsync("job", Due, Now, false, TimeSpan.FromMinutes(2))).Claim!;
+        var runStore = _provider.GetRequiredService<ICatJobRunStore>();
+
+        var renewed = await runStore.RenewLeaseAsync(claim, Now.AddMinutes(6));
+        var next = await _store.TryClaimAsync("job", Due.AddMinutes(5), Now.AddMinutes(5), false, TimeSpan.FromMinutes(2));
+
+        Assert.That(renewed, Is.True);
+        Assert.That(next.Status, Is.EqualTo(CatJobClaimStatus.Busy));
+        Assert.That((await ReadRowAsync("job", Due)).Status, Is.EqualTo(CatJobRunStatus.Running));
+    }
+
+    [Test]
+    public async Task RenewLease_ARunThatEnded_ReturnsFalse()
+    {
+        var claim = (await _store.TryClaimAsync("job", Due, Now, false, TimeSpan.FromMinutes(2))).Claim!;
+        await _store.CompleteAsync(claim, new CatJobRunResult(CatJobRunStatus.Succeeded, null, 1), Now.AddSeconds(5));
+
+        var renewed = await _provider.GetRequiredService<ICatJobRunStore>().RenewLeaseAsync(claim, Now.AddMinutes(6));
+
+        Assert.That(renewed, Is.False);
+    }
+
+    [Test]
+    public async Task Complete_AnErrorCodeLongerThan200Characters_IsCut()
+    {
+        var claim = (await _store.TryClaimAsync("job", Due, Now, false, TimeSpan.FromHours(1))).Claim!;
+
+        await _store.CompleteAsync(claim, new CatJobRunResult(CatJobRunStatus.Failed, new string('E', 250), 1), Now.AddSeconds(5));
+
+        var row = await ReadRowAsync("job", Due);
+        Assert.That(row.ErrorCode, Is.EqualTo(new string('E', 200)));
+        Assert.That(row.Status, Is.EqualTo(CatJobRunStatus.Failed));
+    }
+
+    [Test]
+    public async Task DeleteOlderThan_DeletesOldRunsAndKeepsTheLastRunOfEveryJob()
+    {
+        for (var day = 0; day < 5; day++)
+        {
+            await _store.TryClaimAsync("job", Due.AddDays(day), Now, true, TimeSpan.FromHours(1));
+        }
+
+        await _store.TryClaimAsync("other", Due, Now, true, TimeSpan.FromHours(1));
+
+        var deleted = await _provider.GetRequiredService<ICatJobRunStore>().DeleteOlderThanAsync(Due.AddDays(10));
+
+        Assert.That(deleted, Is.EqualTo(4));
+        using var scope = _provider.CreateScope();
+        var left = await scope.ServiceProvider.GetRequiredService<SchedulingDbContext>().Set<CatJobRun>().AsNoTracking()
+            .Select(row => new { row.JobName, row.DueTime }).ToListAsync();
+        Assert.That(left.Select(row => (row.JobName, row.DueTime)),
+            Is.EquivalentTo(new[] { ("job", Due.AddDays(4).UtcDateTime), ("other", Due.UtcDateTime) }));
+    }
+
+    [Test]
+    public void AddCatSchedulingEFCore_RegistersOneStoreForBothInterfaces()
+    {
+        Assert.That(_provider.GetRequiredService<ICatJobRunStore>(), Is.SameAs(_provider.GetRequiredService<ICatJobClaimStore>()));
+    }
+
+    [Test]
     public async Task TryClaim_AnotherInstanceInsertsBetweenTheCheckAndTheInsert_IsTakenByOther()
     {
         // The other instance wins the race: its row lands after our check and before our insert.

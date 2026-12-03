@@ -24,13 +24,22 @@
 
 # Code Reference  
   
-##### >> [Cat\.Scheduling Assembly](index.md 'index') >> [Cat\.Scheduling Namespace](Cat.Scheduling.md 'Cat\.Scheduling') >> [InMemoryJobClaimStore Class](InMemoryJobClaimStore.md 'Cat\.Scheduling\.InMemoryJobClaimStore') >> [Run Class](InMemoryJobClaimStore.Run.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.Run')
+##### >> [Cat\.Scheduling Assembly](index.md 'index') >> [Cat\.Scheduling Namespace](Cat.Scheduling.md 'Cat\.Scheduling') >> [CatSchedulerService Class](CatSchedulerService.md 'Cat\.Scheduling\.CatSchedulerService')
 
-## InMemoryJobClaimStore\.Run\.StartedAt Property
+## CatSchedulerService\.StopAsync\(CancellationTokenSource, Task\) Method
 
 ```csharp
-public System.DateTimeOffset StartedAt { get; }
+private static System.Threading.Tasks.Task StopAsync(System.Threading.CancellationTokenSource renewal, System.Threading.Tasks.Task renewing);
 ```
+#### Parameters
 
-#### Property Value
-[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
+<a name='Cat.Scheduling.CatSchedulerService.StopAsync(System.Threading.CancellationTokenSource,System.Threading.Tasks.Task).renewal'></a>
+
+`renewal` [System\.Threading\.CancellationTokenSource](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtokensource 'System\.Threading\.CancellationTokenSource')
+
+<a name='Cat.Scheduling.CatSchedulerService.StopAsync(System.Threading.CancellationTokenSource,System.Threading.Tasks.Task).renewing'></a>
+
+`renewing` [System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')

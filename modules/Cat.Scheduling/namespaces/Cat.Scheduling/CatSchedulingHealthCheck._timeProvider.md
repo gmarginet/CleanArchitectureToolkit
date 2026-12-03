@@ -24,13 +24,13 @@
 
 # Code Reference  
   
-##### >> [Cat\.Scheduling Assembly](index.md 'index') >> [Cat\.Scheduling Namespace](Cat.Scheduling.md 'Cat\.Scheduling') >> [InMemoryJobClaimStore Class](InMemoryJobClaimStore.md 'Cat\.Scheduling\.InMemoryJobClaimStore') >> [Run Class](InMemoryJobClaimStore.Run.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.Run')
+##### >> [Cat\.Scheduling Assembly](index.md 'index') >> [Cat\.Scheduling Namespace](Cat.Scheduling.md 'Cat\.Scheduling') >> [CatSchedulingHealthCheck Class](CatSchedulingHealthCheck.md 'Cat\.Scheduling\.CatSchedulingHealthCheck')
 
-## InMemoryJobClaimStore\.Run\.Status Property
+## CatSchedulingHealthCheck\.\_timeProvider Field
 
 ```csharp
-public Cat.Scheduling.Abstractions.CatJobRunStatus Status { get; set; }
+private readonly TimeProvider _timeProvider;
 ```
 
-#### Property Value
-[CatJobRunStatus](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/CatJobRunStatus.md 'Cat\.Scheduling\.Abstractions\.CatJobRunStatus')
+#### Field Value
+[System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')

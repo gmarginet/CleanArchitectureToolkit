@@ -27,7 +27,10 @@ public class CatJobOptions
     public bool Enabled { get; set; } = true;
 
     /// <summary>
-    /// What the job does at startup when a due time passed. The default is <see cref="CatMissedRunBehavior.RunOnce"/>.
+    /// What the job does when due times passed while it could not run: at startup, or after a pause such as a suspended VM
+    /// or a clock that jumps forward. The default is <see cref="CatMissedRunBehavior.RunOnce"/>.
+    /// At startup it needs a claim store that survives a restart, such as the one of <c>Cat.Scheduling.EFCore</c>.
+    /// The store in memory forgets every run at a restart, so it finds no missed run then.
     /// The service request of the job must be safe to run more than once.
     /// </summary>
     public CatMissedRunBehavior MissedRuns { get; set; } = CatMissedRunBehavior.RunOnce;
@@ -38,8 +41,10 @@ public class CatJobOptions
     public bool AllowOverlap { get; set; }
 
     /// <summary>
-    /// The time after which a run that never finished counts as dead, for example because its instance crashed.
-    /// A dead run no longer blocks the next one. The default is one hour.
+    /// The time without a renewal of its lease after which a run counts as dead, for example because its instance crashed.
+    /// A running job renews its lease every half of this time, so a long job needs no long value.
+    /// A dead run no longer blocks the next one. The default is 2 minutes. It must be more than zero.
+    /// A claim store without <see cref="ICatJobRunStore"/> has no lease, and counts a run as dead this long after its start.
     /// </summary>
-    public TimeSpan DeadAfter { get; set; } = TimeSpan.FromHours(1);
+    public TimeSpan DeadAfter { get; set; } = TimeSpan.FromMinutes(2);
 }

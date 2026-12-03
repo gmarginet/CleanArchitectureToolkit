@@ -31,7 +31,7 @@
 The name of the system user every job runs as\.
 
 ```csharp
-public string SystemUserName { get; }
+public string SystemUserName { get; internal set; }
 ```
 
 #### Property Value

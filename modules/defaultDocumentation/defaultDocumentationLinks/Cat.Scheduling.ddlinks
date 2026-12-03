@@ -13,13 +13,17 @@ N:Cat.Scheduling|Cat.Scheduling.md|Cat.Scheduling
 T:Cat.Scheduling.CatJobRunner|CatJobRunner.md|CatJobRunner
 F:Cat.Scheduling.CatSchedulerBuilder._registrations|CatSchedulerBuilder._registrations.md|_registrations
 F:Cat.Scheduling.CatSchedulerBuilder.DefaultSystemUserName|CatSchedulerBuilder.DefaultSystemUserName.md|DefaultSystemUserName
+F:Cat.Scheduling.CatSchedulerBuilder.MaxJobNameLength|CatSchedulerBuilder.MaxJobNameLength.md|MaxJobNameLength
 P:Cat.Scheduling.CatSchedulerBuilder.Registrations|CatSchedulerBuilder.Registrations.md|Registrations
 P:Cat.Scheduling.CatSchedulerBuilder.SystemUserName|CatSchedulerBuilder.SystemUserName.md|SystemUserName
+P:Cat.Scheduling.CatSchedulerBuilder.SystemUserNameSet|CatSchedulerBuilder.SystemUserNameSet.md|SystemUserNameSet
 M:Cat.Scheduling.CatSchedulerBuilder.RunAs(System.String)|CatSchedulerBuilder.RunAs.UCXM2LF3HCK6CO1308R8YWL34.md|RunAs(string)
 M:Cat.Scheduling.CatSchedulerBuilder.Job``1(System.String,System.String,System.Action{Cat.Scheduling.Abstractions.CatJobOptions})|CatSchedulerBuilder.Job.md#Cat.Scheduling.CatSchedulerBuilder.Job_TRequest_(string,string,System.Action_Cat.Scheduling.Abstractions.CatJobOptions_)|Job<TRequest>(string, string, Action<CatJobOptions>)
 M:Cat.Scheduling.CatSchedulerBuilder.Job(System.String,System.String,System.Func{Cat.ServiceRequests.Abstractions.ICatServiceRequest},System.Action{Cat.Scheduling.Abstractions.CatJobOptions})|CatSchedulerBuilder.Job.md#Cat.Scheduling.CatSchedulerBuilder.Job(string,string,System.Func_Cat.ServiceRequests.Abstractions.ICatServiceRequest_,System.Action_Cat.Scheduling.Abstractions.CatJobOptions_)|Job(string, string, Func<ICatServiceRequest>, Action<CatJobOptions>)
 T:Cat.Scheduling.CatSchedulerBuilder|CatSchedulerBuilder.md|CatSchedulerBuilder
 F:Cat.Scheduling.CatSchedulerService.MaximumMissedCount|CatSchedulerService.MaximumMissedCount.md|MaximumMissedCount
+F:Cat.Scheduling.CatSchedulerService.CompleteRetryDelays|CatSchedulerService.CompleteRetryDelays.md|CompleteRetryDelays
+F:Cat.Scheduling.CatSchedulerService.MinimumRenewInterval|CatSchedulerService.MinimumRenewInterval.md|MinimumRenewInterval
 F:Cat.Scheduling.CatSchedulerService._registry|CatSchedulerService._registry.md|_registry
 F:Cat.Scheduling.CatSchedulerService._store|CatSchedulerService._store.md|_store
 F:Cat.Scheduling.CatSchedulerService._runner|CatSchedulerService._runner.md|_runner
@@ -30,17 +34,32 @@ M:Cat.Scheduling.CatSchedulerService.ExecuteAsync(System.Threading.CancellationT
 M:Cat.Scheduling.CatSchedulerService.RunLoopAsync(Cat.Scheduling.Abstractions.CatJobRegistration,Cat.Scheduling.CronSchedule,System.Threading.CancellationToken)|CatSchedulerService.RunLoopAsync.8L5VG8R7CATMKUGIFT3Q55VI7.md|RunLoopAsync(CatJobRegistration, CronSchedule, CancellationToken)
 M:Cat.Scheduling.CatSchedulerService.ExecuteSafelyAsync(Cat.Scheduling.Abstractions.CatJobRegistration,System.DateTimeOffset,System.Threading.CancellationToken)|CatSchedulerService.ExecuteSafelyAsync.FPIFLCV37S8EOOE9NOM1Z7Z6A.md|ExecuteSafelyAsync(CatJobRegistration, DateTimeOffset, CancellationToken)
 M:Cat.Scheduling.CatSchedulerService.FindMissedDueTimeAsync(Cat.Scheduling.Abstractions.CatJobRegistration,Cat.Scheduling.CronSchedule,System.DateTimeOffset,System.Threading.CancellationToken)|CatSchedulerService.FindMissedDueTimeAsync.BCXW31WU5KHRRQGV6811PA4G4.md|FindMissedDueTimeAsync(CatJobRegistration, CronSchedule, DateTimeOffset, CancellationToken)
+M:Cat.Scheduling.CatSchedulerService.FindLatestPassed(Cat.Scheduling.CronSchedule,System.DateTimeOffset,System.DateTimeOffset)|CatSchedulerService.FindLatestPassed.ELZRGBIXU3G78IBOK9JFR4U0F.md|FindLatestPassed(CronSchedule, DateTimeOffset, DateTimeOffset)
 M:Cat.Scheduling.CatSchedulerService.ExecuteDueAsync(Cat.Scheduling.Abstractions.CatJobRegistration,System.DateTimeOffset,System.Threading.CancellationToken)|CatSchedulerService.ExecuteDueAsync.RZNSSOFO1QAWCDS6KOTE9YEY9.md|ExecuteDueAsync(CatJobRegistration, DateTimeOffset, CancellationToken)
+M:Cat.Scheduling.CatSchedulerService.RenewLeaseAsync(Cat.Scheduling.Abstractions.ICatJobRunStore,Cat.Scheduling.Abstractions.CatJobRegistration,Cat.Scheduling.Abstractions.CatJobClaim,System.Threading.CancellationToken)|CatSchedulerService.RenewLeaseAsync.SJN10QBR9XHFE6A9PK8S9YMS4.md|RenewLeaseAsync(ICatJobRunStore, CatJobRegistration, CatJobClaim, CancellationToken)
+M:Cat.Scheduling.CatSchedulerService.StopAsync(System.Threading.CancellationTokenSource,System.Threading.Tasks.Task)|CatSchedulerService.StopAsync.Z6NUTP4NXSXNAWPKQB0LQ3RX.md|StopAsync(CancellationTokenSource, Task)
+M:Cat.Scheduling.CatSchedulerService.CompleteAsync(Cat.Scheduling.Abstractions.CatJobRegistration,Cat.Scheduling.Abstractions.CatJobClaim,Cat.Scheduling.Abstractions.CatJobRunResult)|CatSchedulerService.CompleteAsync.MQJ5N5VHKN4G2OMUOQ0LDS3GE.md|CompleteAsync(CatJobRegistration, CatJobClaim, CatJobRunResult)
 T:Cat.Scheduling.CatSchedulerService|CatSchedulerService.md|CatSchedulerService
 P:Cat.Scheduling.CatSchedulerSettings.SystemUserName|CatSchedulerSettings.SystemUserName.md|SystemUserName
+P:Cat.Scheduling.CatSchedulerSettings.SystemUserNameSet|CatSchedulerSettings.SystemUserNameSet.md|SystemUserNameSet
 M:Cat.Scheduling.CatSchedulerSettings.#ctor(System.String)|CatSchedulerSettings..ctor.40N364B05HYBFTERKCAF4E91C.md|CatSchedulerSettings(string)
 T:Cat.Scheduling.CatSchedulerSettings|CatSchedulerSettings.md|CatSchedulerSettings
+F:Cat.Scheduling.CatSchedulingHealthCheck.AllowedMissedDueTimes|CatSchedulingHealthCheck.AllowedMissedDueTimes.md|AllowedMissedDueTimes
+F:Cat.Scheduling.CatSchedulingHealthCheck._registry|CatSchedulingHealthCheck._registry.md|_registry
+F:Cat.Scheduling.CatSchedulingHealthCheck._store|CatSchedulingHealthCheck._store.md|_store
+F:Cat.Scheduling.CatSchedulingHealthCheck._timeProvider|CatSchedulingHealthCheck._timeProvider.md|_timeProvider
+M:Cat.Scheduling.CatSchedulingHealthCheck.#ctor(Cat.Scheduling.Abstractions.ICatJobRegistry,Cat.Scheduling.Abstractions.ICatJobClaimStore,System.TimeProvider)|CatSchedulingHealthCheck..ctor.TS6RFAE84UZ4E8AB34EMKKLAA.md|CatSchedulingHealthCheck(ICatJobRegistry, ICatJobClaimStore, TimeProvider)
+M:Cat.Scheduling.CatSchedulingHealthCheck.CheckHealthAsync(Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckContext,System.Threading.CancellationToken)|CatSchedulingHealthCheck.CheckHealthAsync.7T8JCR3PH59WCYFFUFDNJFTX2.md|CheckHealthAsync(HealthCheckContext, CancellationToken)
+M:Cat.Scheduling.CatSchedulingHealthCheck.CountDueTimes(Cat.Scheduling.CronSchedule,System.DateTimeOffset,System.DateTimeOffset)|CatSchedulingHealthCheck.CountDueTimes.1KLQD4MJD2OKX446ARNPCSW43.md|CountDueTimes(CronSchedule, DateTimeOffset, DateTimeOffset)
+T:Cat.Scheduling.CatSchedulingHealthCheck|CatSchedulingHealthCheck.md|CatSchedulingHealthCheck
 F:Cat.Scheduling.CatSchedulingTelemetry.SourceName|CatSchedulingTelemetry.SourceName.md|SourceName
 F:Cat.Scheduling.CatSchedulingTelemetry.ActivitySource|CatSchedulingTelemetry.ActivitySource.md|ActivitySource
 F:Cat.Scheduling.CatSchedulingTelemetry.Meter|CatSchedulingTelemetry.Meter.md|Meter
 F:Cat.Scheduling.CatSchedulingTelemetry.LastRuns|CatSchedulingTelemetry.LastRuns.md|LastRuns
+F:Cat.Scheduling.CatSchedulingTelemetry.SkippedStatus|CatSchedulingTelemetry.SkippedStatus.md|SkippedStatus
 F:Cat.Scheduling.CatSchedulingTelemetry.Runs|CatSchedulingTelemetry.Runs.md|Runs
 F:Cat.Scheduling.CatSchedulingTelemetry.LastRunGauge|CatSchedulingTelemetry.LastRunGauge.md|LastRunGauge
+M:Cat.Scheduling.CatSchedulingTelemetry.RecordSkipped(System.String)|CatSchedulingTelemetry.RecordSkipped.KDKWY0OM1B8ES2KM5XLKQTSU1.md|RecordSkipped(string)
 M:Cat.Scheduling.CatSchedulingTelemetry.RecordRun(System.String,Cat.Scheduling.Abstractions.CatJobRunStatus,System.DateTimeOffset)|CatSchedulingTelemetry.RecordRun.RVXU10Q8PZWDQTT3ZIEM0F9DC.md|RecordRun(string, CatJobRunStatus, DateTimeOffset)
 M:Cat.Scheduling.CatSchedulingTelemetry.ObserveLastRuns|CatSchedulingTelemetry.ObserveLastRuns().md|ObserveLastRuns()
 M:Cat.Scheduling.CatSchedulingTelemetry.#cctor|CatSchedulingTelemetry.CatSchedulingTelemetry().md|CatSchedulingTelemetry()
@@ -52,14 +71,15 @@ M:Cat.Scheduling.CronSchedule.Create(System.String,Cat.Scheduling.Abstractions.C
 M:Cat.Scheduling.CronSchedule.GetNext(System.DateTimeOffset)|CronSchedule.GetNext.MHYGPN6AX0PEEFC9CDPBGPUME.md|GetNext(DateTimeOffset)
 T:Cat.Scheduling.CronSchedule|CronSchedule.md|CronSchedule
 F:Cat.Scheduling.InMemoryJobClaimStore._lock|InMemoryJobClaimStore._lock.md|_lock
-F:Cat.Scheduling.InMemoryJobClaimStore._runs|InMemoryJobClaimStore._runs.md|_runs
+F:Cat.Scheduling.InMemoryJobClaimStore._jobs|InMemoryJobClaimStore._jobs.md|_jobs
 M:Cat.Scheduling.InMemoryJobClaimStore.TryClaimAsync(System.String,System.DateTimeOffset,System.DateTimeOffset,System.Boolean,System.TimeSpan,System.Threading.CancellationToken)|InMemoryJobClaimStore.TryClaimAsync.SE1UXJOEB11N8HDMX3FZEAN15.md|TryClaimAsync(string, DateTimeOffset, DateTimeOffset, bool, TimeSpan, CancellationToken)
 M:Cat.Scheduling.InMemoryJobClaimStore.CompleteAsync(Cat.Scheduling.Abstractions.CatJobClaim,Cat.Scheduling.Abstractions.CatJobRunResult,System.DateTimeOffset,System.Threading.CancellationToken)|InMemoryJobClaimStore.CompleteAsync.1C9DPZJITHXLSUS8OF3F5LP18.md|CompleteAsync(CatJobClaim, CatJobRunResult, DateTimeOffset, CancellationToken)
 M:Cat.Scheduling.InMemoryJobClaimStore.GetLastDueTimeAsync(System.String,System.Threading.CancellationToken)|InMemoryJobClaimStore.GetLastDueTimeAsync.B0D95IA5Z6MCWMAWZ158M02TA.md|GetLastDueTimeAsync(string, CancellationToken)
-M:Cat.Scheduling.InMemoryJobClaimStore.Key(System.String,System.DateTimeOffset)|InMemoryJobClaimStore.Key.0GTE2FB6JQFMNYT4YKQW0H6T5.md|Key(string, DateTimeOffset)
+M:Cat.Scheduling.InMemoryJobClaimStore.BusyCount(System.String)|InMemoryJobClaimStore.BusyCount.HXLS9I6AU2RGXZAG6JNR9SLK5.md|BusyCount(string)
 T:Cat.Scheduling.InMemoryJobClaimStore|InMemoryJobClaimStore.md|InMemoryJobClaimStore
+F:Cat.Scheduling.JobRegistry._jobs|JobRegistry._jobs.md|_jobs
 P:Cat.Scheduling.JobRegistry.Jobs|JobRegistry.Jobs.md|Jobs
-M:Cat.Scheduling.JobRegistry.#ctor(System.Collections.Generic.IReadOnlyList{Cat.Scheduling.Abstractions.CatJobRegistration})|JobRegistry..ctor.H1P7UGFBAPVCS801ETVI961C4.md|JobRegistry(IReadOnlyList<CatJobRegistration>)
+M:Cat.Scheduling.JobRegistry.Add(System.Collections.Generic.IEnumerable{Cat.Scheduling.Abstractions.CatJobRegistration})|JobRegistry.Add.5Z0UBEV9NC9H3DDSQANWM18D.md|Add(IEnumerable<CatJobRegistration>)
 T:Cat.Scheduling.JobRegistry|JobRegistry.md|JobRegistry
 F:Cat.Scheduling.TimeProviderDelay.LongestWait|TimeProviderDelay.LongestWait.md|LongestWait
 M:Cat.Scheduling.TimeProviderDelay.WaitAsync(System.TimeProvider,System.TimeSpan,System.Threading.CancellationToken)|TimeProviderDelay.WaitAsync.BHQ6M6M4H5X3DUSJDUID4SKLE.md|WaitAsync(TimeProvider, TimeSpan, CancellationToken)
@@ -68,13 +88,12 @@ M:Cat.Scheduling.TimeProviderDelay.#cctor|TimeProviderDelay.TimeProviderDelay().
 T:Cat.Scheduling.TimeProviderDelay|TimeProviderDelay.md|TimeProviderDelay
 F:Cat.Scheduling.Extensions.ServiceCollectionExtensions.ConfigurationSectionName|ServiceCollectionExtensions.ConfigurationSectionName.md|ConfigurationSectionName
 M:Cat.Scheduling.Extensions.ServiceCollectionExtensions.AddCatScheduling(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration,System.Action{Cat.Scheduling.CatSchedulerBuilder})|ServiceCollectionExtensions.AddCatScheduling.MNVW197CZUUNU0H4L6NWFQM2B.md|AddCatScheduling(this IServiceCollection, IConfiguration, Action<CatSchedulerBuilder>)
+M:Cat.Scheduling.Extensions.ServiceCollectionExtensions.AddCatSchedulingHealthCheck(Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder,System.String)|ServiceCollectionExtensions.AddCatSchedulingHealthCheck.SZB0O64SZUCSACXLY21FENXO2.md|AddCatSchedulingHealthCheck(this IHealthChecksBuilder, string)
+M:Cat.Scheduling.Extensions.ServiceCollectionExtensions.FindInstance``1(Microsoft.Extensions.DependencyInjection.IServiceCollection)|ServiceCollectionExtensions.FindInstance.VLSO9Q66604TEFYZZUY60KCLD.md|FindInstance<T>(IServiceCollection)
 N:Cat.Scheduling.Extensions|Cat.Scheduling.Extensions.md|Cat.Scheduling.Extensions
 T:Cat.Scheduling.Extensions.ServiceCollectionExtensions|ServiceCollectionExtensions.md|ServiceCollectionExtensions
-P:Cat.Scheduling.InMemoryJobClaimStore.Run.JobName|InMemoryJobClaimStore.Run.JobName.md|JobName
-P:Cat.Scheduling.InMemoryJobClaimStore.Run.DueTime|InMemoryJobClaimStore.Run.DueTime.md|DueTime
-P:Cat.Scheduling.InMemoryJobClaimStore.Run.StartedAt|InMemoryJobClaimStore.Run.StartedAt.md|StartedAt
-P:Cat.Scheduling.InMemoryJobClaimStore.Run.Status|InMemoryJobClaimStore.Run.Status.md|Status
-M:Cat.Scheduling.InMemoryJobClaimStore.Run.#ctor(System.String,System.DateTimeOffset,System.DateTimeOffset)|InMemoryJobClaimStore.Run..ctor.QJRPJUR7XQADL4POY2QNS9R23.md|Run(string, DateTimeOffset, DateTimeOffset)
-T:Cat.Scheduling.InMemoryJobClaimStore.Run|InMemoryJobClaimStore.Run.md|Run
+P:Cat.Scheduling.InMemoryJobClaimStore.JobState.LastDueTime|InMemoryJobClaimStore.JobState.LastDueTime.md|LastDueTime
+P:Cat.Scheduling.InMemoryJobClaimStore.JobState.Busy|InMemoryJobClaimStore.JobState.Busy.md|Busy
+T:Cat.Scheduling.InMemoryJobClaimStore.JobState|InMemoryJobClaimStore.JobState.md|JobState
 ?:Cat.Scheduling.CatJobRunner.RunAsync|CatJobRunner.RunAsync.md|RunAsync
 ?:Cat.Scheduling.CatSchedulerBuilder.Job|CatSchedulerBuilder.Job.md|Job

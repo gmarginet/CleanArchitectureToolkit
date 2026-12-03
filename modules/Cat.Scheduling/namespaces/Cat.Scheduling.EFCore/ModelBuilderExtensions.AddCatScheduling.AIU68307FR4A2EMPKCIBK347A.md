@@ -29,7 +29,7 @@
 ## ModelBuilderExtensions\.AddCatScheduling\(this ModelBuilder\) Method
 
 Maps [CatJobRun](CatJobRun.md 'Cat\.Scheduling\.EFCore\.CatJobRun') to the table `CatJobRun`\. Call it from `OnModelCreating`\.
-Add a migration afterwards, so the table exists\.
+Add a migration afterwards, so the table exists\. The index on `DueTime` serves the cleanup\.
 
 ```csharp
 public static Microsoft.EntityFrameworkCore.ModelBuilder AddCatScheduling(this Microsoft.EntityFrameworkCore.ModelBuilder modelBuilder);

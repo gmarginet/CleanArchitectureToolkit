@@ -28,7 +28,8 @@
 
 ## ServiceCollectionExtensions\.AddCatSchedulingEFCore\<TDbContext\>\(this IServiceCollection\) Method
 
-Registers the claim store on the given context\. It replaces the store in memory\.
+Registers the claim store on the given context, as [ICatJobClaimStore](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/ICatJobClaimStore.md 'Cat\.Scheduling\.Abstractions\.ICatJobClaimStore') and as [ICatJobRunStore](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/ICatJobRunStore.md 'Cat\.Scheduling\.Abstractions\.ICatJobRunStore')\.
+It replaces the store in memory\. Inject [ICatJobRunStore](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/ICatJobRunStore.md 'Cat\.Scheduling\.Abstractions\.ICatJobRunStore') to clean up the table from a job of your own\.
 The context must call [AddCatScheduling\(this ModelBuilder\)](ModelBuilderExtensions.AddCatScheduling.AIU68307FR4A2EMPKCIBK347A.md 'Cat\.Scheduling\.EFCore\.ModelBuilderExtensions\.AddCatScheduling\(this Microsoft\.EntityFrameworkCore\.ModelBuilder\)') in `OnModelCreating`\.
 
 ```csharp

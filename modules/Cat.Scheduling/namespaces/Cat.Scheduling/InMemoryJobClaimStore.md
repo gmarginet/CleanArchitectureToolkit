@@ -28,8 +28,10 @@
 
 ## InMemoryJobClaimStore Class
 
-[ICatJobClaimStore](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/ICatJobClaimStore.md 'Cat\.Scheduling\.Abstractions\.ICatJobClaimStore') in memory\. It is right for a service with one instance\.
+[ICatJobClaimStore](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/ICatJobClaimStore.md 'Cat\.Scheduling\.Abstractions\.ICatJobClaimStore') in memory, for a service with one instance\. It keeps per job only what the scheduler reads:
+            the last claimed due time and the runs that are still busy\. A run is dropped when it ends, so the store does not grow\.
             The claims are gone after a restart, so a missed run cannot be found at startup\.
+            A run and this store always stop together, so a run is busy until it ends and needs no lease\.
 
 ```csharp
 internal sealed class InMemoryJobClaimStore : Cat.Scheduling.Abstractions.ICatJobClaimStore
@@ -41,12 +43,12 @@ Implements [ICatJobClaimStore](../../../Cat.Scheduling/namespaces/Cat.Scheduling
 
 | Fields | |
 | :--- | :--- |
+| [\_jobs](InMemoryJobClaimStore._jobs.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.\_jobs') | |
 | [\_lock](InMemoryJobClaimStore._lock.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.\_lock') | |
-| [\_runs](InMemoryJobClaimStore._runs.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.\_runs') | |
 
 | Methods | |
 | :--- | :--- |
+| [BusyCount\(string\)](InMemoryJobClaimStore.BusyCount.HXLS9I6AU2RGXZAG6JNR9SLK5.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.BusyCount\(string\)') | The number of runs of a job that are still busy\. For the tests\. |
 | [CompleteAsync\(CatJobClaim, CatJobRunResult, DateTimeOffset, CancellationToken\)](InMemoryJobClaimStore.CompleteAsync.1C9DPZJITHXLSUS8OF3F5LP18.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.CompleteAsync\(Cat\.Scheduling\.Abstractions\.CatJobClaim, Cat\.Scheduling\.Abstractions\.CatJobRunResult, System\.DateTimeOffset, System\.Threading\.CancellationToken\)') | Records how a claimed run ended\. |
-| [GetLastDueTimeAsync\(string, CancellationToken\)](InMemoryJobClaimStore.GetLastDueTimeAsync.B0D95IA5Z6MCWMAWZ158M02TA.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.GetLastDueTimeAsync\(string, System\.Threading\.CancellationToken\)') | Gets the latest due time that was claimed for a job\. The scheduler uses it at startup to find missed runs\. |
-| [Key\(string, DateTimeOffset\)](InMemoryJobClaimStore.Key.0GTE2FB6JQFMNYT4YKQW0H6T5.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.Key\(string, System\.DateTimeOffset\)') | |
+| [GetLastDueTimeAsync\(string, CancellationToken\)](InMemoryJobClaimStore.GetLastDueTimeAsync.B0D95IA5Z6MCWMAWZ158M02TA.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.GetLastDueTimeAsync\(string, System\.Threading\.CancellationToken\)') | Gets the latest due time that was claimed for a job\. The scheduler uses it at startup to find missed runs, and the health check of `AddCatSchedulingHealthCheck` to find a job that stopped running\. |
 | [TryClaimAsync\(string, DateTimeOffset, DateTimeOffset, bool, TimeSpan, CancellationToken\)](InMemoryJobClaimStore.TryClaimAsync.SE1UXJOEB11N8HDMX3FZEAN15.md 'Cat\.Scheduling\.InMemoryJobClaimStore\.TryClaimAsync\(string, System\.DateTimeOffset, System\.DateTimeOffset, bool, System\.TimeSpan, System\.Threading\.CancellationToken\)') | Tries to claim the job for a due time\. Exactly one caller gets [Claimed](../../../Cat.Scheduling/namespaces/Cat.Scheduling.Abstractions/CatJobClaimStatus.md#Cat.Scheduling.Abstractions.CatJobClaimStatus.Claimed 'Cat\.Scheduling\.Abstractions\.CatJobClaimStatus\.Claimed') for the same job and due time\. |

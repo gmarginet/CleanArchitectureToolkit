@@ -17,6 +17,12 @@ internal sealed class CatSchedulerService : BackgroundService
     // A cron expression that fires every second would give a huge number of missed due times. Stop counting here.
     private const int MaximumMissedCount = 100_000;
 
+    // The waits between the tries to record the end of a run.
+    internal static readonly TimeSpan[] CompleteRetryDelays = { TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(4) };
+
+    // A very short DeadAfter must not turn the renewal into a loop without a pause.
+    private static readonly TimeSpan MinimumRenewInterval = TimeSpan.FromMilliseconds(100);
+
     private readonly ICatJobRegistry _registry;
     private readonly ICatJobClaimStore _store;
     private readonly CatJobRunner _runner;
@@ -97,10 +103,36 @@ internal sealed class CatSchedulerService : BackgroundService
                 }
 
                 await TimeProviderDelay.WaitAsync(_timeProvider, next.Value - _timeProvider.GetUtcNow(), cancellationToken).ConfigureAwait(false);
-                cursor = next.Value;
-
                 runs.RemoveAll(run => run.IsCompleted);
-                runs.Add(ExecuteSafelyAsync(job, next.Value, cancellationToken));
+
+                // After a pause of the process, such as a suspended VM, or a clock that jumps forward, the loop wakes up
+                // when more than one due time passed. Those due times count as missed runs, so they do not all fire at once.
+                var now = _timeProvider.GetUtcNow();
+                var (latest, passed) = FindLatestPassed(schedule, next.Value, now);
+                if (passed == 1)
+                {
+                    runs.Add(ExecuteSafelyAsync(job, next.Value, cancellationToken));
+                    cursor = next.Value;
+                    continue;
+                }
+
+                if (job.Options.MissedRuns == CatMissedRunBehavior.RunOnce)
+                {
+                    _logger.LogWarning(
+                        "Job {Job} woke up after {Count} due times passed, from {First} to {Last}, after a pause or a jump of the clock. " +
+                        "It skips {Skipped} of them and runs once for the last one.",
+                        job.Name, passed, next.Value, latest, passed - 1);
+                    runs.Add(ExecuteSafelyAsync(job, latest, cancellationToken));
+                }
+                else
+                {
+                    _logger.LogWarning(
+                        "Job {Job} woke up after {Count} due times passed, from {First} to {Last}, after a pause or a jump of the clock. " +
+                        "It skips them and waits for the next due time.",
+                        job.Name, passed, next.Value, latest);
+                }
+
+                cursor = now;
             }
         }
         finally
@@ -157,6 +189,26 @@ internal sealed class CatSchedulerService : BackgroundService
         return latest;
     }
 
+    // Finds the latest due time that passed, starting at the one the loop waited for, and counts them.
+    private static (DateTimeOffset Latest, int Passed) FindLatestPassed(CronSchedule schedule, DateTimeOffset first, DateTimeOffset now)
+    {
+        var latest = first;
+        var passed = 1;
+        while (passed < MaximumMissedCount)
+        {
+            var after = schedule.GetNext(latest);
+            if (after == null || after > now)
+            {
+                break;
+            }
+
+            latest = after.Value;
+            passed++;
+        }
+
+        return (latest, passed);
+    }
+
     private async Task ExecuteDueAsync(CatJobRegistration job, DateTimeOffset dueTime, CancellationToken cancellationToken)
     {
         var claimResult = await _store.TryClaimAsync(job.Name, dueTime, _timeProvider.GetUtcNow(), job.Options.AllowOverlap,
@@ -169,10 +221,16 @@ internal sealed class CatSchedulerService : BackgroundService
                 return;
             case CatJobClaimStatus.Busy:
                 _logger.LogWarning("Job {Job} at {DueTime} is skipped, because the previous run is still busy.", job.Name, dueTime);
+                CatSchedulingTelemetry.RecordSkipped(job.Name);
                 return;
         }
 
         var claim = claimResult.Claim!;
+        using var renewal = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var renewing = _store is ICatJobRunStore runStore
+            ? RenewLeaseAsync(runStore, job, claim, renewal.Token)
+            : Task.CompletedTask;
+
         CatJobRunResult result;
         try
         {
@@ -181,11 +239,85 @@ internal sealed class CatSchedulerService : BackgroundService
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             // The service stops in the middle of a run. Record it, so the claim does not stay busy until it counts as dead.
-            await _store.CompleteAsync(claim, new CatJobRunResult(CatJobRunStatus.Failed, "Canceled", 1), _timeProvider.GetUtcNow(),
-                CancellationToken.None).ConfigureAwait(false);
+            await StopAsync(renewal, renewing).ConfigureAwait(false);
+            await CompleteAsync(job, claim, new CatJobRunResult(CatJobRunStatus.Failed, CatJobRunResult.CanceledErrorCode, 1)).ConfigureAwait(false);
             throw;
         }
 
-        await _store.CompleteAsync(claim, result, _timeProvider.GetUtcNow(), cancellationToken).ConfigureAwait(false);
+        await StopAsync(renewal, renewing).ConfigureAwait(false);
+        if (result.Status == CatJobRunStatus.Failed)
+        {
+            _logger.LogError("Job {Job} at {DueTime} failed after {Attempts} attempts with the error code {ErrorCode}.",
+                job.Name, dueTime, result.Attempts, result.ErrorCode);
+        }
+
+        await CompleteAsync(job, claim, result).ConfigureAwait(false);
+    }
+
+    // Moves the lease of the run forward every half of DeadAfter, until the run ends.
+    private async Task RenewLeaseAsync(ICatJobRunStore store, CatJobRegistration job, CatJobClaim claim, CancellationToken cancellationToken)
+    {
+        var half = TimeSpan.FromTicks(job.Options.DeadAfter.Ticks / 2);
+        var interval = half < MinimumRenewInterval ? MinimumRenewInterval : half;
+        while (true)
+        {
+            await TimeProviderDelay.WaitAsync(_timeProvider, interval, cancellationToken).ConfigureAwait(false);
+            try
+            {
+                var renewed = await store.RenewLeaseAsync(claim, _timeProvider.GetUtcNow() + job.Options.DeadAfter, cancellationToken)
+                    .ConfigureAwait(false);
+                if (!renewed)
+                {
+                    _logger.LogWarning(
+                        "The lease of job {Job} at {DueTime} was not renewed, because the run no longer runs in the store. Another run of the job may start.",
+                        job.Name, claim.DueTime);
+                }
+            }
+            catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+            {
+                _logger.LogWarning(exception, "The lease of job {Job} at {DueTime} could not be renewed. It tries again in {Interval}.",
+                    job.Name, claim.DueTime, interval);
+            }
+        }
+    }
+
+    private static async Task StopAsync(CancellationTokenSource renewal, Task renewing)
+    {
+        renewal.Cancel();
+        try
+        {
+            await renewing.ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            // The renewal stops with the run.
+        }
+    }
+
+    // Records the end of a run. It tries again a few times, also at shutdown, so a short outage of the store
+    // does not leave the run busy until its lease runs out.
+    private async Task CompleteAsync(CatJobRegistration job, CatJobClaim claim, CatJobRunResult result)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                await _store.CompleteAsync(claim, result, _timeProvider.GetUtcNow(), CancellationToken.None).ConfigureAwait(false);
+                return;
+            }
+            catch (Exception exception) when (attempt < CompleteRetryDelays.Length)
+            {
+                _logger.LogWarning(exception, "The end of job {Job} at {DueTime} could not be recorded. It tries again in {Delay}.",
+                    job.Name, claim.DueTime, CompleteRetryDelays[attempt]);
+                await TimeProviderDelay.WaitAsync(_timeProvider, CompleteRetryDelays[attempt], CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception,
+                    "The end of job {Job} at {DueTime} could not be recorded. The run counts as busy until it counts as dead.",
+                    job.Name, claim.DueTime);
+                return;
+            }
+        }
     }
 }
