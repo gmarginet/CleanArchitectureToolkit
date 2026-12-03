@@ -21,6 +21,7 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Can a developer's handler run twice for the same item, and does the readme say so?
 - When only a unique key guards a repeat, does the second copy run its work before its save fails? What does a copy get while the first still runs, and after a crash?
 - Can a late or repeated item with a new id reach a target that has moved on, such as the next wait of a saga, instead of the one it was meant for?
+- When an instance claims work and dies, or fails to record the end, is the claim found and freed soon? Or does it block the next items until a long timeout, and stay "in progress" for good?
 
 ## Thread safety inside one process
 - Does a singleton or a static hold a plain `Dictionary`, a `List` or a counter that two requests can change at the same time?
@@ -88,6 +89,7 @@ When a review or a bug report finds a class of failure that is not here, add it,
 ## Configuration
 - Is an option validated at startup? Does a validation rule block a setup that works? Is a value that breaks the module, such as zero, let through?
 - Are the defaults safe for a developer who sets nothing?
+- Does the module run its work through a profile, a pipeline or a default of another module that was built for another use, such as the timeouts of an HTTP call? Does it share a circuit breaker or a limiter with that other use?
 - What does a developer get after an upgrade, with the settings they had before?
 
 ## Public API and the toolkit rules
@@ -137,3 +139,5 @@ Where a class came from, so the owner can see why it is here.
 - Time, a stored time without the UTC conversion: the second review of `Cat.Outbox` on 2026-12-02. The store put four times in UTC but not the scheduled time of the developer, so the save failed on PostgreSQL for an offset other than 0.
 - Several instances, a late item that reaches a target that moved on: the first review of `Cat.Sagas` on 2026-12-02. A late answer with a new message id resumed the next wait of the saga when that wait took the same answer type.
 - Thread safety, a nested call that resets scoped state: the first review of `Cat.Sagas` on 2026-12-02. A saga started from a step of another saga took over the scoped `CatSagaContext`, so the outer saga sent the wrong correlation id.
+- Several instances, a claim that is never freed: the first review of `Cat.Scheduling` on 2026-12-02. A run that was killed or could not record its end stayed `Running` and blocked its job for the full `DeadAfter` of one hour.
+- Configuration, shared defaults built for another use: the first review of `Cat.Scheduling` on 2026-12-02. The retry of a job ran in the `Internal` profile of `Cat.Resilience`, made for calls, so every job was cut off after 10 seconds and shared its circuit breaker with the commands.
