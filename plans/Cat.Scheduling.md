@@ -120,6 +120,11 @@ Review of 2026-12-02 by the cat-internal-review-module skill.
   - It has the upgrade lines for the lease column of question 2: on SQL Server, `--force` and a deploy of the SQL project; on PostgreSQL, `--force` and the `ALTER` statement on the existing table.
   - The `cat-add-job` skill runs `dotnet new list cat-` first, as `cat-add-inbox` does, and offers `dotnet new install gmarginet.Cat.Templates` only when the developer says yes. The plugin version goes up.
   - The `cat-add-entity` skill keeps pointing to the module readme, which now holds the item.
+- **A claim marks the dead runs of its job `Failed` with the code `Abandoned` (question 13).** The history no longer shows a killed run as busy until the cleanup.
+  - Every claim of a job first sets the rows of that job that are `Running` with a `LeaseUntil` in the past to `Failed`, with the code `Abandoned`.
+  - It runs in every claim, also when the job allows overlap, because then the claim skips the busy check.
+  - It costs one `UPDATE` per claim in the EF Core store. A store of the developer gets it through the optional interface of question 2.
+  - Integration tests on SQL Server and PostgreSQL cover a dead run that the next claim marks, with and without overlap.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
@@ -158,6 +163,10 @@ Review of 2026-12-02 by the cat-internal-review-module skill.
   - With the store in memory the health check knows nothing after a restart, as for the missed runs of phase 1, question 5.
   - `Cat.Scheduling` stays on `netstandard2.0`. The health check package comes from `Directory.Packages.props`.
   - The module readme says that the gauge `cat.scheduling.last_run` lives per process and is empty after a restart, and gets a chapter about the health check. Unit tests cover the log, the count and the health check.
+- **The health check reports a late job as `Degraded`, never `Unhealthy` (question 14).**
+  - `AddCatSchedulingHealthCheck(name = "cat-scheduling")` takes only a name, like `AddCatSqlCdcHealthCheck` and `AddCatEventProcessorHealthCheck`. It has no `failureStatus` and no `tags`.
+  - The reason: the gateway calls `/health` (`HealthCheckPath` of `Cat.Api.Gateway`) and leaves out an instance that answers 503. The late job is read from a shared store, so every instance would report it at once, and an `Unhealthy` check would take the whole service out of the gateway. `Degraded` still answers 200 and shows in the health report.
+  - The module readme says why the check is never `Unhealthy`, and shows how to keep it out of `/health` or put it on an endpoint of its own with a filter on its name, such as `Predicate = check => check.Name != "cat-scheduling"`.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
