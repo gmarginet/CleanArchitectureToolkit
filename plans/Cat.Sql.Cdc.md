@@ -63,96 +63,19 @@ Review of 2026-12-03 by the cat-internal-review-module skill.
 - **A column type the client cannot read may block the table.** The reader reads every column with `reader[i]`. A column of type `geography`, `geometry` or `hierarchyid` needs `Microsoft.SqlServer.Types`, which the module does not reference, so the read may throw on every round. `SqlServerCdcDatabase.cs:236`. Suspected.
 
 #### Decided
+- **The sink sends past the outbox.** `Cat.Messaging` gets a public sender that builds the message like `ICatMessageSender` and gives it straight to `ICatMessageTransport`, never to `ICatOutgoingMessageSink`. `CatMessagingChangeSink` uses it, so a service with `Cat.Outbox` no longer loses its changes. The change table and the position of the reader already do the work of an outbox: a failed send is read again with the same message id. A unit test runs the sink with the outbox on, and both module readmes say the sink does not use the outbox, and why. The owner decided this on 2026-12-03.
+- **A failing change no longer repeats the ones before it, and it is retried with a growing wait.** The reader saves its position after each change it sent. Saving every few changes instead is a detail for the build, if one save per change proves too slow. A change that fails is tried again with a growing wait, not on every `PollInterval`. After `MaxAttempts` the reader logs an error with the LSN and the message id of the change, and the table turns `Unhealthy`. It keeps trying, so the table goes on by itself when the bus is back or a fixed mapping is deployed. A setting such as `OnPoisonChange` picks `Stop`, the default, or `Skip`, which logs the change and moves past it. A bus that is down never skips a change by default. Unit tests cover both cases, and a chapter in the module readme explains the settings. The owner decided this on 2026-12-03.
+- **The claim is renewed during the round.** The reader renews its claim after each saved change, and at least every half of `ClaimLease`, also while it waits to retry a change. When a renewal fails, the reader stops the round at once, so another instance takes over from the last saved change. With the save per change, at most one change is sent twice, with the same message id. This keeps the order per table that the module readme promises, also with the default values. A unit test covers it, an integration test runs two instances with a slow sink, and the module readme says when the claim is renewed. The owner decided this on 2026-12-03.
+- **A setting picks the token of the sink.** `AddCatSqlCdcMessaging` gets an option, such as `Token`, with `None` as the default and `System` as the choice. With `System`, the sender of the sink asks `ICatTokenProvider` for the system token at the moment of the send, so it is fresh. Startup fails when `System` is chosen and no `ICatTokenProvider` is registered. A developer without authorization on the receiver keeps today's behavior after an upgrade. Unit tests cover both values, and the module readme and the `cat-add-cdc` skill say when to choose `System`. The owner decided this on 2026-12-03.
+- **A second `AddCatSqlCdc` call adds its tables.** Every call adds to one shared list, and the settings and the reader are registered once, like `AddCatEventProcessor` and `AddCatScheduling`. A capture instance that two calls add throws at startup and names the table. Unit tests cover it, and the XML doc and the module readme say a developer can add tables next to each feature. The owner decided this on 2026-12-03.
+- **The default message names its source, and the readme says it shares one topic.** `CatCdcChangeMessage` gets a property `Source` next to `Table`. It holds the name of the database by default, and a setting lets the developer choose it, so two databases with the same name can still be told apart. The module readme says that every default message of every service goes to the one topic `cat-sql-cdc-change`, and that a mapping to a message type of its own gives a topic of its own. A test covers `Source`. The owner decided this on 2026-12-03.
+- **Every setting is checked at startup.** `PollInterval` and `ClaimLease` must be longer than zero, and `ClaimLease` at least twice `PollInterval`, so the owner of a table never loses its claim between two rounds. `BatchSize` must be between 1 and a sane maximum, such as 100,000. The new settings of the retry get the same checks: `MaxAttempts` at least 1 and a retry wait longer than zero. A wrong value stops the host with a message that names the setting. The rules only stop values that break the reader, not a setup that works. Unit tests cover each rule, and the settings table of the module readme lists them. The owner decided this on 2026-12-03.
+- **The docs say the sink is called in parallel.** The XML doc of `ICatChangeSink` and the chapter "Write your own sink" of the module readme say that `SendAsync` runs at the same time for different tables, and one call at a time, in order, within one table. A sink must be thread safe. The service takes no lock, so a table that waits on a failing change does not hold up the others. The owner decided this on 2026-12-03.
+- **A column the client cannot read is read as its bytes.** An integration test captures a table with a `geography` and a `hierarchyid` column. When it shows that the read fails without `Microsoft.SqlServer.Types`, the reader reads `geography`, `geometry` and `hierarchyid` as their raw bytes, which the message carries as base64. A receiver turns them back with `Microsoft.SqlServer.Types`. The module readme names the types and their format, and says a developer can leave such a column out with `@captured_column_list`. The owner decided this on 2026-12-03.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 1-->
-#### Question 1
-With `Cat.Outbox` in the same service, the sink of `Cat.Sql.Cdc.Messaging` loses every change. What do we do?
-- **Send past the outbox.** The sink gives the message straight to the transport, through a sender of `Cat.Messaging` that never uses the outbox, such as a new `ICatDirectMessageSender`. Costs a new public type in `Cat.Messaging`, a unit test with the outbox on and a line in both module readmes.
-- **Fail at startup.** The sink throws when the outbox is registered. Costs little, but a service with both modules cannot use the sink at all.
-- **Save the outbox scope.** The sink calls the outbox store to save the row. Costs a reference from the sink to `Cat.Outbox`, which forces the module on a developer who does not use it, and the message is sent later by the outbox, after the position moved.
-
-Recommendation: send past the outbox. The position of the reader is already the safety net, so the outbox adds nothing here, and a developer can keep both modules.
-<!-- region end: Question 1-->
-
-<!-- region start: Question 2-->
-#### Question 2
-One change that always fails blocks its table, and the changes in front of it are sent again every round. What do we do?
-- **Save after each change, and park a change that keeps failing.** The reader saves the position after every change, or every few changes, so a failure no longer repeats the ones before it. After a set number of tries, such as `MaxAttempts`, the reader logs an error with the LSN and the message id, counts it in a metric, and either stops the table (the default) or skips the change, by a setting like `OnRetentionGap`. Costs a setting, a save per change or per small group, unit tests and a chapter in the module readme.
-- **Only save more often and log the change.** The position moves up to the failing change and the log names it. The table still waits on that change forever. Costs a small change and a test.
-- **Leave it.** A developer fixes the mapping or the sink and restarts. Costs nothing, but the bus gets the same changes again every second until then, and nothing tells the developer which change it is.
-
-Recommendation: save after each change and park a change that keeps failing. The default still stops the table, so no change is lost without the developer knowing, and the log points to the change.
-<!-- region end: Question 2-->
-
-<!-- region start: Question 3-->
-#### Question 3
-A round that takes longer than `ClaimLease` lets two instances take turns on the same batch. What do we do?
-- **Renew the claim during the round.** The reader renews the claim after each change, or every half of `ClaimLease`, and stops the round at once when the renewal fails. Costs a few more database calls, a unit test and a line in the module readme. An integration test with a slow sink and two instances shows it.
-- **Check that a round fits the lease.** Stop the round when half of `ClaimLease` has passed and save what was sent. Costs little and goes well with question 2, but a single slow send can still pass the lease.
-- **Only document it.** The module readme says to keep `ClaimLease` far above the time of a full batch. Costs a line, but the default values already come close.
-
-Recommendation: renew the claim during the round. It is how `Cat.Outbox` and `Cat.Scheduling` keep their lease, and it keeps the promise of the module readme with the default values.
-<!-- region end: Question 3-->
-
-<!-- region start: Question 4-->
-#### Question 4
-The messages of the sink carry no token, so a receiver with a policy dead letters them. What do we do?
-- **Send as the system.** The sink uses `ICatSystemMessageSender`. Costs a registered `ICatTokenProvider` that gives a system token, which the sender then requires, a line in the module readme and in the `cat-add-cdc` skill.
-- **A setting for the subject.** `AddCatSqlCdcMessaging` takes an option, with no token as the default and the system as the choice. Costs a setting and a test, and a developer keeps today's behavior.
-- **Only document it.** The module readme says the messages carry no token, so the receiver sets `AllowAnonymous` on the message type. Costs a line.
-
-Recommendation: a setting for the subject. A developer without a token provider keeps working, and one with authorization on the receiver gets a token by choice.
-<!-- region end: Question 4-->
-
-<!-- region start: Question 5-->
-#### Question 5
-A second `AddCatSqlCdc` call drops the tables of the first without an error. What do we do?
-- **A second call adds its tables, like `AddCatEventProcessor` and `AddCatScheduling`.** Every call adds to the same list, and a table that two calls add throws at startup. The settings are read once. Costs a change in the registration, unit tests and a line in the XML doc and the module readme.
-- **A second call throws.** Costs little, but a developer cannot add a table next to its feature.
-
-Recommendation: a second call adds its tables. It is how the other modules work since the review of `Cat.Scheduling`.
-<!-- region end: Question 5-->
-
-<!-- region start: Question 6-->
-#### Question 6
-Every table without a mapping, in every service, sends `CatCdcChangeMessage` to the one topic `cat-sql-cdc-change`. What do we do?
-- **Document it and add the source.** The module readme says that all default messages share one topic and that a mapping gives a topic of its own. The message gets the name of the database next to `Table`. Costs a property, a test and a few lines.
-- **A topic name per table.** `AddTable` takes a topic name for the default message. Costs a change in the sink and in `Cat.Messaging` to send a type to a name it does not resolve itself.
-- **Only document it.** Costs a few lines.
-
-Recommendation: document it and add the source. A receiver can then tell the changes apart, and the typed mapping stays the way to get a topic of its own.
-<!-- region end: Question 6-->
-
-<!-- region start: Question 7-->
-#### Question 7
-Some settings that break the reader pass the startup check. What do we do?
-- **Check them at startup.** `PollInterval` and `ClaimLease` must be longer than zero, `ClaimLease` at least twice `PollInterval`, and `BatchSize` at most a sane limit, such as 100,000. Costs a few checks, unit tests and the rules in the table of settings in the module readme.
-- **Only the values that are always wrong.** Zero or less for both times. Costs less, and leaves the relation between the two times to the developer.
-
-Recommendation: check them at startup. `Cat.Outbox` checks its settings the same way, so a typo stops the host before it hammers the database.
-<!-- region end: Question 7-->
-
-<!-- region start: Question 8-->
-#### Question 8
-The sink is called in parallel for two tables, and the docs do not say so. What do we do?
-- **Document it.** The XML doc of `ICatChangeSink` and the chapter "Write your own sink" say that `SendAsync` runs at the same time for different tables, and in order within one table. Costs two lines and a regenerated page.
-- **Call the sink one table at a time.** The service takes a lock around each send. Costs throughput for every developer to protect a few.
-
-Recommendation: document it. The sink of `Cat.Sql.Cdc.Messaging` is already safe, and a developer can lock in their own sink when they need to.
-<!-- region end: Question 8-->
-
-<!-- region start: Question 9-->
-#### Question 9
-A column of type `geography`, `geometry` or `hierarchyid` may make every read of its table fail. An integration test with such a column confirms it. What do we do?
-- **Test it, and skip what cannot be read.** Add the integration test. When it fails, the reader reads such a column as its bytes, or leaves it out, and the module readme says so. Costs a test and a small change in the reader.
-- **Test it and document it.** The module readme names the types and says to capture the table without those columns, with `@captured_column_list`. Costs a test and a line.
-- **Leave it.**
-
-Recommendation: test it, and skip what cannot be read. One spatial column should not stop a whole table.
-<!-- region end: Question 9-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 1-->
 
@@ -174,66 +97,15 @@ Review of 2026-12-03 by the cat-internal-review-module skill.
 - **The first start always reads the whole change table.** A developer who adds a table that has had capture on for a while sends every change still in the change table, up to three days with the default retention. There is no setting to start at the newest change. `CatCdcTableReader.cs:62` to `:66`, module readme line 196. Confirmed in the code, the behavior is documented.
 
 #### Decided
+- **The module readme gets a chapter on a gap and a schema change.** After a gap, a developer restarts with `SkipToOldest` or sets the row of the table in `catcdc.Position`, and the chapter gives the SQL. For a schema change, the developer creates a second capture instance, such as `dbo_Order_v2`, switches `AddTable` to it, and removes the old instance when the reader has passed it. A change seen by both instances gets the same message id, because `CatChange.MessageId` is made from the LSN, the sequence value and the operation, not from the capture instance (`CatChange.cs:58`). So the bus or the receiver drops the overlap. The `cat-add-cdc` skill gets a step that points to the chapter. There is no reset call in the API. The owner decided this on 2026-12-03.
+- **A lag gauge per table, the instruments in the readme and the health check in the skill.** A gauge per table shows how far the reader is behind: the age of the oldest change that is not sent yet, and zero when the reader has caught up. So a table without changes does not look late. A developer alerts on it for a table that is slow but does not fail. A table that fails is covered by the retry of phase 1, which makes it `Unhealthy` after `MaxAttempts`. The module readme lists every instrument with its unit and tags, and the `cat-add-cdc` skill adds `AddCatSqlCdcHealthCheck`. A unit test covers the gauge. The owner decided this on 2026-12-03.
+- **A `cdcposition-table` template item.** It adds the schema `catcdc` and the table `catcdc.Position` to `ServiceName.Database`, in the same shape as `jobrun-table`: the table under `Tables/` and a script under `Scripts/`. It is for SQL Server only, because change data capture is a feature of SQL Server and the module has no PostgreSQL counterpart. The reader still creates the table when it is missing, so code first keeps working. A database first service then needs no right to create a schema, and its deploy knows the table. A template test covers it, `templates/README.md` gets a row, and the module readme and the `cat-add-cdc` skill name the item. The owner decided this on 2026-12-03.
+- **The claim is released at shutdown.** When the host stops, the reader ends the send in progress and clears `ClaimedBy` of the tables it holds, so another instance takes over at its next poll. The release runs with its own short timeout, not with the cancelled stop token. When it fails, the lease runs out as before. A change that was sent but not saved is sent again by the next owner with the same message id. A unit test covers it, and an integration test with two instances shows the takeover. The owner decided this on 2026-12-03.
+- **A setting `ConnectionStringName`.** When `CatSqlCdc:ConnectionString` is empty, the reader reads `ConnectionStrings:<name>`, which is where a service and Aspire keep their connection strings. Startup fails when neither gives a value, and the message names both keys. There is no overload with an `Action<CatCdcSettings>`, so the settings still come from one place when several calls add tables. A unit test covers it, and the settings table of the module readme lists it. The demo drops its second configuration in `ChangeCaptureExtensions.cs` of Inventory. The owner decided this on 2026-12-03.
+- **A setting `StartAt`.** `Oldest` stays the default. `Newest` makes the reader save the latest LSN of that moment as the position of a table, so it sends only the changes made after that first start. It only counts for a table without a saved position, so a restart or a deploy never skips a change, and an upgrade behaves as before. A unit test and an integration test cover it, and the module readme lists it. The owner decided this on 2026-12-03.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 10-->
-#### Question 10
-The module readme gives no way out of a gap and says nothing about a schema change. What do we add?
-- **A chapter with the steps.** How to go on after a gap, with `SkipToOldest` or by setting the row in `catcdc.Position`, and how to change the schema of a captured table with a second capture instance and `AddTable` for the new name. The message id stays the same for a change seen by both instances, so a receiver drops the overlap. Costs a chapter and a line in the `cat-add-cdc` skill.
-- **The chapter and a reset call.** A method that moves the position of a table to the oldest or the newest change. Costs a public API, a test and the chapter.
-- **Leave it.**
-
-Recommendation: a chapter with the steps. A gap and a schema change are rare, and the steps fit in a few lines.
-<!-- region end: Question 10-->
-
-<!-- region start: Question 11-->
-#### Question 11
-A table that falls behind is hard to alert on. What do we add?
-- **A lag gauge and the names in the readme.** A gauge with the age of the last change sent per table, the instrument names in the module readme, and a step in the `cat-add-cdc` skill that adds the health check. Costs a gauge, a test and a few lines.
-- **Also unhealthy after a while.** The health check turns `Unhealthy` when a table fails for longer than a setting. Costs a setting and a test on top of the first option.
-- **Only the names in the readme.** Costs a few lines.
-
-Recommendation: a lag gauge and the names in the readme. A developer can alert on the gauge, and with question 2 a change that keeps failing already stops the table and makes it unhealthy.
-<!-- region end: Question 11-->
-
-<!-- region start: Question 12-->
-#### Question 12
-There is no script for the position table, so the service needs the right to create a schema. What do we add?
-- **A template item and a line in the readme.** A `cat-cdc-position-table` item in `templates/` with the `CREATE` of the schema and the table, for SQL Server only, and the module readme names it. The reader still creates the table when it is missing. Costs a template, a template test and a row in `templates/README.md`.
-- **The SQL in the module readme.** Costs a code block, and a developer copies it.
-- **Leave it.**
-
-Recommendation: a template item and a line in the readme. It is how the outbox, the inbox and the scheduler give their tables to a database first service.
-<!-- region end: Question 12-->
-
-<!-- region start: Question 13-->
-#### Question 13
-A stopped instance keeps its claim until `ClaimLease` runs out. Do we release it at shutdown?
-- **Release it.** At stop the reader clears `ClaimedBy` of the tables it holds, so another instance takes over at its next poll. Costs a database call at stop, a unit test and an integration test.
-- **Leave it.** A pause of up to 30 seconds per deploy. Costs nothing.
-
-Recommendation: release it. It is one call and it removes the pause from every rolling deploy.
-<!-- region end: Question 13-->
-
-<!-- region start: Question 14-->
-#### Question 14
-The connection string only comes from `CatSqlCdc:ConnectionString`. Do we add another way?
-- **A connection string name.** A setting `ConnectionStringName` that reads from `ConnectionStrings` when `ConnectionString` is empty. Costs a setting and a test.
-- **An overload with an `Action<CatCdcSettings>`.** The developer sets any value in code. Costs an overload and a test.
-- **Leave it.**
-
-Recommendation: a connection string name. It fits how a service and Aspire already store their connection strings, and the demo can drop its workaround.
-<!-- region end: Question 14-->
-
-<!-- region start: Question 15-->
-#### Question 15
-The first start always reads the whole change table. Do we add a setting to start at the newest change?
-- **A setting `StartAt`.** `Oldest` is the default, `Newest` starts at the current position of the log. It only counts when the table has no position yet. Costs a setting, a test and a line in the module readme.
-- **Leave it.** The behavior is documented.
-
-Recommendation: a setting `StartAt`. A developer who adds capture to an existing table can choose not to replay three days of changes.
-<!-- region end: Question 15-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 2-->
