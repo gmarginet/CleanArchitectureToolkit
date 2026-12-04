@@ -7,6 +7,9 @@ Denies the commands that CLAUDE.md forbids:
 - git commit with a Co-Authored-By line, because commits carry no attribution.
 
 Claude gets the reason and picks another way.
+
+Asks the owner before a git tag command that is not clearly read only, such as one
+that creates or deletes a tag. A list of the tags runs without a question.
 """
 
 import json
@@ -58,6 +61,26 @@ ATTRIBUTION_REASON = (
 )
 
 
+# A git tag command with its arguments, up to the next separator.
+TAG = re.compile(
+    r"(?<![\w-])git(?:\.exe)?\s+(?:(?:-[Cc]\s+\S+|--?[\w-]+(?:=\S+)?)\s+)*tag(?![\w-])([^|;&)}\n]*)",
+    re.IGNORECASE,
+)
+REDIRECT = re.compile(r"[\d*]?>&\d|[\d*]?>>?\s*[^\s|;&)}]+")
+CONTINUATION = re.compile(r"[`\\]\r?\n")
+# Options that put git tag in a mode that only reads.
+TAG_READ_MODE = re.compile(
+    r"-l|-v|-l?n\d*|--list|--verify|--(?:no-)?(?:contains|merged)(?:=.*)?|--points-at(?:=.*)?"
+)
+# Options that only change how the list looks.
+TAG_READ_EXTRA = re.compile(
+    r"-i|--ignore-case|--sort=.*|--format=.*|--column(?:=.*)?|--no-column|--color(?:=.*)?"
+)
+TAG_REASON = (
+    "This git tag command is not a plain list of the tags. It may create or delete a tag. "
+    "Approve it only when the owner asked for it."
+)
+
 # Quoted text, such as a commit message or a search term, is not a command.
 # The order matters: here-strings and heredocs before plain quotes.
 QUOTED = [
@@ -75,8 +98,17 @@ def mask_quoted(command):
     return command
 
 
-def find_reason(command):
-    masked = mask_quoted(command)
+def is_tag_read(arguments):
+    """Tells whether the arguments of git tag clearly only read. Anything unknown does not."""
+    tokens = arguments.split()
+    options = [token for token in tokens if token.startswith("-")]
+    if not all(TAG_READ_MODE.fullmatch(o) or TAG_READ_EXTRA.fullmatch(o) for o in options):
+        return False
+    # Without a read mode, a name after git tag creates that tag.
+    return len(options) == len(tokens) or any(TAG_READ_MODE.fullmatch(o) for o in options)
+
+
+def find_denial(command, masked):
     for pattern, reason in RULES:
         if pattern.search(masked):
             return reason
@@ -89,15 +121,29 @@ def find_reason(command):
     return None
 
 
+def decide(command):
+    """Returns the decision and its reason, or None to leave the command to the settings."""
+    masked = mask_quoted(command)
+    reason = find_denial(command, masked)
+    if reason:
+        return "deny", reason
+    # Redirects go first, because the & of 2>&1 would otherwise end the arguments.
+    joined = REDIRECT.sub(" ", CONTINUATION.sub(" ", masked))
+    if any(not is_tag_read(match.group(1)) for match in TAG.finditer(joined)):
+        return "ask", TAG_REASON
+    return None
+
+
 def main():
     data = json.loads(sys.stdin.buffer.read().decode("utf-8"))
     command = (data.get("tool_input") or {}).get("command") or ""
-    reason = find_reason(command)
-    if reason:
+    decision = decide(command)
+    if decision:
+        permission, reason = decision
         output = {
             "hookSpecificOutput": {
                 "hookEventName": "PreToolUse",
-                "permissionDecision": "deny",
+                "permissionDecision": permission,
                 "permissionDecisionReason": reason,
             }
         }

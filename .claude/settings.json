@@ -6,9 +6,7 @@
     ],
     "ask": [
       "Bash(git push:*)",
-      "PowerShell(git push:*)",
-      "Bash(git tag:*)",
-      "PowerShell(git tag:*)"
+      "PowerShell(git push:*)"
     ],
     "deny": [
       "Read(./.gma/**)",
