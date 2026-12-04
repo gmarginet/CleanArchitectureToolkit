@@ -66,122 +66,66 @@ Review of 2026-12-04 by the cat-internal-review-module skill.
 - **An entity that the model does not know gives a bare `Exception`.** The overloads without a table name throw `new Exception("EntityType unknown")`, without the name of the type. A developer cannot see which entity is missing, and cannot catch this error apart from others. SQL Server `ModelBuilderExtensions.cs:61`, PostgreSQL `ModelBuilderExtensions.cs:59`, `TemporalModelBuilderExtensions.cs:29`. Confirmed in the code.
 
 #### Decided
+- **A new entity found through a tracked one is inserted** (question 1, owner on 2026-12-04).
+  - Both `ConfigureCatEntity` methods call `ValueGeneratedNever()` on `Id`. EF Core then no longer takes a filled `Id` as a sign of a saved row, so a new child added to a loaded entity is inserted.
+  - They also set a value generator on `Id`, so an `Id` of `Guid.Empty` still gets a value on `Add`, as it does today. The generator uses the same call as the base class of its database (question 4): `GuidV7.NewSqlGuid()` on SQL Server and `GuidV7.NewGuid()` on PostgreSQL, so one table never mixes two Guid formats (owner on 2026-12-04). A unit test confirms that the generator still runs next to `ValueGeneratedNever()`.
+  - The base class of each database keeps setting `Id` in its constructor (question 4), so a developer can read the id before the save.
+  - An existing entity read with no tracking and put on a navigation of a tracked entity is inserted after the change, and the save fails on the key. Today it silently overwrites that row. The upgrade note names it.
+  - `Attach` with a new child still saves nothing, and `Update` on a new entity still throws. The module readme says to add a new entity with `Add`.
+  - Tests: unit tests on the model of both providers, and an integration test on SQL Server and PostgreSQL that adds a child to a loaded entity. The migration differ finds no change, so a developer needs no new migration.
+- **A reference entity only configures a foreign key** (question 2, owner on 2026-12-04).
+  - The chapter "When to use `CatReferenceEntityBase`" of the module readme says that sharing tables between services is not a good practice. Microsoft advises that each service owns its data, and that other services reach it through an API or messaging ([Data considerations for microservices](https://learn.microsoft.com/azure/architecture/microservices/design/data-considerations)). CAT offers reference entities for projects that want a shared database anyway.
+  - The chapter says clearly that a reference entity is only there to configure a database foreign key to a table you do not own.
+  - The usage example drops the navigation `TodoOwner` from `Todo` and configures the key with `HasOne<TodoOwner>().WithMany().HasForeignKey(t => t.TodoOwnerId)`. The readme says why: a navigation lets EF Core write to a table you do not own.
+  - Both `ConfigureCatReferenceEntity` methods call `ValueGeneratedNever()` on `Id`, as a safety net. A developer who adds a navigation anyway and puts a new object on it gets an error on the primary key, instead of an `UPDATE` that overwrites the row of the owner. A reference entity read with no tracking and put on a navigation fails the same way.
+  - The `cat-add-entity` skill follows the new example.
+  - Tests: unit tests on the model of both providers, and an integration test on SQL Server and PostgreSQL that shows the foreign key is created and that a new object on a navigation fails the save. Upgrade note in the module readme.
+- **`TrackChanges` asks for tracking** (question 3, owner on 2026-12-04).
+  - `Set<TEntity>()` of `CatEfQueryHandlerBase` returns `AsTracking()` when `TrackChanges` is `true` and `AsNoTracking()` when it is `false`, so the XML doc holds on a context that does not track by default.
+  - The query handlers of the `cat-query` and `cat-service` templates lose their extra `.AsNoTracking()` after `Set<T>()`, and so do the 4 query handlers of the demo CatalogService. The template pack gets a release.
+  - Tests: a unit test with a context that uses `QueryTrackingBehavior.NoTracking`.
+- **One base class per database, with the `Id` order of that database** (question 4, owner on 2026-12-04).
+  - Why: SQL Server sorts a `uniqueidentifier` on its last six bytes first, so `GuidV7.NewGuid()` fragments the index on `Id` and the indexes of the foreign keys to it, as much as a random Guid. The decision of 2026-11-20 for one generator on both databases rested on the promise that the index fills at the end, which only holds on PostgreSQL.
+  - `CatEntityBase` becomes `abstract`, with one `private protected` constructor that takes the `Id`. `Cat.EFCore.Entities` names `Cat.EFCore.Entities.SqlServer` and `Cat.EFCore.Entities.PostgreSQL` in `InternalsVisibleTo`, as `Cat.EFCore.Extensions` already does for its provider projects. A class of a developer that derives from `CatEntityBase` directly does not compile. `CatEntityBase` stays public as the common type of the lookups and the generic constraints.
+  - `CatSqlServerEntityBase` in `Cat.EFCore.Entities.SqlServer` sets `Id` with `GuidV7.NewSqlGuid()`. `CatTemporalEntityBase` derives from it.
+  - `CatPostgreSqlEntityBase` in a new project `Cat.EFCore.Entities.PostgreSQL` sets `Id` with `GuidV7.NewGuid()`. The project has the same target frameworks as `Cat.EFCore.Entities.SqlServer`, and gets its own package, tests and row in the module readme.
+  - `ConfigureCatEntity` of SQL Server only takes a `CatSqlServerEntityBase`, and the one of PostgreSQL only a `CatPostgreSqlEntityBase`. A base class of the other database does not compile. One entity class can no longer serve both databases.
+  - The XML docs and the module readme say which order each base class gives, and that a new SQL Server id no longer reads as a version 7 in its text form. Existing rows keep their ids.
+  - It is a breaking change: every entity changes its base class. The compiler shows every place, and the upgrade note names it. The templates, the `cat-add-entity` skill, the demo, the unit tests and the integration tests follow.
+  - Tests: the unit test that sorts the text of the ids is replaced by one that compares them as SQL Server does, and an integration test on each database checks that new ids land at the end of the index on `Id`.
+- **The default schema of the model comes before `dbo` and `public`** (question 5, owner on 2026-12-04).
+  - The overloads of `ConfigureCatEntity` and `ConfigureCatTemporalEntity` without a schema use `modelBuilder.Model.GetDefaultSchema()` before they fall back to `dbo` on SQL Server or `public` on PostgreSQL. A `HasDefaultSchema` call before the Cat calls then also works for an entity without a `DbSet`.
+  - The XML docs and the module readme say to call `HasDefaultSchema` before the Cat calls. A call after them still leaves the table in `dbo` or `public`.
+  - `ConfigureCatReferenceEntity` keeps its documented default, because the table belongs to someone else.
+  - A developer who has an entity without a `DbSet` and set a default schema first gets a migration that moves that table to the default schema. The upgrade note names it.
+  - Tests: unit tests on the model of both providers, for both orders and for an entity with and without a `DbSet`.
+- **The template scripts get the index on `SequenceId`, and a test compares them with the model** (question 6, owner on 2026-12-04).
+  - `Scripts/ExampleItem.sql` of the `cat-service` template and `Scripts/ItemName.sql` of the `cat-table` template get `CREATE UNIQUE INDEX IF NOT EXISTS "IX_<Table>_SequenceId" ON "<Table>" ("SequenceId");`, with the name that code first gives. It is a `CREATE` statement, so it fits the rule of 2026-12-01 for the scripts before `v1.0.0`, and running the script again adds the index to an existing table.
+  - An integration test runs the table templates on PostgreSQL and SQL Server and compares the columns and indexes with what the Cat model creates, so the next difference between the templates and the model is found.
+  - A developer who already made a script from the template adds the line by hand. The upgrade note names it. The template pack gets a release.
+- **The history table goes to a history schema of its own schema** (question 7, owner on 2026-12-04).
+  - `ConfigureCatTemporalEntity` puts the history table in the schema `<schema>_history`, with the name of the table: `sales.Item` gets `sales_history.Item`, and `dbo.BookPrice` gets `dbo_history.BookPrice`. Two history tables can then only meet when their main tables already have the same schema and name.
+  - The XML docs and the module readme name the rule. A developer can still choose another name with `UseHistoryTable` in the build action.
+  - Every existing temporal table moves its history table from `History` to the new schema, through a migration. An integration test migrates a temporal table with history rows and shows whether the rows survive. The upgrade note says what the test found.
+  - The demo gets the migration for `BookPrice`. When the move loses the history, the demo starts with a new database, because it only holds demo data.
+  - Tests: a unit test on the model for a table in `dbo` and one in another schema, and the integration test above.
+- **The unused package references go** (question 10, owner on 2026-12-04).
+  - `Cat.EFCore.Entities` drops `Scrutor` and `Microsoft.Extensions.DependencyInjection.Abstractions`, and `Cat.EFCore.Extensions` drops `Scrutor`. Neither uses them. `Cat.EFCore.Extensions` keeps the dependency injection abstractions through EF Core, for `DbSetLookupExtensions.cs:64`.
+  - The demo and the templates don't use `Scrutor`. A build of the whole solution confirms it.
+  - Upgrade note: a developer whose own code used `Scrutor` only through these packages adds the reference.
+- **The readme drops the sentence about `net10.0` only** (question 11, owner on 2026-12-04). The module readme (line 85) says that `Cat.EFCore.Extensions.PostgreSQL` targets `net10.0` only, while the project and the package table (line 55) say `net10.0` and `net11.0`. The sentence goes, and the sentence before it already covers the project.
+- **Both lookups follow `Find` for a deleted entity** (question 17, owner on 2026-12-04).
+  - `FindByIdAsync` calls `Find`, which returns a tracked entity also when it's marked as deleted. `FindBySequenceIdAsync` walks the change tracker and returns `null` for it (`DbSetLookupExtensions.cs:80`), and the comment there wrongly says that `Find` does the same.
+  - The change tracker path also returns the deleted entity. The comment and the XML docs of both methods say that they behave like `Find`.
+  - Tests: a unit test per method for an entity marked as deleted, and one that pins what `Find` does, so a change in EF Core shows up.
+- **An unknown entity type gives an error that names the fix** (question 18, owner on 2026-12-04).
+  - The overloads without a table name throw a bare `Exception("EntityType unknown")` when the model doesn't know the type, in three places: `Cat.EFCore.Extensions.SqlServer` `ModelBuilderExtensions.cs:61`, `Cat.EFCore.Extensions.PostgreSQL` `ModelBuilderExtensions.cs:59` and `TemporalModelBuilderExtensions.cs:29`.
+  - All three throw an `InvalidOperationException` with one shared message that names the type and the way out, such as: "The entity type `Order` is not in the model. Add a `DbSet<Order>` to the context, or call the overload with a table name."
+  - Tests: a unit test per place.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 1-->
-#### Question 1
-EF Core treats a new entity with a filled `Id` as a saved row, when it finds the entity through a tracked one. What do we do?
-- **Turn off key generation and keep a generator for an empty `Id`.** Both `ConfigureCatEntity` methods call `ValueGeneratedNever()` on `Id` and add a value generator, the SQL Server one of EF Core and one for a UUID version 7 on PostgreSQL. A run on the SQL Server model shows that a new child becomes `Added`, an `Id` of `Guid.Empty` still gets a value on `Add`, and the migration differ finds no change. What stops working: an existing entity that is not tracked, such as one read with no tracking, and assigned to a navigation of a tracked entity is updated today and is inserted afterwards, which fails on the key. `Attach` with a new child still saves nothing and `Update` on a new entity still throws, so the readme says to add new entities with `Add`. An entity that a developer maps without `ConfigureCatEntity` stays as it is. `Cat.Sagas.EFCore` and the database first template already turn off key generation on their Guid keys, and no other module calls these methods. Costs two projects, unit tests, an integration test on SQL Server and PostgreSQL that adds a child to a loaded entity, a readme chapter and an upgrade note.
-- **Remove the initializer of `CatEntityBase.Id`.** EF Core creates the id on `Add`, and on SQL Server in the order of SQL Server. New entities then work with `Add`, `Attach`, `Update` and through a navigation, and it also answers question 4 for new ids on SQL Server. Costs a breaking change that no compiler shows: `Id` is `Guid.Empty` until the entity is added, so code that reads it right after `new`, such as for an outbox message or a returned id, gets the wrong value. The `Cat.Commands` readme line 247 becomes false. An `Id` that the developer sets, such as `Id = command.OrderId` in `OrderCreateCommandHandler.cs:47` of the demo, still takes the `UPDATE` path through a navigation.
-- **Only document it.** The readme says to add every new entity with `DbContext.Add`, and the demo handler changes. Costs a paragraph and one line, and a developer still meets the exception.
-
-Recommendation: turn off key generation and keep a generator. It fixes the common case of a new child, keeps the id that a developer reads before the save, and needs no migration.
-<!-- region end: Question 1-->
-
-<!-- region start: Question 2-->
-#### Question 2
-A new reference entity object on a navigation updates the row of the owner with its empty values. What do we do?
-- **Turn off key generation for reference entities.** Both `ConfigureCatReferenceEntity` methods call `ValueGeneratedNever()` on `Id`. A run shows that the save then fails on the primary key and the row of the owner stays as it was. What stops working: assigning a reference entity that was read with no tracking to a navigation updates the owner row today, and fails afterwards. `Update` on a graph still writes the reference row. The readme says to set the foreign key and not the navigation. Costs two projects, unit tests, an integration test on each database and an upgrade note.
-- **Stop every write.** An interceptor throws when a reference entity is added, changed or deleted. It covers `Update` too. Costs a new public type that the developer registers on the context, and a developer who writes such a row on purpose, such as in a test seed, has to leave it out.
-- **Only document it.** The readme says to set the foreign key and never to put a new object on the navigation. Costs a line, and a mistake still damages the data of another service with no error.
-
-Recommendation: turn off key generation for reference entities. It turns silent damage into an error with one line per provider, and needs no registration.
-<!-- region end: Question 2-->
-
-<!-- region start: Question 3-->
-#### Question 3
-`TrackChanges` set to `true` does not track on a context that does not track by default. What do we do?
-- **Ask for tracking.** `Set<TEntity>()` calls `AsTracking()` when `TrackChanges` is `true`, so the XML doc becomes true. The query templates lose their extra `AsNoTracking()`. Costs one line, a unit test with a no tracking context, two template files and a release of the template pack.
-- **Only correct the text.** The XML doc and the readme say that `true` leaves the default of the context, and the templates lose their extra call. Costs a few lines, and such a developer still has to call `AsTracking()`.
-
-Recommendation: ask for tracking. A developer who overrides the property wants tracking, and today the save is lost without a sign.
-<!-- region end: Question 3-->
-
-<!-- region start: Question 4-->
-#### Question 4
-On SQL Server the index on `Id` fragments like with a random Guid, while the docs promise that it fills at the end. What do we do?
-- **Add a SQL Server base class and correct the docs.** `Cat.EFCore.Entities.SqlServer` gets a class, such as `CatSqlServerEntityBase`, that derives from `CatEntityBase` and sets `Id` with `GuidV7.NewSqlGuid()`. `CatTemporalEntityBase` derives from it. PostgreSQL stays as it is. A developer changes the base class of each entity, with no migration, because the column stays the same. Old rows stay fragmented until the index is rebuilt, and the text form of a new id no longer reads as version 7. Costs a new public type, a unit test that compares ids as SQL Server does, an integration test, the entity and service templates, the readme and the `cat-add-entity` skill.
-- **Only correct the docs.** The XML doc and the readme say that the order helps on PostgreSQL, and that on SQL Server the table stays in order through `SequenceId` while the indexes on `Id` and on the foreign keys to it fragment. Costs a few lines, and every SQL Server developer keeps the fragmentation.
-- **One generator setting.** `Cat.EFCore.Entities` gets a static setting for how `Id` is made, and a SQL Server developer sets it once at startup. Existing entities need no change. Costs a global static that tests share, and a developer who forgets it keeps the fragmentation.
-
-Recommendation: add a SQL Server base class. It keeps the promise on SQL Server with no global state and no migration. The second option of question 1 would answer this question too, so answer that one first.
-<!-- region end: Question 4-->
-
-<!-- region start: Question 5-->
-#### Question 5
-`HasDefaultSchema` after the Cat call, or for an entity without a `DbSet`, leaves the table in `dbo` or `public`. What do we do?
-- **Read the default schema of the model, and name the order.** The methods without a schema parameter fall back to `Model.GetDefaultSchema()` before `dbo` or `public`, and the readme says to call `HasDefaultSchema` first. `ConfigureCatReferenceEntity` keeps its documented default, because the table belongs to someone else. This fixes the entity without a `DbSet`. A call after the Cat call still gives `dbo`. A developer who has such an entity today gets a migration that moves the table. Costs both provider projects, unit tests and a readme line.
-- **Name no schema when none is known.** EF Core then applies the default schema in any order, as it does without CAT. A run shows that the migration differ sees a change from `dbo` to no schema as a table rename, so every existing SQL Server service gets such a migration. Costs both provider projects, tests and an upgrade note.
-- **Only document it.** The readme says to call `HasDefaultSchema` first and to give each entity a `DbSet`, or to pass the schema to the call. Costs two lines, and the mistake stays silent.
-
-Recommendation: read the default schema and name the order. It fixes one of the two cases and adds no migration for a service that has no default schema.
-<!-- region end: Question 5-->
-
-<!-- region start: Question 6-->
-#### Question 6
-The PostgreSQL table scripts of the templates miss the unique index on `SequenceId`. What do we do?
-- **Add the index to both scripts.** `CREATE UNIQUE INDEX IF NOT EXISTS "IX_<Table>_SequenceId"`, with the name that code first uses. Running the script again adds the index to an existing table. It is a `CREATE` statement, so it fits the rule of 2026-12-01 that the scripts only change their `CREATE` statements until `v1.0.0`. A developer who already made a script from the template adds the line by hand, so the readme names it. Costs two script files, an integration test that runs the table template on PostgreSQL and SQL Server and compares it with the model, and a release of the template pack.
-- **Only document it.** The readme says to add the index. Costs a line, and every new table starts without it.
-
-Recommendation: add the index to both scripts. Database first then gives the same table as code first.
-<!-- region end: Question 6-->
-
-<!-- region start: Question 7-->
-#### Question 7
-Two temporal tables with the same name in different schemas share one history table name. What do we do?
-- **Document how to name the history table.** The readme and the XML doc say that the name has no schema, and show `e.ToTable(t => t.IsTemporal(tt => tt.UseHistoryTable("sales_Item", "History")))` in the build action. A run shows that it keeps the period columns. The default still collides, with a clear error when the table is created. Costs a readme paragraph, an XML doc and a unit test.
-- **Put the schema in the default name.** A table outside `dbo` gets a history table such as `History.sales_Item`. Every such table of an existing service then gets a migration, and an integration test has to show that it keeps the history. Two services with the same schema and table name still share one table anyway. Costs code, tests and an upgrade note.
-- **Add a parameter for the history table name.** `ConfigureCatTemporalEntity` gets a way to pass it. It needs no migration. Costs new overloads next to string parameters that are easy to mix up, tests and a readme line.
-
-Recommendation: document how to name the history table. It works today, changes no model and the error cannot go unseen.
-<!-- region end: Question 7-->
-
-<!-- region start: Question 8-->
-#### Question 8
-The readme says that two commands never share a transaction, but `ProcessInCurrentScopeAsync` shares the context of the caller. What do we do?
-- **Correct the sentence.** A command sent with `ProcessAsync` gets its own scope and context. One sent with `ProcessInCurrentScopeAsync` shares both, so its `SaveChanges` also saves what the caller tracked, and it must not start a transaction of its own when the caller has one open. Costs a few lines in the module readme.
-- **Remove the sentence.** The readme links to the `Cat.Commands` readme for the scopes. Costs a line, and a developer has to follow the link to learn what the context does.
-
-Recommendation: correct the sentence. A developer reading the handler chapter needs to know that the context can be shared.
-<!-- region end: Question 8-->
-
-<!-- region start: Question 10-->
-#### Question 10
-`Cat.EFCore.Entities` and `Cat.EFCore.Extensions` reference packages they do not use. What do we do?
-- **Remove the references.** A developer whose code used `Scrutor` or the dependency injection abstractions only through these packages gets a compile error after the upgrade and adds the reference. Costs three lines in two project files, a build of the whole solution to find such use, and an upgrade note.
-- **Keep them and correct the sentence.** The readme no longer says that every project references only what it needs. Costs a line, and every `DataModels` project keeps the extra packages.
-
-Recommendation: remove the references. The entities are the core of the data model of a developer and should bring as little as possible.
-<!-- region end: Question 10-->
-
-<!-- region start: Question 11-->
-#### Question 11
-The readme says that `Cat.EFCore.Extensions.PostgreSQL` targets `net10.0` only. What do we do?
-- **Remove the sentence.** The sentence before it already says that the other projects target `net10.0` and `net11.0`. Costs nothing else.
-- **Replace it with the versions.** The readme names the Npgsql versions per target framework. Costs a line that has to follow every package update.
-
-Recommendation: remove the sentence. The readme is then true with the least to keep up to date.
-<!-- region end: Question 11-->
-
-<!-- region start: Question 17-->
-#### Question 17
-`FindByIdAsync` returns a tracked entity that is marked as deleted, and `FindBySequenceIdAsync` returns `null` for it. What do we do?
-- **Follow `Find` on both paths.** The change tracker path also returns the deleted entity, and the comment and the XML docs say that both behave like `Find`. Costs a line, a fix of the comment and a unit test that also pins down what `Find` does.
-- **Return `null` on both paths.** `FindByIdAsync` checks the state of the entity that `Find` returns. Costs a line and a test, and it differs from `Find`, which the module readme names as the model.
-
-Recommendation: follow `Find` on both paths. The module readme already says the lookups work like `Find`.
-<!-- region end: Question 17-->
-
-<!-- region start: Question 18-->
-#### Question 18
-An entity that the model does not know gives a bare `Exception("EntityType unknown")`. What do we do?
-- **Throw an `InvalidOperationException` that names the type and the way out.** Such as: the entity type `Order` is not in the model, so add a `DbSet` for it or pass the table name. Costs three lines and a unit test.
-- **Leave it.** Costs nothing. The error shows at startup, so it is found early.
-
-Recommendation: throw an `InvalidOperationException` that names the type. It is the first error a developer meets with the overload without a table name.
-<!-- region end: Question 18-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 1-->
 
@@ -203,68 +147,40 @@ Review of 2026-12-04 by the cat-internal-review-module skill.
 - **The module readme does not say how a transaction works with retries.** It says that the handler decides when to start a transaction. With `EnableRetryOnFailure`, EF Core throws an `InvalidOperationException` on `BeginTransactionAsync` outside of `CreateExecutionStrategy().ExecuteAsync`, as the Microsoft Learn page [Connection resiliency](https://learn.microsoft.com/ef/core/miscellaneous/connection-resiliency) says. The service template and the demo turn on no retries and use none of the Aspire EF Core integrations, so the scenario is a developer who turns them on. Whether those Aspire integrations turn retries on by default is not verified. Module readme lines 222 and 223.
 
 #### Decided
+- **Database first scaffolds onto the CAT base class** (question 12, owner on 2026-12-04).
+  - The database first variant of the `cat-service` template ships a custom `CodeTemplates/EFCore/EntityType.t4`, one per database choice. EF Core uses the templates of that folder automatically when it scaffolds, since version 7 (checked on Microsoft Learn, "Custom Reverse Engineering Templates").
+  - A table with the columns `Id` and `SequenceId` is scaffolded as a class that derives from `CatSqlServerEntityBase` or `CatPostgreSqlEntityBase` (question 4), without those two properties. Its constructor then sets `Id`, so database first gets the same ids and lookups as code first, with nothing to add per entity.
+  - The scaffolded `ExampleItem` of the template follows. The readme of the service template, the module readme and the `cat-add-entity` skill say that the scaffold does this.
+  - The T4 file comes from EF Core. It is compared with the default template of every new EF Core version, as the Microsoft Learn page "Updating templates" asks.
+  - To check during the build: the folder must sit in the project the scaffold command of the template readme runs in, and whether a temporal table with the period columns can get `CatTemporalEntityBase` the same way.
+  - Tests: an integration test that scaffolds from SQL Server and from PostgreSQL with the template, builds the result and saves two new entities. The template pack gets a release.
+- **The docs say that the period columns are in UTC** (question 13, owner on 2026-12-04).
+  - The temporal chapter of the module readme (line 168) and the XML docs of `ValidFrom` and `ValidUntil` (`CatTemporalEntityBase.cs`) say that SQL Server stores them in UTC, that they come back with `Kind` `Unspecified`, and that a temporal query such as `TemporalAsOf` takes a time in UTC.
+  - The chapter shows a query with `DateTime.UtcNow`, and the shadow property way for `net10.0`.
+- **The docs tell the developer to limit the page size, in `Cat.EFCore` and `Cat.Dapper`** (question 14, owner on 2026-12-04).
+  - `ToPagedListAsync` (`QueryablePagingExtensions.cs`) and the paging helpers of `Cat.Dapper` (`SqlServerPagingExtensions.cs`, `PostgreSQLPagingExtensions.cs` and `MySqlPagingExtensions.cs`) only refuse a page size below 1. A handler that passes on the page size of a caller can read the whole table.
+  - The XML docs of the four methods, the `Cat.EFCore` readme (line 204) and the chapter "Page a result" of the `Cat.Dapper` readme (line 253) say that the validator of the request sets the largest page size. They show a rule such as `InclusiveBetween(1, 100)` of `Cat.Validators`. The developer knows the size of the rows and owns the limit, so the module sets no limit itself.
+  - The `Cat.Dapper` part is docs only, so it stays in this phase and gets no plan of its own.
+- **`SequenceId` becomes a `long`, before v1.0.0** (question 15, owner on 2026-12-04).
+  - Why: as an `int` identity, a table stops taking inserts after 2,147,483,647 values, rolled back inserts included. At rc.2 only the demo uses the base classes, so the change is cheap now and a migration of every table of every developer after v1.0.0.
+  - `CatEntityBase.SequenceId` (`CatEntityBase.cs:23`) and the parameter of `FindBySequenceIdAsync` (`DbSetLookupExtensions.cs:45`) become `long`. Both databases make a `bigint` identity with the same configure methods.
+  - The table templates use `bigint`: `Tables/ExampleItem.sql` and `Tables/ItemName.sql` for SQL Server, and the two PostgreSQL scripts in their `CREATE` statements, by the rule of 2026-12-01. The custom `EntityType.t4` of question 12 recognizes the `bigint` column.
+  - The demo services Catalog, Order and Notification get a migration, or start with a new database as in question 7. The diagrams of the demo readme follow.
+  - The cost on the database, checked on Microsoft Learn for SQL Server: 4 bytes more per row, and 4 bytes more per row in every other index, because each one carries the clustered key. That's about 5% more storage for a table with three other indexes, and nothing with row or page compression, because `bigint` then only uses the bytes it needs. No CPU cost you can measure. Microsoft names a `bigint` identity as a good clustered key. On PostgreSQL there is no clustered key, and a B-tree entry is padded to 8 bytes, so the cost is 0 to 4 bytes per row (from the PostgreSQL storage rules, not measured).
+  - Breaking change, in the same upgrade note as questions 1 and 4: code that puts `SequenceId` in an `int` no longer compiles.
+  - Tests: the unit tests and the integration tests on both databases use `long`, and an integration test inserts a row with an identity seed above 2,147,483,647.
+- **The lookup passes a plain delegate next to the expression** (question 16, owner on 2026-12-04).
+  - `FindBySequenceIdAsync` compiles the predicate on every call to walk the change tracker (`DbSetLookupExtensions.cs:74`), about 0.1 ms per call against 0.004 ms for `FindByIdAsync`.
+  - The private `FindAsync` gets a plain lambda for the change tracker and keeps the expression for the database query. No public member changes. It touches the same lines as the fix of question 17, so the two can be built together.
+  - Tests: the existing tests and those of question 17 cover it.
+- **A chapter on transactions with retries** (question 19, owner on 2026-12-04).
+  - The module readme (lines 222 and 223) says that the handler decides when to start a transaction. With retries on, `BeginTransactionAsync` outside `CreateExecutionStrategy().ExecuteAsync` throws an `InvalidOperationException` (Microsoft Learn, "Connection Resiliency").
+  - A developer can have retries on without turning them on: `UseAzureSql` and `UseAzureSynapse` turn them on automatically, and `ConfigureSqlEngine(c => c.EnableRetryOnFailureByDefault())` can do it from code the developer doesn't control (both checked on Microsoft Learn).
+  - A short chapter shows `CreateExecutionStrategy().ExecuteAsync` around the transaction, and says that the whole block runs again on a retry, so a mail or an HTTP call doesn't belong inside it.
+  - It names `UseAzureSql` and the Aspire EF Core integrations as ways that turn retries on. Whether the Aspire integrations do so by default isn't verified: their docs moved from Microsoft Learn to aspire.dev. The chapter names the Aspire default only after a check during the build.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 12-->
-#### Question 12
-A database first service has to set `Id` itself, and nothing says so. What do we do?
-- **Document it with a partial constructor.** The module readme, the readme of the service template and the `cat-add-entity` skill show a partial class next to the scaffolded entity, with a constructor that sets `Id`, with `GuidV7.NewGuid()` on PostgreSQL and `GuidV7.NewSqlGuid()` on SQL Server. A new scaffold keeps the file. The example entity of the template gets one. Costs docs, one template file per database choice, a build of a database first service from the template and a release of the template pack. The developer adds the file for each entity.
-- **Let the database fill it.** The table templates give `Id` a default, and the scaffold maps it. The caller then no longer knows the id before the save, which the `Cat.Commands` readme recommends. The PostgreSQL function for an ordered Guid depends on the server version, which is something to check. Costs the table templates, an integration test on each database and a readme chapter.
-- **Nothing.** The developer finds it at the first failing insert. Costs nothing.
-
-Recommendation: document it with a partial constructor. It gives database first the same ids as code first and keeps the id known before the save.
-<!-- region end: Question 12-->
-
-<!-- region start: Question 13-->
-#### Question 13
-Nothing tells a developer that the period columns are in UTC. What do we do?
-- **Say it in the readme and the XML docs.** The temporal chapter and the two properties name UTC, and the chapter shows a query with a time in UTC. Costs a few lines and a build of the generated pages.
-- **Give the values a UTC kind.** `ConfigureCatTemporalEntity` marks the values it reads as UTC. Costs code, tests on both target frameworks and an integration test, and whether EF Core allows a conversion on a period column is something to check.
-- **Nothing.** It is how SQL Server temporal tables work. Costs nothing.
-
-Recommendation: say it in the readme and the XML docs. It costs the least and covers both the query and the display.
-<!-- region end: Question 13-->
-
-<!-- region start: Question 14-->
-#### Question 14
-`ToPagedListAsync` has no largest page size. What do we do?
-- **Tell the developer to limit it.** The readme and the XML doc say that the validator of the request sets the largest page size. The developer knows the size of the rows and owns the limit. Costs two lines.
-- **Add an optional largest size.** A parameter of `ToPagedListAsync` caps or refuses a bigger page. It changes the signature, so compiled callers have to build again. Costs code, tests and a readme line.
-- **Nothing.** Costs nothing, and a developer who passes on the number of a caller can be asked for the whole table.
-
-Recommendation: tell the developer to limit it. A fixed limit in the library would be wrong for some queries.
-<!-- region end: Question 14-->
-
-<!-- region start: Question 15-->
-#### Question 15
-`SequenceId` is an `int`, so a very large table reaches its limit. What do we do?
-- **Document the limit.** The readme names about 2.1 billion values and says not to use `CatEntityBase` for a table that can pass that. Costs two lines.
-- **Add a `long` choice.** A second base class with its own configure methods, lookups and table templates for both databases. Costs new public types in several projects, tests and integration tests on both databases.
-- **Change `SequenceId` to `long`.** One base class for every size. It breaks code that reads the number as an `int`, and every existing table gets a migration that rebuilds its clustered index. Costs a big upgrade for every developer.
-- **Nothing.** Most tables never come close. Costs nothing, and a developer who does finds out in production.
-
-Recommendation: document the limit. Few tables need more, and a developer can then choose before the table grows.
-<!-- region end: Question 15-->
-
-<!-- region start: Question 16-->
-#### Question 16
-`FindBySequenceIdAsync` compiles an expression on every call. What do we do?
-- **Pass a plain delegate next to the expression.** The check against the change tracker uses a lambda, and only the database query uses the expression. It changes no public member. Costs a few lines, and the existing tests cover it.
-- **Cache the compiled lookup.** One compiled function per entity type takes the value as a parameter. Costs a static cache for a small gain over the first option.
-- **Nothing.** The cost is about a tenth of a millisecond per call. Costs nothing, but a loop over many numbers pays it each time.
-
-Recommendation: pass a plain delegate. It removes the cost with the smallest change.
-<!-- region end: Question 16-->
-
-<!-- region start: Question 19-->
-#### Question 19
-The module readme says the handler starts its own transaction, but not that this throws when retries are on. What do we do?
-- **A short chapter on transactions with retries.** Show `CreateExecutionStrategy().ExecuteAsync` around the transaction, and say that the whole block runs again on a retry, side effects included. Costs a chapter with one example. To check first: whether the Aspire integrations turn retries on by default.
-- **Leave it.** Costs nothing. EF Core throws at the first call with a clear message.
-
-Recommendation: a short chapter. The module readme already tells a developer to start a transaction, so it should show the way that keeps working with retries.
-<!-- region end: Question 19-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 2-->
