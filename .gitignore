@@ -421,6 +421,7 @@ artifacts/
 desktop.ini
 .idea/
 aspire.config.json
+.playwright-mcp/
 
 # Jekyll
 _site/
