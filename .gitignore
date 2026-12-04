@@ -423,6 +423,7 @@ desktop.ini
 aspire.config.json
 .playwright-mcp/
 CLAUDE.local.md
+.claude/handover.md
 
 # Jekyll
 _site/
