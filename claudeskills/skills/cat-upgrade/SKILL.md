@@ -13,7 +13,7 @@ The toolkit has no release notes. The module readme that ships inside every pack
 3. Start from a clean working tree, or tell the developer to commit first. The upgrade changes many files.
 
 ## Steps
-1. Change the version in the one place that holds it. Run `dotnet restore`. The packages of both versions are then in `~/.nuget/packages/gmarginet.<module in lower case>/<version>/`, and each has a `README.md`.
+1. Change the version in the one place that holds it. Run `dotnet restore`. The packages of both versions are then in `~/.nuget/packages/gmarginet.<package in lower case>/<version>/`, and each has the `README.md` of its module. A module can have no package with its own name, such as `Cat.Inbox`, so use any package of the module, such as `gmarginet.cat.inbox.abstractions`.
 2. For each CAT module the solution uses, compare the readme of the old version with the one of the new version. A command that works is `git diff --no-index --stat <old>/README.md <new>/README.md`, then the full diff for the readmes that changed. Skip the table of namespaces and the dependency table.
 3. Build the list of changes that touch the code of the developer: a renamed call, a new registration, a changed option, a moved namespace.
 4. Run `dotnet build`. The compiler finds what the readmes miss. Fix each error with the new usage.

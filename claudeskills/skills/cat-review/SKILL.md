@@ -9,7 +9,7 @@ Check the service and report. Change nothing unless the developer asks for the f
 
 ## Before you start
 1. Find the service. It is the folder with the `*.CoreService` project. When the solution holds more than one service, ask which one, or review them all.
-2. Find out which CAT modules the service uses. Read its `*.csproj` files and `Directory.Packages.Cat.props`. For each module that matters to a finding, read its readme, which is `modules/<Module>/README.md` for a project reference, and `README.md` in `~/.nuget/packages/gmarginet.<module in lower case>/<version>/` for a package reference. The readme is the truth.
+2. Find out which CAT modules the service uses. Read its `*.csproj` files and `Directory.Packages.Cat.props`. For each module that matters to a finding, read its readme, which is `modules/<Module>/README.md` for a project reference, and `README.md` in `~/.nuget/packages/gmarginet.<package in lower case>/<version>/` for a package reference. Every package of a module holds the same readme, so use the package the service references. The readme is the truth.
 
 ## What to check
 1. **References.** The core service references only `Abstractions` projects of CAT modules. The two exceptions are `Cat.Validators` and `Cat.FluentWorkflows`, because validators and workflows are written in the core, and the template adds them. Any other package in the core is a finding, such as `Microsoft.EntityFrameworkCore`. No project of the core references `Infrastructure`, `Api` or a database package. `Contracts` references nothing of the service.

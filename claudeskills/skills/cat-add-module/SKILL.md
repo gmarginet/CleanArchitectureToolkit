@@ -9,7 +9,7 @@ A CAT module is a toolbox part. Add only the module the developer asked for, and
 
 ## Before you start
 1. Find the service. It is the folder with the `*.CoreService` project. When the solution holds more than one service, ask which one.
-2. Find the readme of the module. It is `modules/<Module>/README.md` when the solution references the module as a project. It is `README.md` in `~/.nuget/packages/gmarginet.<module in lower case>/<version>/` when the solution references the package. The version is `CatVersion` in `Directory.Packages.Cat.props`. The readme is the truth. Follow it when it and this skill disagree.
+2. Find the readme of the module. It is `modules/<Module>/README.md` when the solution references the module as a project. It is `README.md` in `~/.nuget/packages/gmarginet.<package in lower case>/<version>/` when the solution references a package of the module. Every package of a module holds the same readme, and a module can have no package with its own name, such as `Cat.Inbox`, so use the package the solution references, such as `gmarginet.cat.inbox.efcore`. The version is `CatVersion` in `Directory.Packages.Cat.props`. The readme is the truth. Follow it when it and this skill disagree.
 
 ## Steps
 1. Read the chapters "Register the module" and the first usage chapter of the readme. Read the table of projects too. A module has an `Abstractions` project, an implementation and sometimes optional projects such as decorators.

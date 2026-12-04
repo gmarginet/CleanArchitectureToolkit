@@ -9,7 +9,7 @@ The service is code first or database first. The skill follows the one the servi
 
 ## Before you start
 1. Find the service. It is the folder with the `*.CoreService` project. When the solution holds more than one service, ask which one.
-2. Read the readme of `Cat.EFCore`, the chapters "Use PostgreSQL", "When to use `CatReferenceEntityBase`" and the chapter about the base classes. The readme is `modules/Cat.EFCore/README.md` when the solution references the module as a project. Otherwise it is `README.md` in `~/.nuget/packages/gmarginet.cat.efcore/<version>/`, with the version from `CatVersion` in `Directory.Packages.Cat.props`. The readme is the truth. Follow it when it and this skill disagree.
+2. Read the readme of `Cat.EFCore`, the chapters "Use PostgreSQL", "When to use `CatReferenceEntityBase`" and the chapter about the base classes. The readme is `modules/Cat.EFCore/README.md` when the solution references the module as a project. Otherwise it is `README.md` in `~/.nuget/packages/gmarginet.cat.efcore.entities/<version>/`, with the version from `CatVersion` in `Directory.Packages.Cat.props`. The readme is the truth. Follow it when it and this skill disagree.
 3. Run `dotnet new list cat-`. When it shows nothing, stop and show `dotnet new install gmarginet.Cat.Templates`. Run it only when the developer says yes. Never write a file that a template writes.
 4. Find out the approach. A `*.Database` project, or a `Scripts` folder, means database first. Otherwise the service is code first.
 
