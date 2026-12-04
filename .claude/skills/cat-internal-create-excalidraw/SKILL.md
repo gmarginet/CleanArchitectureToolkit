@@ -11,7 +11,7 @@ Drawings live in `resources/schemas/*.excalidraw.svg`: `CatArchitecture`, `CatSe
 ## Where to work
 - Keep every temporary file in the session scratchpad directory from the system prompt. That means generator scripts, decoded JSON, screenshots and logs. Never use `C:\gma` or other folders.
 - The helper script for the payload is [excalidraw-payload.ps1](excalidraw-payload.ps1), next to this file. Run it from there. Only your own generator scripts go in the scratchpad.
-- Run scripts with the Bash tool: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File <scratchpad path>\script.ps1`.
+- Run scripts with the PowerShell tool: `& <scratchpad path>\script.ps1`.
 - Use the real scratchpad path (`C:\Users\GertMarginet\AppData\Local\Temp\claude\...\scratchpad`). The `GERTMA~1` short form resolves inconsistently.
 - If tool output is lost, redirect to a file in the scratchpad and read it with the Read tool. Wrap scripts in try/catch that writes the error to a scratchpad file.
 - In PowerShell, write `($b.Length - 2)` with parentheses and spaces inside argument lists. Otherwise it parses as an array operation and fails silently.

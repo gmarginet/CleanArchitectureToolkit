@@ -69,7 +69,7 @@ Adding a block:
 - Never edit the fill styles by hand. Run the script and let the code decide.
 
 ```
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/skills/cat-internal-create-demo-readme/sync-demo-architecture.ps1 -WorkDir <scratchpad path>
+& ./.claude/skills/cat-internal-create-demo-readme/sync-demo-architecture.ps1 -WorkDir <scratchpad path>
 ```
 
 - Add `-Check` to see what is out of date without changing anything. It exits with 1 when the drawing is stale.

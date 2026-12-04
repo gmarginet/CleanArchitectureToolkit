@@ -24,7 +24,7 @@ Run this skill only when the owner asks for a commit. Asking for the skill is th
 ## Steps
 1. Start from an empty index. `git mv` stages a rename at once, and that would leak into the wrong commit. `git restore --staged .` only unstages and is safe. A rename is found again when you stage both paths of it. Then look at the whole change.
    ```
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/skills/cat-internal-commit/commit-info.ps1 -Mode Status
+   & ./.claude/skills/cat-internal-commit/commit-info.ps1 -Mode Status
    git diff --stat
    ```
    Read the diff of anything you do not recognize. The `Status` mode groups files by area.
@@ -34,7 +34,7 @@ Run this skill only when the owner asks for a commit. Asking for the skill is th
    1. Stage only its files with `git add -- <paths>`. A renamed file needs both the old path (the deletion) and the new path. Use `git add -A -- <paths>` for that.
    2. Check what is staged.
       ```
-      powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/skills/cat-internal-commit/commit-info.ps1 -Mode Staged
+      & ./.claude/skills/cat-internal-commit/commit-info.ps1 -Mode Staged
       git diff --cached --stat
       ```
       It lists the areas and warns about files that must not be committed, and about a commit that mixes many areas.

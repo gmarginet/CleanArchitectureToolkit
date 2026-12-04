@@ -1,7 +1,7 @@
 ---
 name: cat-internal-verify-code
 description: Build and test the solution with Cake, check the diff of the regenerated namespaces pages, check that no two modules share an error code area, and check that database code has its integration tests and its PostgreSQL counterpart. Use at the end of a task, after changing code, XML docs or the documentation generator.
-allowed-tools: Bash(dotnet cake:*), PowerShell(dotnet cake:*), PowerShell(powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/skills/cat-internal-verify-code/*), PowerShell(git status:*), PowerShell(git diff:*)
+allowed-tools: Bash(dotnet cake:*), PowerShell(dotnet cake:*), PowerShell(& ./.claude/skills/cat-internal-verify-code/*), PowerShell(git status:*), PowerShell(git diff:*)
 ---
 
 # Verify the toolkit
@@ -12,8 +12,8 @@ Run the standard checks and report what you find. Do not commit.
 Run Cake through [run-cake.ps1](run-cake.ps1). It writes the full log to the scratchpad and prints only the errors, the warning count and the test totals. Read the log only when the summary is not enough.
 
 ```
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/skills/cat-internal-verify-code/run-cake.ps1 -Target Build -Configuration Debug -LogDir <scratchpad path>
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/skills/cat-internal-verify-code/run-cake.ps1 -Target Test -LogDir <scratchpad path>
+& ./.claude/skills/cat-internal-verify-code/run-cake.ps1 -Target Build -Configuration Debug -LogDir <scratchpad path>
+& ./.claude/skills/cat-internal-verify-code/run-cake.ps1 -Target Test -LogDir <scratchpad path>
 ```
 
 1. Run the `Build` target with `-Configuration Debug`. The `Debug` build regenerates the markdown in `modules/*/namespaces/`. The default `Release` build does not.
@@ -33,7 +33,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/skills/cat-inter
 A CAT error code is `<APPLICATION>-<AREA>-<number>`, like `CAT-VAL-1001`, and the area is a 3 letter acronym of the module. Two modules must never share an area, or two different errors get one code. There is no table of areas. This check is how a clash is found.
 
 ```
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/skills/cat-internal-verify-code/check-error-areas.ps1
+& ./.claude/skills/cat-internal-verify-code/check-error-areas.ps1
 ```
 
 - A module keeps its codes in one class, and that class holds the prefix in a constant whose name ends with `ErrorCodePrefix`, like `private const string ValidatorErrorCodePrefix = "CAT-VAL";`. The script finds those constants in `modules/`. It skips `bin`, `obj` and the generated `namespaces` folders.
@@ -49,7 +49,7 @@ Use this when the change adds or changes database code in `modules/`, such as SQ
 4. Run the integration tests. They need Docker, and run `aspire ps` first, because the `Build` they depend on is the default `Release`.
 
 ```
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/skills/cat-internal-verify-code/run-cake.ps1 -Target IntegrationTest -LogDir <scratchpad path>
+& ./.claude/skills/cat-internal-verify-code/run-cake.ps1 -Target IntegrationTest -LogDir <scratchpad path>
 ```
 
 ## Changing the generator

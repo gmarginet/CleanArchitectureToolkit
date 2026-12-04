@@ -11,7 +11,7 @@ A local check of all markdown. It takes a few seconds and sends no requests. The
 ## Run
 
 ```
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/skills/cat-internal-verify-docs/check-docs.ps1
+& ./.claude/skills/cat-internal-verify-docs/check-docs.ps1
 ```
 
 - Add `-Path <file or folder>` to limit the check, for example `-Path plans`.
