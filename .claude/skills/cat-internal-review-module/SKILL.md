@@ -60,6 +60,7 @@ Follow the `cat-internal-create-plan` skill for every change to the plan. When t
 - Never commit and never push.
 - Never comment on or change a GitHub issue. Only read them.
 - Never edit the generated pages in `modules/*/namespaces/`.
+- Put a throwaway program, such as a probe that confirms a finding, in the scratchpad of the session. When the session has none, use a new folder under `%TEMP%`, never `C:\gma` or the repository. Remove it at the end and name it in the report.
 - Follow the style rules in CLAUDE.md for every word in the plan.
 - When the checklist misses a class of failure that you found, say so in the report, so the owner can add it.
 
