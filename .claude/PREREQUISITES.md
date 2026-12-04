@@ -11,7 +11,7 @@ Install these on your machine after you clone the repository. The skills and MCP
 | Aspire CLI | Running the demo from Claude | `dotnet tool install --global Aspire.Cli` |
 | dotnet-ef | Migrations of the demo | `dotnet tool install --global dotnet-ef` |
 | PowerShell 7 | The PowerShell tool of Claude | Install `pwsh`. The skill scripts run in it. |
-| Python 3 | The hooks in `.claude/hooks/` | Install it and put `python` on the path. |
+| Python 3 | The hooks in `.claude/hooks/` and the drawing skills | Install it and put `python` on the path. |
 | GitHub CLI | Reading issues in a module review | Install `gh` and sign in. |
 | Roslyn Navigator | The MCP server for code search | `dotnet tool install --global CWM.RoslynNavigator` |
 

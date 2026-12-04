@@ -10,7 +10,7 @@ Drawings live in `resources/schemas/*.excalidraw.svg`: `CatArchitecture`, `CatSe
 
 ## Where to work
 - Keep every temporary file in the session scratchpad directory from the system prompt. That means generator scripts, decoded JSON, screenshots and logs. Never use `C:\gma` or other folders.
-- The helper script for the payload is [excalidraw-payload.ps1](excalidraw-payload.ps1), next to this file. Run it from there. Only your own generator scripts go in the scratchpad.
+- The helper script for the payload is [excalidraw-payload.py](excalidraw-payload.py), next to this file. Run it from there. Only your own generator scripts go in the scratchpad.
 - Run scripts with the PowerShell tool: `& <scratchpad path>\script.ps1`.
 - Use the real scratchpad path (`C:\Users\GertMarginet\AppData\Local\Temp\claude\...\scratchpad`). The `GERTMA~1` short form resolves inconsistently.
 - If tool output is lost, redirect to a file in the scratchpad and read it with the Read tool. Wrap scripts in try/catch that writes the error to a scratchpad file.
@@ -20,9 +20,8 @@ Drawings live in `resources/schemas/*.excalidraw.svg`: `CatArchitecture`, `CatSe
 
 ## Payload format
 - The payload is the base64 (of Latin-1 bytes) of this JSON: `{"version":"1","encoding":"bstring","compressed":true,"encoded":"<zlib bytes as Latin-1 chars>"}`.
-- To decode, skip the 2 byte zlib header and inflate with DeflateStream.
-- To encode, add the header `78 9C` and an Adler-32 trailer.
-- [excalidraw-payload.ps1](excalidraw-payload.ps1) does both. Use `-Mode Decode` to read a scene and `-Mode Encode` to write one back.
+- The encoded bytes are a zlib stream, with its header and Adler-32 trailer.
+- [excalidraw-payload.py](excalidraw-payload.py) does both directions. Use `python .claude/skills/cat-internal-create-excalidraw/excalidraw-payload.py decode <svg> <json>` to read a scene, and `encode <svg> <json>` to write one back.
 
 ## House style
 - Rounded rectangles (roundness type 3).

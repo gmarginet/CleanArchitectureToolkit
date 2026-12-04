@@ -23,7 +23,7 @@ $utf8 = New-Object System.Text.UTF8Encoding($false)
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 $config = Get-Content (Join-Path $PSScriptRoot 'demo-blocks.json') -Raw | ConvertFrom-Json
 $svgPath = Join-Path $root $config.drawing
-$payloadScript = Join-Path $root '.claude\skills\cat-internal-create-excalidraw\excalidraw-payload.ps1'
+$payloadScript = Join-Path $root '.claude\skills\cat-internal-create-excalidraw\excalidraw-payload.py'
 $jsonPath = Join-Path $WorkDir 'demo-architecture-scene.json'
 
 function Format-Number([double]$n) { return $n.ToString('0.##', [System.Globalization.CultureInfo]::InvariantCulture) }
@@ -108,7 +108,12 @@ function Set-SceneFillStyle([string]$text, [string]$id, [string]$style) {
     return $text.Substring(0, $start) + $changed + $text.Substring($end + 1)
 }
 
-& $payloadScript -Mode Decode -SvgPath $svgPath -JsonPath $jsonPath | Out-Null
+function Invoke-Payload([string]$mode) {
+    python $payloadScript $mode $svgPath $jsonPath | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "The payload script failed to $mode $svgPath" }
+}
+
+Invoke-Payload decode
 $sceneText = [System.IO.File]::ReadAllText($jsonPath, $utf8)
 $scene = $sceneText | ConvertFrom-Json
 $svg = [System.IO.File]::ReadAllText($svgPath, $utf8)
@@ -158,7 +163,7 @@ foreach ($block in $config.blocks) {
 if ($outOfDate -and -not $Check) {
     [System.IO.File]::WriteAllText($svgPath, $svg, $utf8)
     [System.IO.File]::WriteAllText($jsonPath, $sceneText, $utf8)
-    & $payloadScript -Mode Encode -SvgPath $svgPath -JsonPath $jsonPath | Out-Null
+    Invoke-Payload encode
 }
 
 $rows | Format-Table -AutoSize | Out-String -Width 200
