@@ -39,7 +39,7 @@ public enum CatCdcGapBehavior
 
 `Fail` 0
 
-Stop reading the table, log an error, count it and report unhealthy\. This is the default\.
+Stop reading the table, log an error, count it and report a failure in the health check\. This is the default\.
 
 <a name='Cat.Sql.Cdc.CatCdcGapBehavior.SkipToOldest'></a>
 

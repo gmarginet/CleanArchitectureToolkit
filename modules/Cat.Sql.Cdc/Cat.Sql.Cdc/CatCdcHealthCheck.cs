@@ -17,12 +17,12 @@ internal sealed class CatCdcHealthCheck : IHealthCheck
     {
         if (_status.Stopped > 0)
         {
-            return Task.FromResult(HealthCheckResult.Unhealthy($"A table stopped reading. {_status.StoppedDescription}"));
+            return Task.FromResult(Failure(context, $"A table stopped reading. {_status.StoppedDescription}"));
         }
 
         if (_status.Stuck > 0)
         {
-            return Task.FromResult(HealthCheckResult.Unhealthy($"A table waits on a change that keeps failing. {_status.StuckDescription}"));
+            return Task.FromResult(Failure(context, $"A table waits on a change that keeps failing. {_status.StuckDescription}"));
         }
 
         if (_status.Failing > 0)
@@ -31,5 +31,11 @@ internal sealed class CatCdcHealthCheck : IHealthCheck
         }
 
         return Task.FromResult(HealthCheckResult.Healthy("The change readers are running."));
+    }
+
+    /// <summary>Gives a real failure the status of the registration.</summary>
+    private static HealthCheckResult Failure(HealthCheckContext context, string description)
+    {
+        return new HealthCheckResult(context.Registration.FailureStatus, description);
     }
 }

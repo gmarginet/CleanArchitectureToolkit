@@ -39,7 +39,7 @@ public enum CatCdcPoisonBehavior
 
 `Stop` 0
 
-Keep the table on the change and keep trying it, with the longest wait\. Log an error and report unhealthy until it is sent\.
+Keep the table on the change and keep trying it, with the longest wait\. Log an error and report a failure in the health check until it is sent\.
 No change is lost\. This is the default\.
 
 <a name='Cat.Sql.Cdc.CatCdcPoisonBehavior.Skip'></a>

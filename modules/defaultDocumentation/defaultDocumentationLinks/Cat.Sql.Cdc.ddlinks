@@ -29,6 +29,7 @@ T:Cat.Sql.Cdc.CatCdcGapException|CatCdcGapException.md|CatCdcGapException
 F:Cat.Sql.Cdc.CatCdcHealthCheck._status|CatCdcHealthCheck._status.md|_status
 M:Cat.Sql.Cdc.CatCdcHealthCheck.#ctor(Cat.Sql.Cdc.CatCdcStatus)|CatCdcHealthCheck..ctor.OBXKRYLEUB3T8A80WJWJM2UQ5.md|CatCdcHealthCheck(CatCdcStatus)
 M:Cat.Sql.Cdc.CatCdcHealthCheck.CheckHealthAsync(Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckContext,System.Threading.CancellationToken)|CatCdcHealthCheck.CheckHealthAsync.RPNYY3SHVKXK2UPJ7AFE4LCFD.md|CheckHealthAsync(HealthCheckContext, CancellationToken)
+M:Cat.Sql.Cdc.CatCdcHealthCheck.Failure(Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckContext,System.String)|CatCdcHealthCheck.Failure.LJJP6ORNIC369514E00KZFD01.md|Failure(HealthCheckContext, string)
 T:Cat.Sql.Cdc.CatCdcHealthCheck|CatCdcHealthCheck.md|CatCdcHealthCheck
 P:Cat.Sql.Cdc.CatCdcPosition.Lsn|CatCdcPosition.Lsn.md|Lsn
 P:Cat.Sql.Cdc.CatCdcPosition.SequenceValue|CatCdcPosition.SequenceValue.md|SequenceValue
@@ -175,7 +176,7 @@ M:Cat.Sql.Cdc.SqlServerCdcDatabase.LeaseParameter(System.TimeSpan)|SqlServerCdcD
 M:Cat.Sql.Cdc.SqlServerCdcDatabase.BinaryParameter(System.String,System.Byte[])|SqlServerCdcDatabase.BinaryParameter.V7DLTULG5P72UGBG7RBHUSMYD.md|BinaryParameter(string, byte[])
 T:Cat.Sql.Cdc.SqlServerCdcDatabase|SqlServerCdcDatabase.md|SqlServerCdcDatabase
 M:Cat.Sql.Cdc.Extensions.ServiceCollectionExtensions.AddCatSqlCdc(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration,System.Action{Cat.Sql.Cdc.CatCdcBuilder})|ServiceCollectionExtensions.AddCatSqlCdc.MXU5YRFPUNYVP83FKE3C4GQE3.md|AddCatSqlCdc(this IServiceCollection, IConfiguration, Action<CatCdcBuilder>)
-M:Cat.Sql.Cdc.Extensions.ServiceCollectionExtensions.AddCatSqlCdcHealthCheck(Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder,System.String)|ServiceCollectionExtensions.AddCatSqlCdcHealthCheck.88GLD7GPFU0L6NUWJOHSPXSOB.md|AddCatSqlCdcHealthCheck(this IHealthChecksBuilder, string)
+M:Cat.Sql.Cdc.Extensions.ServiceCollectionExtensions.AddCatSqlCdcHealthCheck(Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder,System.String,Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus,System.Collections.Generic.IEnumerable{System.String})|ServiceCollectionExtensions.AddCatSqlCdcHealthCheck.PF1PTX8VLRMHU84PDY9QULGR1.md|AddCatSqlCdcHealthCheck(this IHealthChecksBuilder, string, HealthStatus, IEnumerable<string>)
 N:Cat.Sql.Cdc.Extensions|Cat.Sql.Cdc.Extensions.md|Cat.Sql.Cdc.Extensions
 T:Cat.Sql.Cdc.Extensions.ServiceCollectionExtensions|ServiceCollectionExtensions.md|ServiceCollectionExtensions
 ?:Cat.Sql.Cdc.CatCdcBuilder.#ctor|CatCdcBuilder.CatCdcBuilder.md|CatCdcBuilder

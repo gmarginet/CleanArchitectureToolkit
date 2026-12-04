@@ -44,5 +44,5 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | :--- | :--- |
 | [Attempts](CatCdcChangeFailedException.Attempts.md 'Cat\.Sql\.Cdc\.CatCdcChangeFailedException\.Attempts') | How many times the change failed in a row\. |
 | [Change](CatCdcChangeFailedException.Change.md 'Cat\.Sql\.Cdc\.CatCdcChangeFailedException\.Change') | The change that failed\. |
-| [GivenUp](CatCdcChangeFailedException.GivenUp.md 'Cat\.Sql\.Cdc\.CatCdcChangeFailedException\.GivenUp') | The change reached [MaxAttempts](CatCdcSettings.MaxAttempts.md 'Cat\.Sql\.Cdc\.CatCdcSettings\.MaxAttempts'), so the table reports unhealthy\. |
+| [GivenUp](CatCdcChangeFailedException.GivenUp.md 'Cat\.Sql\.Cdc\.CatCdcChangeFailedException\.GivenUp') | The change reached [MaxAttempts](CatCdcSettings.MaxAttempts.md 'Cat\.Sql\.Cdc\.CatCdcSettings\.MaxAttempts'), so the health check reports a failure for the table\. |
 | [RetryAfter](CatCdcChangeFailedException.RetryAfter.md 'Cat\.Sql\.Cdc\.CatCdcChangeFailedException\.RetryAfter') | How long to wait before the next try\. |

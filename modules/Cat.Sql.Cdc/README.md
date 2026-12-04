@@ -256,7 +256,7 @@ The first time a table is read, it has no saved position. `StartAt` says where i
 ### A change that keeps failing
 A change fails when its mapping throws, such as a missing key, or when the sink throws, such as when the bus is down. The table stops at that change and tries it again after `RetryDelay`, then after twice that, up to `MaxRetryDelay`. The changes behind it wait.
 - Each failed try logs a warning with the message id and the LSN of the change, and the health check reports the table as degraded.
-- After `MaxAttempts` tries the log is an error, and the health check reports the table as unhealthy.
+- After `MaxAttempts` tries the log is an error, and the health check reports a failure, see [Health check and telemetry](#health-check-and-telemetry).
 - With `OnPoisonChange` set to `Stop`, the default, the table keeps trying the change with the longest wait. It goes on by itself when the bus is back or a fixed mapping is deployed. No change is lost.
 - With `OnPoisonChange` set to `Skip`, the reader logs an error, counts it as `skipped` and moves past the change. The change is lost. This also skips changes when the bus is down for longer than the tries take, about 8 minutes with the defaults.
 
@@ -267,7 +267,7 @@ When the owner stops, it frees its tables, so another instance takes over at its
 
 ### Gaps in the change tables
 SQL Server removes old changes with a cleanup job. If the reader was away longer than the retention, the changes it did not read are gone.
-- `Fail` stops the loop of that table with a `CatCdcGapException` and makes the health check unhealthy. You decide what to do. This is the default.
+- `Fail` stops the loop of that table with a `CatCdcGapException`, and the health check reports a failure. You decide what to do. This is the default.
 - `SkipToOldest` logs a warning, jumps to the oldest change that is left and goes on. You lose the changes in between.
 
 To go on after `Fail` stopped a table, pick one:
@@ -314,8 +314,22 @@ Add the health check to see a stopped or failing table.
 builder.Services.AddHealthChecks().AddCatSqlCdcHealthCheck();
 ```
 
-- Unhealthy: a table stopped reading after a gap, or a change failed `MaxAttempts` times.
-- Degraded: the last poll of a table failed. It recovers by itself.
+- A failure: a table stopped reading after a gap, or a change failed `MaxAttempts` times.
+- `Degraded`: the last poll of a table failed. It recovers by itself.
+
+A failure is `Degraded` by default. A problem in the reader then shows in the health report, and the API keeps its traffic. `Degraded` still answers `200`, so a gateway that leaves out an instance that answers `503`, such as the one of `Cat.Api.Gateway` on `/health`, keeps the instance.
+
+Ask for `Unhealthy` when a failure should take the instance out, such as on a host that only runs workers. The check also takes a name, `cat-sql-cdc` by default, and tags:
+
+```csharp
+builder.Services.AddHealthChecks().AddCatSqlCdcHealthCheck(
+    failureStatus: HealthStatus.Unhealthy,
+    tags: ["ready"]);
+```
+
+A failed poll stays `Degraded`, whatever you ask for. To alert on a failure with the default, look at the status of the check by its name, and not only at the answer of `/health`.
+
+**Upgrading.** Before `v1.0.0` a failure was always `Unhealthy`. Now it is `Degraded`, so `/health` answers `200` while a table has stopped. Pass `failureStatus: HealthStatus.Unhealthy` to get the old behavior back.
 
 The module publishes metrics on the meter `Cat.Sql.Cdc`. Add `CatSqlCdcTelemetry.SourceName` to your OpenTelemetry setup to collect them. The names are constants on `CatSqlCdcTelemetry`.
 
@@ -325,5 +339,5 @@ The module publishes metrics on the meter `Cat.Sql.Cdc`. Add `CatSqlCdcTelemetry
 | `cat.sql.cdc.errors` | counter | none | `table`, `kind` | The errors. `kind` is `change` for a failed try of a change, `skipped` for a change that was skipped and lost, `gap` for lost changes and `poll` for any other failed round. |
 | `cat.sql.cdc.lag` | gauge | `s` | `table` | How far the reader is behind: the age of the oldest change that is not sent yet. Zero when the reader has caught up, so a quiet table does not look late. Only the instance that owns the table reports it. |
 
-Alert on `cat.sql.cdc.lag`, such as when it stays above 5 minutes, to see a table that is slow but does not fail. A table that waits on a failing change shows a growing lag too, and turns unhealthy after `MaxAttempts`. The lag uses the clock of the service against the commit time from the database, so keep the clocks in sync.
+Alert on `cat.sql.cdc.lag`, such as when it stays above 5 minutes, to see a table that is slow but does not fail. A table that waits on a failing change shows a growing lag too, and fails the health check after `MaxAttempts`. The lag uses the clock of the service against the commit time from the database, so keep the clocks in sync.
 <!-- region end: Usage-->

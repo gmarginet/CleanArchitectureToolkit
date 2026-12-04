@@ -28,7 +28,7 @@ internal sealed class CatCdcChangeFailedException : Exception
     public int Attempts { get; }
 
     /// <summary>
-    /// The change reached <see cref="CatCdcSettings.MaxAttempts"/>, so the table reports unhealthy.
+    /// The change reached <see cref="CatCdcSettings.MaxAttempts"/>, so the health check reports a failure for the table.
     /// </summary>
     public bool GivenUp { get; }
 

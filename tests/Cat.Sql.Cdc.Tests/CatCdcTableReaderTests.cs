@@ -484,15 +484,16 @@ public class CatCdcTableReaderTests
         builder.AddTable("dbo_BookPrice");
         var status = new CatCdcStatus();
         var health = new CatCdcHealthCheck(status);
+        var context = new HealthCheckContext { Registration = new HealthCheckRegistration("cdc", health, HealthStatus.Unhealthy, null) };
         var service = new CatCdcService(builder.Tables, _database, _sink, _settings, status, NullLogger<CatCdcService>.Instance);
 
         await service.StartAsync(CancellationToken.None);
         await WaitUntilAsync(() => status.Stuck == 1);
-        var whileStuck = await health.CheckHealthAsync(new HealthCheckContext());
+        var whileStuck = await health.CheckHealthAsync(context);
 
         _sink.FailWith = null;
         await WaitUntilAsync(() => _sink.Received.Count == 1 && status.Failing == 0);
-        var afterwards = await health.CheckHealthAsync(new HealthCheckContext());
+        var afterwards = await health.CheckHealthAsync(context);
         await service.StopAsync(CancellationToken.None);
 
         Assert.That(whileStuck.Status, Is.EqualTo(HealthStatus.Unhealthy));

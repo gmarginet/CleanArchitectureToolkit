@@ -61,14 +61,20 @@ public static class ServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Adds a health check that is unhealthy when a table stopped reading or waits on a change that keeps failing,
-    /// and degraded when the last poll of a table failed.
+    /// Adds a health check that fails when a table stopped reading or waits on a change that keeps failing.
+    /// A failure gives <paramref name="failureStatus"/>. The check is always <c>Degraded</c> when the last poll of a table failed.
+    /// Ask for <c>Unhealthy</c> when a failure should take the instance out, such as on a host that only runs workers.
     /// </summary>
     /// <param name="builder">The health checks builder.</param>
     /// <param name="name">The name of the check. The default is <c>cat-sql-cdc</c>.</param>
+    /// <param name="failureStatus">The status of a failure. The default is <c>Degraded</c>, so the API keeps its traffic.</param>
+    /// <param name="tags">The tags of the check, to filter it on an endpoint.</param>
     /// <returns>The health checks builder.</returns>
-    public static IHealthChecksBuilder AddCatSqlCdcHealthCheck(this IHealthChecksBuilder builder, string name = "cat-sql-cdc")
+    public static IHealthChecksBuilder AddCatSqlCdcHealthCheck(this IHealthChecksBuilder builder,
+        string name = "cat-sql-cdc",
+        HealthStatus failureStatus = HealthStatus.Degraded,
+        IEnumerable<string>? tags = null)
     {
-        return builder.AddCheck<CatCdcHealthCheck>(name);
+        return builder.AddCheck<CatCdcHealthCheck>(name, failureStatus, tags ?? Array.Empty<string>());
     }
 }

@@ -29,7 +29,7 @@
 ## CatCdcGapException Class
 
 The change tables were cleaned up past the position of the reader, so changes may be lost\.
-The reader of the table stops and reports unhealthy\. See [CatCdcGapBehavior](CatCdcGapBehavior.md 'Cat\.Sql\.Cdc\.CatCdcGapBehavior')\.
+The reader of the table stops, and the health check reports a failure\. See [CatCdcGapBehavior](CatCdcGapBehavior.md 'Cat\.Sql\.Cdc\.CatCdcGapBehavior')\.
 
 ```csharp
 public class CatCdcGapException : System.InvalidOperationException

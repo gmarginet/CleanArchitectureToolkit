@@ -29,7 +29,7 @@
 ## CatCdcStatus Class
 
 What the readers report: which table stopped for good, and which one is failing\.
-A failing table is unhealthy when a change reached [MaxAttempts](CatCdcSettings.MaxAttempts.md 'Cat\.Sql\.Cdc\.CatCdcSettings\.MaxAttempts'), and degraded before that\.
+A failing table is stuck when a change reached [MaxAttempts](CatCdcSettings.MaxAttempts.md 'Cat\.Sql\.Cdc\.CatCdcSettings\.MaxAttempts')\. Before that, the last poll only failed\.
 The health check reads it\.
 
 ```csharp

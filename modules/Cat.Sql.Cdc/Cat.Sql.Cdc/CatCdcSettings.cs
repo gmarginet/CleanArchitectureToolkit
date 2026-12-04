@@ -8,7 +8,7 @@ namespace Cat.Sql.Cdc;
 public enum CatCdcGapBehavior
 {
     /// <summary>
-    /// Stop reading the table, log an error, count it and report unhealthy. This is the default.
+    /// Stop reading the table, log an error, count it and report a failure in the health check. This is the default.
     /// </summary>
     Fail,
 
@@ -41,7 +41,7 @@ public enum CatCdcStartAt
 public enum CatCdcPoisonBehavior
 {
     /// <summary>
-    /// Keep the table on the change and keep trying it, with the longest wait. Log an error and report unhealthy until it is sent.
+    /// Keep the table on the change and keep trying it, with the longest wait. Log an error and report a failure in the health check until it is sent.
     /// No change is lost. This is the default.
     /// </summary>
     Stop,

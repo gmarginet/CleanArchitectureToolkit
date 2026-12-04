@@ -28,7 +28,7 @@
 
 ## CatCdcChangeFailedException\.GivenUp Property
 
-The change reached [MaxAttempts](CatCdcSettings.MaxAttempts.md 'Cat\.Sql\.Cdc\.CatCdcSettings\.MaxAttempts'), so the table reports unhealthy\.
+The change reached [MaxAttempts](CatCdcSettings.MaxAttempts.md 'Cat\.Sql\.Cdc\.CatCdcSettings\.MaxAttempts'), so the health check reports a failure for the table\.
 
 ```csharp
 public bool GivenUp { get; }

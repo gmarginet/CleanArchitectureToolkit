@@ -6,7 +6,7 @@ namespace Cat.Sql.Cdc;
 
 /// <summary>
 /// What the readers report: which table stopped for good, and which one is failing.
-/// A failing table is unhealthy when a change reached <see cref="CatCdcSettings.MaxAttempts"/>, and degraded before that.
+/// A failing table is stuck when a change reached <see cref="CatCdcSettings.MaxAttempts"/>. Before that, the last poll only failed.
 /// The health check reads it.
 /// </summary>
 internal sealed class CatCdcStatus

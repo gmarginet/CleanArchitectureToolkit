@@ -47,3 +47,4 @@ Implements [Microsoft\.Extensions\.Diagnostics\.HealthChecks\.IHealthCheck](http
 | Methods | |
 | :--- | :--- |
 | [CheckHealthAsync\(HealthCheckContext, CancellationToken\)](CatCdcHealthCheck.CheckHealthAsync.RPNYY3SHVKXK2UPJ7AFE4LCFD.md 'Cat\.Sql\.Cdc\.CatCdcHealthCheck\.CheckHealthAsync\(Microsoft\.Extensions\.Diagnostics\.HealthChecks\.HealthCheckContext, System\.Threading\.CancellationToken\)') | |
+| [Failure\(HealthCheckContext, string\)](CatCdcHealthCheck.Failure.LJJP6ORNIC369514E00KZFD01.md 'Cat\.Sql\.Cdc\.CatCdcHealthCheck\.Failure\(Microsoft\.Extensions\.Diagnostics\.HealthChecks\.HealthCheckContext, string\)') | Gives a real failure the status of the registration\. |
