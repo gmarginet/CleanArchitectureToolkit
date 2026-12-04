@@ -76,11 +76,23 @@ The owner decided this phase on 2026-12-04, while answering question 8 of the `C
   - A plain workflow gets its mark from the second save of the receiver after the run, as today.
   - A handling that saves the context a second time after the mark went out, outside a hold, logs a warning with the message type. A crash between the saves then loses the later work on a redelivery. The rule "a handler saves once" of the `Cat.Inbox` and `Cat.EventProcessor` readmes names this.
   - A developer who uses `Cat.FluentWorkflows` without the inbox gets the package `Cat.Inbox.Abstractions` too. It has no dependencies and holds no behavior, so the hold does nothing without an inbox.
+- **A handling scope sets the pending mark** (owner on 2026-12-04).
+  - A public `CatInboxHandling.Begin()` in `Cat.Inbox.Abstractions` opens the scope. The receiver and the endpoint filter open it in the method that runs the handler, before the claim, and close it after the handling.
+  - The reason: a value that an `async` method sets in an `AsyncLocal` is gone when that method returns. The receiver calls `MarkHandled` inside its `async` helper `ClaimAsync` (`CatMessageReceiver.cs:251`).
+  - `MarkHandled` of the EF store fills the open scope, and does nothing to it when none is open. After the scope closes, no save carries the mark, also not a task that the handler didn't await.
+- **One line for a context outside the reach of `ConfigureDbContext`** (owner on 2026-12-04).
+  - `ConfigureDbContext` reaches `AddDbContext`, `AddDbContextPool`, `AddDbContextFactory` and `AddPooledDbContextFactory` (checked on Microsoft Learn). It doesn't reach a context that only uses `OnConfiguring`. The templates and the demo all use `AddDbContext`.
+  - A public `optionsBuilder.AddCatInboxInterceptor<TDbContext>()` in `Cat.Inbox.EFCore`, with an optional `ILoggerFactory` for the warning, adds both interceptors in `OnConfiguring`. The interceptors stay internal.
+  - The line next to `AddCatInboxEfCore` does no harm. The interceptors skip a context and a save they already handled.
+- **A save inside a transaction of the handling** (owner on 2026-12-04).
+  - A second interceptor (`IDbTransactionInterceptor`) counts a mark that a save inside a transaction carried as saved only after the commit. A rollback puts it back to pending, so the next try of `Cat.Resilience` carries it again.
+  - A second save inside the same transaction logs no warning, because it commits together with the mark. The warning waits for the commit.
+  - A `TransactionScope` is out of reach of the interceptor. While one is open, a save doesn't carry the mark, and the receiver saves it after the handling, as today.
 - **No bridge and no start check.** The owner first chose an opt-in bridge package with a check at start, then replaced both with the reference above.
 
 #### To check during the build
 - Whether EF Core runs its change detection after `SavingChangesAsync`, so a stub that the interceptor adds is part of the save. Microsoft Learn doesn't say. Probe it in the scratchpad.
-- Whether `ConfigureDbContext` reaches a pooled context, a context of `AddDbContextFactory` and a context that only uses `OnConfiguring`. The readme names the line a developer adds for a context outside its reach.
+- Unit tests on SQLite that the interceptors run under `AddDbContextPool` and `AddPooledDbContextFactory`, as Microsoft Learn says.
 - Checked on 2026-12-04: the saga engine saves the instance in `FinishAsync` (`CatSagaEngine.cs:61` to `:120`), after the workflow run returns, so outside the hold. The integration test with a saga confirms it.
 
 #### Documents
@@ -97,6 +109,7 @@ The owner decided this phase on 2026-12-04, while answering question 8 of the `C
   - A crash after the save of the command. The redelivery is skipped.
   - A command with a retry of `Cat.Resilience` that fails the first try.
   - A lost claim. The save of the command fails on the token.
+  - A command that saves inside its own transaction and rolls back. The retry carries the mark.
   - A saga with a command step. The instance save holds the mark.
   - A workflow with two command steps. The mark comes from the save after the run.
   - A `MapCat` endpoint with `WithCatInbox`. It fails before this phase, which confirms the suspected bug.
