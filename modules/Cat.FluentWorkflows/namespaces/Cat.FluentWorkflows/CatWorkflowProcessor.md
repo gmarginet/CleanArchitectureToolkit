@@ -31,6 +31,7 @@
 Default [ICatWorkflowProcessor](../../../Cat.FluentWorkflows/namespaces/Cat.FluentWorkflows.Abstractions/ICatWorkflowProcessor.md 'Cat\.FluentWorkflows\.Abstractions\.ICatWorkflowProcessor')\.
 Gets the workflow from the service provider, builds its steps, and runs them inside a tracing activity\.
 A resume builds the steps again and goes on at the step that suspended\.
+A run and a resume open a [CatInboxHold](../../../Cat.Inbox/namespaces/Cat.Inbox.Abstractions/CatInboxHold.md 'Cat\.Inbox\.Abstractions\.CatInboxHold'), so no step carries the mark of the inbox\.
 
 ```csharp
 public class CatWorkflowProcessor : Cat.FluentWorkflows.Abstractions.ICatWorkflowProcessor

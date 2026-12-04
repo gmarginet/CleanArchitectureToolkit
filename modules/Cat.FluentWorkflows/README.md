@@ -112,6 +112,7 @@ The module ships the common steps for you, and you can write your own.
 | [Cat.Commands](../Cat.Commands/README.md) | The command step hands commands to the command processor. |
 | [Cat.Queries](../Cat.Queries/README.md) | The query step hands queries to the query processor. |
 | [Cat.Extensions](../Cat.Extensions/README.md) | Small helpers for service registration. |
+| [Cat.Inbox](../Cat.Inbox/README.md) | A run and a resume open the hold of the inbox, so no step carries the mark of a received message. |
 
 <!-- region end: Dependencies-->
 
@@ -618,6 +619,8 @@ builder.ProcessCommand<OrderState, CreateOrderCommand, OrderCreated>()
 ```
 
 The output is copied after the step ran, also when the command failed. `Value` is then null, so do not reach into it in the `Output` expression. Copy the whole result to the state and read the part you need from there.
+
+**A workflow with the inbox.** A workflow that runs for a received message with the inbox of `Cat.Inbox` saves more than once, one save per command. So a run and a resume open `CatInboxHold`, and no save of a step carries the mark of the inbox. The mark goes out after the run: with the save of the saga instance for a saga, or with the save of the receiver for a plain workflow. A crash between a step and that save runs the steps again on the repeat, so keep the steps safe to repeat. Without the inbox the hold does nothing.
 
 #### Process a query
 

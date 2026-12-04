@@ -288,6 +288,8 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
 
 The receiver claims the id of the message in the inbox before the handler and marks it as handled in the context. The store of the saga then saves that mark in the same `SaveChanges` as the instance update. A repeated delivery of the same message id is skipped. A failed update saves no mark, and the receiver releases the claim, so the bus delivers the message again and the retry runs. The saga module needs no code for this.
 
+A command step of the saga saves in a scope of its own, but it doesn't carry the mark. The workflow runner holds the mark back while the steps run, so it always goes out with the save of the instance. A crash after a command step and before that save runs the step again on the repeat, instead of losing the answer. Keep the commands of the steps safe to repeat.
+
 ### Wait for more than one kind of answer
 A wait step waits for one answer type. For several outcomes, such as `PaymentTaken` and `PaymentDeclined`, give the answers a common base class or interface and wait for that:
 

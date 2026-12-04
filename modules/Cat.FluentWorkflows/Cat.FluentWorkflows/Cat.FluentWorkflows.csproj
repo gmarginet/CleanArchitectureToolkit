@@ -16,6 +16,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\..\Cat.Extensions\Cat.Extensions.Objects\Cat.Extensions.Objects.csproj" />
+      <ProjectReference Include="..\..\Cat.Inbox\Cat.Inbox.Abstractions\Cat.Inbox.Abstractions.csproj" />
       <ProjectReference Include="..\..\Cat.Responses\Cat.Responses\Cat.Responses.csproj" />
       <ProjectReference Include="..\Cat.FluentWorkflows.Abstractions\Cat.FluentWorkflows.Abstractions.csproj" />
     </ItemGroup>

@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Cat.FluentWorkflows.Abstractions;
 using Cat.FluentWorkflows.Telemetry;
+using Cat.Inbox.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Cat.FluentWorkflows;
@@ -12,6 +13,7 @@ namespace Cat.FluentWorkflows;
 /// Default <see cref="ICatWorkflowProcessor"/>.
 /// Gets the workflow from the service provider, builds its steps, and runs them inside a tracing activity.
 /// A resume builds the steps again and goes on at the step that suspended.
+/// A run and a resume open a <see cref="CatInboxHold"/>, so no step carries the mark of the inbox.
 /// </summary>
 public class CatWorkflowProcessor : ICatWorkflowProcessor
 {
@@ -41,6 +43,9 @@ public class CatWorkflowProcessor : ICatWorkflowProcessor
         workflow.Build(workflowBuilder);
 
         using var activity = CatWorkFlowActivitySource.CreateActivity($"Processing Workflow {workflowName}");
+
+        // The steps save more than once, so none of them carries the mark of the inbox. It goes out with a later save.
+        using var hold = CatInboxHold.Open();
 
         var result = await _stepProcessor.RunStepsAsync(workflowBuilder, workflowState, cancellationToken);
 
@@ -79,6 +84,9 @@ public class CatWorkflowProcessor : ICatWorkflowProcessor
         workflow.Build(workflowBuilder);
 
         using var activity = CatWorkFlowActivitySource.CreateActivity($"Resuming Workflow {workflowName}");
+
+        // The steps save more than once, so none of them carries the mark of the inbox. It goes out with a later save.
+        using var hold = CatInboxHold.Open();
 
         var resume = new CatResumeInfo(checkpoint.Frame, new CatResumeRequest(answer, target));
         var result = await _stepProcessor.RunStepsAsync(workflowBuilder, workflowState, resume, cancellationToken);
