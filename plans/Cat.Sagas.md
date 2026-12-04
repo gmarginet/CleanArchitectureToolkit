@@ -67,7 +67,7 @@ The owner decided this phase on 2026-12-04, in a check of every registration tha
 - The `Cat.Sagas` readme: the chapter "Use the outbox" (lines 237 to 249).
 - The `Cat.Outbox` readme (line 173) and the `Cat.Messaging` readme on the sink.
 - The developer skills `cat-add-outbox` (line 30) and `cat-add-saga` (line 24).
-- The demo: `OrderSagaExtensions.cs:56` and the demo readme (line 726).
+- The demo: `OrderSagaExtensions.cs:55` and the demo readme (line 726).
 
 #### Tests
 - Unit tests of the engine with the direct sink and with a sink that has the marker. `OutboxAndInboxTests` and `ReceiverInboxTests` drop the call.

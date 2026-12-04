@@ -72,7 +72,7 @@ The owner decided this phase on 2026-12-04, while answering question 8 of the `C
 - **A hold for a handling that saves more than once** (owner on 2026-12-04).
   - While a hold is open, a save doesn't carry the mark.
   - The hold lives in `Cat.Inbox.Abstractions`. `Cat.FluentWorkflows` references that package and opens a hold around every run and every resume of a workflow (`CatWorkflowProcessor.cs:43` and `:81`). No bridge package and no registration are needed, so a developer can't forget it.
-  - A saga runs on that workflow runner. The commands of its steps don't carry the mark, and the save of the instance does, as the `Cat.Sagas` readme says today (line 290). Example: the answer `PaymentProcessed` runs `PaymentSaveCommand` (`PlaceOrderWorkflow.cs:88`). A crash before the instance save runs the command again on the redelivery, instead of losing the answer.
+  - A saga runs on that workflow runner. The commands of its steps don't carry the mark, and the save of the instance does, as the `Cat.Sagas` readme says today (line 289). Example: the answer `PaymentProcessed` runs `PaymentSaveCommand` (`PlaceOrderWorkflow.cs:88`). A crash before the instance save runs the command again on the redelivery, instead of losing the answer.
   - A plain workflow gets its mark from the second save of the receiver after the run, as today.
   - A handling that saves the context a second time after the mark went out, outside a hold, logs a warning with the message type. A crash between the saves then loses the later work on a redelivery. The rule "a handler saves once" of the `Cat.Inbox` and `Cat.EventProcessor` readmes names this.
   - A developer who uses `Cat.FluentWorkflows` without the inbox gets the package `Cat.Inbox.Abstractions` too. It has no dependencies and holds no behavior, so the hold does nothing without an inbox.
@@ -85,9 +85,9 @@ The owner decided this phase on 2026-12-04, while answering question 8 of the `C
 
 #### Documents
 - The `Cat.Inbox` readme: the mark, the token, the endpoint chapter (lines 108 to 113 and 132 to 133), the hold, and an upgrade note.
-- The `Cat.EventProcessor` readme: the inbox chapter (lines 368 to 372), and the XML docs of `ICatHandledMessages` and the receiver (`CatMessageReceiver.cs:146` and `:200`).
+- The `Cat.EventProcessor` readme: the inbox chapter (lines 366 to 370), and the XML docs of `ICatHandledMessages` and the receiver (`CatMessageReceiver.cs:147` and `:203`).
 - The `Cat.FluentWorkflows` readme: the hold, and the new dependency in its table.
-- The `Cat.Sagas` readme: the inbox chapter (line 290).
+- The `Cat.Sagas` readme: the inbox chapter (line 289).
 - The developer skills `cat-add-inbox` and `cat-add-message-handler`, which say how a handler saves.
 
 #### Tests

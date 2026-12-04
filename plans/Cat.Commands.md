@@ -57,7 +57,7 @@ The owner decided this phase on 2026-12-04, while answering question 8 of the `C
 - **A command always gets a fresh scope and `DbContext`** (owner on 2026-12-04). The developer has no choice, so a command is always one transaction of its own.
 - **Both current scope processors leave the public API** (owner on 2026-12-04).
   - `ICatCurrentScopeCommandProcessor` of `Cat.Commands.Abstractions` and `ICatCurrentScopeServiceRequestProcessor` of `Cat.ServiceRequests.Abstractions` are removed. `CatCommandProcessor` and `CatServiceRequestProcessor` drop the interface and its registration (`Cat.Commands` `ServiceCollectionExtensions.cs:39`, `Cat.ServiceRequests` `ServiceCollectionExtensions.cs:43`).
-  - The receiver of `Cat.EventProcessor` runs the handler through `ICatServiceRequestProcessor` (`CatMessageReceiver.cs:148` to `:170`). A processor of your own, registered only as `ICatServiceRequestProcessor`, then works with the inbox as it is.
+  - The receiver of `Cat.EventProcessor` runs the handler through `ICatServiceRequestProcessor` (`CatMessageReceiver.cs:149` to `:173`). A processor of your own, registered only as `ICatServiceRequestProcessor`, then works with the inbox as it is.
   - `FakeCommandProcessor` of `Cat.UnitTesting` drops the interface.
   - The 3 handlers of the demo OrderService, `PaymentRefundedHandler`, `RefundPaymentHandler` and `TakePaymentHandler`, inject `ICatCommandProcessor`.
   - Breaking change, with an upgrade note in the `Cat.Commands`, `Cat.ServiceRequests` and `Cat.UnitTesting` readmes: replace `ICatCurrentScopeCommandProcessor` with `ICatCommandProcessor`, and `ProcessInCurrentScopeAsync` with `ProcessAsync`.
@@ -66,7 +66,7 @@ The owner decided this phase on 2026-12-04, while answering question 8 of the `C
 #### Documents
 - The `Cat.Commands` readme: the chapter on the current scope (line 216 and its example) goes.
 - The `Cat.ServiceRequests` readme: the chapter "Process a request in the current scope" (line 220) goes.
-- The `Cat.Inbox` readme (line 133), the `Cat.EventProcessor` readme (line 372), the `Cat.Resilience` readme (line 191) and the XML doc of `AddCatCommandRetry` (`Cat.Resilience.Commands` `ServiceCollectionExtensions.cs:17`) drop the current scope processor.
+- The `Cat.Inbox` readme (line 133), the `Cat.EventProcessor` readme (line 370), the `Cat.Resilience` readme (line 191) and the XML doc of `AddCatCommandRetry` (`Cat.Resilience.Commands` `ServiceCollectionExtensions.cs:17`) drop the current scope processor.
 - The `Cat.UnitTesting` readme (lines 146 to 151).
 - The demo readme (lines 727 and 737).
 
