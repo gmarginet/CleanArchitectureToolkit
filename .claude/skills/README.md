@@ -2,6 +2,8 @@
 
 Skills are small instruction sets for tasks we repeat in this repo. Claude loads one only when it is needed, so CLAUDE.md stays short.
 
+The tools to install first are in [PREREQUISITES.md](../PREREQUISITES.md).
+
 ## How to use a skill
 - Type `/` followed by the skill name, for example `/cat-internal-create-module-readme Cat.EFCore`.
 - Or just ask in plain words, for example "update the readme of Cat.EFCore". Claude picks the skill that fits.
