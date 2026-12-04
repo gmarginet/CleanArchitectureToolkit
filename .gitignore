@@ -422,6 +422,7 @@ desktop.ini
 .idea/
 aspire.config.json
 .playwright-mcp/
+CLAUDE.local.md
 
 # Jekyll
 _site/
