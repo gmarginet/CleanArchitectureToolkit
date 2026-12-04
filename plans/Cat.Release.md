@@ -76,6 +76,7 @@ Work on a `development` branch, so the code on `master` is always the code of th
 - Test the stable tag check with a real run, and test that the trusted publishing policy on nuget.org accepts a tag on `development`. The policy is bound to the workflow file `build.yml`, which is an assumption, and a pre-release tag on `development` is the test.
 - Test a real unlist and the yellow warning at the quota. Both are untested, because no old versions are left to unlist.
 - List `Fixes #3` in the body of the next release pull request from `development` to `master`. The fix is on `development`, and the issue stays open until that merge. See the chapter "Issues" in `.github/RELEASING.md`.
+- After `v1.0.0-rc.3` is published, deprecate all versions of `gmarginet.Cat.EventProcessor.Inbox` on nuget.org, with the reason Legacy and `gmarginet.Cat.EventProcessor` as the alternate package (owner on 2026-12-04). The package folded into `Cat.EventProcessor`, and an earlier version of the alternate can't replace it. Microsoft Learn describes this on the web page of nuget.org, so the owner does it by hand.
 - When the phase is done, update the readme of the repository if it should describe the branches. Then remove this phase, and the plan when the owner agrees.
 
 #### Facts to keep in mind
