@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Cat.Commands.Extensions;
 using Cat.EventProcessor.Abstractions;
 using Cat.EventProcessor.Extensions;
 using Cat.Inbox.EFCore;
@@ -36,6 +37,8 @@ public class ReceiverDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         Cat.Inbox.EFCore.ModelBuilderExtensions.AddCatInbox(modelBuilder);
+        Cat.Outbox.EFCore.ModelBuilderExtensions.AddCatOutbox(modelBuilder);
+        Cat.Sagas.EFCore.ModelBuilderExtensions.AddCatSagas(modelBuilder);
         modelBuilder.Entity<Visit>(entity =>
         {
             entity.ToTable("Visits");
@@ -62,6 +65,26 @@ public class RecordVisit : CatEventMessage, ICatServiceRequest
 public class HandlerGate
 {
     public Func<Task>? BeforeSave { get; set; }
+
+    /// <summary>
+    /// Runs after the work of a handler that saves in a scope of its own, such as a command.
+    /// </summary>
+    public Func<Task>? AfterWork { get; set; }
+
+    /// <summary>
+    /// Runs in a command handler just before its save.
+    /// </summary>
+    public Func<Task>? BeforeCommandSave { get; set; }
+
+    /// <summary>
+    /// Runs in a command handler right after its save.
+    /// </summary>
+    public Func<Task>? AfterCommandSave { get; set; }
+
+    /// <summary>
+    /// The number of tries of a command that a retry runs again.
+    /// </summary>
+    public int Tries;
 
     /// <summary>
     /// The number of greetings that <see cref="SendGreetingHandler"/> sent.
@@ -179,6 +202,9 @@ public partial class ReceiverInboxIntegrationTests
         var context = scope.ServiceProvider.GetRequiredService<ReceiverDbContext>();
         await context.Set<CatInboxMessage>().ExecuteDeleteAsync();
         await context.Set<Visit>().ExecuteDeleteAsync();
+        await context.Set<Cat.Outbox.EFCore.CatOutboxMessage>().ExecuteDeleteAsync();
+        await context.Set<Cat.Sagas.EFCore.CatSagaWaitRow>().ExecuteDeleteAsync();
+        await context.Set<Cat.Sagas.Abstractions.CatSagaInstance>().ExecuteDeleteAsync();
     }
 
     [TearDown]
@@ -195,10 +221,15 @@ public partial class ReceiverInboxIntegrationTests
         services.AddDbContext<ReceiverDbContext>(options => UseDatabase(options, ConnectionString));
         services.AddCatInboxEfCore<ReceiverDbContext>();
         services.AddCatServiceRequestsModule(typeof(RecordVisitHandler));
+        services.AddCatCommandsModule(typeof(RecordVisitHandler));
+        AddMoreServices(services);
         services.AddCatEventProcessor(new ConfigurationBuilder().Build(), processor => processor
             .Receive<RecordVisit>(options => options.UseInbox = true)
             .Receive<SendGreeting>(options => options.UseInbox = true)
-            .Receive<RejectVisit>(options => options.UseInbox = true));
+            .Receive<RejectVisit>(options => options.UseInbox = true)
+            .Receive<RecordVisitByCommand>(options => options.UseInbox = true)
+            .Receive<RunVisitWorkflow>(options => options.UseInbox = true)
+            .Receive<VisitApproved>(options => options.UseInbox = true));
         return services.BuildServiceProvider();
     }
 

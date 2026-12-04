@@ -33,6 +33,7 @@
         <Compile Include="..\Shared\EfCoreStoreIntegrationTests.cs" Link="Shared\EfCoreStoreIntegrationTests.cs" />
         <Compile Include="..\Shared\ReceiverInboxIntegrationTests.cs" Link="Shared\ReceiverInboxIntegrationTests.cs" />
         <Compile Include="..\Shared\InboxEndpointIntegrationTests.cs" Link="Shared\InboxEndpointIntegrationTests.cs" />
+        <Compile Include="..\Shared\InboxWorkIntegrationTests.cs" Link="Shared\InboxWorkIntegrationTests.cs" />
         <Compile Include="..\Shared\TranslationIntegrationTests.cs" Link="Shared\TranslationIntegrationTests.cs" />
         <Compile Include="..\Shared\OutboxTemplateTableIntegrationTests.cs" Link="Shared\OutboxTemplateTableIntegrationTests.cs" />
         <Compile Include="..\Shared\InboxTemplateTableIntegrationTests.cs" Link="Shared\InboxTemplateTableIntegrationTests.cs" />
@@ -51,18 +52,26 @@
 
     <ItemGroup>
       <ProjectReference Include="..\..\modules\Cat.Db.Errors\Cat.Db.Errors.SqlServer\Cat.Db.Errors.SqlServer.csproj" />
+      <ProjectReference Include="..\..\modules\Cat.Commands\Cat.Commands\Cat.Commands.csproj" />
       <ProjectReference Include="..\..\modules\Cat.EventProcessor\Cat.EventProcessor\Cat.EventProcessor.csproj" />
       <ProjectReference Include="..\..\modules\Cat.EFCore\Cat.EFCore.Entities.SqlServer\Cat.EFCore.Entities.SqlServer.csproj" />
       <ProjectReference Include="..\..\modules\Cat.EFCore\Cat.EFCore.Extensions.SqlServer\Cat.EFCore.Extensions.SqlServer.csproj" />
       <ProjectReference Include="..\..\modules\Cat.Inbox\Cat.Inbox.EFCore\Cat.Inbox.EFCore.csproj" />
       <ProjectReference Include="..\..\modules\Cat.Inbox\Cat.Inbox.AspNetCore\Cat.Inbox.AspNetCore.csproj" />
       <ProjectReference Include="..\..\modules\Cat.IntegrationTesting\Cat.IntegrationTesting.SqlServer.NUnit\Cat.IntegrationTesting.SqlServer.NUnit.csproj" />
+      <ProjectReference Include="..\..\modules\Cat.FluentWorkflows\Cat.FluentWorkflows.Commands\Cat.FluentWorkflows.Commands.csproj" />
+      <ProjectReference Include="..\..\modules\Cat.Messaging\Cat.Messaging\Cat.Messaging.csproj" />
+      <ProjectReference Include="..\..\modules\Cat.Outbox\Cat.Outbox\Cat.Outbox.csproj" />
+      <ProjectReference Include="..\..\modules\Cat.Resilience\Cat.Resilience.Commands\Cat.Resilience.Commands.csproj" />
+      <ProjectReference Include="..\..\modules\Cat.Sagas\Cat.Sagas\Cat.Sagas.csproj" />
+      <ProjectReference Include="..\..\modules\Cat.Minimal.Api\Cat.Minimal.Api\Cat.Minimal.Api.csproj" />
       <ProjectReference Include="..\..\modules\Cat.Localizations\Cat.Localizations.EFCore\Cat.Localizations.EFCore.csproj" />
       <ProjectReference Include="..\..\modules\Cat.Outbox\Cat.Outbox.EFCore\Cat.Outbox.EFCore.csproj" />
       <ProjectReference Include="..\..\modules\Cat.Responses\Cat.Responses\Cat.Responses.csproj" />
       <ProjectReference Include="..\..\modules\Cat.Sagas\Cat.Sagas.EFCore\Cat.Sagas.EFCore.csproj" />
       <ProjectReference Include="..\..\modules\Cat.Scheduling\Cat.Scheduling.EFCore\Cat.Scheduling.EFCore.csproj" />
       <ProjectReference Include="..\..\modules\Cat.ServiceRequests\Cat.ServiceRequests\Cat.ServiceRequests.csproj" />
+      <ProjectReference Include="..\..\modules\Cat.Resilience\Cat.Resilience\Cat.Resilience.csproj" />
     </ItemGroup>
 
 </Project>
