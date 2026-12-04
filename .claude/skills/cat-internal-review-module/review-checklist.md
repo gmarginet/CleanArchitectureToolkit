@@ -122,8 +122,20 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Do the developer skills in `claudeskills/skills/` use names and steps that exist today, and do they set up the cleanup and the alerts?
 - Does the database first path, through a template, give the same result as the code first path?
 
+## Check each recommendation
+Many recommendations of earlier reviews missed a cost. Check every one in the code before you write it down.
+- Trace the failing case through the recommended option. Does it still fail?
+- Search the other modules for the same problem first, such as leases, cleanup methods, health checks and the answer for several instances. Reuse their pattern, or say why not.
+- Who owns the thing, such as the sender or the receiver, the library or the developer? Put the step with the owner.
+- Which setup works today and stops working, such as a startup validation, a new throw, a new public type or a worker host without a web service?
+- Which limits interact, such as a total timeout and a lease, a long id and a column size, or a delivery count and an abandon?
+- Does the check see enough? A check in one service does not see the assemblies of another.
+- Does the option put something in another module that only this module needs?
+- Does it leave another question, an earlier decision, a template, a developer skill or the demo wrong?
+
 ## Lessons
 Where a class came from, so the owner can see why it is here.
+- Check each recommendation: the reviews of `Cat.Outbox`, `Cat.Messaging`, `Cat.EventProcessor`, `Cat.Inbox` and `Cat.Scheduling` from 2026-12-01 to 2026-12-03. The owner walked the questions, and many recommendations had to change.
 - Failure handling, one bad item blocks the rest: issue #3, the outbox stopped at the first message that failed.
 - Several instances: issue #3, two instances of a service sent the same outbox rows.
 - Failure handling, an item accepted but never saved: the first review of `Cat.Outbox` on 2026-12-01, a message sent after the last `SaveChanges` of its scope was dropped.
