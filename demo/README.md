@@ -341,7 +341,7 @@ Docker Desktop on Windows runs on WSL2. By default the WSL2 virtual machine can 
 
 ### Health checks
 
-The gateway and every service answer `/health` (ready) and `/alive` (running) in every environment, with a plain `Healthy` or `Unhealthy`, and no token is needed. Every service with a database adds a check of its `DbContext` to `/health` only, through `AddDbContextCheck`, so a service whose database is down shows `Unhealthy`. `/alive` stays a plain process check. The AppHost watches `/health` of all of them. The gateway also calls `/health` of its services and stops sending calls to an instance that fails.
+The gateway and every service answer `/health` (ready) and `/alive` (running) in every environment, with a plain `Healthy`, `Degraded` or `Unhealthy`, and no token is needed. A problem in a background loop, such as a stopped message listener or change reader, shows as `Degraded` and still answers `200`, so the service keeps its calls. Every service with a database adds a check of its `DbContext` to `/health` only, through `AddDbContextCheck`, so a service whose database is down shows `Unhealthy`. `/alive` stays a plain process check. The AppHost watches `/health` of all of them. The gateway also calls `/health` of its services and stops sending calls to an instance that fails.
 
 ### Things to know about the dashboard
 
