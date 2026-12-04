@@ -48,9 +48,11 @@ The `Test` target always runs the `Release` build, so `--configuration=Debug` on
   - No background or explanations the owner did not ask for.
 
 ## Environment Constraints
-- Do NOT use Python scripts or bash utilities (`sed` and the like) for file manipulation or automation.
-- Use native PowerShell commands or the .NET CLI for all tasks.
-- If you need to search or parse files, prefer native `dotnet` tools, PowerShell, or Roslyn MCP capabilities over third-party scripts.
+- Change a file with the Edit or Write tool. Never with `sed`, `awk`, a shell redirect or `Set-Content`. A hook denies `sed` and `awk`.
+- Search with Grep, Glob, Read or the Roslyn MCP tools.
+- For bulk text work over many files, write a Python script in the scratchpad and run it with `python`. Read and write as UTF-8 with `newline='\n'`, except for `*.ps1`, `*.cmd` and `*.bat`.
+- Use PowerShell 7 or the .NET CLI for Windows tasks, such as processes, git, dotnet and Cake.
+- The helper scripts of the owner in `C:\gma\_scripts` stay PowerShell on `powershell.exe` 5.1.
 - Keep the line endings of a file. `.gitattributes` stores text as LF, and only `*.ps1`, `*.cmd` and `*.bat` are CRLF. Git may warn that LF will be replaced by CRLF in the working copy. Change only the lines you mean to change, and check with `git diff --stat` that the diff is not the whole file.
 - Rename and move with `git mv`. Search the old name with `git grep` and fix every reference in the same change.
 - Never name a PowerShell helper function like an alias, such as `R`, `Rd` or `Rm`. The alias wins and runs instead of the function, and it can delete real files.
