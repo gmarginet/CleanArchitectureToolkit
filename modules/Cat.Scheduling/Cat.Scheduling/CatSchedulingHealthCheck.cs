@@ -9,8 +9,9 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 namespace Cat.Scheduling;
 
 /// <summary>
-/// Reports a job whose last claimed due time is more than two due times behind its schedule as <c>Degraded</c>.
-/// It is never <c>Unhealthy</c>, see <c>AddCatSchedulingHealthCheck</c>.
+/// Reports a job whose last claimed due time is more than two due times behind its schedule. A late job gives the failure status
+/// of the registration, <c>Degraded</c> by default. A store that cannot be read is always <c>Degraded</c>,
+/// see <c>AddCatSchedulingHealthCheck</c>.
 /// </summary>
 internal sealed class CatSchedulingHealthCheck : IHealthCheck
 {
@@ -65,7 +66,8 @@ internal sealed class CatSchedulingHealthCheck : IHealthCheck
 
         return late.Count == 0
             ? HealthCheckResult.Healthy("Every job ran at its recent due times.")
-            : HealthCheckResult.Degraded("These jobs are more than two due times behind their schedule: " + string.Join(", ", late) + ".");
+            : new HealthCheckResult(context.Registration.FailureStatus,
+                "These jobs are more than two due times behind their schedule: " + string.Join(", ", late) + ".");
     }
 
     // Counts the due times after the last claimed one, up to now. It stops counting once the job is late.

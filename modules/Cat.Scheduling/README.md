@@ -307,16 +307,31 @@ var deleted = await jobRunStore.DeleteOlderThanAsync(DateTimeOffset.UtcNow.AddDa
 builder.Services.AddHealthChecks().AddCatSchedulingHealthCheck();
 ```
 
-- It reads the last due time of every enabled job from the claim store. A job that is more than two due times behind its schedule makes the check `Degraded`, with the names of the late jobs.
-- It is never `Unhealthy`. The last due time comes from a store that every instance shares, so every instance would report it at once. A gateway that leaves out an instance that answers `503`, such as the one of `Cat.Api.Gateway` on `/health`, would then take the whole service out. `Degraded` still answers `200` and shows in the health report. A store that cannot answer gives `Degraded` too.
+- It reads the last due time of every enabled job from the claim store. A job that is more than two due times behind its schedule makes the check report a late job, with the names of the late jobs.
+- A late job is `Degraded` by default. `Degraded` still answers `200` and shows in the health report.
+- A store that cannot answer is always `Degraded`.
 - It sees a job that stopped, not a job that fails. The error log and the counter cover a failure.
 - With the store in memory it knows nothing after a restart, until a job runs.
-- It takes only a name, `cat-scheduling` by default. To keep it out of `/health`, or to put it on an endpoint of its own, filter on its name.
+- It takes a name, `cat-scheduling` by default, a failure status for a late job and tags. To keep it out of `/health`, or to put it on an endpoint of its own, filter on its name or on a tag.
 
 ```csharp
-app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = check => check.Name != "cat-scheduling" });
-app.MapHealthChecks("/health/jobs", new HealthCheckOptions { Predicate = check => check.Name == "cat-scheduling" });
+builder.Services.AddHealthChecks().AddCatSchedulingHealthCheck(tags: ["jobs"]);
+
+app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = check => !check.Tags.Contains("jobs") });
+app.MapHealthChecks("/health/jobs", new HealthCheckOptions { Predicate = check => check.Tags.Contains("jobs") });
 ```
+
+Be careful with `Unhealthy`:
+
+```csharp
+builder.Services.AddHealthChecks().AddCatSchedulingHealthCheck(failureStatus: HealthStatus.Unhealthy);
+```
+
+- The last due time comes from a store that every instance shares, so every instance reports a late job at once. A gateway that leaves out an instance that answers `503`, such as the one of `Cat.Api.Gateway` on `/health`, then takes the whole service out.
+- A restart may not fix a late job.
+- Use it for an alert or a host that only runs workers, and not for liveness.
+
+**Upgrading.** The default stays the same: before `v1.0.0` this check was never `Unhealthy`, and it still is not unless you ask for it. The check now also takes a failure status and tags.
 
 ### Test your jobs
 The module reads time from `TimeProvider`. Register a `FakeTimeProvider` of `Microsoft.Extensions.TimeProvider.Testing` before `AddCatScheduling` and move the clock. Test the request handler itself like any other handler.

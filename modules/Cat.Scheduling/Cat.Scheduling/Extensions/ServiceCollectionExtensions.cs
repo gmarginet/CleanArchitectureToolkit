@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using Cat.Scheduling.Abstractions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace Cat.Scheduling.Extensions;
 
@@ -91,17 +93,26 @@ public static class ServiceCollectionExtensions
 
     /// <summary>
     /// Adds a health check that reports a job that stopped running. A job whose last claimed due time is more than two due times
-    /// behind its schedule makes the check <c>Degraded</c>. The check is never <c>Unhealthy</c>: the last due time comes from a store
-    /// that every instance shares, so every instance would report it at once, and a gateway that leaves out an unhealthy instance
-    /// would take the whole service out. It sees a job that stopped, not a job that fails: the error log and the counter
+    /// behind its schedule gives <paramref name="failureStatus"/>. A store that cannot be read is always <c>Degraded</c>.
+    /// It sees a job that stopped, not a job that fails: the error log and the counter
     /// <c>cat.scheduling.runs</c> show a failure. With the store in memory it knows nothing after a restart, until a job runs.
     /// </summary>
+    /// <remarks>
+    /// Be careful with <c>Unhealthy</c>. The last due time comes from a store that every instance shares, so every instance
+    /// reports a late job at once, and a gateway that leaves out an unhealthy instance takes the whole service out.
+    /// A restart may not fix a late job. Use <c>Unhealthy</c> for an alert or a host that only runs workers, and not for liveness.
+    /// </remarks>
     /// <param name="builder">The health checks builder.</param>
     /// <param name="name">The name of the check. The default is <c>cat-scheduling</c>.</param>
+    /// <param name="failureStatus">The status of a late job. The default is <c>Degraded</c>.</param>
+    /// <param name="tags">The tags of the check, to filter it on an endpoint.</param>
     /// <returns>The health checks builder.</returns>
-    public static IHealthChecksBuilder AddCatSchedulingHealthCheck(this IHealthChecksBuilder builder, string name = "cat-scheduling")
+    public static IHealthChecksBuilder AddCatSchedulingHealthCheck(this IHealthChecksBuilder builder,
+        string name = "cat-scheduling",
+        HealthStatus failureStatus = HealthStatus.Degraded,
+        IEnumerable<string>? tags = null)
     {
-        return builder.AddCheck<CatSchedulingHealthCheck>(name);
+        return builder.AddCheck<CatSchedulingHealthCheck>(name, failureStatus, tags ?? Array.Empty<string>());
     }
 
     private static T? FindInstance<T>(IServiceCollection services) where T : class

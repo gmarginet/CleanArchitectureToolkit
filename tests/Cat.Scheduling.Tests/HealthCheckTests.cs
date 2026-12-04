@@ -25,6 +25,12 @@ public class HealthCheckTests
             more: services => services.AddHealthChecks().AddCatSchedulingHealthCheck());
     }
 
+    private ServiceProvider BuildStrict(ICatJobClaimStore store)
+    {
+        return TestHost.Build(new ProcessorState(), _clock, builder => builder.Job<PingRequest>("ping", "* * * * *"), store: store,
+            more: services => services.AddHealthChecks().AddCatSchedulingHealthCheck(failureStatus: HealthStatus.Unhealthy));
+    }
+
     private static async Task<HealthReportEntry> CheckAsync(ServiceProvider provider)
     {
         var report = await provider.GetRequiredService<HealthCheckService>().CheckHealthAsync();
@@ -68,10 +74,30 @@ public class HealthCheckTests
     }
 
     [Test]
-    public async Task JobFarBehind_IsNeverUnhealthy()
+    public async Task JobFarBehind_IsDegradedByDefault()
     {
         await SeedAsync("ping", TestHost.Start.AddDays(-30));
         using var provider = Build(builder => builder.Job<PingRequest>("ping", "* * * * *"));
+
+        Assert.That((await CheckAsync(provider)).Status, Is.EqualTo(HealthStatus.Degraded));
+    }
+
+    [Test]
+    public async Task LateJob_IsUnhealthyOnRequest()
+    {
+        await SeedAsync("ping", TestHost.Start.AddDays(-30));
+        using var provider = BuildStrict(_store);
+
+        var entry = await CheckAsync(provider);
+
+        Assert.That(entry.Status, Is.EqualTo(HealthStatus.Unhealthy));
+        Assert.That(entry.Description, Does.Contain("ping"));
+    }
+
+    [Test]
+    public async Task StoreThatThrows_StaysDegradedWhenUnhealthyIsRequested()
+    {
+        using var provider = BuildStrict(new ThrowingStore());
 
         Assert.That((await CheckAsync(provider)).Status, Is.EqualTo(HealthStatus.Degraded));
     }
@@ -96,13 +122,15 @@ public class HealthCheckTests
     }
 
     [Test]
-    public void AddCatSchedulingHealthCheck_TakesAName()
+    public void AddCatSchedulingHealthCheck_TakesANameAndTags()
     {
         using var provider = TestHost.Build(new ProcessorState(), _clock, builder => builder.Job<PingRequest>("ping", "* * * * *"),
-            store: _store, more: services => services.AddHealthChecks().AddCatSchedulingHealthCheck("jobs"));
+            store: _store, more: services => services.AddHealthChecks().AddCatSchedulingHealthCheck("jobs", tags: ["ready"]));
 
-        var registrations = provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<HealthCheckServiceOptions>>().Value.Registrations;
-        Assert.That(registrations.Select(registration => registration.Name), Is.EqualTo(new[] { "jobs" }));
+        var registration = provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<HealthCheckServiceOptions>>().Value.Registrations.Single();
+        Assert.That(registration.Name, Is.EqualTo("jobs"));
+        Assert.That(registration.FailureStatus, Is.EqualTo(HealthStatus.Degraded));
+        Assert.That(registration.Tags, Is.EquivalentTo(new[] { "ready" }));
     }
 
     private sealed class ThrowingStore : ICatJobClaimStore

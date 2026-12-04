@@ -28,8 +28,9 @@
 
 ## CatSchedulingHealthCheck Class
 
-Reports a job whose last claimed due time is more than two due times behind its schedule as `Degraded`\.
-It is never `Unhealthy`, see `AddCatSchedulingHealthCheck`\.
+Reports a job whose last claimed due time is more than two due times behind its schedule\. A late job gives the failure status
+of the registration, `Degraded` by default\. A store that cannot be read is always `Degraded`,
+see `AddCatSchedulingHealthCheck`\.
 
 ```csharp
 internal sealed class CatSchedulingHealthCheck : Microsoft.Extensions.Diagnostics.HealthChecks.IHealthCheck
