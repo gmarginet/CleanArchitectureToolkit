@@ -59,6 +59,12 @@ The owner decided this on 2026-12-03.
 - The module readmes get upgrade notes.
 - The skills `cat-add-cdc`, `cat-add-message-handler` and `cat-add-job` follow.
 
+The owner decided this on 2026-12-04.
+- In the checks of `Cat.EventProcessor` and `Cat.Sql.Cdc`, only the real failures follow `failureStatus`, which are the results that are `Unhealthy` today. The passing problems stay `Degraded`. Asking for `Unhealthy` gives back the behavior of today.
+- In the check of the scheduler, only a late job follows `failureStatus`. A store that cannot be read stays `Degraded`. The default is still `Degraded` for both.
+- The readme and the XML docs of the scheduler warn that `Unhealthy` takes out every instance at once, because the store is shared. A restart may not fix a late job, so they advise it for an alert or a host that only runs workers, and not for liveness.
+- Later health checks of CAT follow the same shape, as a rule in `CLAUDE.md`: a check takes `name`, `failureStatus` and `tags`, and a problem in the background reports `Degraded` by default.
+
 #### Today
 
 | Check | `Unhealthy` | `Degraded` |
@@ -81,38 +87,11 @@ The three extension methods only take a `name`.
 - **Developer skills:** `cat-add-cdc` names a health check. To check: what `cat-add-message-handler` and `cat-add-job` need, because they name none today. A changed skill needs a new version of the plugin.
 - **Templates:** to check: `ServiceName.Api/Extensions/MessageHandlerExtensions.cs` of the service template calls `AddCatEventProcessorHealthCheck` and gets the new default.
 - **Demo:** the services that add these checks get the new default.
+- **Rules:** `CLAUDE.md` gets the rule for later health checks.
 - **Database:** no database code changes, so there is no PostgreSQL part and no integration test.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 1-->
-#### Question 1
-Which results of a check follow `failureStatus`?
-
-- **Only the real failures:** the results that are `Unhealthy` today follow it, and the passing problems stay `Degraded`. Asking for `Unhealthy` gives back the behavior of today. The two kinds of result have to stay apart in the code and the readme.
-- **Every result that is not healthy:** one rule that is easy to explain. With `Unhealthy`, one error in the last minute or one failed poll also takes the instance out.
-
-Recommendation: Only the real failures. A passing problem that heals by itself should not cut traffic.
-<!-- region end: Question 1-->
-<!-- region start: Question 2-->
-#### Question 2
-What does `failureStatus` do in the check of the scheduler? It is never `Unhealthy` today, because the store is shared and every instance would answer `503` at once.
-
-- **Late jobs only:** a late job follows `failureStatus`, and a store that cannot be read stays `Degraded`. A developer can get an `Unhealthy` check on a host that only runs workers. On an API host, asking for it can take every instance out at once.
-- **Late jobs and the store:** both follow `failureStatus`. It is one rule, but a short database problem then takes every instance out.
-- **Nothing becomes unhealthy:** the check takes the parameter but caps it at `Degraded`. It is safe, but a parameter that ignores a value surprises a developer.
-
-Recommendation: Late jobs only. The default stays safe, and a developer who asks for `Unhealthy` gets it for the problem the check is made for.
-<!-- region end: Question 2-->
-<!-- region start: Question 3-->
-#### Question 3
-Do health checks that CAT gets later follow the same shape, with `name`, `failureStatus` and `tags`? Today there are only these three.
-
-- **Write it down as a rule:** add it to the review checklist, so a new check is held to it. It costs one line to keep up to date.
-- **Decide per check:** no rule to maintain, but a later check can come out different.
-
-Recommendation: Write it down as a rule. A developer then expects the same parameters on every check.
-<!-- region end: Question 3-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 1-->
