@@ -4,6 +4,7 @@ Denies the commands that CLAUDE.md forbids:
 - sed and awk, because files change only through the Edit or Write tool.
 - docker rm -f and docker kill, because they hang Docker Desktop.
 - Killing dotnet, dcp or Docker processes, for the same reason.
+- git commit with a Co-Authored-By line, because commits carry no attribution.
 
 Claude gets the reason and picks another way.
 """
@@ -46,6 +47,16 @@ KILL_REASON = (
     "Stop the AppHost with the cat-internal-run-apphost skill instead."
 )
 
+COMMIT = re.compile(
+    START + r"git(?:\.exe)?\s+(?:-[Cc]\s+\S+\s+)*commit(?:-tree)?(?=\s|$)",
+    re.IGNORECASE,
+)
+ATTRIBUTION = re.compile(r"co-authored-by\s*:", re.IGNORECASE)
+ATTRIBUTION_REASON = (
+    "A commit message with a Co-Authored-By line is denied. Commits carry no attribution. "
+    "Remove the line and commit again."
+)
+
 
 # Quoted text, such as a commit message or a search term, is not a command.
 # The order matters: here-strings and heredocs before plain quotes.
@@ -72,6 +83,9 @@ def find_reason(command):
     # The target may be quoted, such as Stop-Process -Name "dotnet". The kill verb may not.
     if KILL.search(masked) and TARGET.search(command):
         return KILL_REASON
+    # The line sits in the quoted message, so it is searched in the whole command.
+    if COMMIT.search(masked) and ATTRIBUTION.search(command):
+        return ATTRIBUTION_REASON
     return None
 
 
