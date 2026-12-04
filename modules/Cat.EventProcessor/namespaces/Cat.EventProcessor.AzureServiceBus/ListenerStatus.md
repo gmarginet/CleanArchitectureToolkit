@@ -38,7 +38,7 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Fields | |
 | :--- | :--- |
-| [FatalWindow](ListenerStatus.FatalWindow.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.FatalWindow') | How long a fatal error of an entity keeps the check unhealthy\. The SDK reports the error again on every retry, about every 7 seconds on the emulator, so a lasting problem stays unhealthy and a fixed one turns healthy by itself\. |
+| [FatalWindow](ListenerStatus.FatalWindow.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.FatalWindow') | How long a fatal error of an entity keeps the check failing\. The SDK reports the error again on every retry, about every 7 seconds on the emulator, so a lasting problem keeps failing and a fixed one turns healthy by itself\. |
 | [\_fatalErrors](ListenerStatus._fatalErrors.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.\_fatalErrors') | |
 | [\_isRunning](ListenerStatus._isRunning.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.\_isRunning') | |
 | [\_lastError](ListenerStatus._lastError.md 'Cat\.EventProcessor\.AzureServiceBus\.ListenerStatus\.\_lastError') | |

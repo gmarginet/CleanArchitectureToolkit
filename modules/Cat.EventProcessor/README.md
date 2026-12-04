@@ -311,11 +311,25 @@ builder.Services.AddHealthChecks().AddCatEventProcessorHealthCheck();
 ```
 
 What it reports:
-- **Unhealthy** when a listener has stopped.
-- **Unhealthy** while a queue or subscription is missing, or the service lacks the right to read it. The description names the queue or subscription. The SDK keeps such a listener running and reports the error again on every retry, about every 7 seconds. The check stays unhealthy until 5 minutes after the last such error, so it turns healthy by itself once the entity exists.
+- **A failure** when a listener has stopped.
+- **A failure** while a queue or subscription is missing, or the service lacks the right to read it. The description names the queue or subscription. The SDK keeps such a listener running and reports the error again on every retry, about every 7 seconds. The check keeps failing until 5 minutes after the last such error, so it turns healthy by itself once the entity exists.
 - **Degraded** for a minute after any other error, because the SDK restarts the connection by itself.
 
-Use it for readiness or an alert, not for liveness. A restart does not bring back a missing queue or subscription, so a liveness probe would restart the service in a loop.
+A failure is `Degraded` by default. A problem in the background then shows in the health report, and the API keeps its traffic. `Degraded` still answers `200`, so a gateway that leaves out an instance that answers `503`, such as the one of `Cat.Api.Gateway` on `/health`, keeps the instance.
+
+Ask for `Unhealthy` when a failure should take the instance out, such as on a host that only runs workers. The check also takes a name, `cat-event-processor` by default, and tags:
+
+```csharp
+builder.Services.AddHealthChecks().AddCatEventProcessorHealthCheck(
+    failureStatus: HealthStatus.Unhealthy,
+    tags: ["ready"]);
+```
+
+The error of the last minute stays `Degraded`, whatever you ask for. To alert on a failure with the default, look at the status of the check by its name, and not only at the answer of `/health`.
+
+Use an `Unhealthy` check for readiness or an alert, not for liveness. A restart does not bring back a missing queue or subscription, so a liveness probe would restart the service in a loop.
+
+**Upgrading.** Before `v1.0.0` a failure was always `Unhealthy`. Now it is `Degraded`, so `/health` answers `200` while a listener has stopped. Pass `failureStatus: HealthStatus.Unhealthy` to get the old behavior back.
 
 ### The inbox
 

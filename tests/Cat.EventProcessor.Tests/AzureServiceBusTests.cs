@@ -1,6 +1,9 @@
 using Azure.Messaging.ServiceBus;
 using Cat.EventProcessor.AzureServiceBus;
+using Cat.EventProcessor.AzureServiceBus.Extensions;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
 
 namespace Cat.EventProcessor.Tests;
 
@@ -32,7 +35,7 @@ public class AzureServiceBusTests
         var status = new ListenerStatus();
         status.Add(() => true);
 
-        var result = await new EventProcessorHealthCheck(status).CheckHealthAsync(new HealthCheckContext());
+        var result = await CheckAsync(status, HealthStatus.Unhealthy);
 
         Assert.That(result.Status, Is.EqualTo(HealthStatus.Healthy));
     }
@@ -44,7 +47,7 @@ public class AzureServiceBusTests
         status.Add(() => true);
         status.Add(() => false);
 
-        var result = await new EventProcessorHealthCheck(status).CheckHealthAsync(new HealthCheckContext());
+        var result = await CheckAsync(status, HealthStatus.Unhealthy);
 
         Assert.That(result.Status, Is.EqualTo(HealthStatus.Unhealthy));
     }
@@ -56,7 +59,7 @@ public class AzureServiceBusTests
         status.Add(() => true);
         status.ReportError("orders", new InvalidOperationException("The connection dropped."));
 
-        var result = await new EventProcessorHealthCheck(status).CheckHealthAsync(new HealthCheckContext());
+        var result = await CheckAsync(status, HealthStatus.Unhealthy);
 
         Assert.That(result.Status, Is.EqualTo(HealthStatus.Degraded));
     }
@@ -68,7 +71,7 @@ public class AzureServiceBusTests
         status.Add(() => true);
         status.ReportError("orders/inventory", new ServiceBusException("gone", ServiceBusFailureReason.MessagingEntityNotFound));
 
-        var result = await new EventProcessorHealthCheck(status).CheckHealthAsync(new HealthCheckContext());
+        var result = await CheckAsync(status, HealthStatus.Unhealthy);
 
         Assert.That(result.Status, Is.EqualTo(HealthStatus.Unhealthy));
         Assert.That(result.Description, Does.Contain("orders/inventory"));
@@ -81,7 +84,7 @@ public class AzureServiceBusTests
         status.Add(() => true);
         status.ReportError("orders", new UnauthorizedAccessException("no listen right"));
 
-        var result = await new EventProcessorHealthCheck(status).CheckHealthAsync(new HealthCheckContext());
+        var result = await CheckAsync(status, HealthStatus.Unhealthy);
 
         Assert.That(result.Status, Is.EqualTo(HealthStatus.Unhealthy));
     }
@@ -95,7 +98,7 @@ public class AzureServiceBusTests
         status.ReportError("orders/inventory", new ServiceBusException("gone", ServiceBusFailureReason.MessagingEntityNotFound));
 
         now = now.Add(ListenerStatus.FatalWindow);
-        var result = await new EventProcessorHealthCheck(status).CheckHealthAsync(new HealthCheckContext());
+        var result = await CheckAsync(status, HealthStatus.Unhealthy);
 
         Assert.That(result.Status, Is.EqualTo(HealthStatus.Healthy));
     }
@@ -112,8 +115,68 @@ public class AzureServiceBusTests
         now = now.AddMinutes(4);
         status.ReportError("orders/inventory", missing);
         now = now.AddMinutes(4);
-        var result = await new EventProcessorHealthCheck(status).CheckHealthAsync(new HealthCheckContext());
+        var result = await CheckAsync(status, HealthStatus.Unhealthy);
 
         Assert.That(result.Status, Is.EqualTo(HealthStatus.Unhealthy));
+    }
+
+    [Test]
+    public async Task HealthCheck_IsDegradedByDefaultWhenAListenerStopped()
+    {
+        var status = new ListenerStatus();
+        status.Add(() => false);
+
+        var result = await CheckAsync(status);
+
+        Assert.That(result.Status, Is.EqualTo(HealthStatus.Degraded));
+        Assert.That(result.Description, Does.Contain("not processing"));
+    }
+
+    [Test]
+    public async Task HealthCheck_IsDegradedByDefaultWhileAnEntityIsMissing()
+    {
+        var status = new ListenerStatus();
+        status.Add(() => true);
+        status.ReportError("orders/inventory", new ServiceBusException("gone", ServiceBusFailureReason.MessagingEntityNotFound));
+
+        var result = await CheckAsync(status);
+
+        Assert.That(result.Status, Is.EqualTo(HealthStatus.Degraded));
+        Assert.That(result.Description, Does.Contain("orders/inventory"));
+    }
+
+    [Test]
+    public void AddCatEventProcessorHealthCheck_TakesANameAndTags()
+    {
+        var services = new ServiceCollection();
+        services.AddHealthChecks().AddCatEventProcessorHealthCheck("listeners", tags: ["ready"]);
+        using var provider = services.BuildServiceProvider();
+
+        var registration = provider.GetRequiredService<IOptions<HealthCheckServiceOptions>>().Value.Registrations.Single();
+
+        Assert.That(registration.Name, Is.EqualTo("listeners"));
+        Assert.That(registration.FailureStatus, Is.EqualTo(HealthStatus.Degraded));
+        Assert.That(registration.Tags, Is.EquivalentTo(new[] { "ready" }));
+    }
+
+    // Runs the check as an application does, through its registration. Without a failure status the default applies.
+    private static async Task<HealthReportEntry> CheckAsync(ListenerStatus status, HealthStatus? failureStatus = null)
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton(status);
+        var checks = services.AddHealthChecks();
+        if (failureStatus is { } requested)
+        {
+            checks.AddCatEventProcessorHealthCheck(failureStatus: requested);
+        }
+        else
+        {
+            checks.AddCatEventProcessorHealthCheck();
+        }
+
+        await using var provider = services.BuildServiceProvider();
+        var report = await provider.GetRequiredService<HealthCheckService>().CheckHealthAsync();
+        return report.Entries["cat-event-processor"];
     }
 }

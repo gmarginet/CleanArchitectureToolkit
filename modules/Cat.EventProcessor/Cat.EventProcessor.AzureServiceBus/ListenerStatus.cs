@@ -8,8 +8,8 @@ namespace Cat.EventProcessor.AzureServiceBus;
 internal sealed class ListenerStatus
 {
     /// <summary>
-    /// How long a fatal error of an entity keeps the check unhealthy. The SDK reports the error again on every retry,
-    /// about every 7 seconds on the emulator, so a lasting problem stays unhealthy and a fixed one turns healthy by itself.
+    /// How long a fatal error of an entity keeps the check failing. The SDK reports the error again on every retry,
+    /// about every 7 seconds on the emulator, so a lasting problem keeps failing and a fixed one turns healthy by itself.
     /// </summary>
     internal static readonly TimeSpan FatalWindow = TimeSpan.FromMinutes(5);
 

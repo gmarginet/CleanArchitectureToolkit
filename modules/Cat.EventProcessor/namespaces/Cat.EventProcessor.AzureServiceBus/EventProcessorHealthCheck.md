@@ -28,11 +28,12 @@
 
 ## EventProcessorHealthCheck Class
 
-Health check of the listeners\. It is unhealthy when a listener has stopped, or when a queue or subscription is missing
-or the service lacks the right to read it\. The SDK keeps such a listener running and reports the error again on every retry,
-so the check stays unhealthy while the problem lasts and turns healthy by itself after the fix\.
-It is degraded for a minute after any other error, because the Azure SDK restarts the connection by itself\.
-Use it for readiness or an alert, not for liveness: a restart does not bring back a missing queue or subscription\.
+Health check of the listeners\. It fails when a listener has stopped, or when a queue or subscription is missing
+or the service lacks the right to read it\. A failure gives the failure status of the registration, `Degraded` by default\.
+The SDK keeps such a listener running and reports the error again on every retry,
+so the check keeps failing while the problem lasts and turns healthy by itself after the fix\.
+It is always `Degraded` for a minute after any other error, because the Azure SDK restarts the connection by itself\.
+Do not use it for liveness: a restart does not bring back a missing queue or subscription\.
 
 ```csharp
 internal sealed class EventProcessorHealthCheck : Microsoft.Extensions.Diagnostics.HealthChecks.IHealthCheck
@@ -54,3 +55,4 @@ Implements [Microsoft\.Extensions\.Diagnostics\.HealthChecks\.IHealthCheck](http
 | Methods | |
 | :--- | :--- |
 | [CheckHealthAsync\(HealthCheckContext, CancellationToken\)](EventProcessorHealthCheck.CheckHealthAsync.1JN4EP0IMQTYH6VORQQWZAVW3.md 'Cat\.EventProcessor\.AzureServiceBus\.EventProcessorHealthCheck\.CheckHealthAsync\(Microsoft\.Extensions\.Diagnostics\.HealthChecks\.HealthCheckContext, System\.Threading\.CancellationToken\)') | |
+| [Failure\(HealthCheckContext, string\)](EventProcessorHealthCheck.Failure.AFEESF5DY91NYVTN9BD1BONH3.md 'Cat\.EventProcessor\.AzureServiceBus\.EventProcessorHealthCheck\.Failure\(Microsoft\.Extensions\.Diagnostics\.HealthChecks\.HealthCheckContext, string\)') | Gives a real failure the status of the registration\. |
