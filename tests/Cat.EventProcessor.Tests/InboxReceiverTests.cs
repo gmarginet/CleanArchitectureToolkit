@@ -1,14 +1,11 @@
 using System.Diagnostics.Metrics;
-using Azure.Messaging.ServiceBus;
-using Cat.EventProcessor.AzureServiceBus;
 using Cat.EventProcessor.Abstractions;
 using Cat.EventProcessor.Extensions;
+using Cat.Inbox.Abstractions;
 using Cat.ServiceRequests.Abstractions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 
 namespace Cat.EventProcessor.Tests;
 
@@ -272,20 +269,76 @@ public class InboxReceiverTests
     }
 
     [Test]
-    public async Task Listener_FailsAtStartupWhenTheInboxIsOnAndNoStoreIsRegistered()
+    public async Task Receive_PrefersAnInboxOfYourOwnOverTheInboxStore()
     {
-        using var provider = Build(options => options.UseInbox = true, withStore: false);
+        var inboxStore = new RecordingInboxStore();
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        services.AddScoped<ICatServiceRequestProcessor>(_ => _processor);
+        services.AddScoped<ICatInboxStore>(_ => inboxStore);
+        services.AddScoped<ICatHandledMessages>(_ => _store);
+        services.AddCatEventProcessor(new ConfigurationBuilder().Build(),
+            builder => builder.Receive<OrderPlaced>(options => options.UseInbox = true));
+        using var provider = services.BuildServiceProvider();
 
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => CreateListener(provider).StartAsync(CancellationToken.None));
+        await ReceiveAsync(provider, MessageOf());
 
-        Assert.That(exception!.Message, Does.Contain("OrderPlaced").And.Contain("ICatHandledMessages"));
+        Assert.That(_store.Claims, Has.Count.EqualTo(1));
+        Assert.That(inboxStore.Calls, Is.Empty);
     }
 
-    private static ServiceBusListener CreateListener(ServiceProvider provider) => new(
-        new ServiceBusClient("Endpoint=sb://unused.servicebus.windows.net/;SharedAccessKeyName=a;SharedAccessKey=YQ=="),
-        provider.GetRequiredService<ICatReceiveRegistry>(), null!, provider.GetRequiredService<ICatMessageReceiver>(),
-        Options.Create(new CatEventProcessorServiceBusOptions()), new ListenerStatus(), NullLogger<ServiceBusListener>.Instance,
-        provider.GetRequiredService<IServiceProviderIsService>());
+    [Test]
+    public async Task Receive_UsesTheInboxStoreWithoutAnInboxOfYourOwn()
+    {
+        var inboxStore = new RecordingInboxStore();
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        services.AddScoped<ICatServiceRequestProcessor>(_ => _processor);
+        services.AddScoped<ICatInboxStore>(_ => inboxStore);
+        services.AddCatEventProcessor(new ConfigurationBuilder().Build(),
+            builder => builder.Receive<OrderPlaced>(options => options.UseInbox = true));
+        using var provider = services.BuildServiceProvider();
+
+        var result = await ReceiveAsync(provider, MessageOf());
+
+        Assert.That(result.Settlement, Is.EqualTo(CatSettlement.Complete));
+        Assert.That(_processor.SeenRequest, Is.Not.Null);
+        Assert.That(inboxStore.Calls, Is.EqualTo(new[] { "Claim message-1 OrderPlaced", "MarkHandled message-1", "SavePending" }));
+    }
+
+    /// <summary>
+    /// An inbox store of <c>Cat.Inbox</c> that claims every message and records the calls.
+    /// </summary>
+    private sealed class RecordingInboxStore : ICatInboxStore
+    {
+        public List<string> Calls { get; } = new();
+
+        public Task<bool> ExistsAsync(string messageId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public void Add(string messageId, string messageType) => throw new NotSupportedException();
+
+        public Task<CatInboxClaimResult> ClaimAsync(string messageId, string messageType, string holder, TimeSpan? claimDuration,
+            CancellationToken cancellationToken = default)
+        {
+            Calls.Add($"Claim {messageId} {messageType}");
+            return Task.FromResult(CatInboxClaimResult.Claimed);
+        }
+
+        public Task<CatInboxTakeOverResult> TakeOverAsync(string messageId, string holder, TimeSpan? claimDuration, CatInboxTakeOverRule rule,
+            CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public void MarkHandled(string messageId) => Calls.Add($"MarkHandled {messageId}");
+
+        public Task<bool> SavePendingAsync(CancellationToken cancellationToken = default)
+        {
+            Calls.Add("SavePending");
+            return Task.FromResult(true);
+        }
+
+        public Task<int> DeleteOlderThanAsync(DateTimeOffset handledBefore, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task ReleaseAsync(string messageId, string holder, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+    }
 
     /// <summary>
     /// Keeps the state of each claim like the real inbox does, without a database.

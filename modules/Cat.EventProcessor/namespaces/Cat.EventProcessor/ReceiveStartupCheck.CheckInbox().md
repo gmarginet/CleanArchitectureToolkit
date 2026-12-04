@@ -24,9 +24,9 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor\.AzureServiceBus Assembly](index.md 'index') >> [Cat\.EventProcessor\.AzureServiceBus Namespace](Cat.EventProcessor.AzureServiceBus.md 'Cat\.EventProcessor\.AzureServiceBus') >> [ServiceBusListener Class](ServiceBusListener.md 'Cat\.EventProcessor\.AzureServiceBus\.ServiceBusListener')
+##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [ReceiveStartupCheck Class](ReceiveStartupCheck.md 'Cat\.EventProcessor\.ReceiveStartupCheck')
 
-## ServiceBusListener\.CheckInbox\(\) Method
+## ReceiveStartupCheck\.CheckInbox\(\) Method
 
 ```csharp
 private void CheckInbox();

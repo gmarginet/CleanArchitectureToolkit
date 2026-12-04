@@ -24,13 +24,13 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor\.Inbox Assembly](index.md 'index') >> [Cat\.EventProcessor\.Inbox Namespace](Cat.EventProcessor.Inbox.md 'Cat\.EventProcessor\.Inbox') >> [InboxHandledMessages Class](InboxHandledMessages.md 'Cat\.EventProcessor\.Inbox\.InboxHandledMessages')
+##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [ReceiveStartupCheck Class](ReceiveStartupCheck.md 'Cat\.EventProcessor\.ReceiveStartupCheck')
 
-## InboxHandledMessages\.\_store Field
+## ReceiveStartupCheck\.\_registry Field
 
 ```csharp
-private readonly ICatInboxStore _store;
+private readonly ICatReceiveRegistry _registry;
 ```
 
 #### Field Value
-[ICatInboxStore](../../../Cat.Inbox/namespaces/Cat.Inbox.Abstractions/ICatInboxStore.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore')
+[ICatReceiveRegistry](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/ICatReceiveRegistry.md 'Cat\.EventProcessor\.Abstractions\.ICatReceiveRegistry')

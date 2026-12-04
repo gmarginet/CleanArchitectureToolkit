@@ -276,7 +276,6 @@ The inbox of [Cat.EventProcessor](../Cat.EventProcessor/README.md) skips a repea
 builder.Services.AddCatEventProcessor(builder.Configuration, processor => processor
     .Receive<PaymentTaken>(options => options.UseInbox = true));
 builder.Services.AddCatInboxEfCore<OrdersDbContext>();
-builder.Services.AddCatEventProcessorInbox();
 ```
 
 ```csharp

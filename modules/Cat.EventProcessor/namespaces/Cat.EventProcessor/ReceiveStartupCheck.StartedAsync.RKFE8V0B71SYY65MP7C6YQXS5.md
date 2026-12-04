@@ -24,11 +24,20 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor\.Inbox Assembly](index.md 'index')
+##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [ReceiveStartupCheck Class](ReceiveStartupCheck.md 'Cat\.EventProcessor\.ReceiveStartupCheck')
 
-## Cat\.EventProcessor\.Inbox Assembly
+## ReceiveStartupCheck\.StartedAsync\(CancellationToken\) Method
 
-| Namespaces | |
-| :--- | :--- |
-| [Cat\.EventProcessor\.Inbox](Cat.EventProcessor.Inbox.md 'Cat\.EventProcessor\.Inbox') | The bridge between the receiver of `Cat.EventProcessor` and the inbox store of `Cat.Inbox`\. |
-| [Cat\.EventProcessor\.Inbox\.Extensions](Cat.EventProcessor.Inbox.Extensions.md 'Cat\.EventProcessor\.Inbox\.Extensions') | |
+```csharp
+public System.Threading.Tasks.Task StartedAsync(System.Threading.CancellationToken cancellationToken);
+```
+#### Parameters
+
+<a name='Cat.EventProcessor.ReceiveStartupCheck.StartedAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+Implements [StartedAsync\(CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.hosting.ihostedlifecycleservice.startedasync#microsoft-extensions-hosting-ihostedlifecycleservice-startedasync(system-threading-cancellationtoken) 'Microsoft\.Extensions\.Hosting\.IHostedLifecycleService\.StartedAsync\(System\.Threading\.CancellationToken\)')
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')

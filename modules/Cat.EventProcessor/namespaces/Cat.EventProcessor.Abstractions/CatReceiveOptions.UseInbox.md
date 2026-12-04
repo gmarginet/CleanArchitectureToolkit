@@ -29,7 +29,8 @@
 ## CatReceiveOptions\.UseInbox Property
 
 Switches the inbox on for this message type\. The receiver then skips a message that was handled before\.
-It needs an [ICatHandledMessages](ICatHandledMessages.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages') in the service, such as the one of `Cat.EventProcessor.Inbox`, which uses the inbox of `Cat.Inbox`\.
+It needs the inbox store of `Cat.Inbox` in the service, such as the one of `AddCatInboxEfCore`,
+or an [ICatHandledMessages](ICatHandledMessages.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages') of your own\.
 The default is false, so a message type has no inbox unless you ask for it\.
 
 ```csharp

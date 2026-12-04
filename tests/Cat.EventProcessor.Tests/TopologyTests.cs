@@ -115,8 +115,7 @@ public class TopologyTests
             new ServiceBusClient("Endpoint=sb://unused.servicebus.windows.net/;SharedAccessKeyName=a;SharedAccessKey=YQ=="),
             new ReceiveRegistry([Register<OrderPlaced>(), Register<StatusChanged<OrderPlaced>>()]), Resolver, null!,
             Options.Create(new CatEventProcessorServiceBusOptions { SubscriptionName = "inventory" }), status,
-            NullLogger<ServiceBusListener>.Instance,
-            new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceProviderIsService>());
+            NullLogger<ServiceBusListener>.Instance);
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => listener.StartAsync(CancellationToken.None));
 
@@ -130,8 +129,7 @@ public class TopologyTests
         await using var listener = new ServiceBusListener(
             new ServiceBusClient("Endpoint=sb://unused.servicebus.windows.net/;SharedAccessKeyName=a;SharedAccessKey=YQ=="),
             new ReceiveRegistry([Register<ReserveStock>(), Register<OrderPlaced>(), Register<OrderStatusChanged>()]), Resolver, null!,
-            Options.Create(new CatEventProcessorServiceBusOptions()), new ListenerStatus(), NullLogger<ServiceBusListener>.Instance,
-            new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceProviderIsService>());
+            Options.Create(new CatEventProcessorServiceBusOptions()), new ListenerStatus(), NullLogger<ServiceBusListener>.Instance);
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => listener.StartAsync(CancellationToken.None));
 

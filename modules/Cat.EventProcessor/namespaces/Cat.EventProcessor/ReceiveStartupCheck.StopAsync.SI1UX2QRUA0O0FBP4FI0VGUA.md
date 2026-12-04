@@ -24,13 +24,20 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor\.AzureServiceBus Assembly](index.md 'index') >> [Cat\.EventProcessor\.AzureServiceBus Namespace](Cat.EventProcessor.AzureServiceBus.md 'Cat\.EventProcessor\.AzureServiceBus') >> [ServiceBusListener Class](ServiceBusListener.md 'Cat\.EventProcessor\.AzureServiceBus\.ServiceBusListener')
+##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [ReceiveStartupCheck Class](ReceiveStartupCheck.md 'Cat\.EventProcessor\.ReceiveStartupCheck')
 
-## ServiceBusListener\.\_serviceProviderIsService Field
+## ReceiveStartupCheck\.StopAsync\(CancellationToken\) Method
 
 ```csharp
-private readonly IServiceProviderIsService _serviceProviderIsService;
+public System.Threading.Tasks.Task StopAsync(System.Threading.CancellationToken cancellationToken);
 ```
+#### Parameters
 
-#### Field Value
-[Microsoft\.Extensions\.DependencyInjection\.IServiceProviderIsService](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.iserviceproviderisservice 'Microsoft\.Extensions\.DependencyInjection\.IServiceProviderIsService')
+<a name='Cat.EventProcessor.ReceiveStartupCheck.StopAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+Implements [StopAsync\(CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.hosting.ihostedservice.stopasync#microsoft-extensions-hosting-ihostedservice-stopasync(system-threading-cancellationtoken) 'Microsoft\.Extensions\.Hosting\.IHostedService\.StopAsync\(System\.Threading\.CancellationToken\)')
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')

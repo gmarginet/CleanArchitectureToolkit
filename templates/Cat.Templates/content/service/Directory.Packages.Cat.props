@@ -33,7 +33,6 @@
     <!--#if (Messages)-->
     <PackageVersion Include="gmarginet.Cat.EventProcessor" Version="$(CatVersion)" />
     <PackageVersion Include="gmarginet.Cat.EventProcessor.AzureServiceBus" Version="$(CatVersion)" />
-    <PackageVersion Include="gmarginet.Cat.EventProcessor.Inbox" Version="$(CatVersion)" />
     <PackageVersion Include="gmarginet.Cat.Inbox.EFCore" Version="$(CatVersion)" />
     <PackageVersion Include="gmarginet.Cat.Messaging" Version="$(CatVersion)" />
     <PackageVersion Include="gmarginet.Cat.Messaging.Abstractions" Version="$(CatVersion)" />

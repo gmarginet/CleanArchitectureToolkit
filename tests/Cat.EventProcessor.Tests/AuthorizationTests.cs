@@ -13,7 +13,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -444,16 +443,6 @@ public class AuthorizationTests
     }
 
     [Test]
-    public async Task Listener_FailsAtStartupWhenAPolicyIsSetAndNoAuthorizerIsRegistered()
-    {
-        using var provider = Build(options => options.Policy = "PriceAdmin", withAuthorizer: false);
-
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => CreateListener(provider).StartAsync(CancellationToken.None));
-
-        Assert.That(exception!.Message, Does.Contain("OrderPlaced").And.Contain("ICatMessageAuthorizer"));
-    }
-
-    [Test]
     public async Task StartupCheck_FailsForAPolicyNameThatDoesNotExist()
     {
         using var provider = Build(options => options.Policy = "Nope");
@@ -539,12 +528,6 @@ public class AuthorizationTests
         Assert.That(mappedScheduled.EnqueuedTime, Is.EqualTo(enqueued));
         Assert.That(mappedImmediate.IsScheduled, Is.False);
     }
-
-    private static ServiceBusListener CreateListener(ServiceProvider provider) => new(
-        new ServiceBusClient("Endpoint=sb://unused.servicebus.windows.net/;SharedAccessKeyName=a;SharedAccessKey=YQ=="),
-        provider.GetRequiredService<ICatReceiveRegistry>(), null!, provider.GetRequiredService<ICatMessageReceiver>(),
-        Options.Create(new CatEventProcessorServiceBusOptions()), new ListenerStatus(), NullLogger<ServiceBusListener>.Instance,
-        provider.GetRequiredService<IServiceProviderIsService>());
 
     private sealed class FakeStore : ICatHandledMessages
     {

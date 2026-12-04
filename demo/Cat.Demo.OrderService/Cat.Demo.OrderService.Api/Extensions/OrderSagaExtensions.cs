@@ -9,7 +9,6 @@ using Cat.EventProcessor.Authorization.Extensions;
 using Cat.EventProcessor.AzureServiceBus;
 using Cat.EventProcessor.AzureServiceBus.Extensions;
 using Cat.EventProcessor.Extensions;
-using Cat.EventProcessor.Inbox.Extensions;
 using Cat.Inbox.EFCore.Extensions;
 using Cat.Sagas;
 using Cat.Sagas.EFCore.Extensions;
@@ -86,7 +85,6 @@ public static class OrderSagaExtensions
             .ApplySenderCulture());
         services.AddCatEventProcessorAzureServiceBus(options => options.SubscriptionName = SubscriptionName);
         services.AddCatInboxEfCore<OrderDbContext>();
-        services.AddCatEventProcessorInbox();
 
         services.AddDemoClientCredentials(configuration);
         services.AddDemoMessageTokens();

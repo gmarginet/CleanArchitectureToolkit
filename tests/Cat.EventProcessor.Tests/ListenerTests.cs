@@ -32,7 +32,7 @@ public class ListenerTests
         _listener = new ServiceBusListener(
             new ServiceBusClient("Endpoint=sb://unused.servicebus.windows.net/;SharedAccessKeyName=a;SharedAccessKey=YQ=="),
             new ReceiveRegistry([Registration]), null!, _receiver, Options.Create(new CatEventProcessorServiceBusOptions()),
-            new ListenerStatus(), _logger, new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceProviderIsService>());
+            new ListenerStatus(), _logger);
     }
 
     [TearDown]

@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Cat.EventProcessor.Abstractions;
+using Cat.Inbox.Abstractions;
 using Cat.Responses.Abstractions;
 using Cat.ServiceRequests.Abstractions;
 using System.Collections.Generic;
@@ -154,7 +155,9 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
             var holder = string.Empty;
             if (options.UseInbox && !string.IsNullOrEmpty(message.MessageId))
             {
-                inbox = scope.ServiceProvider.GetRequiredService<ICatHandledMessages>();
+                // An inbox of your own wins. The adapter is not registered, so it can never hide one.
+                inbox = scope.ServiceProvider.GetService<ICatHandledMessages>()
+                    ?? new InboxHandledMessages(scope.ServiceProvider.GetRequiredService<ICatInboxStore>());
                 holder = Guid.NewGuid().ToString("N");
                 if (!await ClaimAsync(inbox, holder, registration, message, inboxOutcome, cancellationToken).ConfigureAwait(false))
                 {

@@ -11,6 +11,7 @@
         </PackageReference>
         <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+        <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
         <PackageReference Include="System.Text.Json" />
     </ItemGroup>
@@ -20,6 +21,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\Cat.Inbox\Cat.Inbox.Abstractions\Cat.Inbox.Abstractions.csproj" />
         <ProjectReference Include="..\..\Cat.Messaging\Cat.Messaging.Abstractions\Cat.Messaging.Abstractions.csproj" />
         <ProjectReference Include="..\..\Cat.Responses\Cat.Responses.Abstractions\Cat.Responses.Abstractions.csproj" />
         <ProjectReference Include="..\..\Cat.ServiceRequests\Cat.ServiceRequests.Abstractions\Cat.ServiceRequests.Abstractions.csproj" />

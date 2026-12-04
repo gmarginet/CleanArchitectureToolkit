@@ -56,12 +56,33 @@ M:Cat.EventProcessor.CatSenderCultureScope.Begin(System.Boolean,Cat.EventProcess
 M:Cat.EventProcessor.CatSenderCultureScope.Find(Cat.EventProcessor.Abstractions.CatIncomingMessage,System.String)|CatSenderCultureScope.Find.1PEWKED3AO4R4PR9FRVPS6LV1.md|Find(CatIncomingMessage, string)
 M:Cat.EventProcessor.CatSenderCultureScope.Dispose|CatSenderCultureScope.Dispose().md|Dispose()
 T:Cat.EventProcessor.CatSenderCultureScope|CatSenderCultureScope.md|CatSenderCultureScope
+F:Cat.EventProcessor.InboxHandledMessages._store|InboxHandledMessages._store.md|_store
+M:Cat.EventProcessor.InboxHandledMessages.#ctor(Cat.Inbox.Abstractions.ICatInboxStore)|InboxHandledMessages..ctor.94RI9B4U4X2NL8HMXEE1V0OG5.md|InboxHandledMessages(ICatInboxStore)
+M:Cat.EventProcessor.InboxHandledMessages.ClaimAsync(System.String,System.String,System.String,System.Threading.CancellationToken)|InboxHandledMessages.ClaimAsync.MHSWCJDYFLXT993ESYAKIVZMD.md|ClaimAsync(string, string, string, CancellationToken)
+M:Cat.EventProcessor.InboxHandledMessages.TakeOverAsync(System.String,System.String,System.Boolean,System.Threading.CancellationToken)|InboxHandledMessages.TakeOverAsync.2H6MQAJSG1HU1R7ZP16GB5G86.md|TakeOverAsync(string, string, bool, CancellationToken)
+M:Cat.EventProcessor.InboxHandledMessages.MarkHandled(System.String)|InboxHandledMessages.MarkHandled.GMH75I40J2YJ241K1UT7530V8.md|MarkHandled(string)
+M:Cat.EventProcessor.InboxHandledMessages.ReleaseAsync(System.String,System.String,System.Threading.CancellationToken)|InboxHandledMessages.ReleaseAsync.MZKAWMCHDIV4R45I4VDQXR529.md|ReleaseAsync(string, string, CancellationToken)
+M:Cat.EventProcessor.InboxHandledMessages.SavePendingAsync(System.Threading.CancellationToken)|InboxHandledMessages.SavePendingAsync.4BGB44Z4S9LAQTNTZSY5ZRKM9.md|SavePendingAsync(CancellationToken)
+T:Cat.EventProcessor.InboxHandledMessages|InboxHandledMessages.md|InboxHandledMessages
 F:Cat.EventProcessor.ReceiveRegistry._registrations|ReceiveRegistry._registrations.md|_registrations
 P:Cat.EventProcessor.ReceiveRegistry.Registrations|ReceiveRegistry.Registrations.md|Registrations
 M:Cat.EventProcessor.ReceiveRegistry.#ctor|ReceiveRegistry.ReceiveRegistry.md#Cat.EventProcessor.ReceiveRegistry.ReceiveRegistry()|ReceiveRegistry()
 M:Cat.EventProcessor.ReceiveRegistry.#ctor(System.Collections.Generic.IEnumerable{Cat.EventProcessor.Abstractions.CatReceiveRegistration})|ReceiveRegistry.ReceiveRegistry.md#Cat.EventProcessor.ReceiveRegistry.ReceiveRegistry(System.Collections.Generic.IEnumerable_Cat.EventProcessor.Abstractions.CatReceiveRegistration_)|ReceiveRegistry(IEnumerable<CatReceiveRegistration>)
 M:Cat.EventProcessor.ReceiveRegistry.Add(System.Collections.Generic.IEnumerable{Cat.EventProcessor.Abstractions.CatReceiveRegistration})|ReceiveRegistry.Add.K1PSEB1J9NZCJLDHCRZIP10J.md|Add(IEnumerable<CatReceiveRegistration>)
 T:Cat.EventProcessor.ReceiveRegistry|ReceiveRegistry.md|ReceiveRegistry
+F:Cat.EventProcessor.ReceiveStartupCheck._registry|ReceiveStartupCheck._registry.md|_registry
+F:Cat.EventProcessor.ReceiveStartupCheck._services|ReceiveStartupCheck._services.md|_services
+M:Cat.EventProcessor.ReceiveStartupCheck.#ctor(Cat.EventProcessor.Abstractions.ICatReceiveRegistry,Microsoft.Extensions.DependencyInjection.IServiceProviderIsService)|ReceiveStartupCheck..ctor.3EHPK5NZ9ZKZOE9QERD401XBC.md|ReceiveStartupCheck(ICatReceiveRegistry, IServiceProviderIsService)
+M:Cat.EventProcessor.ReceiveStartupCheck.StartingAsync(System.Threading.CancellationToken)|ReceiveStartupCheck.StartingAsync.JVLW0BQX9URHZI2FR9XWI8PRB.md|StartingAsync(CancellationToken)
+M:Cat.EventProcessor.ReceiveStartupCheck.CheckInbox|ReceiveStartupCheck.CheckInbox().md|CheckInbox()
+M:Cat.EventProcessor.ReceiveStartupCheck.CheckAuthorizer|ReceiveStartupCheck.CheckAuthorizer().md|CheckAuthorizer()
+M:Cat.EventProcessor.ReceiveStartupCheck.NamesOf(System.Func{Cat.EventProcessor.Abstractions.CatReceiveOptions,System.Boolean})|ReceiveStartupCheck.NamesOf.800TS5J2BKWFGL5WRAYXMW1A.md|NamesOf(Func<CatReceiveOptions,bool>)
+M:Cat.EventProcessor.ReceiveStartupCheck.StartAsync(System.Threading.CancellationToken)|ReceiveStartupCheck.StartAsync.K0O97FB04D46BRKNA2H80FWUB.md|StartAsync(CancellationToken)
+M:Cat.EventProcessor.ReceiveStartupCheck.StartedAsync(System.Threading.CancellationToken)|ReceiveStartupCheck.StartedAsync.RKFE8V0B71SYY65MP7C6YQXS5.md|StartedAsync(CancellationToken)
+M:Cat.EventProcessor.ReceiveStartupCheck.StoppingAsync(System.Threading.CancellationToken)|ReceiveStartupCheck.StoppingAsync.O7CWONCTI6MLAJFI3IWKF2EB.md|StoppingAsync(CancellationToken)
+M:Cat.EventProcessor.ReceiveStartupCheck.StopAsync(System.Threading.CancellationToken)|ReceiveStartupCheck.StopAsync.SI1UX2QRUA0O0FBP4FI0VGUA.md|StopAsync(CancellationToken)
+M:Cat.EventProcessor.ReceiveStartupCheck.StoppedAsync(System.Threading.CancellationToken)|ReceiveStartupCheck.StoppedAsync.PL18BCLHX5X255HOMH7UKE922.md|StoppedAsync(CancellationToken)
+T:Cat.EventProcessor.ReceiveStartupCheck|ReceiveStartupCheck.md|ReceiveStartupCheck
 F:Cat.EventProcessor.Extensions.ServiceCollectionExtensions.ConfigurationSectionName|ServiceCollectionExtensions.ConfigurationSectionName.md|ConfigurationSectionName
 M:Cat.EventProcessor.Extensions.ServiceCollectionExtensions.AddCatEventProcessor(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration,System.Action{Cat.EventProcessor.CatEventProcessorBuilder})|ServiceCollectionExtensions.AddCatEventProcessor.PM7EA6GDJ2N7DJRJL7KBGSO94.md|AddCatEventProcessor(this IServiceCollection, IConfiguration, Action<CatEventProcessorBuilder>)
 M:Cat.EventProcessor.Extensions.ServiceCollectionExtensions.FindInstance``1(Microsoft.Extensions.DependencyInjection.IServiceCollection)|ServiceCollectionExtensions.FindInstance.ECPV178QLY7VKJGMS9FVMD5WA.md|FindInstance<T>(IServiceCollection)

@@ -21,7 +21,6 @@
         <!--#if (Messages)-->
         <PackageReference Include="gmarginet.Cat.EventProcessor" />
         <PackageReference Include="gmarginet.Cat.EventProcessor.AzureServiceBus" />
-        <PackageReference Include="gmarginet.Cat.EventProcessor.Inbox" />
         <PackageReference Include="gmarginet.Cat.Inbox.EFCore" />
         <PackageReference Include="gmarginet.Cat.Messaging" />
         <PackageReference Include="gmarginet.Cat.Messaging.AzureServiceBus" />

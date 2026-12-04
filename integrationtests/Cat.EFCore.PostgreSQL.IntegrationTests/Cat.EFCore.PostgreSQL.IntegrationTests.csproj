@@ -53,7 +53,6 @@
       <ProjectReference Include="..\..\modules\Cat.Db.Errors\Cat.Db.Errors.PostgreSQL\Cat.Db.Errors.PostgreSQL.csproj" />
       <ProjectReference Include="..\..\modules\Cat.EFCore\Cat.EFCore.Extensions.PostgreSQL\Cat.EFCore.Extensions.PostgreSQL.csproj" />
       <ProjectReference Include="..\..\modules\Cat.EventProcessor\Cat.EventProcessor\Cat.EventProcessor.csproj" />
-      <ProjectReference Include="..\..\modules\Cat.EventProcessor\Cat.EventProcessor.Inbox\Cat.EventProcessor.Inbox.csproj" />
       <ProjectReference Include="..\..\modules\Cat.Inbox\Cat.Inbox.EFCore\Cat.Inbox.EFCore.csproj" />
       <ProjectReference Include="..\..\modules\Cat.Inbox\Cat.Inbox.AspNetCore\Cat.Inbox.AspNetCore.csproj" />
       <ProjectReference Include="..\..\modules\Cat.IntegrationTesting\Cat.IntegrationTesting.PostgreSQL.NUnit\Cat.IntegrationTesting.PostgreSQL.NUnit.csproj" />

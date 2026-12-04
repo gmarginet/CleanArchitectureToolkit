@@ -3,6 +3,7 @@ using Cat.EventProcessor.Abstractions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 
 namespace Cat.EventProcessor.Extensions;
 
@@ -26,6 +27,8 @@ public static class ServiceCollectionExtensions
     /// A message type that two calls declare throws, and so do two calls that disagree on <see cref="CatEventProcessorBuilder.ApplySenderCulture"/>,
     /// because that is one setting for the whole service.
     /// Register a broker too, such as <c>Cat.EventProcessor.AzureServiceBus</c>, and the service request module.
+    /// The start of the service fails, for every transport, when a message type uses the inbox and no inbox is registered,
+    /// or has a policy or a rule and no <see cref="ICatMessageAuthorizer"/> is registered.
     /// </summary>
     /// <param name="services">The service collection to add to.</param>
     /// <param name="configuration">The configuration of the service.</param>
@@ -61,6 +64,7 @@ public static class ServiceCollectionExtensions
 
         registry.Add(builder.Registrations);
         services.TryAddSingleton<ICatMessageReceiver, CatMessageReceiver>();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, ReceiveStartupCheck>());
 
         return services;
     }

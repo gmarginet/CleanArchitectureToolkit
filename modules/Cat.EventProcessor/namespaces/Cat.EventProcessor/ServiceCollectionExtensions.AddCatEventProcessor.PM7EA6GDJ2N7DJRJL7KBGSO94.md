@@ -35,6 +35,8 @@ A second call adds its message types to the first, so a saga can declare its ans
 A message type that two calls declare throws, and so do two calls that disagree on [ApplySenderCulture\(\)](CatEventProcessorBuilder.ApplySenderCulture().md 'Cat\.EventProcessor\.CatEventProcessorBuilder\.ApplySenderCulture\(\)'),
 because that is one setting for the whole service\.
 Register a broker too, such as `Cat.EventProcessor.AzureServiceBus`, and the service request module\.
+The start of the service fails, for every transport, when a message type uses the inbox and no inbox is registered,
+or has a policy or a rule and no [ICatMessageAuthorizer](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/ICatMessageAuthorizer.md 'Cat\.EventProcessor\.Abstractions\.ICatMessageAuthorizer') is registered\.
 
 ```csharp
 public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddCatEventProcessor(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration configuration, System.Action<Cat.EventProcessor.CatEventProcessorBuilder> declare);

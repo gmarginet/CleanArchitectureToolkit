@@ -24,27 +24,20 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor\.Inbox Assembly](index.md 'index') >> [Cat\.EventProcessor\.Inbox Namespace](Cat.EventProcessor.Inbox.md 'Cat\.EventProcessor\.Inbox') >> [InboxHandledMessages Class](InboxHandledMessages.md 'Cat\.EventProcessor\.Inbox\.InboxHandledMessages')
+##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [ReceiveStartupCheck Class](ReceiveStartupCheck.md 'Cat\.EventProcessor\.ReceiveStartupCheck')
 
-## InboxHandledMessages\.SavePendingAsync\(CancellationToken\) Method
-
-Saves the mark of [MarkHandled\(string\)](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/ICatHandledMessages.MarkHandled.HKXBIKAYKFBF5W5QXYAQG23GE.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.MarkHandled\(System\.String\)') when the handler did not save it, such as a handler that only sends a mail,
-or a handler that ran in a scope of its own\. The receiver calls it only when the handler returned a success\.
-A mark that is already saved leaves nothing to do\.
+## ReceiveStartupCheck\.StoppedAsync\(CancellationToken\) Method
 
 ```csharp
-public System.Threading.Tasks.Task SavePendingAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+public System.Threading.Tasks.Task StoppedAsync(System.Threading.CancellationToken cancellationToken);
 ```
 #### Parameters
 
-<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.SavePendingAsync(System.Threading.CancellationToken).cancellationToken'></a>
+<a name='Cat.EventProcessor.ReceiveStartupCheck.StoppedAsync(System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
-Token to cancel the work\.
-
-Implements [SavePendingAsync\(CancellationToken\)](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/ICatHandledMessages.SavePendingAsync.52ANXS26708BAWLXPPHZJ4HSE.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.SavePendingAsync\(System\.Threading\.CancellationToken\)')
+Implements [StoppedAsync\(CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.hosting.ihostedlifecycleservice.stoppedasync#microsoft-extensions-hosting-ihostedlifecycleservice-stoppedasync(system-threading-cancellationtoken) 'Microsoft\.Extensions\.Hosting\.IHostedLifecycleService\.StoppedAsync\(System\.Threading\.CancellationToken\)')
 
 #### Returns
-[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
-A task that completes when the mark is saved\.
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')

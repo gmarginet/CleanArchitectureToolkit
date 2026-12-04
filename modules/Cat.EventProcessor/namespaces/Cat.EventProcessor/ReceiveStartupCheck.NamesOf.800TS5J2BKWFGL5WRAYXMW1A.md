@@ -24,15 +24,18 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor\.Inbox Assembly](index.md 'index') >> [Cat\.EventProcessor\.Inbox Namespace](Cat.EventProcessor.Inbox.md 'Cat\.EventProcessor\.Inbox') >> [InboxHandledMessages Class](InboxHandledMessages.md 'Cat\.EventProcessor\.Inbox\.InboxHandledMessages')
+##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [ReceiveStartupCheck Class](ReceiveStartupCheck.md 'Cat\.EventProcessor\.ReceiveStartupCheck')
 
-## InboxHandledMessages\(ICatInboxStore\) Constructor
+## ReceiveStartupCheck\.NamesOf\(Func\<CatReceiveOptions,bool\>\) Method
 
 ```csharp
-public InboxHandledMessages(Cat.Inbox.Abstractions.ICatInboxStore store);
+private System.Collections.Generic.List<string> NamesOf(System.Func<Cat.EventProcessor.Abstractions.CatReceiveOptions,bool> needs);
 ```
 #### Parameters
 
-<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.InboxHandledMessages(Cat.Inbox.Abstractions.ICatInboxStore).store'></a>
+<a name='Cat.EventProcessor.ReceiveStartupCheck.NamesOf(System.Func_Cat.EventProcessor.Abstractions.CatReceiveOptions,bool_).needs'></a>
 
-`store` [ICatInboxStore](../../../Cat.Inbox/namespaces/Cat.Inbox.Abstractions/ICatInboxStore.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore')
+`needs` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[CatReceiveOptions](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/CatReceiveOptions.md 'Cat\.EventProcessor\.Abstractions\.CatReceiveOptions')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')

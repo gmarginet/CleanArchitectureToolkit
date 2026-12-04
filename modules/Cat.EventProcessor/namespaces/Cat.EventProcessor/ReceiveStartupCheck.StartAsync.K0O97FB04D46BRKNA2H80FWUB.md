@@ -24,18 +24,20 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor\.Inbox Assembly](index.md 'index') >> [Cat\.EventProcessor\.Inbox\.Extensions Namespace](Cat.EventProcessor.Inbox.Extensions.md 'Cat\.EventProcessor\.Inbox\.Extensions')
+##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [ReceiveStartupCheck Class](ReceiveStartupCheck.md 'Cat\.EventProcessor\.ReceiveStartupCheck')
 
-## ServiceCollectionExtensions Class
-
-Registration helpers for the inbox of the event processor\.
+## ReceiveStartupCheck\.StartAsync\(CancellationToken\) Method
 
 ```csharp
-public static class ServiceCollectionExtensions
+public System.Threading.Tasks.Task StartAsync(System.Threading.CancellationToken cancellationToken);
 ```
+#### Parameters
 
-Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → ServiceCollectionExtensions
+<a name='Cat.EventProcessor.ReceiveStartupCheck.StartAsync(System.Threading.CancellationToken).cancellationToken'></a>
 
-| Methods | |
-| :--- | :--- |
-| [AddCatEventProcessorInbox\(this IServiceCollection\)](ServiceCollectionExtensions.AddCatEventProcessorInbox.RHS76NL4766H6RKDT54T6HNK7.md 'Cat\.EventProcessor\.Inbox\.Extensions\.ServiceCollectionExtensions\.AddCatEventProcessorInbox\(this Microsoft\.Extensions\.DependencyInjection\.IServiceCollection\)') | Lets the receiver use the inbox of `Cat.Inbox` for the message types that have `UseInbox` on\. An `ICatInboxStore` must be registered too, such as `AddCatInboxEfCore` of `Cat.Inbox.EFCore`\. |
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+Implements [StartAsync\(CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.hosting.ihostedservice.startasync#microsoft-extensions-hosting-ihostedservice-startasync(system-threading-cancellationtoken) 'Microsoft\.Extensions\.Hosting\.IHostedService\.StartAsync\(System\.Threading\.CancellationToken\)')
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')

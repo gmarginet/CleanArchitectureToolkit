@@ -1,7 +1,6 @@
 using Cat.EventProcessor.AzureServiceBus;
 using Cat.EventProcessor.AzureServiceBus.Extensions;
 using Cat.EventProcessor.Extensions;
-using Cat.EventProcessor.Inbox.Extensions;
 using Cat.Inbox.EFCore.Extensions;
 using Cat.Messaging.AzureServiceBus;
 using Cat.Messaging.AzureServiceBus.Extensions;
@@ -41,7 +40,6 @@ public static class MessageHandlerExtensions
             .Receive<ExampleReceived>(receive => receive.UseInbox = true));
         services.AddCatEventProcessorAzureServiceBus(options => options.SubscriptionName = SubscriptionName);
         services.AddCatInboxEfCore<ServiceShortDbContext>();
-        services.AddCatEventProcessorInbox();
 
         services.AddHealthChecks().AddCatEventProcessorHealthCheck();
 

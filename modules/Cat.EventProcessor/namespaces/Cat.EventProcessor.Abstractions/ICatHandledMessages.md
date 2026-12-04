@@ -30,7 +30,8 @@
 
 Remembers the messages that were handled, so the receiver can skip a message that comes again\.
 The receiver asks the container for it when [UseInbox](CatReceiveOptions.UseInbox.md 'Cat\.EventProcessor\.Abstractions\.CatReceiveOptions\.UseInbox') is on\.
-Register it with the project `Cat.EventProcessor.Inbox`, which uses the inbox of `Cat.Inbox`\.
+You do not need one for the inbox of `Cat.Inbox`: without a registration, the receiver uses the inbox store of that module,
+such as the one of `AddCatInboxEfCore`\. Register an implementation of your own to replace it\.
 
 ```csharp
 public interface ICatHandledMessages

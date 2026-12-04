@@ -4,10 +4,11 @@ using System.Threading.Tasks;
 using Cat.EventProcessor.Abstractions;
 using Cat.Inbox.Abstractions;
 
-namespace Cat.EventProcessor.Inbox;
+namespace Cat.EventProcessor;
 
 /// <summary>
 /// <see cref="ICatHandledMessages"/> on top of the <see cref="ICatInboxStore"/> of <c>Cat.Inbox</c>.
+/// The receiver uses it when the service registers no <see cref="ICatHandledMessages"/> of its own.
 /// The key is the bare id of the message, because the bus sets a unique id per message.
 /// </summary>
 internal sealed class InboxHandledMessages : ICatHandledMessages

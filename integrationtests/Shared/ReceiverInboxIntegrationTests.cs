@@ -1,7 +1,6 @@
 using System.Text.Json;
 using Cat.EventProcessor.Abstractions;
 using Cat.EventProcessor.Extensions;
-using Cat.EventProcessor.Inbox.Extensions;
 using Cat.Inbox.EFCore;
 using Cat.Inbox.EFCore.Extensions;
 using Cat.Messaging.Abstractions;
@@ -195,7 +194,6 @@ public partial class ReceiverInboxIntegrationTests
         services.AddSingleton(gate);
         services.AddDbContext<ReceiverDbContext>(options => UseDatabase(options, ConnectionString));
         services.AddCatInboxEfCore<ReceiverDbContext>();
-        services.AddCatEventProcessorInbox();
         services.AddCatServiceRequestsModule(typeof(RecordVisitHandler));
         services.AddCatEventProcessor(new ConfigurationBuilder().Build(), processor => processor
             .Receive<RecordVisit>(options => options.UseInbox = true)

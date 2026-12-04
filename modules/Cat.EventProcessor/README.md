@@ -74,7 +74,6 @@ The module settles every message for you. A handler that succeeds completes the 
 | [Cat.EventProcessor.Authorization](https://www.nuget.org/packages/gmarginet.Cat.EventProcessor.Authorization/) | Optional token and policy check | net10.0, net11.0 | `dotnet add package gmarginet.Cat.EventProcessor.Authorization` | [![NuGet Downloads](https://img.shields.io/nuget/dt/gmarginet.Cat.EventProcessor.Authorization)](https://www.nuget.org/packages/gmarginet.Cat.EventProcessor.Authorization/) |
 | [Cat.EventProcessor.AzureServiceBus](https://www.nuget.org/packages/gmarginet.Cat.EventProcessor.AzureServiceBus/) | Azure Service Bus listener | netstandard2.0 | `dotnet add package gmarginet.Cat.EventProcessor.AzureServiceBus` | [![NuGet Downloads](https://img.shields.io/nuget/dt/gmarginet.Cat.EventProcessor.AzureServiceBus)](https://www.nuget.org/packages/gmarginet.Cat.EventProcessor.AzureServiceBus/) |
 | [Cat.EventProcessor.Minimal.Api](https://www.nuget.org/packages/gmarginet.Cat.EventProcessor.Minimal.Api/) | Optional development endpoint | net10.0, net11.0 | `dotnet add package gmarginet.Cat.EventProcessor.Minimal.Api` | [![NuGet Downloads](https://img.shields.io/nuget/dt/gmarginet.Cat.EventProcessor.Minimal.Api)](https://www.nuget.org/packages/gmarginet.Cat.EventProcessor.Minimal.Api/) |
-| [Cat.EventProcessor.Inbox](https://www.nuget.org/packages/gmarginet.Cat.EventProcessor.Inbox/) | Optional bridge to the inbox | netstandard2.0 | `dotnet add package gmarginet.Cat.EventProcessor.Inbox` | [![NuGet Downloads](https://img.shields.io/nuget/dt/gmarginet.Cat.EventProcessor.Inbox)](https://www.nuget.org/packages/gmarginet.Cat.EventProcessor.Inbox/) |
 
 <!-- region end: NuGet-->
 
@@ -84,11 +83,10 @@ The module settles every message for you. A handler that succeeds completes the 
 | Namespace | What it holds |
 |-----------|---------------|
 | [Cat.EventProcessor.Abstractions](namespaces/Cat.EventProcessor.Abstractions/index.md) | The incoming message, the settlement, the receiver, the contract of the handled messages and the settings per message type. |
-| [Cat.EventProcessor](namespaces/Cat.EventProcessor/index.md) | The receiver, the failure table, the builder for the message types and the module registration. |
+| [Cat.EventProcessor](namespaces/Cat.EventProcessor/index.md) | The receiver, the failure table, the builder for the message types, the checks at start and the module registration. |
 | [Cat.EventProcessor.Authorization](namespaces/Cat.EventProcessor.Authorization/index.md) | The token validation, the user of the message and the policy check. |
 | [Cat.EventProcessor.AzureServiceBus](namespaces/Cat.EventProcessor.AzureServiceBus/index.md) | The Azure Service Bus listener, the health check and the creation of the subscriptions. |
 | [Cat.EventProcessor.Minimal.Api](namespaces/Cat.EventProcessor.Minimal.Api/index.md) | The development endpoint that simulates an incoming message. |
-| [Cat.EventProcessor.Inbox](namespaces/Cat.EventProcessor.Inbox/index.md) | The bridge from the receiver to the inbox store of `Cat.Inbox`. |
 
 <!-- region end: Namespaces-->
 
@@ -100,7 +98,7 @@ The module settles every message for you. A handler that succeeds completes the 
 | [Cat.Messaging](../Cat.Messaging/README.md) | The message types, the name convention and the Azure Service Bus connection. |
 | [Cat.ServiceRequests](../Cat.ServiceRequests/README.md) | The message is the service request, and its handler runs through the service request processor. |
 | [Cat.Responses](../Cat.Responses/README.md) | The response of the handler decides what happens to the message. |
-| [Cat.Inbox](../Cat.Inbox/README.md) | Only the optional bridge project. It stores the ids of handled messages in the inbox. |
+| [Cat.Inbox](../Cat.Inbox/README.md) | Only its abstractions, which have no dependencies of their own. The receiver uses the inbox store for the message types with the inbox on. |
 | [Cat.Users](../Cat.Users/README.md) | Only the optional authorization project. It sets the user of the message. |
 
 <!-- region end: Dependencies-->
@@ -164,6 +162,8 @@ builder.Services.AddCatEventProcessorAzureServiceBus(options => options.Subscrip
 An event is read from the subscription of the service on its topic. A command message is read from its queue. The names follow the convention of `Cat.Messaging`, so `[CatMessage(Name = "...")]` works on the receiving side too. The listener starts one Azure Service Bus processor for every declared message type, and stops them together.
 
 The listener checks every declared message type before it starts the first processor. A type that cannot get a queue or topic stops the start with one error that names every bad type, as `EnsureTopologyAsync` of `Cat.Messaging` does. Such a type is a generic type without a name, a name longer than 260 characters, or a type that is both an event and a command message. The `SubscriptionName` is needed only when the service declares an event.
+
+The start also stops when a message type needs something that the service did not register: an inbox for `UseInbox`, or an `ICatMessageAuthorizer` for a policy or a rule. The module checks this itself, before any listener starts, so it works the same for every transport and for a service with only the development endpoint.
 
 You can call `AddCatEventProcessor` more than once, such as once for the handlers of the service and once in an extension file of a saga. Each call adds its message types to the ones before. A message type that two calls declare stops the start, because its settings would clash. `ApplySenderCulture` is one setting for the whole service, so two calls that disagree on it stop the start too.
 
@@ -333,12 +333,11 @@ Use an `Unhealthy` check for readiness or an alert, not for liveness. A restart 
 
 ### The inbox
 
-Use the inbox only when a handler cannot run twice for the same message. It claims the ID of the message in the service database before the handler runs, and marks it as handled in the same `SaveChanges` as the work of the handler. A repeated message finds the row and is skipped. The inbox itself is the module `Cat.Inbox`, see its [module readme](../Cat.Inbox/README.md). This module only has the bridge to it.
+Use the inbox only when a handler cannot run twice for the same message. It claims the ID of the message in the service database before the handler runs, and marks it as handled in the same `SaveChanges` as the work of the handler. A repeated message finds the row and is skipped. The inbox itself is the module `Cat.Inbox`, see its [module readme](../Cat.Inbox/README.md).
 
-Add the packages `Cat.EventProcessor.Inbox` and `Cat.Inbox.EFCore`. Map the table in the context that the handlers use, register the store and register the bridge:
+Add the package `Cat.Inbox.EFCore`. Map the table in the context that the handlers use and register the store. The receiver finds the store by itself:
 
 ```csharp
-using Cat.EventProcessor.Inbox.Extensions;
 using Cat.Inbox.EFCore;
 using Cat.Inbox.EFCore.Extensions;
 
@@ -351,7 +350,6 @@ public class InventoryDbContext : DbContext
 }
 
 builder.Services.AddCatInboxEfCore<InventoryDbContext>();
-builder.Services.AddCatEventProcessorInbox();
 ```
 
 Add a migration afterwards, so the `CatInbox` table exists. Then switch the inbox on for the message types that need it:
@@ -375,8 +373,9 @@ What to know:
 - **The key.** The row is keyed on the bare `MessageId`, which the bus keeps unique per message. A renamed message class keeps its rows.
 - **An `ICatHandledMessages` of your own.** It implements `ClaimAsync`, `TakeOverAsync`, `MarkHandled`, `ReleaseAsync` and `SavePendingAsync`. `WasHandledAsync` and the old `MarkHandled` with a type are gone.
 - **No message ID.** A message without an ID is handled without the inbox.
-- **Missing bridge.** The listener fails at startup when a message type has `UseInbox` on and no `ICatHandledMessages` is registered. `AddCatEventProcessorInbox` registers it on top of the `ICatInboxStore` of `Cat.Inbox`.
-- **The bridge.** The receiver never references `Cat.Inbox`. It asks the container for `ICatHandledMessages` of `Cat.EventProcessor.Abstractions`, as it does for `ICatMessageAuthorizer`. A service that does not use the inbox pulls in neither project. You can register an `ICatHandledMessages` of your own.
+- **Which inbox.** The receiver uses an `ICatHandledMessages` of `Cat.EventProcessor.Abstractions` when you register one. Otherwise it uses the `ICatInboxStore` of `Cat.Inbox`, such as the one of `AddCatInboxEfCore`.
+- **No inbox.** The start fails when a message type has `UseInbox` on and neither of the two is registered.
+- **Upgrading.** The package `Cat.EventProcessor.Inbox` is gone, and so is `AddCatEventProcessorInbox`. Remove the package and the call. `AddCatInboxEfCore` is enough.
 - **The sender helps.** It sets the message ID, and duplicate detection of the queue or topic can drop a repeated message.
 - **Growth.** Nothing removes a row by itself. See [Clean the inbox](../Cat.Inbox/README.md#clean-the-inbox).
 
@@ -451,7 +450,7 @@ The receiving service opts in because its formatting is what changes. Upgrade th
 
 ### Who sent the message and what may it do
 
-A message can carry the token of its sender. The optional project `Cat.EventProcessor.Authorization` reads it, sets the user of the message and checks a policy per message type before the handler runs. Without the project a message runs without a user and without a policy, as before.
+A message can carry the token of its sender. The optional project `Cat.EventProcessor.Authorization` reads it, sets the user of the message and checks a policy per message type before the handler runs. Without the project a message runs without a user, and a message type with a policy or a rule stops the start, unless you register an `ICatMessageAuthorizer` of your own.
 
 ```csharp
 builder.Services.AddAuthentication().AddJwtBearer(options =>
@@ -478,7 +477,7 @@ How it works:
 - **The user.** The receiver sets `ICatUser` of `Cat.Users` for the scope of the message, from the claims of the token. A message without a token runs as the anonymous user, so a policy that needs a login denies it.
 - **The policy.** `Policy` names a policy of ASP.NET Core. `Require` takes a callback that builds a rule with the policy builder of ASP.NET Core, so every rule of ASP.NET Core works. A message must pass the named policy and every rule. The check runs before the inbox, so a message that is not allowed leaves no trace in the inbox. A handler that needs the `HttpContext` does not work for a message.
 - **A message that fails.** A token that is not valid gets the reason `Unauthorized`. A caller that is known and not allowed gets `Forbidden`, and a message without a token that a policy denies gets `Unauthorized`. The message is dead lettered and not retried, because trying again gives the same answer.
-- **At startup.** A policy name that does not exist stops the service at startup, and so does a policy without `AddCatEventProcessorAuthorization`. The start also stops when the JWT bearer options of the scheme have no `Authority`, no `MetadataAddress`, no configuration and no signing key, because every token would fail. A wrong value, such as a mistyped authority, still passes. The service logs a warning with the message types that have no policy and no rule.
+- **At startup.** A policy name that does not exist stops the service at startup, and so does a policy or a rule without an `ICatMessageAuthorizer`, which `AddCatEventProcessorAuthorization` registers. Before, only the Service Bus listener checked the second one, so the development endpoint ran such a handler without the policy. The start also stops when the JWT bearer options of the scheme have no `Authority`, no `MetadataAddress`, no configuration and no signing key, because every token would fail. A wrong value, such as a mistyped authority, still passes. The service logs a warning with the message types that have no policy and no rule.
 - **Message types without a rule.** The default is to run them, so a service keeps working while its message types get their rules. Set `CatMessageAuthorizationOptions.DenyMessagesWithoutPolicy` to `true` to deny them. A message type that is open on purpose sets `AllowAnonymous` to `true`. The startup log lists these types as open on purpose. A token that the message carries is still validated, and a policy or rule on the same type still applies. The startup log warns about a type that sets both.
 
 Set the policy from the configuration too, with `CatEventProcessor:Messages:PriceChanged:Policy`. `AllowAnonymous` works the same way, with `CatEventProcessor:Messages:PriceChanged:AllowAnonymous`. The inline rules come from code only.

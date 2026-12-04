@@ -45,7 +45,6 @@ internal sealed class ServiceBusListener : IHostedService, IAsyncDisposable
     private readonly IOptions<CatEventProcessorServiceBusOptions> _options;
     private readonly ListenerStatus _status;
     private readonly ILogger<ServiceBusListener> _logger;
-    private readonly IServiceProviderIsService _serviceProviderIsService;
     private readonly List<Func<CancellationToken, Task>> _stoppers = new();
     private readonly List<IAsyncDisposable> _disposables = new();
 
@@ -59,12 +58,10 @@ internal sealed class ServiceBusListener : IHostedService, IAsyncDisposable
     /// <param name="options">The settings of the listener.</param>
     /// <param name="status">The state of the listeners, for the health check.</param>
     /// <param name="logger">The logger.</param>
-    /// <param name="serviceProviderIsService">Tells whether the service registered an inbox store.</param>
     public ServiceBusListener(ServiceBusClient client, ICatReceiveRegistry registry, ICatMessageNameResolver nameResolver,
         ICatMessageReceiver receiver, IOptions<CatEventProcessorServiceBusOptions> options, ListenerStatus status,
-        ILogger<ServiceBusListener> logger, IServiceProviderIsService serviceProviderIsService)
+        ILogger<ServiceBusListener> logger)
     {
-        _serviceProviderIsService = serviceProviderIsService;
         _client = client;
         _registry = registry;
         _nameResolver = nameResolver;
@@ -77,8 +74,6 @@ internal sealed class ServiceBusListener : IHostedService, IAsyncDisposable
     /// <inheritdoc />
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        CheckInbox();
-
         // Every declared type is checked before the first processor starts, so a bad type never leaves the listener half started.
         var entities = DeclaredEntities.Plan(_registry.Registrations, _nameResolver);
         var subscription = _options.Value.SubscriptionName;
@@ -124,31 +119,6 @@ internal sealed class ServiceBusListener : IHostedService, IAsyncDisposable
         foreach (var stop in _stoppers)
         {
             await stop(CancellationToken.None);
-        }
-    }
-
-    private void CheckInbox()
-    {
-        if (!_serviceProviderIsService.IsService(typeof(ICatHandledMessages)))
-        {
-            var names = _registry.Registrations.Where(registration => registration.Options.UseInbox)
-                .Select(registration => registration.ConfigurationName).ToList();
-            if (names.Count > 0)
-            {
-                throw new InvalidOperationException(
-                    $"The inbox is on for {string.Join(", ", names)}, but no ICatHandledMessages is registered. Register the inbox of the event processor with AddCatEventProcessorInbox of Cat.EventProcessor.Inbox.");
-            }
-        }
-
-        if (!_serviceProviderIsService.IsService(typeof(ICatMessageAuthorizer)))
-        {
-            var names = _registry.Registrations.Where(registration => registration.Options.HasAuthorizationRule)
-                .Select(registration => registration.ConfigurationName).ToList();
-            if (names.Count > 0)
-            {
-                throw new InvalidOperationException(
-                    $"A policy is set for {string.Join(", ", names)}, but no ICatMessageAuthorizer is registered. Register one, such as AddCatEventProcessorAuthorization.");
-            }
         }
     }
 

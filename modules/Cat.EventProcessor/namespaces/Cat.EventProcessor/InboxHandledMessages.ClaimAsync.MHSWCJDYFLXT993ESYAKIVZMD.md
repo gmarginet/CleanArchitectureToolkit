@@ -24,7 +24,7 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor\.Inbox Assembly](index.md 'index') >> [Cat\.EventProcessor\.Inbox Namespace](Cat.EventProcessor.Inbox.md 'Cat\.EventProcessor\.Inbox') >> [InboxHandledMessages Class](InboxHandledMessages.md 'Cat\.EventProcessor\.Inbox\.InboxHandledMessages')
+##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [InboxHandledMessages Class](InboxHandledMessages.md 'Cat\.EventProcessor\.InboxHandledMessages')
 
 ## InboxHandledMessages\.ClaimAsync\(string, string, string, CancellationToken\) Method
 
@@ -35,25 +35,25 @@ public System.Threading.Tasks.Task<Cat.EventProcessor.Abstractions.CatHandledMes
 ```
 #### Parameters
 
-<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.ClaimAsync(string,string,string,System.Threading.CancellationToken).messageId'></a>
+<a name='Cat.EventProcessor.InboxHandledMessages.ClaimAsync(string,string,string,System.Threading.CancellationToken).messageId'></a>
 
 `messageId` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The id of the message\.
 
-<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.ClaimAsync(string,string,string,System.Threading.CancellationToken).messageType'></a>
+<a name='Cat.EventProcessor.InboxHandledMessages.ClaimAsync(string,string,string,System.Threading.CancellationToken).messageType'></a>
 
 `messageType` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The name of the message type\.
 
-<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.ClaimAsync(string,string,string,System.Threading.CancellationToken).holder'></a>
+<a name='Cat.EventProcessor.InboxHandledMessages.ClaimAsync(string,string,string,System.Threading.CancellationToken).holder'></a>
 
 `holder` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The token of this delivery\. Only the same token can release the claim or mark it as handled\.
 
-<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.ClaimAsync(string,string,string,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='Cat.EventProcessor.InboxHandledMessages.ClaimAsync(string,string,string,System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 

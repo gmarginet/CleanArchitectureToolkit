@@ -30,7 +30,7 @@
 
 Checks who sent a message and whether the message type allows that caller\. The receiver calls it before the handler runs\.
 It is scoped, and it is resolved from the scope of the message, so it can set the user of that scope\.
-A service without an implementation runs its messages without a user and without a policy\.
+A service without an implementation runs its messages without a user, and its start fails when a message type has a policy or a rule\.
 The implementation lives in an optional project, such as `Cat.EventProcessor.Authorization`\.
 
 ```csharp

@@ -24,10 +24,13 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor\.Inbox Assembly](index.md 'index')
+##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [InboxHandledMessages Class](InboxHandledMessages.md 'Cat\.EventProcessor\.InboxHandledMessages')
 
-## Cat\.EventProcessor\.Inbox\.Extensions Namespace
+## InboxHandledMessages\.\_store Field
 
-| Classes | |
-| :--- | :--- |
-| [ServiceCollectionExtensions](ServiceCollectionExtensions.md 'Cat\.EventProcessor\.Inbox\.Extensions\.ServiceCollectionExtensions') | Registration helpers for the inbox of the event processor\. |
+```csharp
+private readonly ICatInboxStore _store;
+```
+
+#### Field Value
+[ICatInboxStore](../../../Cat.Inbox/namespaces/Cat.Inbox.Abstractions/ICatInboxStore.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore')

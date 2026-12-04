@@ -24,12 +24,20 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor\.Inbox Assembly](index.md 'index')
+##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [ReceiveStartupCheck Class](ReceiveStartupCheck.md 'Cat\.EventProcessor\.ReceiveStartupCheck')
 
-## Cat\.EventProcessor\.Inbox Namespace
+## ReceiveStartupCheck\.StoppingAsync\(CancellationToken\) Method
 
-The bridge between the receiver of `Cat.EventProcessor` and the inbox store of `Cat.Inbox`\.
+```csharp
+public System.Threading.Tasks.Task StoppingAsync(System.Threading.CancellationToken cancellationToken);
+```
+#### Parameters
 
-| Classes | |
-| :--- | :--- |
-| [InboxHandledMessages](InboxHandledMessages.md 'Cat\.EventProcessor\.Inbox\.InboxHandledMessages') | [ICatHandledMessages](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/ICatHandledMessages.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages') on top of the [ICatInboxStore](../../../Cat.Inbox/namespaces/Cat.Inbox.Abstractions/ICatInboxStore.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore') of `Cat.Inbox`\.             The key is the bare id of the message, because the bus sets a unique id per message\. |
+<a name='Cat.EventProcessor.ReceiveStartupCheck.StoppingAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+Implements [StoppingAsync\(CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.hosting.ihostedlifecycleservice.stoppingasync#microsoft-extensions-hosting-ihostedlifecycleservice-stoppingasync(system-threading-cancellationtoken) 'Microsoft\.Extensions\.Hosting\.IHostedLifecycleService\.StoppingAsync\(System\.Threading\.CancellationToken\)')
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')

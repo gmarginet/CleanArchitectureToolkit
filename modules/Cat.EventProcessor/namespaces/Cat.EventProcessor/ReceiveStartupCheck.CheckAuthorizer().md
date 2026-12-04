@@ -24,21 +24,10 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor\.Inbox Assembly](index.md 'index') >> [Cat\.EventProcessor\.Inbox Namespace](Cat.EventProcessor.Inbox.md 'Cat\.EventProcessor\.Inbox') >> [InboxHandledMessages Class](InboxHandledMessages.md 'Cat\.EventProcessor\.Inbox\.InboxHandledMessages')
+##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [ReceiveStartupCheck Class](ReceiveStartupCheck.md 'Cat\.EventProcessor\.ReceiveStartupCheck')
 
-## InboxHandledMessages\.MarkHandled\(string\) Method
-
-Changes the claim of this scope to handled in the unit of work of the current scope\. It does not save\.
+## ReceiveStartupCheck\.CheckAuthorizer\(\) Method
 
 ```csharp
-public void MarkHandled(string messageId);
+private void CheckAuthorizer();
 ```
-#### Parameters
-
-<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.MarkHandled(string).messageId'></a>
-
-`messageId` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
-
-The id of the message\.
-
-Implements [MarkHandled\(string\)](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/ICatHandledMessages.MarkHandled.HKXBIKAYKFBF5W5QXYAQG23GE.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.MarkHandled\(System\.String\)')

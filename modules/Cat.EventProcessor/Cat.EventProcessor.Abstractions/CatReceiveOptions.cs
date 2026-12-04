@@ -21,7 +21,8 @@ public class CatReceiveOptions
 
     /// <summary>
     /// Switches the inbox on for this message type. The receiver then skips a message that was handled before.
-    /// It needs an <see cref="ICatHandledMessages"/> in the service, such as the one of <c>Cat.EventProcessor.Inbox</c>, which uses the inbox of <c>Cat.Inbox</c>.
+    /// It needs the inbox store of <c>Cat.Inbox</c> in the service, such as the one of <c>AddCatInboxEfCore</c>,
+    /// or an <see cref="ICatHandledMessages"/> of your own.
     /// The default is false, so a message type has no inbox unless you ask for it.
     /// </summary>
     public bool UseInbox { get; set; }

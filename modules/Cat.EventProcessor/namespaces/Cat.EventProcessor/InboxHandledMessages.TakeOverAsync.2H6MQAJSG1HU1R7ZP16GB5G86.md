@@ -24,7 +24,7 @@
 
 # Code Reference  
   
-##### >> [Cat\.EventProcessor\.Inbox Assembly](index.md 'index') >> [Cat\.EventProcessor\.Inbox Namespace](Cat.EventProcessor.Inbox.md 'Cat\.EventProcessor\.Inbox') >> [InboxHandledMessages Class](InboxHandledMessages.md 'Cat\.EventProcessor\.Inbox\.InboxHandledMessages')
+##### >> [Cat\.EventProcessor Assembly](index.md 'index') >> [Cat\.EventProcessor Namespace](Cat.EventProcessor.md 'Cat\.EventProcessor') >> [InboxHandledMessages Class](InboxHandledMessages.md 'Cat\.EventProcessor\.InboxHandledMessages')
 
 ## InboxHandledMessages\.TakeOverAsync\(string, string, bool, CancellationToken\) Method
 
@@ -35,26 +35,26 @@ public System.Threading.Tasks.Task<Cat.EventProcessor.Abstractions.CatHandledMes
 ```
 #### Parameters
 
-<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.TakeOverAsync(string,string,bool,System.Threading.CancellationToken).messageId'></a>
+<a name='Cat.EventProcessor.InboxHandledMessages.TakeOverAsync(string,string,bool,System.Threading.CancellationToken).messageId'></a>
 
 `messageId` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The id of the message\.
 
-<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.TakeOverAsync(string,string,bool,System.Threading.CancellationToken).holder'></a>
+<a name='Cat.EventProcessor.InboxHandledMessages.TakeOverAsync(string,string,bool,System.Threading.CancellationToken).holder'></a>
 
 `holder` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The token of this delivery\.
 
-<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.TakeOverAsync(string,string,bool,System.Threading.CancellationToken).redelivery'></a>
+<a name='Cat.EventProcessor.InboxHandledMessages.TakeOverAsync(string,string,bool,System.Threading.CancellationToken).redelivery'></a>
 
 `redelivery` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 True when the bus delivers the message again, after a crash or a lock that ran out\.
             Then a claim that another delivery holds is taken too\. False takes only a released claim\.
 
-<a name='Cat.EventProcessor.Inbox.InboxHandledMessages.TakeOverAsync(string,string,bool,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='Cat.EventProcessor.InboxHandledMessages.TakeOverAsync(string,string,bool,System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 

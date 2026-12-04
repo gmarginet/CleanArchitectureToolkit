@@ -904,7 +904,7 @@ erDiagram
 | `Cat.Users` | Core service (`Cat.Users.Abstractions`) and the host | The handlers ask `ICatUser` who is calling. Customers see their own orders and an admin sees all of them. |
 | `Cat.Messaging`, `Cat.Messaging.AzureServiceBus`, `Cat.Outbox` and `Cat.Outbox.EFCore` | Contracts (the message), Infrastructure and Api | Publishes `OrderConfirmed` to the bus, sends `TakePayment` and `RefundPayment` to queues of Orders, publishes the two answers, and keeps the messages in the outbox until they are sent. |
 | `Cat.Sagas`, `Cat.Sagas.EFCore` | Core service (the workflow) and Api | The place order workflow stops at the payment and carries on with the answer, also after a restart. |
-| `Cat.EventProcessor`, `Cat.EventProcessor.AzureServiceBus`, `Cat.EventProcessor.Inbox`, `Cat.Inbox.EFCore` and `Cat.EventProcessor.Authorization` | Api | Receives `TakePayment`, `RefundPayment`, `PaymentProcessed`, `PaymentRefunded` and the saga timeout. The inbox makes a request or an answer count once, and the authorization checks the token of the message. |
+| `Cat.EventProcessor`, `Cat.EventProcessor.AzureServiceBus`, `Cat.Inbox.EFCore` and `Cat.EventProcessor.Authorization` | Api | Receives `TakePayment`, `RefundPayment`, `PaymentProcessed`, `PaymentRefunded` and the saga timeout. The inbox makes a request or an answer count once, and the authorization checks the token of the message. |
 | `Cat.Expressions` | Api | Compiled member access. |
 | `Cat.UnitTesting.Commands`, `Cat.UnitTesting.Queries` and `Cat.UnitTesting.NUnit` | Core service tests | The fake processors replace the database. `OrderCommandDefaults` sets the ids that the real handlers hand out, and `UnitTestBase` builds the service provider of the workflow and validation tests. |
 

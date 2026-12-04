@@ -146,7 +146,7 @@ What to know:
 
 ### Skip a repeated bus message
 
-The receiver of `Cat.EventProcessor` uses the inbox for the message types that have `UseInbox` on. The project `Cat.EventProcessor.Inbox` is the bridge, and `Cat.EventProcessor` never references this module. See [The inbox](../Cat.EventProcessor/README.md#the-inbox) in the module readme of `Cat.EventProcessor`.
+The receiver of `Cat.EventProcessor` uses the inbox for the message types that have `UseInbox` on. It finds the `ICatInboxStore` that you register, such as with `AddCatInboxEfCore`, and `Cat.EventProcessor` references only `Cat.Inbox.Abstractions`. See [The inbox](../Cat.EventProcessor/README.md#the-inbox) in the module readme of `Cat.EventProcessor`.
 
 The receiver keys the row on the bare `MessageId` of the bus, which is unique per message and holds at most 128 characters. Its claim does not run out by time, because the bus tells the receiver when to take over.
 

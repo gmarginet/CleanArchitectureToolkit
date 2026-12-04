@@ -1,7 +1,6 @@
 using System.Text.Json;
 using Cat.EventProcessor.Abstractions;
 using Cat.EventProcessor.Extensions;
-using Cat.EventProcessor.Inbox.Extensions;
 using Cat.Inbox.EFCore;
 using Cat.Inbox.EFCore.Extensions;
 using Cat.FluentWorkflows.Extensions;
@@ -48,7 +47,6 @@ public class ReceiverInboxTests
         services.AddCatOutboxEfCore<SagaDbContext>();
         services.AddCatOutbox();
         services.AddCatInboxEfCore<SagaDbContext>();
-        services.AddCatEventProcessorInbox();
         services.AddCatSagasModule(SagaTestHost.TimeoutQueue);
         services.AddCatSagasOutbox();
         services.AddCatSagasEFCore<SagaDbContext>();

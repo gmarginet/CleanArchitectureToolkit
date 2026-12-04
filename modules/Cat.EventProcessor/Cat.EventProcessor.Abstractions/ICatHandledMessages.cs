@@ -6,7 +6,8 @@ namespace Cat.EventProcessor.Abstractions;
 /// <summary>
 /// Remembers the messages that were handled, so the receiver can skip a message that comes again.
 /// The receiver asks the container for it when <see cref="CatReceiveOptions.UseInbox"/> is on.
-/// Register it with the project <c>Cat.EventProcessor.Inbox</c>, which uses the inbox of <c>Cat.Inbox</c>.
+/// You do not need one for the inbox of <c>Cat.Inbox</c>: without a registration, the receiver uses the inbox store of that module,
+/// such as the one of <c>AddCatInboxEfCore</c>. Register an implementation of your own to replace it.
 /// </summary>
 /// <remarks>
 /// <para>
