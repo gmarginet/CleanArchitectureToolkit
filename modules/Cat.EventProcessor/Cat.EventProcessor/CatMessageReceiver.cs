@@ -144,12 +144,15 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
             }
 
             // Resolved after the authorization, so everything in the scope sees the user of the message.
-            // The handler runs in this scope, so its DbContext is the one that tracks the mark of the inbox and one SaveChanges commits both.
-            // A processor of your own, registered only as ICatServiceRequestProcessor, opens a scope of its own and cannot share it.
+            // The handler runs in this scope when it can. The mark of the inbox follows the work into a scope of its own too,
+            // such as the one of a command or of a processor of your own, through the handling that is opened below.
             var currentScopeProcessor = scope.ServiceProvider.GetService<ICatCurrentScopeServiceRequestProcessor>();
             var processor = currentScopeProcessor == null
                 ? scope.ServiceProvider.GetRequiredService<ICatServiceRequestProcessor>()
                 : null;
+
+            // Opened in this method, because it awaits the handler. A value that an async helper sets is gone when the helper returns.
+            using var handling = CatInboxHandling.Begin();
 
             ICatHandledMessages? inbox = null;
             var holder = string.Empty;
@@ -200,7 +203,7 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
     }
 
     /// <summary>
-    /// Claims the message in the inbox before the handler, and marks the claim as handled so the save of the handler commits the mark.
+    /// Claims the message in the inbox before the handler, and marks the claim as handled so the first save of the work commits the mark.
     /// A redelivery, with a delivery count of 2 or more, comes after a crash or a lock that ran out, so it takes over the claim of the first delivery.
     /// A first delivery that finds a running claim is a duplicate send, whose first delivery settles itself, so it is completed.
     /// </summary>
@@ -261,7 +264,8 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
     }
 
     /// <summary>
-    /// After a success, saves the mark when the handler did not, such as a handler that only sends a mail or one that ran in a scope of its own.
+    /// After a success, saves the mark when no save of the work carried it, such as for a handler that only sends a mail or a workflow.
+    /// Other pending changes of this scope, such as an outbox row of a handler that publishes, are saved too.
     /// After a failure, releases the claim so the retry runs. A save after a failure would also write the changes the handler left unsaved on purpose.
     /// </summary>
     private static async Task SettleInboxAsync(ICatHandledMessages inbox, string holder, string messageId, bool succeeded, CancellationToken cancellationToken)

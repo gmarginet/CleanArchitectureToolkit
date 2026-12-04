@@ -28,7 +28,7 @@
 
 ## CatMessageReceiver\.ClaimAsync\(ICatHandledMessages, string, CatReceiveRegistration, CatIncomingMessage, InboxOutcome, CancellationToken\) Method
 
-Claims the message in the inbox before the handler, and marks the claim as handled so the save of the handler commits the mark\.
+Claims the message in the inbox before the handler, and marks the claim as handled so the first save of the work commits the mark\.
 A redelivery, with a delivery count of 2 or more, comes after a crash or a lock that ran out, so it takes over the claim of the first delivery\.
 A first delivery that finds a running claim is a duplicate send, whose first delivery settles itself, so it is completed\.
 

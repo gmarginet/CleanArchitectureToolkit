@@ -12,9 +12,10 @@ namespace Cat.EventProcessor.Abstractions;
 /// <remarks>
 /// <para>
 /// The receiver claims the message with <see cref="ClaimAsync"/> before the handler, in a save of its own, so a second copy never runs
-/// the handler at the same moment. <see cref="MarkHandled"/> changes the claim to handled in the unit of work of the current scope,
-/// without a save, so the handler commits the mark with its work in one <c>SaveChanges</c>. A handler that saves nothing leaves the mark
-/// pending, so the receiver calls <see cref="SavePendingAsync"/> after a success. After a failure the receiver calls <see cref="ReleaseAsync"/>,
+/// the handler at the same moment. <see cref="MarkHandled"/> changes the claim to handled without a save, so the first save of the work
+/// commits the mark with it. The receiver opens <c>CatInboxHandling</c> of <c>Cat.Inbox</c> before the claim, so the store of that module
+/// hands the mark to the first save in any scope, such as the one of a command. A handler that saves nothing leaves the mark pending,
+/// so the receiver calls <see cref="SavePendingAsync"/> after a success. After a failure the receiver calls <see cref="ReleaseAsync"/>,
 /// so the retry runs.
 /// </para>
 /// <para>
@@ -60,9 +61,9 @@ public interface ICatHandledMessages
     Task ReleaseAsync(string messageId, string holder, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Saves the mark of <see cref="MarkHandled"/> when the handler did not save it, such as a handler that only sends a mail,
-    /// or a handler that ran in a scope of its own. The receiver calls it only when the handler returned a success.
-    /// A mark that is already saved leaves nothing to do.
+    /// Saves the mark of <see cref="MarkHandled"/> when no save of the work carried it, such as for a handler that only sends a mail.
+    /// The receiver calls it only when the handler returned a success. A mark that is already saved is not saved again,
+    /// but other pending changes of the scope, such as an outbox row, are saved.
     /// </summary>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>A task that completes when the mark is saved.</returns>

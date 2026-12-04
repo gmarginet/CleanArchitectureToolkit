@@ -28,7 +28,8 @@
 
 ## CatMessageReceiver\.SettleInboxAsync\(ICatHandledMessages, string, string, bool, CancellationToken\) Method
 
-After a success, saves the mark when the handler did not, such as a handler that only sends a mail or one that ran in a scope of its own\.
+After a success, saves the mark when no save of the work carried it, such as for a handler that only sends a mail or a workflow\.
+Other pending changes of this scope, such as an outbox row of a handler that publishes, are saved too\.
 After a failure, releases the claim so the retry runs\. A save after a failure would also write the changes the handler left unsaved on purpose\.
 
 ```csharp

@@ -28,9 +28,9 @@
 
 ## InboxHandledMessages\.SavePendingAsync\(CancellationToken\) Method
 
-Saves the mark of [MarkHandled\(string\)](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/ICatHandledMessages.MarkHandled.HKXBIKAYKFBF5W5QXYAQG23GE.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.MarkHandled\(System\.String\)') when the handler did not save it, such as a handler that only sends a mail,
-or a handler that ran in a scope of its own\. The receiver calls it only when the handler returned a success\.
-A mark that is already saved leaves nothing to do\.
+Saves the mark of [MarkHandled\(string\)](../../../Cat.EventProcessor/namespaces/Cat.EventProcessor.Abstractions/ICatHandledMessages.MarkHandled.HKXBIKAYKFBF5W5QXYAQG23GE.md 'Cat\.EventProcessor\.Abstractions\.ICatHandledMessages\.MarkHandled\(System\.String\)') when no save of the work carried it, such as for a handler that only sends a mail\.
+The receiver calls it only when the handler returned a success\. A mark that is already saved is not saved again,
+but other pending changes of the scope, such as an outbox row, are saved\.
 
 ```csharp
 public System.Threading.Tasks.Task SavePendingAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
