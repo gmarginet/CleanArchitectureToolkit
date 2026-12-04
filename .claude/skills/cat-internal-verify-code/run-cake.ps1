@@ -12,9 +12,15 @@ $log = Join-Path $LogDir $name
 $cakeArgs = @('cake', "--target=$Target")
 if ($Configuration) { $cakeArgs += "--configuration=$Configuration" }
 
+New-Item -ItemType Directory -Force -Path $LogDir -ErrorAction Stop | Out-Null
+
 $ErrorActionPreference = 'Continue'
 & dotnet @cakeArgs 2>&1 | ForEach-Object { "$_" } | Out-File -FilePath $log -Encoding utf8
 $exitCode = $LASTEXITCODE
+if (-not (Test-Path $log)) {
+    Write-Output "Target $Target wrote no log at $log, so there is no result."
+    exit 1
+}
 $lines = Get-Content $log
 
 $errors = @($lines | Where-Object { $_ -match ': error [A-Z]*\d+' } | ForEach-Object { $_.Trim() } | Sort-Object -Unique)
