@@ -50,9 +50,6 @@
 <!-- region start: PhaseDescription-->
 The owner decided this phase on 2026-12-04, while answering question 8 of the `Cat.EFCore` plan.
 
-#### Needs
-- [Cat.Inbox.md#phase-1](./Cat.Inbox.md#phase-1): the inbox mark follows the work into the fresh context of a command. Until then, a received message with the inbox needs the current scope processor to save the work and the mark together.
-
 #### Decided
 - **A command always gets a fresh scope and `DbContext`** (owner on 2026-12-04). The developer has no choice, so a command is always one transaction of its own.
 - **Both current scope processors leave the public API** (owner on 2026-12-04).
@@ -66,7 +63,7 @@ The owner decided this phase on 2026-12-04, while answering question 8 of the `C
 #### Documents
 - The `Cat.Commands` readme: the chapter on the current scope (line 216 and its example) goes.
 - The `Cat.ServiceRequests` readme: the chapter "Process a request in the current scope" (line 220) goes.
-- The `Cat.Inbox` readme (line 133), the `Cat.EventProcessor` readme (line 370), the `Cat.Resilience` readme (line 191) and the XML doc of `AddCatCommandRetry` (`Cat.Resilience.Commands` `ServiceCollectionExtensions.cs:17`) drop the current scope processor.
+- The `Cat.Resilience` readme (line 191) and the XML doc of `AddCatCommandRetry` (`Cat.Resilience.Commands` `ServiceCollectionExtensions.cs:17`) drop the current scope processor. The `Cat.Inbox` and `Cat.EventProcessor` readmes no longer name it since phase 1 of the `Cat.Inbox` plan, but the upgrade note of the `Cat.Inbox` readme does.
 - The `Cat.UnitTesting` readme (lines 146 to 151).
 - The demo readme (lines 727 and 737).
 
