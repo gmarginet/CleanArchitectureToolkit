@@ -2,6 +2,7 @@
 name: cat-internal-commit
 description: Commit the current changes to Git in logical blocks, with a clear message for each block. Never pushes. Use when the owner asks to commit, and never without being asked.
 argument-hint: "[optional hint about how to split or what to say]"
+effort: low
 ---
 
 # Git commit

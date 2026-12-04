@@ -2,6 +2,7 @@
 name: cat-internal-verify-docs
 description: Fast local check of all markdown, with no web requests. Links, anchors, letter case, code fences, tables, the repo overview, skill rows and forbidden punctuation. Use at the end of a task that changed markdown, a heading or a file name, and after every rename or move.
 argument-hint: "[folder or file to limit the check]"
+effort: low
 ---
 
 # Docs check
