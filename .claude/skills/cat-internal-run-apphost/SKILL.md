@@ -30,6 +30,9 @@ Claude needs the Aspire CLI for this: `dotnet tool install --global Aspire.Cli`.
 - Never kill dotnet, dcp or container processes, never `docker rm -f`, and never chain `docker ps` onto a stop command. Force-killing hung Docker Desktop twice, and only a graceful stop left no containers behind.
 - Never build `Debug` while it runs. Aspire starts the services with `dotnet run --no-build --configuration Debug`, and the locked files give about 200 errors (MSB3021, MSB3027). The Debug output also loses `runtimeconfig.json`. The `Test` target builds Release and still works.
 
+## Test the demo
+For tokens, endpoints, seed data, the dashboard and the databases, read [testing.md](testing.md).
+
 ## Emulator tests
 `tests/Cat.Messaging.Tests/EmulatorTests.cs` and `tests/Cat.EventProcessor.Tests/EmulatorTests.cs` need the AppHost running. Start it, wait until `aspire describe` shows the resource `messaging` as `Running` and `Healthy`, run `dotnet test tests/Cat.Messaging.Tests --filter "TestCategory=Emulator"` and `dotnet test tests/Cat.EventProcessor.Tests --filter "TestCategory=Emulator"`, and stop it before a Debug build.
 
