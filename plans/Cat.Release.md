@@ -74,6 +74,8 @@ Work on a `development` branch, so the code on `master` is always the code of th
 
 #### Left
 - Test the stable tag check with a real run, and test that the trusted publishing policy on nuget.org accepts a tag on `development`. The policy is bound to the workflow file `build.yml`, which is an assumption, and a pre-release tag on `development` is the test.
+- Test a real unlist and the yellow warning at the quota. Both are untested, because no old versions are left to unlist.
+- List `Fixes #3` in the body of the next release pull request from `development` to `master`. The fix is on `development`, and the issue stays open until that merge. See the chapter "Issues" in `.github/RELEASING.md`.
 - When the phase is done, update the readme of the repository if it should describe the branches. Then remove this phase, and the plan when the owner agrees.
 
 #### Facts to keep in mind
@@ -82,5 +84,15 @@ Work on a `development` branch, so the code on `master` is always the code of th
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
+<!-- region start: Question 1-->
+#### Question 1
+How do we get enough old versions to test the real unlist and the quota warning? nuget.org allows about 250 unlist calls per hour, and a published version can be unlisted but never deleted.
+
+- **Extra alphas:** tag a few alphas only for this test, then unlist them. The test can run soon, but those versions stay on nuget.org and the run uses up the quota for an hour.
+- **Normal releases:** wait until the alphas of normal work pile up, and let the next rc tag unlist them. It adds no extra versions, but the test comes late, and a small backlog never reaches the quota.
+- **Skip the quota warning:** test only the real unlist with the next rc tag that follows an alpha. It costs nothing, but the warning stays unproven until a real run hits the quota.
+
+Recommendation: Normal releases. The proof tag can be the first of those alphas, and nothing is published only for a test. The quota warning stays unproven until the backlog is big enough.
+<!-- region end: Question 1-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 3-->
