@@ -12,8 +12,8 @@ namespace Cat.Inbox.Abstractions;
 /// <para>
 /// Before the work, the caller claims the row with <see cref="ClaimAsync"/>, in a save of its own. A second copy of the message
 /// then fails on the key, so the work never runs twice at the same moment. <see cref="MarkHandled"/> changes the claimed row to handled
-/// without a save, so the <c>SaveChanges</c> of the handler commits the mark with the work. After a failure the caller releases the row
-/// with <see cref="ReleaseAsync"/>, so a retry runs.
+/// without a save. Inside an open <see cref="CatInboxHandling"/>, the first save of the work commits the mark with it, also in a scope of its own.
+/// After a failure the caller releases the row with <see cref="ReleaseAsync"/>, so a retry runs.
 /// </para>
 /// <para>
 /// A handler saves once, or in one transaction. A handler that saves part of its work and fails afterwards runs that part again on the retry.
@@ -71,9 +71,10 @@ public interface ICatInboxStore
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Changes the row that this scope claimed or took over to handled. It does not save. The next <c>SaveChanges</c> on the context,
-    /// such as the one of the handler, commits the mark with the work. The mark only lands on a row that still carries the token of the claim,
-    /// so a save after another copy took the claim over fails.
+    /// Changes the row that this scope claimed or took over to handled. It does not save. Inside an open <see cref="CatInboxHandling"/>,
+    /// a store that supports it hands the mark to the first save of the work, in any scope. Otherwise the next <c>SaveChanges</c> on the context
+    /// of this scope commits it. The mark only lands on a row that still carries the token of the claim, so a save after another copy took
+    /// the claim over fails.
     /// </summary>
     /// <param name="messageId">The ID of the message.</param>
     void MarkHandled(string messageId);
@@ -90,11 +91,11 @@ public interface ICatInboxStore
 
     /// <summary>
     /// Saves a row of <see cref="Add"/> or a mark of <see cref="MarkHandled"/> that is still not saved, such as after a handler that saves nothing.
-    /// A row that the handler saved with its work leaves nothing to do. The receiver and the endpoint filter call it only after a success.
-    /// A store on a unit of work also saves the other changes that are still pending in it.
+    /// A mark that went out with the work is not saved again. The receiver and the endpoint filter call it only after a success.
+    /// A store on a unit of work also saves the other changes that are still pending in it, such as an outbox row.
     /// </summary>
     /// <param name="cancellationToken">Token to cancel the work.</param>
-    /// <returns>True when a row was saved, false when nothing was pending.</returns>
+    /// <returns>True when an inbox row was saved, false when none was pending.</returns>
     Task<bool> SavePendingAsync(CancellationToken cancellationToken = default);
 
     /// <summary>

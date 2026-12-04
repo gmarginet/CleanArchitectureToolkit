@@ -33,6 +33,13 @@ It stores the ID of a handled message in the same `SaveChanges` as the work of t
 
 | Classes | |
 | :--- | :--- |
+| [CatInboxInterceptor&lt;TDbContext&gt;](CatInboxInterceptor_TDbContext_.md 'Cat\.Inbox\.EFCore\.CatInboxInterceptor\<TDbContext\>') | Adds the pending mark of the inbox to the first save of the work, in any scope of the handling, so the work and the mark commit together\. It also follows the transaction of that save, so a mark inside a transaction only counts as saved after the commit\. |
+| [CatInboxInterceptor&lt;TDbContext&gt;\.HeldBackRow](CatInboxInterceptor_TDbContext_.HeldBackRow.md 'Cat\.Inbox\.EFCore\.CatInboxInterceptor\<TDbContext\>\.HeldBackRow') | |
 | [CatInboxMessage](CatInboxMessage.md 'Cat\.Inbox\.EFCore\.CatInboxMessage') | One row of the inbox table: a message that the service handled, or that a copy claimed and is handling right now\. |
 | [EfCoreInboxStore&lt;TDbContext&gt;](EfCoreInboxStore_TDbContext_.md 'Cat\.Inbox\.EFCore\.EfCoreInboxStore\<TDbContext\>') | [ICatInboxStore](../../../Cat.Inbox/namespaces/Cat.Inbox.Abstractions/ICatInboxStore.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore') on a `DbContext` of the service\. |
+| [InboxPendingMark](InboxPendingMark.md 'Cat\.Inbox\.EFCore\.InboxPendingMark') | The mark of one handling that is not saved yet\. The EF Core store puts it in the open [CatInboxHandling](../../../Cat.Inbox/namespaces/Cat.Inbox.Abstractions/CatInboxHandling.md 'Cat\.Inbox\.Abstractions\.CatInboxHandling'), and the interceptor adds it to the first save of the work\. Every change goes through a lock, because a handler can run work in parallel\. |
 | [ModelBuilderExtensions](ModelBuilderExtensions.md 'Cat\.Inbox\.EFCore\.ModelBuilderExtensions') | Adds the inbox table to the model of a `DbContext`\. |
+
+| Enums | |
+| :--- | :--- |
+| [InboxMarkState](InboxMarkState.md 'Cat\.Inbox\.EFCore\.InboxMarkState') | What a pending mark is doing\. |

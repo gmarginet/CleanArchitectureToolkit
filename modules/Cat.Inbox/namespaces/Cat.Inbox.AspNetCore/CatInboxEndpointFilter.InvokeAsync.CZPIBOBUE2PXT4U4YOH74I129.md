@@ -29,8 +29,8 @@
 ## CatInboxEndpointFilter\.InvokeAsync\(EndpointFilterInvocationContext, EndpointFilterDelegate, Func\<EndpointFilterInvocationContext,string\>, string, int, TimeSpan\) Method
 
 Claims the call in the inbox before the endpoint runs\. A call that was handled before gets the repeat status, and a call that another
-copy handles right now gets `409 Conflict`\. After a success the mark of the claim is saved with the work, or by the filter when the
-endpoint saved nothing\. After a failure the claim is released, so a retry of the provider runs the endpoint again\.
+copy handles right now gets `409 Conflict`\. After a success the mark of the claim is saved with the work, also in a scope of its own,
+or by the filter when no save of the work carried it\. After a failure the claim is released, so a retry of the provider runs the endpoint again\.
 
 ```csharp
 internal static System.Threading.Tasks.ValueTask<object?> InvokeAsync(Microsoft.AspNetCore.Http.EndpointFilterInvocationContext context, Microsoft.AspNetCore.Http.EndpointFilterDelegate next, System.Func<Microsoft.AspNetCore.Http.EndpointFilterInvocationContext,string?> readId, string idSource, int repeatStatusCode, System.TimeSpan claimDuration);

@@ -5,6 +5,16 @@ F:Cat.Inbox.Abstractions.CatInboxClaimResult.Released|CatInboxClaimResult.md#Cat
 F:Cat.Inbox.Abstractions.CatInboxClaimResult.Held|CatInboxClaimResult.md#Cat.Inbox.Abstractions.CatInboxClaimResult.Held|Held
 N:Cat.Inbox.Abstractions|Cat.Inbox.Abstractions.md|Cat.Inbox.Abstractions
 T:Cat.Inbox.Abstractions.CatInboxClaimResult|CatInboxClaimResult.md|CatInboxClaimResult
+F:Cat.Inbox.Abstractions.CatInboxHandling.CurrentSlot|CatInboxHandling.CurrentSlot.md|CurrentSlot
+P:Cat.Inbox.Abstractions.CatInboxHandling.Current|CatInboxHandling.Current.md|Current
+M:Cat.Inbox.Abstractions.CatInboxHandling.Begin|CatInboxHandling.Begin().md|Begin()
+M:Cat.Inbox.Abstractions.CatInboxHandling.#cctor|CatInboxHandling.CatInboxHandling().md|CatInboxHandling()
+T:Cat.Inbox.Abstractions.CatInboxHandling|CatInboxHandling.md|CatInboxHandling
+F:Cat.Inbox.Abstractions.CatInboxHold.Current|CatInboxHold.Current.md|Current
+P:Cat.Inbox.Abstractions.CatInboxHold.IsOpen|CatInboxHold.IsOpen.md|IsOpen
+M:Cat.Inbox.Abstractions.CatInboxHold.Open|CatInboxHold.Open().md|Open()
+M:Cat.Inbox.Abstractions.CatInboxHold.#cctor|CatInboxHold.CatInboxHold().md|CatInboxHold()
+T:Cat.Inbox.Abstractions.CatInboxHold|CatInboxHold.md|CatInboxHold
 F:Cat.Inbox.Abstractions.CatInboxTakeOverResult.None|CatInboxTakeOverResult.md#Cat.Inbox.Abstractions.CatInboxTakeOverResult.None|None
 F:Cat.Inbox.Abstractions.CatInboxTakeOverResult.Retried|CatInboxTakeOverResult.md#Cat.Inbox.Abstractions.CatInboxTakeOverResult.Retried|Retried
 F:Cat.Inbox.Abstractions.CatInboxTakeOverResult.TakenOver|CatInboxTakeOverResult.md#Cat.Inbox.Abstractions.CatInboxTakeOverResult.TakenOver|TakenOver
@@ -22,3 +32,19 @@ M:Cat.Inbox.Abstractions.ICatInboxStore.ReleaseAsync(System.String,System.String
 M:Cat.Inbox.Abstractions.ICatInboxStore.SavePendingAsync(System.Threading.CancellationToken)|ICatInboxStore.SavePendingAsync.SKK2NPURA5X25SMBANI16PRK5.md|SavePendingAsync(CancellationToken)
 M:Cat.Inbox.Abstractions.ICatInboxStore.DeleteOlderThanAsync(System.DateTimeOffset,System.Threading.CancellationToken)|ICatInboxStore.DeleteOlderThanAsync.ZSNZ2XNKS2TRPMDQ6MEZAWH6.md|DeleteOlderThanAsync(DateTimeOffset, CancellationToken)
 T:Cat.Inbox.Abstractions.ICatInboxStore|ICatInboxStore.md|ICatInboxStore
+F:Cat.Inbox.Abstractions.CatInboxHandling.Slot._closed|CatInboxHandling.Slot._closed.md|_closed
+P:Cat.Inbox.Abstractions.CatInboxHandling.Slot.Mark|CatInboxHandling.Slot.Mark.md|Mark
+P:Cat.Inbox.Abstractions.CatInboxHandling.Slot.IsClosed|CatInboxHandling.Slot.IsClosed.md|IsClosed
+M:Cat.Inbox.Abstractions.CatInboxHandling.Slot.Close|CatInboxHandling.Slot.Close().md|Close()
+T:Cat.Inbox.Abstractions.CatInboxHandling.Slot|CatInboxHandling.Slot.md|Slot
+F:Cat.Inbox.Abstractions.CatInboxHandling.Scope._slot|CatInboxHandling.Scope._slot.md|_slot
+F:Cat.Inbox.Abstractions.CatInboxHandling.Scope._previous|CatInboxHandling.Scope._previous.md|_previous
+F:Cat.Inbox.Abstractions.CatInboxHandling.Scope._disposed|CatInboxHandling.Scope._disposed.md|_disposed
+M:Cat.Inbox.Abstractions.CatInboxHandling.Scope.#ctor(Cat.Inbox.Abstractions.CatInboxHandling.Slot,Cat.Inbox.Abstractions.CatInboxHandling.Slot)|CatInboxHandling.Scope..ctor.WF4SUOAQ9Y8LD86TC5R7F8PRB.md|Scope(Slot, Slot)
+M:Cat.Inbox.Abstractions.CatInboxHandling.Scope.Dispose|CatInboxHandling.Scope.Dispose().md|Dispose()
+T:Cat.Inbox.Abstractions.CatInboxHandling.Scope|CatInboxHandling.Scope.md|Scope
+F:Cat.Inbox.Abstractions.CatInboxHold.Hold._previous|CatInboxHold.Hold._previous.md|_previous
+F:Cat.Inbox.Abstractions.CatInboxHold.Hold._disposed|CatInboxHold.Hold._disposed.md|_disposed
+M:Cat.Inbox.Abstractions.CatInboxHold.Hold.#ctor(Cat.Inbox.Abstractions.CatInboxHold.Hold)|CatInboxHold.Hold..ctor.C6FLC2BT2BAEINXZV82TVAFJ3.md|Hold(Hold)
+M:Cat.Inbox.Abstractions.CatInboxHold.Hold.Dispose|CatInboxHold.Hold.Dispose().md|Dispose()
+T:Cat.Inbox.Abstractions.CatInboxHold.Hold|CatInboxHold.Hold.md|Hold

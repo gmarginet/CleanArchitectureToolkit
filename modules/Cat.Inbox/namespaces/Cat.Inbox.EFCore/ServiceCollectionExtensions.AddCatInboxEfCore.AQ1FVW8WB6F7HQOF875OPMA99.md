@@ -28,7 +28,7 @@
 
 ## ServiceCollectionExtensions\.AddCatInboxEfCore\<TDbContext\>\(this IServiceCollection\) Method
 
-Registers the inbox store on the given context\.
+Registers the inbox store on the given context, and the interceptor that adds the mark of the inbox to the first save of the work\.
 The context must call [AddCatInbox\(this ModelBuilder\)](ModelBuilderExtensions.AddCatInbox.63AAC2LQWDZDZ9K1VLGFR1HHB.md 'Cat\.Inbox\.EFCore\.ModelBuilderExtensions\.AddCatInbox\(this Microsoft\.EntityFrameworkCore\.ModelBuilder\)') in `OnModelCreating`\.
 
 ```csharp
@@ -53,3 +53,8 @@ The service collection to add to\.
 #### Returns
 [Microsoft\.Extensions\.DependencyInjection\.IServiceCollection](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.iservicecollection 'Microsoft\.Extensions\.DependencyInjection\.IServiceCollection')  
 The same service collection, so calls can be chained\.
+
+### Remarks
+The interceptor reaches the context through `ConfigureDbContext`, so it works with `AddDbContext`, `AddDbContextPool`,
+`AddDbContextFactory` and `AddPooledDbContextFactory`, before or after this call\. A context that only uses `OnConfiguring`
+needs [AddCatInboxInterceptor&lt;TDbContext&gt;\(this DbContextOptionsBuilder, ILoggerFactory\)](DbContextOptionsBuilderExtensions.AddCatInboxInterceptor.PP2VYVGI3GGGFDSDXR2911PB7.md 'Cat\.Inbox\.EFCore\.Extensions\.DbContextOptionsBuilderExtensions\.AddCatInboxInterceptor\<TDbContext\>\(this Microsoft\.EntityFrameworkCore\.DbContextOptionsBuilder, Microsoft\.Extensions\.Logging\.ILoggerFactory\)') there\.

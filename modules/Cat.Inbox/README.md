@@ -43,6 +43,7 @@ A payment provider sends a webhook at least once, and often twice. A handler tha
 - [Dependencies](#dependencies)
 - [Usage](#usage)
   - [Set up the store](#set-up-the-store)
+  - [The mark follows the work](#the-mark-follows-the-work)
   - [Skip a repeated webhook](#skip-a-repeated-webhook)
   - [Skip a repeated bus message](#skip-a-repeated-bus-message)
   - [See the repeats](#see-the-repeats)
@@ -67,7 +68,7 @@ A payment provider sends a webhook at least once, and often twice. A handler tha
 
 | Namespace | What it holds |
 |-----------|---------------|
-| [Cat.Inbox.Abstractions](namespaces/Cat.Inbox.Abstractions/index.md) | The contract of the inbox store. |
+| [Cat.Inbox.Abstractions](namespaces/Cat.Inbox.Abstractions/index.md) | The contract of the inbox store, the handling scope and the hold. |
 | [Cat.Inbox.AspNetCore](namespaces/Cat.Inbox.AspNetCore/index.md) | The endpoint filter that skips an inbound HTTP call that was handled before. |
 | [Cat.Inbox.EFCore](namespaces/Cat.Inbox.EFCore/index.md) | The inbox table and its store for EF Core. |
 
@@ -105,12 +106,35 @@ The store is plain EF Core, so it works on SQL Server and on PostgreSQL with the
 
 How a row lives:
 - **The claim.** Before the work, `ClaimAsync` inserts the row in a save of its own, marked as running, with the token of the copy in `ClaimedBy` and an expiry time in `ClaimExpiresAt`. A second copy fails on the key of the table, so the work never runs twice at the same moment. The store reads the row after a failed insert. Only when the row exists does a copy hold the claim. Otherwise the store throws the error of the database, so a short database error fails the handling and it is retried.
-- **The mark.** `MarkHandled` changes the tracked row to handled without a save. The next `SaveChanges` on the context, the one of the handler, commits the mark with the work. `SavePendingAsync` saves the mark after a success when the handler saved nothing, such as one that only calls a payment API or sends a mail. It returns false when nothing was pending.
+- **The mark.** `MarkHandled` changes the tracked row to handled without a save. The first save of the work commits the mark with it, also in a scope of its own, see [The mark follows the work](#the-mark-follows-the-work). `SavePendingAsync` saves the mark after a success when no save carried it, such as for a handler that only calls a payment API or sends a mail. It returns false when no inbox row was pending. It also saves the other pending changes of its context, such as an outbox row.
 - **The token.** The mark and a release only touch a row that still carries the token of their own claim. When another copy took the claim over in the meantime, the save of the handler fails with a `DbUpdateConcurrencyException`, and its work is rolled back with it.
 - **The release.** After a failed handling, also a cancelled one, `ReleaseAsync` sets the expiry to a fixed time long gone, so a retry takes the claim over at once. A row that the save of the handler already marked as handled goes back to running. A released row stays until the cleanup.
 - **The take over.** `TakeOverAsync` takes a released row first, and then, by the rule the caller passes, a claim that ran out or a claim that still runs. It is one update, so only one copy gets the row.
 - **Other changes first.** `ClaimAsync` throws an `InvalidOperationException` that names the pending changes when the context holds changes that are not saved yet. The save of the claim would write them before the work runs. Save them first, or put the inbox filter earlier.
-- **A handler saves once.** Save the work in one `SaveChanges`, or in one transaction. A handler that saves part of its work and fails afterwards, such as a service request that runs two commands that each save, runs that part again on the retry, because the release puts the row back to running. The module opens no transaction for the handler, because the handler decides when to start one.
+- **A handler saves once.** Save the work in one `SaveChanges`, or in one transaction. The first save carries the mark, so after a crash the repeat skips whatever came later, such as the second of two commands. The store logs a warning with the message type for a save after the mark. A handler that saves part of its work and fails afterwards runs that part again on the retry, because the release puts the row back to running. The module opens no transaction for the handler, because the handler decides when to start one.
+
+### The mark follows the work
+
+The receiver of `Cat.EventProcessor` and the endpoint filter open `CatInboxHandling` before the claim. `MarkHandled` puts the mark in it, and an EF Core interceptor that `AddCatInboxEfCore` registers adds the mark to the first save of the work. That save can be in any scope of the handling, such as the fresh scope and context of a command of `ICatCommandProcessor`, or of the service request of a `MapCat` endpoint. The work and the mark then commit in one `SaveChanges`.
+
+How it works:
+- **One save carries it.** Only a save of the context type of `AddCatInboxEfCore<TDbContext>` carries the mark, once. A context that tracks the row itself, such as the one of the receiver, commits it with its own row. Any other context gets a stub of the row.
+- **The token still counts.** The stub carries the token of the claim, so the save of the command fails with a `DbUpdateConcurrencyException` when another copy took the claim over. The work of the command rolls back with it.
+- **A failed save.** A save that fails or is cancelled rolled the mark back, so the next save carries it. Every try of a retry of `Cat.Resilience` runs in a fresh scope, and the try that succeeds carries the mark.
+- **A transaction of your own.** A save inside `BeginTransaction` carries the mark, but it only counts as saved at the commit. A rollback, or a dispose without a commit, puts it back to pending, so the next try carries it. A second save in the same transaction logs no warning, because it commits with the mark. While a `TransactionScope` is open, no save carries the mark, and the receiver saves it after the handling.
+- **The hold.** While a `CatInboxHold` is open, no save carries the mark. `Cat.FluentWorkflows` opens one around every run and resume of a workflow, because its steps save more than once. The mark then goes out with the save of the saga instance, or with the save of the receiver after a plain workflow. Open a hold of your own around work that saves more than once and is safe to repeat.
+- **After the handling.** The receiver and the endpoint filter close the handling at the end, so a task the handler didn't await never carries the mark.
+
+The interceptor reaches the context through `ConfigureDbContext`, so it works with `AddDbContext`, `AddDbContextPool`, `AddDbContextFactory` and `AddPooledDbContextFactory`. A context that only configures itself in `OnConfiguring` needs one line there:
+
+```csharp
+protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+{
+    optionsBuilder.UseSqlServer(connectionString).AddCatInboxInterceptor<OrdersDbContext>(loggerFactory);
+}
+```
+
+The logger factory is optional. Without it the warning of a second save isn't logged. The line next to `AddCatInboxEfCore` does no harm.
 
 `ExistsAsync` and `Add` stay for a handler of your own that checks the inbox by hand. `ExistsAsync` only counts a handled row, and `Add` adds a handled row without a claim. A store of your own implements every method of `ICatInboxStore`.
 
@@ -129,8 +153,8 @@ app.MapPost("/webhooks/refund", HandleRefund).WithCatInbox((RefundEvent e) => e.
 ```
 
 What to know:
-- **The claim before the work.** The filter claims the call in the inbox, in a save of its own, before the endpoint runs. After a success the mark rides on the `SaveChanges` of the endpoint, so the work and the mark commit together. An endpoint that saves nothing, such as one that only calls a payment API, still gets its mark, because the filter saves it after a success.
-- **Save through the context of the endpoint scope.** Use the `DbContext` of the request, or `ICatCurrentScopeCommandProcessor` of `Cat.Commands`. `ICatCommandProcessor` opens a new scope and saves with another context. The filter then saves the mark after the work, in a second save, and a crash between the two saves runs the work again on a repeat.
+- **The claim before the work.** The filter claims the call in the inbox, in a save of its own, before the endpoint runs. After a success the mark rides on the first `SaveChanges` of the work, so the work and the mark commit together. An endpoint that saves nothing, such as one that only calls a payment API, still gets its mark, because the filter saves it after a success.
+- **Any scope works.** The mark rides on the first save of the work, also when it runs in a scope of its own, such as a command of `ICatCommandProcessor` or the service request of a `MapCat` endpoint of `Cat.Minimal.Api`. See [The mark follows the work](#the-mark-follows-the-work).
 - **A call that fails.** The filter releases the claim after an exception, a cancelled call, or a status of 400 or more, so the provider can send the call again and the retry runs. It also looks inside a typed union such as `Results<Ok, BadRequest>`, so a failure hidden in the union releases the claim too.
 - **The answer to a repeat.** The filter skips the work and answers `200 OK` with no body. Pass another status per endpoint, such as `.WithCatInbox("webhook-id", StatusCodes.Status204NoContent)`. The inbox saves no answer of the first call, because a webhook provider only looks at the status.
 - **Two copies at the same moment.** The second copy finds the claim of the first and answers `409 Conflict` with no body, so the provider sends it again later. The work runs once.
@@ -186,7 +210,7 @@ What to know:
 
 ### Upgrade from 1.0.0-rc.2
 
-The version after `1.0.0-rc.2` adds the claim. It changes the table, the store and the key of a webhook row. Do these steps when you upgrade.
+The version after `1.0.0-rc.2` adds the claim, and the mark follows the work. It changes the table, the store and the key of a webhook row. Do these steps when you upgrade.
 
 **The table.** `CatInbox` gets the columns `ClaimedBy` and `ClaimExpiresAt`, both nullable, and an index on `HandledAt`. The rows of before stay valid, as handled rows.
 - Code first: add a migration to the context that calls `AddCatInbox`.
@@ -203,6 +227,9 @@ CREATE INDEX IF NOT EXISTS "IX_CatInbox_HandledAt" ON "CatInbox" ("HandledAt");
 - **The key of a webhook.** The filter puts the route in front of the id. The rows of the old form no longer match, so a repeat of a call that was handled just before the deploy runs the work again. The rows of the receiver keep their form.
 - **A copy at the same moment.** It used to fail on the key with an unhandled exception and an error log. It now gets `409 Conflict`, and the work runs once.
 - **The error log is gone.** The filter no longer logs "did not save its inbox row" for an endpoint that saves nothing. It saves the mark itself.
+- **The mark follows the work.** The first save of the work carries the mark, also in a scope of its own. You can replace `ICatCurrentScopeCommandProcessor` with `ICatCommandProcessor` in a handler that used it only for the inbox. A `MapCat` endpoint with `WithCatInbox` now saves the work and the mark together.
+- **A second save logs a warning.** A handling that saves again after the mark went out logs a warning with the message type. Save the work once, or in one transaction.
+- **A context that only uses `OnConfiguring`.** Add `AddCatInboxInterceptor<TDbContext>()` there, see [The mark follows the work](#the-mark-follows-the-work). Without it the context keeps the second save of the mark.
 
 **A store of your own.** `ICatInboxStore` gets `ClaimAsync`, `TakeOverAsync`, `MarkHandled` and `ReleaseAsync`. An `ICatHandledMessages` of your own in `Cat.EventProcessor` changes too. See the module readme of `Cat.EventProcessor`.
 

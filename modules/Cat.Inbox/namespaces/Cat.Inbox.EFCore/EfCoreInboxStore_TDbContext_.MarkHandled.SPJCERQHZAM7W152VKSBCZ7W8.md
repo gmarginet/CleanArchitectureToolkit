@@ -28,9 +28,10 @@
 
 ## EfCoreInboxStore\<TDbContext\>\.MarkHandled\(string\) Method
 
-Changes the row that this scope claimed or took over to handled\. It does not save\. The next `SaveChanges` on the context,
-such as the one of the handler, commits the mark with the work\. The mark only lands on a row that still carries the token of the claim,
-so a save after another copy took the claim over fails\.
+Changes the row that this scope claimed or took over to handled\. It does not save\. Inside an open [CatInboxHandling](../../../Cat.Inbox/namespaces/Cat.Inbox.Abstractions/CatInboxHandling.md 'Cat\.Inbox\.Abstractions\.CatInboxHandling'),
+a store that supports it hands the mark to the first save of the work, in any scope\. Otherwise the next `SaveChanges` on the context
+of this scope commits it\. The mark only lands on a row that still carries the token of the claim, so a save after another copy took
+the claim over fails\.
 
 ```csharp
 public void MarkHandled(string messageId);

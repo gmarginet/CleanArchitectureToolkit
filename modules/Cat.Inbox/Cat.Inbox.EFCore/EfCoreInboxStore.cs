@@ -23,6 +23,9 @@ internal sealed class EfCoreInboxStore<TDbContext> : ICatInboxStore
 
     private readonly TDbContext _dbContext;
 
+    // The mark of the handling that this store claimed for, or null.
+    private InboxPendingMark? _mark;
+
     /// <summary>
     /// Creates the store.
     /// </summary>
@@ -220,12 +223,22 @@ internal sealed class EfCoreInboxStore<TDbContext> : ICatInboxStore
 
         entry.Entity.ClaimExpiresAt = null;
         entry.Entity.HandledAt = DateTimeOffset.UtcNow;
+
+        // The mark follows the work: the interceptor adds it to the first save of the handling, in any scope.
+        var slot = CatInboxHandling.Current;
+        if (slot is { Mark: null })
+        {
+            _mark = new InboxPendingMark(slot, typeof(TDbContext), messageId, entry.Entity.MessageType,
+                entry.Property(row => row.ClaimedBy).OriginalValue);
+            slot.Mark = _mark;
+        }
     }
 
     /// <inheritdoc />
     public async Task ReleaseAsync(string messageId, string holder, CancellationToken cancellationToken = default)
     {
         // The mark must not reach the database with a later save.
+        _mark?.Close();
         DetachTracked(messageId);
 
         await Messages
@@ -244,6 +257,28 @@ internal sealed class EfCoreInboxStore<TDbContext> : ICatInboxStore
     /// <inheritdoc />
     public async Task<bool> SavePendingAsync(CancellationToken cancellationToken = default)
     {
+        // Closed first, so the save below neither carries the mark again nor counts as a second save of the work.
+        var mark = _mark;
+        if (mark != null)
+        {
+            if (mark.Close() == InboxMarkState.Saved)
+            {
+                // The mark went out with the work. Other changes of this context, such as an outbox row of a handler that publishes, still need a save.
+                DetachTracked(mark.MessageId);
+                if (_dbContext.ChangeTracker.HasChanges())
+                {
+                    await _dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                }
+
+                return false;
+            }
+
+            // No save kept the mark. A transaction that rolled back can leave the row tracked as saved, or detached, so the mark is set again here.
+            PutMarkInTheContext(mark);
+            await _dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return true;
+        }
+
         var pending = _dbContext.ChangeTracker.Entries<CatInboxMessage>()
             .Any(entry => entry.State is EntityState.Added or EntityState.Modified);
         if (!pending)
@@ -253,6 +288,19 @@ internal sealed class EfCoreInboxStore<TDbContext> : ICatInboxStore
 
         await _dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;
+    }
+
+    private void PutMarkInTheContext(InboxPendingMark mark)
+    {
+        var entry = _dbContext.ChangeTracker.Entries<CatInboxMessage>().FirstOrDefault(tracked => tracked.Entity.MessageId == mark.MessageId)
+                    ?? Messages.Attach(new CatInboxMessage { MessageId = mark.MessageId, MessageType = mark.MessageType, ClaimedBy = mark.Token });
+
+        // The token of the claim stays the original value, so the save still fails when another copy took the claim over.
+        entry.Property(row => row.ClaimedBy).OriginalValue = mark.Token;
+        entry.Entity.ClaimExpiresAt = null;
+        entry.Entity.HandledAt = DateTimeOffset.UtcNow;
+        entry.Property(row => row.ClaimExpiresAt).IsModified = true;
+        entry.Property(row => row.HandledAt).IsModified = true;
     }
 
     /// <inheritdoc />

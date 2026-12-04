@@ -30,6 +30,14 @@
 
 The contract of the inbox store, which remembers the ids of the work that was handled before\.
 
+| Classes | |
+| :--- | :--- |
+| [CatInboxHandling](CatInboxHandling.md 'Cat\.Inbox\.Abstractions\.CatInboxHandling') | Opens the handling of one message or call, so the mark of the inbox can follow the work into every scope that the handling opens\. The receiver of `Cat.EventProcessor` and the endpoint filter of `Cat.Inbox.AspNetCore` open it\. A handler doesn't need it\. |
+| [CatInboxHandling\.Scope](CatInboxHandling.Scope.md 'Cat\.Inbox\.Abstractions\.CatInboxHandling\.Scope') | |
+| [CatInboxHandling\.Slot](CatInboxHandling.Slot.md 'Cat\.Inbox\.Abstractions\.CatInboxHandling\.Slot') | The state of one handling\. A store keeps its pending mark in it\. |
+| [CatInboxHold](CatInboxHold.md 'Cat\.Inbox\.Abstractions\.CatInboxHold') | Holds the mark of the inbox back while work that saves more than once runs, such as a workflow of `Cat.FluentWorkflows`\. While a hold is open, a save doesn't carry the mark\. The mark then goes out with a later save, such as the save of a saga instance, or with the save of the receiver after the handling\. |
+| [CatInboxHold\.Hold](CatInboxHold.Hold.md 'Cat\.Inbox\.Abstractions\.CatInboxHold\.Hold') | |
+
 | Interfaces | |
 | :--- | :--- |
 | [ICatInboxStore](ICatInboxStore.md 'Cat\.Inbox\.Abstractions\.ICatInboxStore') | Remembers which messages or calls the service handled\. The receiver of `Cat.EventProcessor` and the endpoint filter of `Cat.Inbox.AspNetCore` call it\. The store works on the context of the current scope, the same one the handler uses\. |

@@ -29,8 +29,8 @@ internal static class CatInboxEndpointFilter
 
     /// <summary>
     /// Claims the call in the inbox before the endpoint runs. A call that was handled before gets the repeat status, and a call that another
-    /// copy handles right now gets <c>409 Conflict</c>. After a success the mark of the claim is saved with the work, or by the filter when the
-    /// endpoint saved nothing. After a failure the claim is released, so a retry of the provider runs the endpoint again.
+    /// copy handles right now gets <c>409 Conflict</c>. After a success the mark of the claim is saved with the work, also in a scope of its own,
+    /// or by the filter when no save of the work carried it. After a failure the claim is released, so a retry of the provider runs the endpoint again.
     /// </summary>
     internal static async ValueTask<object?> InvokeAsync(
         EndpointFilterInvocationContext context,
@@ -55,6 +55,9 @@ internal static class CatInboxEndpointFilter
                 messageType, idSource);
             return await next(context);
         }
+
+        // Opened in this method, because it awaits the endpoint. The mark then follows the work into a scope of its own, such as the one of a command.
+        using var handling = CatInboxHandling.Begin();
 
         var key = InboxKeyOf(route, id!);
         var store = services.GetRequiredService<ICatInboxStore>();
@@ -98,7 +101,7 @@ internal static class CatInboxEndpointFilter
             }
         }
 
-        // The mark rides on the save of the endpoint, so the work and the mark commit together.
+        // The mark rides on the first save of the work, so the work and the mark commit together.
         store.MarkHandled(key);
 
         object? result;

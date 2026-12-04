@@ -30,4 +30,6 @@
 
 | Classes | |
 | :--- | :--- |
+| [DbContextOptionsBuilderExtensions](DbContextOptionsBuilderExtensions.md 'Cat\.Inbox\.EFCore\.Extensions\.DbContextOptionsBuilderExtensions') | Adds the interceptor of the inbox to a context that `AddCatInboxEfCore` can't reach\. |
+| [DbContextOptionsBuilderExtensions\.Interceptors&lt;TDbContext&gt;](DbContextOptionsBuilderExtensions.Interceptors_TDbContext_.md 'Cat\.Inbox\.EFCore\.Extensions\.DbContextOptionsBuilderExtensions\.Interceptors\<TDbContext\>') | |
 | [ServiceCollectionExtensions](ServiceCollectionExtensions.md 'Cat\.Inbox\.EFCore\.Extensions\.ServiceCollectionExtensions') | Registration helpers for the EF Core inbox\. |

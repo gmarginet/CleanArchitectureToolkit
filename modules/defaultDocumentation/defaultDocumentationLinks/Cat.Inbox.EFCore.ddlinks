@@ -1,16 +1,40 @@
 ../../../Cat.Inbox/namespaces/Cat.Inbox.EFCore/
+F:Cat.Inbox.EFCore.CatInboxInterceptor`1._logger|CatInboxInterceptor_TDbContext_._logger.md|_logger
+F:Cat.Inbox.EFCore.CatInboxInterceptor`1._heldBack|CatInboxInterceptor_TDbContext_._heldBack.md|_heldBack
+F:Cat.Inbox.EFCore.CatInboxInterceptor`1._stubs|CatInboxInterceptor_TDbContext_._stubs.md|_stubs
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.#ctor(Microsoft.Extensions.Logging.ILoggerFactory)|CatInboxInterceptor_TDbContext_..ctor.IQMY2DRSZO99FURDA5DO0N878.md|CatInboxInterceptor(ILoggerFactory)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.SavingChanges(Microsoft.EntityFrameworkCore.Diagnostics.DbContextEventData,Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult{System.Int32})|CatInboxInterceptor_TDbContext_.SavingChanges.5KQGDZ90XB0C58HP2VT5A54I6.md|SavingChanges(DbContextEventData, InterceptionResult<int>)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.SavingChangesAsync(Microsoft.EntityFrameworkCore.Diagnostics.DbContextEventData,Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult{System.Int32},System.Threading.CancellationToken)|CatInboxInterceptor_TDbContext_.SavingChangesAsync.SVLB9SRSGJEARQBEY96QKXJ3E.md|SavingChangesAsync(DbContextEventData, InterceptionResult<int>, CancellationToken)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.SavedChanges(Microsoft.EntityFrameworkCore.Diagnostics.SaveChangesCompletedEventData,System.Int32)|CatInboxInterceptor_TDbContext_.SavedChanges.SJN0RCNWK3PHGG6AQTS7VH7IC.md|SavedChanges(SaveChangesCompletedEventData, int)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.SavedChangesAsync(Microsoft.EntityFrameworkCore.Diagnostics.SaveChangesCompletedEventData,System.Int32,System.Threading.CancellationToken)|CatInboxInterceptor_TDbContext_.SavedChangesAsync.2VBT46TU5RAVLCZHP4VZUP7O3.md|SavedChangesAsync(SaveChangesCompletedEventData, int, CancellationToken)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.SaveChangesFailed(Microsoft.EntityFrameworkCore.Diagnostics.DbContextErrorEventData)|CatInboxInterceptor_TDbContext_.SaveChangesFailed.DXDFW86QVQPLNXSFXV3XLIJ2.md|SaveChangesFailed(DbContextErrorEventData)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.SaveChangesFailedAsync(Microsoft.EntityFrameworkCore.Diagnostics.DbContextErrorEventData,System.Threading.CancellationToken)|CatInboxInterceptor_TDbContext_.SaveChangesFailedAsync.7A083G1DXL5N01HMWSZZZTVU1.md|SaveChangesFailedAsync(DbContextErrorEventData, CancellationToken)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.SaveChangesCanceled(Microsoft.EntityFrameworkCore.Diagnostics.DbContextEventData)|CatInboxInterceptor_TDbContext_.SaveChangesCanceled.F0SE901GC0Q84KKAE3VN9Z0L7.md|SaveChangesCanceled(DbContextEventData)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.SaveChangesCanceledAsync(Microsoft.EntityFrameworkCore.Diagnostics.DbContextEventData,System.Threading.CancellationToken)|CatInboxInterceptor_TDbContext_.SaveChangesCanceledAsync.CS50O0W3RE7X8TPEBXZGBJ9KB.md|SaveChangesCanceledAsync(DbContextEventData, CancellationToken)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.TransactionCommitted(System.Data.Common.DbTransaction,Microsoft.EntityFrameworkCore.Diagnostics.TransactionEndEventData)|CatInboxInterceptor_TDbContext_.TransactionCommitted.NWGIWIU3FR8P5LNQ19JBSO467.md|TransactionCommitted(DbTransaction, TransactionEndEventData)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.TransactionCommittedAsync(System.Data.Common.DbTransaction,Microsoft.EntityFrameworkCore.Diagnostics.TransactionEndEventData,System.Threading.CancellationToken)|CatInboxInterceptor_TDbContext_.TransactionCommittedAsync.DHAIJZ59ISF775UMY4DM2EXY9.md|TransactionCommittedAsync(DbTransaction, TransactionEndEventData, CancellationToken)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.TransactionRolledBack(System.Data.Common.DbTransaction,Microsoft.EntityFrameworkCore.Diagnostics.TransactionEndEventData)|CatInboxInterceptor_TDbContext_.TransactionRolledBack.9LM2C83DVGXQDRL9Q3SZF8W59.md|TransactionRolledBack(DbTransaction, TransactionEndEventData)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.TransactionRolledBackAsync(System.Data.Common.DbTransaction,Microsoft.EntityFrameworkCore.Diagnostics.TransactionEndEventData,System.Threading.CancellationToken)|CatInboxInterceptor_TDbContext_.TransactionRolledBackAsync.FKK0WGMJ3DP13FNVSJKLWOR6D.md|TransactionRolledBackAsync(DbTransaction, TransactionEndEventData, CancellationToken)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.BeforeSave(Microsoft.EntityFrameworkCore.DbContext)|CatInboxInterceptor_TDbContext_.BeforeSave.J6W9BYU1TM87KDXEUSHT85E33.md|BeforeSave(DbContext)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.StartCarry(Microsoft.EntityFrameworkCore.DbContext,Cat.Inbox.EFCore.InboxPendingMark,Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry{Cat.Inbox.EFCore.CatInboxMessage},System.Nullable{System.Guid})|CatInboxInterceptor_TDbContext_.StartCarry.L6VOYXPMD6R60US5XT1SHBN44.md|StartCarry(DbContext, InboxPendingMark, EntityEntry<CatInboxMessage>, Nullable<Guid>)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.AfterTheMark(Microsoft.EntityFrameworkCore.DbContext,Cat.Inbox.EFCore.InboxPendingMark,Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry{Cat.Inbox.EFCore.CatInboxMessage},System.Nullable{System.Guid})|CatInboxInterceptor_TDbContext_.AfterTheMark.GIN0J2F5EMPN71GFD5EDTDOY6.md|AfterTheMark(DbContext, InboxPendingMark, EntityEntry<CatInboxMessage>, Nullable<Guid>)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.HoldBack(Microsoft.EntityFrameworkCore.DbContext,Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry{Cat.Inbox.EFCore.CatInboxMessage})|CatInboxInterceptor_TDbContext_.HoldBack.YSB2R04TLT8YZ0T80QXU6UCW6.md|HoldBack(DbContext, EntityEntry<CatInboxMessage>)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.AfterSave(Microsoft.EntityFrameworkCore.DbContext,System.Boolean)|CatInboxInterceptor_TDbContext_.AfterSave.B1N3BVCZ2GXLDXPM5GT0BCEXE.md|AfterSave(DbContext, bool)
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.RestoreHeldBack(Microsoft.EntityFrameworkCore.DbContext)|CatInboxInterceptor_TDbContext_.RestoreHeldBack.K6R2E03WQEH5Q3A5DBCSOHEED.md|RestoreHeldBack(DbContext)
+N:Cat.Inbox.EFCore|Cat.Inbox.EFCore.md|Cat.Inbox.EFCore
+T:Cat.Inbox.EFCore.CatInboxInterceptor`1|CatInboxInterceptor_TDbContext_.md|CatInboxInterceptor<TDbContext>
 F:Cat.Inbox.EFCore.CatInboxMessage.ClaimedByMaxLength|CatInboxMessage.ClaimedByMaxLength.md|ClaimedByMaxLength
 P:Cat.Inbox.EFCore.CatInboxMessage.MessageId|CatInboxMessage.MessageId.md|MessageId
 P:Cat.Inbox.EFCore.CatInboxMessage.MessageType|CatInboxMessage.MessageType.md|MessageType
 P:Cat.Inbox.EFCore.CatInboxMessage.HandledAt|CatInboxMessage.HandledAt.md|HandledAt
 P:Cat.Inbox.EFCore.CatInboxMessage.ClaimedBy|CatInboxMessage.ClaimedBy.md|ClaimedBy
 P:Cat.Inbox.EFCore.CatInboxMessage.ClaimExpiresAt|CatInboxMessage.ClaimExpiresAt.md|ClaimExpiresAt
-N:Cat.Inbox.EFCore|Cat.Inbox.EFCore.md|Cat.Inbox.EFCore
 T:Cat.Inbox.EFCore.CatInboxMessage|CatInboxMessage.md|CatInboxMessage
 F:Cat.Inbox.EFCore.EfCoreInboxStore`1.DeleteChunkSize|EfCoreInboxStore_TDbContext_.DeleteChunkSize.md|DeleteChunkSize
 F:Cat.Inbox.EFCore.EfCoreInboxStore`1.ReleasedAt|EfCoreInboxStore_TDbContext_.ReleasedAt.md|ReleasedAt
 F:Cat.Inbox.EFCore.EfCoreInboxStore`1.NoExpiry|EfCoreInboxStore_TDbContext_.NoExpiry.md|NoExpiry
 F:Cat.Inbox.EFCore.EfCoreInboxStore`1._dbContext|EfCoreInboxStore_TDbContext_._dbContext.md|_dbContext
+F:Cat.Inbox.EFCore.EfCoreInboxStore`1._mark|EfCoreInboxStore_TDbContext_._mark.md|_mark
 P:Cat.Inbox.EFCore.EfCoreInboxStore`1.Messages|EfCoreInboxStore_TDbContext_.Messages.md|Messages
 M:Cat.Inbox.EFCore.EfCoreInboxStore`1.#ctor(`0)|EfCoreInboxStore_TDbContext_..ctor.3NDP0LCS64OG6ENCMLJ8E9S0F.md|EfCoreInboxStore(TDbContext)
 M:Cat.Inbox.EFCore.EfCoreInboxStore`1.ExistsAsync(System.String,System.Threading.CancellationToken)|EfCoreInboxStore_TDbContext_.ExistsAsync.M8IPLW4QKNSR7KJUJ5UH2QKF1.md|ExistsAsync(string, CancellationToken)
@@ -25,10 +49,50 @@ M:Cat.Inbox.EFCore.EfCoreInboxStore`1.MarkHandled(System.String)|EfCoreInboxStor
 M:Cat.Inbox.EFCore.EfCoreInboxStore`1.ReleaseAsync(System.String,System.String,System.Threading.CancellationToken)|EfCoreInboxStore_TDbContext_.ReleaseAsync.G3CMOU8RLALYT6S11PPW0FN33.md|ReleaseAsync(string, string, CancellationToken)
 M:Cat.Inbox.EFCore.EfCoreInboxStore`1.DetachTracked(System.String)|EfCoreInboxStore_TDbContext_.DetachTracked.QDSX7H0KHUAI055I89IYQAQW4.md|DetachTracked(string)
 M:Cat.Inbox.EFCore.EfCoreInboxStore`1.SavePendingAsync(System.Threading.CancellationToken)|EfCoreInboxStore_TDbContext_.SavePendingAsync.AZPNZZ0790L4NL6HUWKL14DB4.md|SavePendingAsync(CancellationToken)
+M:Cat.Inbox.EFCore.EfCoreInboxStore`1.PutMarkInTheContext(Cat.Inbox.EFCore.InboxPendingMark)|EfCoreInboxStore_TDbContext_.PutMarkInTheContext.80DSX2D1BR04P1LZ31ZE2G1I1.md|PutMarkInTheContext(InboxPendingMark)
 M:Cat.Inbox.EFCore.EfCoreInboxStore`1.DeleteOlderThanAsync(System.DateTimeOffset,System.Threading.CancellationToken)|EfCoreInboxStore_TDbContext_.DeleteOlderThanAsync.T3H8ACNC0L2Q4VN44IF79SNQ3.md|DeleteOlderThanAsync(DateTimeOffset, CancellationToken)
 T:Cat.Inbox.EFCore.EfCoreInboxStore`1|EfCoreInboxStore_TDbContext_.md|EfCoreInboxStore<TDbContext>
+F:Cat.Inbox.EFCore.InboxPendingMark._slot|InboxPendingMark._slot.md|_slot
+F:Cat.Inbox.EFCore.InboxPendingMark._state|InboxPendingMark._state.md|_state
+F:Cat.Inbox.EFCore.InboxPendingMark._carrier|InboxPendingMark._carrier.md|_carrier
+F:Cat.Inbox.EFCore.InboxPendingMark._transactionId|InboxPendingMark._transactionId.md|_transactionId
+P:Cat.Inbox.EFCore.InboxPendingMark.ContextType|InboxPendingMark.ContextType.md|ContextType
+P:Cat.Inbox.EFCore.InboxPendingMark.MessageId|InboxPendingMark.MessageId.md|MessageId
+P:Cat.Inbox.EFCore.InboxPendingMark.MessageType|InboxPendingMark.MessageType.md|MessageType
+P:Cat.Inbox.EFCore.InboxPendingMark.Token|InboxPendingMark.Token.md|Token
+P:Cat.Inbox.EFCore.InboxPendingMark.Current|InboxPendingMark.Current.md|Current
+P:Cat.Inbox.EFCore.InboxPendingMark.State|InboxPendingMark.State.md|State
+M:Cat.Inbox.EFCore.InboxPendingMark.#ctor(Cat.Inbox.Abstractions.CatInboxHandling.Slot,System.Type,System.String,System.String,System.String)|InboxPendingMark..ctor.LTETI2IA1GHZZG5GIPD1W9ECB.md|InboxPendingMark(Slot, Type, string, string, string)
+M:Cat.Inbox.EFCore.InboxPendingMark.TryStartCarry(Microsoft.EntityFrameworkCore.DbContext,System.Nullable{System.Guid})|InboxPendingMark.TryStartCarry.XQV511OKTNWZHM8K2TCPXCRI9.md|TryStartCarry(DbContext, Nullable<Guid>)
+M:Cat.Inbox.EFCore.InboxPendingMark.IsCarriedBy(Microsoft.EntityFrameworkCore.DbContext)|InboxPendingMark.IsCarriedBy.ET8XVSE5R2A5E8RSFQJ7CX294.md|IsCarriedBy(DbContext)
+M:Cat.Inbox.EFCore.InboxPendingMark.CarrySucceeded(Microsoft.EntityFrameworkCore.DbContext)|InboxPendingMark.CarrySucceeded.U2LCMSF2GFULHLD80HIZTNRP8.md|CarrySucceeded(DbContext)
+M:Cat.Inbox.EFCore.InboxPendingMark.CarryFailed(Microsoft.EntityFrameworkCore.DbContext)|InboxPendingMark.CarryFailed.MDTFGY10G1TG3BMDMMTG0A2N2.md|CarryFailed(DbContext)
+M:Cat.Inbox.EFCore.InboxPendingMark.Committed(System.Guid)|InboxPendingMark.Committed.QG77MML740806JKKX3LL2OY48.md|Committed(Guid)
+M:Cat.Inbox.EFCore.InboxPendingMark.RolledBack(System.Guid)|InboxPendingMark.RolledBack.J85R3R02WG1PUVSTAID7MGP37.md|RolledBack(Guid)
+M:Cat.Inbox.EFCore.InboxPendingMark.AwaitsCommitOf(System.Nullable{System.Guid})|InboxPendingMark.AwaitsCommitOf.8S84UKO5WT5T504CYFHO2ODK9.md|AwaitsCommitOf(Nullable<Guid>)
+M:Cat.Inbox.EFCore.InboxPendingMark.Close|InboxPendingMark.Close().md|Close()
+M:Cat.Inbox.EFCore.InboxPendingMark.BackToPending|InboxPendingMark.BackToPending().md|BackToPending()
+M:Cat.Inbox.EFCore.InboxPendingMark.Resolve|InboxPendingMark.Resolve().md|Resolve()
+M:Cat.Inbox.EFCore.InboxPendingMark.IsStillOpen|InboxPendingMark.IsStillOpen().md|IsStillOpen()
+T:Cat.Inbox.EFCore.InboxPendingMark|InboxPendingMark.md|InboxPendingMark
+F:Cat.Inbox.EFCore.InboxMarkState.Pending|InboxMarkState.md#Cat.Inbox.EFCore.InboxMarkState.Pending|Pending
+F:Cat.Inbox.EFCore.InboxMarkState.InFlight|InboxMarkState.md#Cat.Inbox.EFCore.InboxMarkState.InFlight|InFlight
+F:Cat.Inbox.EFCore.InboxMarkState.AwaitingCommit|InboxMarkState.md#Cat.Inbox.EFCore.InboxMarkState.AwaitingCommit|AwaitingCommit
+F:Cat.Inbox.EFCore.InboxMarkState.Saved|InboxMarkState.md#Cat.Inbox.EFCore.InboxMarkState.Saved|Saved
+F:Cat.Inbox.EFCore.InboxMarkState.Closed|InboxMarkState.md#Cat.Inbox.EFCore.InboxMarkState.Closed|Closed
+T:Cat.Inbox.EFCore.InboxMarkState|InboxMarkState.md|InboxMarkState
 M:Cat.Inbox.EFCore.ModelBuilderExtensions.AddCatInbox(Microsoft.EntityFrameworkCore.ModelBuilder)|ModelBuilderExtensions.AddCatInbox.63AAC2LQWDZDZ9K1VLGFR1HHB.md|AddCatInbox(this ModelBuilder)
 T:Cat.Inbox.EFCore.ModelBuilderExtensions|ModelBuilderExtensions.md|ModelBuilderExtensions
-M:Cat.Inbox.EFCore.Extensions.ServiceCollectionExtensions.AddCatInboxEfCore``1(Microsoft.Extensions.DependencyInjection.IServiceCollection)|ServiceCollectionExtensions.AddCatInboxEfCore.AQ1FVW8WB6F7HQOF875OPMA99.md|AddCatInboxEfCore<TDbContext>(this IServiceCollection)
+M:Cat.Inbox.EFCore.Extensions.DbContextOptionsBuilderExtensions.AddCatInboxInterceptor``1(Microsoft.EntityFrameworkCore.DbContextOptionsBuilder,Microsoft.Extensions.Logging.ILoggerFactory)|DbContextOptionsBuilderExtensions.AddCatInboxInterceptor.PP2VYVGI3GGGFDSDXR2911PB7.md|AddCatInboxInterceptor<TDbContext>(this DbContextOptionsBuilder, ILoggerFactory)
 N:Cat.Inbox.EFCore.Extensions|Cat.Inbox.EFCore.Extensions.md|Cat.Inbox.EFCore.Extensions
+T:Cat.Inbox.EFCore.Extensions.DbContextOptionsBuilderExtensions|DbContextOptionsBuilderExtensions.md|DbContextOptionsBuilderExtensions
+M:Cat.Inbox.EFCore.Extensions.ServiceCollectionExtensions.AddCatInboxEfCore``1(Microsoft.Extensions.DependencyInjection.IServiceCollection)|ServiceCollectionExtensions.AddCatInboxEfCore.AQ1FVW8WB6F7HQOF875OPMA99.md|AddCatInboxEfCore<TDbContext>(this IServiceCollection)
 T:Cat.Inbox.EFCore.Extensions.ServiceCollectionExtensions|ServiceCollectionExtensions.md|ServiceCollectionExtensions
+P:Cat.Inbox.EFCore.CatInboxInterceptor`1.HeldBackRow.Entry|CatInboxInterceptor_TDbContext_.HeldBackRow.Entry.md|Entry
+P:Cat.Inbox.EFCore.CatInboxInterceptor`1.HeldBackRow.HandledAt|CatInboxInterceptor_TDbContext_.HeldBackRow.HandledAt.md|HandledAt
+M:Cat.Inbox.EFCore.CatInboxInterceptor`1.HeldBackRow.#ctor(Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry{Cat.Inbox.EFCore.CatInboxMessage},System.DateTimeOffset)|CatInboxInterceptor_TDbContext_.HeldBackRow..ctor.ZBA1C7Q7T7AWYDP0VH5R34734.md|HeldBackRow(EntityEntry<CatInboxMessage>, DateTimeOffset)
+T:Cat.Inbox.EFCore.CatInboxInterceptor`1.HeldBackRow|CatInboxInterceptor_TDbContext_.HeldBackRow.md|HeldBackRow
+F:Cat.Inbox.EFCore.Extensions.DbContextOptionsBuilderExtensions.Interceptors`1.WithoutLogger|DbContextOptionsBuilderExtensions.Interceptors_TDbContext_.WithoutLogger.md|WithoutLogger
+F:Cat.Inbox.EFCore.Extensions.DbContextOptionsBuilderExtensions.Interceptors`1.WithLogger|DbContextOptionsBuilderExtensions.Interceptors_TDbContext_.WithLogger.md|WithLogger
+M:Cat.Inbox.EFCore.Extensions.DbContextOptionsBuilderExtensions.Interceptors`1.#cctor|DbContextOptionsBuilderExtensions.Interceptors_TDbContext_.Interceptors().md|Interceptors()
+T:Cat.Inbox.EFCore.Extensions.DbContextOptionsBuilderExtensions.Interceptors`1|DbContextOptionsBuilderExtensions.Interceptors_TDbContext_.md|Interceptors<TDbContext>
