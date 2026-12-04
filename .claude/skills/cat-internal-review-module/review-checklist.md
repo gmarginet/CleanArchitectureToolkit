@@ -83,6 +83,8 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Does it register a service twice, with `Add` where `TryAdd` fits, so a second call or the developer's own registration gives a surprise?
 - Does a singleton hold a scoped service, such as a `DbContext` or the current user?
 - Does the result depend on the order of the `Add...` calls, and does the readme name that order?
+- Does a registration that connects two modules, such as a bridge package or a flag like `AddCatSagasOutbox`, fail silently when the developer forgets it? Prefer a fact the module can read itself, such as a marker on a registered service, over a call the developer has to remember. Otherwise fail at start, or warn when forgetting it can be a fair choice. Check the call on every transport or host, not only one.
+- Does the module let a developer run work in the scope of the caller, so a command or a handler shares a `DbContext` it should not? A command always gets a fresh scope.
 
 ## Culture and casing
 - Does the code format or parse a number or a date with the culture of the machine, where it should use the invariant culture?
@@ -108,11 +110,15 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Do the tables of the templates in `templates/`, code first and database first, match the model of the module?
 - Does a PostgreSQL script in `templates/` upgrade an existing database by itself?
 - Is raw SQL built from input without parameters?
+- Does a base class or a default configuration fill a key that the model treats as generated? EF Core then takes a new entity that it finds through a navigation as a saved row. Test the save of a new child on a loaded entity.
+- Is a table that someone else owns read-only only by convention? Excluding it from migrations does not stop a write through a navigation.
+- Does a configuration method read the model at the moment it is called, such as the default schema? Then the order of the calls in `OnModelCreating` changes the result.
 
 ## Tests
 - Do the unit tests cover the failure paths, not only the happy path?
 - Do the integration tests cover each database the module supports?
 - Is there a test for the behavior the readme promises, such as the order or the retry?
+- Does a test check an order or a format in a form the database does not use? The text of a Guid sorts another way than a `uniqueidentifier` on SQL Server.
 - Does a fake or an in-memory version, in `Cat.UnitTesting` or in the tests of the module, follow the same rules as the real implementation? A fake that is kinder than the real one lets the tests of a developer pass while production fails.
 
 ## Documents and developer skills
@@ -157,3 +163,9 @@ Where a class came from, so the owner can see why it is here.
 - Configuration, shared defaults built for another use: the first review of `Cat.Scheduling` on 2026-12-02. The retry of a job ran in the `Internal` profile of `Cat.Resilience`, made for calls, so every job was cut off after 10 seconds and shared its circuit breaker with the commands.
 - Failure handling, a send turned into a deferred write: the first review of `Cat.Sql.Cdc` on 2026-12-03. With `AddCatOutbox`, the sink's send became an outbox row that nothing saved, while the reader saved its position, so every change was lost.
 - Several instances, a lease renewed only at the start of a round: the first review of `Cat.Sql.Cdc` on 2026-12-03. A round longer than `ClaimLease` let two instances take turns on the same batch, so they kept sending it and might never save.
+- Database, a key filled by a base class while the model says it is generated: the first review of `Cat.EFCore` on 2026-12-04. `CatEntityBase` sets `Id`, so a new child added to a loaded entity was saved as an `UPDATE` and the save threw.
+- Database, a table read-only by convention: the first review of `Cat.EFCore` on 2026-12-04. A new reference entity object on a navigation overwrote the row of its owner with empty values.
+- Database, a result that depends on the order of the configuration calls: the first review of `Cat.EFCore` on 2026-12-04. `HasDefaultSchema` after `ConfigureCatEntity` was ignored, and the tables went to `dbo`.
+- Tests, an order checked in a form the database does not use: the first review of `Cat.EFCore` on 2026-12-04. The test sorted the text of the Guids, while SQL Server sorts on the last six bytes first, so the `Id` index fragmented.
+- Registration, a bridge that can be forgotten without an error: the owner asked for a check of every bridge on 2026-12-04. A forgotten `AddCatSagasOutbox` made a saga wait forever, a forgotten validation decorator skipped every validator, and the start checks for the inbox and the authorization ran only in the Service Bus listener.
+- Registration, work pulled into the scope of the caller: question 8 of the `Cat.EFCore` review on 2026-12-04. `ICatCurrentScopeCommandProcessor` let a developer bypass the rule that a command is one transaction, only to save the inbox mark with the work.
