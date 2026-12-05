@@ -35,6 +35,9 @@ The outbox replaces it with one that stores the message, so the sender does not 
 public interface ICatOutgoingMessageSink
 ```
 
+Derived  
+↳ [ICatStoringMessageSink](ICatStoringMessageSink.md 'Cat\.Messaging\.Abstractions\.ICatStoringMessageSink')
+
 | Methods | |
 | :--- | :--- |
 | [AcceptAsync\(CatOutgoingMessage, CancellationToken\)](ICatOutgoingMessageSink.AcceptAsync.AYIJDI2SZDK94W0MEDXVMRZTB.md 'Cat\.Messaging\.Abstractions\.ICatOutgoingMessageSink\.AcceptAsync\(Cat\.Messaging\.Abstractions\.CatOutgoingMessage, System\.Threading\.CancellationToken\)') | Takes a message that is ready to leave the service\. |

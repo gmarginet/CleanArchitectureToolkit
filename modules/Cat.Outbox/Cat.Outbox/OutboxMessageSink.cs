@@ -8,7 +8,7 @@ namespace Cat.Outbox;
 /// <summary>
 /// <see cref="ICatOutgoingMessageSink"/> that stores the message in the outbox instead of sending it.
 /// </summary>
-internal sealed class OutboxMessageSink : ICatOutgoingMessageSink
+internal sealed class OutboxMessageSink : ICatStoringMessageSink
 {
     private readonly ICatOutboxStore _store;
 
