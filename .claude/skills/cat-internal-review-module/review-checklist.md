@@ -83,7 +83,7 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Does it register a service twice, with `Add` where `TryAdd` fits, so a second call or the developer's own registration gives a surprise?
 - Does a singleton hold a scoped service, such as a `DbContext` or the current user?
 - Does the result depend on the order of the `Add...` calls, and does the readme name that order?
-- Does a registration that connects two modules, such as a bridge package or a flag like `AddCatSagasOutbox`, fail silently when the developer forgets it? Prefer a fact the module can read itself, such as a marker on a registered service, over a call the developer has to remember. Otherwise fail at start, or warn when forgetting it can be a fair choice. Check the call on every transport or host, not only one.
+- Does a registration that connects two modules, such as a bridge package or a call that sets a flag, fail silently when the developer forgets it? Prefer a fact the module can read itself, such as a marker on a registered service, over a call the developer has to remember. Otherwise fail at start, or warn when forgetting it can be a fair choice. Check the call on every transport or host, not only one.
 - Does the module let a developer run work in the scope of the caller, so a command or a handler shares a `DbContext` it should not? A command always gets a fresh scope.
 
 ## Culture and casing
