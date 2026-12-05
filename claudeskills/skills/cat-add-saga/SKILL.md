@@ -21,7 +21,7 @@ A saga is a workflow that sends messages and waits for the answers. It keeps its
    - The service already has sagas: reuse the timeout queue name and the `Receive<CatSagaTimeout>()` it has. Declare the timeout once per service.
    - No sagas yet: propose a name of the service, such as `Orders.SagaTimeout`, and add `Receive<CatSagaTimeout>()` once.
    - A code first service adds a migration for the tables `CatSagas` and `CatSagaWaits`. A database first service gets both from `dotnet new cat-saga-table --Database <SqlServer|PostgreSQL>`.
-6. Use the outbox when the instances live in the database, and add `AddCatSagasOutbox()`, as "Use the outbox" shows. Without it a stop of the process or a failed send leaves a saga that waits forever. When the service has no outbox, offer `cat-add-outbox` and say what it costs to skip it.
+6. Use the outbox when the instances live in the database, on the same context, as "Use the outbox" shows. Without it a stop of the process or a failed send leaves a saga that waits forever. When the service has no outbox, offer `cat-add-outbox` and say what it costs to skip it.
 7. The service that answers needs `cat-add-message-handler` for the request. It copies the correlation id of the request into its answer. That id is the id of the wait, not of the instance.
 8. Add the cleanup, as "Clean the saga table" shows: `DeleteFinishedOlderThanAsync` in a command handler that takes the time limit, scheduled with `cat-add-job` or any scheduler the service has. Ask how long a finished saga must stay, longer than an answer can come late.
 9. Tell the developer how they find a stuck saga, as "Find a stuck saga" shows: the meter `Cat.Sagas`, which `AddCatTelemetry` already adds, and `GetWaitingAsync` of `ICatSagaMaintenanceStore` for an admin endpoint. Add only what they want, and protect an endpoint like their other admin endpoints.
@@ -30,4 +30,4 @@ A saga is a workflow that sends messages and waits for the answers. It keeps its
 ## Rules
 - Follow the chapter "Rules to follow". A saga handler must be safe to run twice, so skip a repeated answer.
 - A flow in one process that never waits for another service is a plain workflow. Offer `cat-add-workflow`.
-- After an upgrade of `Cat.Sagas`, follow "Upgrade to wait ids and a timeout queue per service".
+- After an upgrade of `Cat.Sagas`, follow "Upgrade to wait ids and a timeout queue per service" and "Upgrade to a saga that finds the outbox".
