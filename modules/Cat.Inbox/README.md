@@ -227,7 +227,7 @@ CREATE INDEX IF NOT EXISTS "IX_CatInbox_HandledAt" ON "CatInbox" ("HandledAt");
 - **The key of a webhook.** The filter puts the route in front of the id. The rows of the old form no longer match, so a repeat of a call that was handled just before the deploy runs the work again. The rows of the receiver keep their form.
 - **A copy at the same moment.** It used to fail on the key with an unhandled exception and an error log. It now gets `409 Conflict`, and the work runs once.
 - **The error log is gone.** The filter no longer logs "did not save its inbox row" for an endpoint that saves nothing. It saves the mark itself.
-- **The mark follows the work.** The first save of the work carries the mark, also in a scope of its own. You can replace `ICatCurrentScopeCommandProcessor` with `ICatCommandProcessor` in a handler that used it only for the inbox. A `MapCat` endpoint with `WithCatInbox` now saves the work and the mark together.
+- **The mark follows the work.** The first save of the work carries the mark, also in a scope of its own. A `MapCat` endpoint with `WithCatInbox` now saves the work and the mark together.
 - **A second save logs a warning.** A handling that saves again after the mark went out logs a warning with the message type. Save the work once, or in one transaction.
 - **A context that only uses `OnConfiguring`.** Add `AddCatInboxInterceptor<TDbContext>()` there, see [The mark follows the work](#the-mark-follows-the-work). Without it the context keeps the second save of the mark.
 

@@ -63,7 +63,7 @@ The owner decided this phase on 2026-12-04, while answering question 8 of the `C
 #### Documents
 - The `Cat.Commands` readme: the chapter on the current scope (line 216 and its example) goes.
 - The `Cat.ServiceRequests` readme: the chapter "Process a request in the current scope" (line 220) goes.
-- The `Cat.Resilience` readme (line 191) and the XML doc of `AddCatCommandRetry` (`Cat.Resilience.Commands` `ServiceCollectionExtensions.cs:17`) drop the current scope processor. The `Cat.Inbox` and `Cat.EventProcessor` readmes no longer name it since phase 1 of the `Cat.Inbox` plan, but the upgrade note of the `Cat.Inbox` readme does.
+- The `Cat.Resilience` readme (line 191) and the XML doc of `AddCatCommandRetry` (`Cat.Resilience.Commands` `ServiceCollectionExtensions.cs:17`) drop the current scope processor.
 - The `Cat.UnitTesting` readme (lines 146 to 151).
 - The demo readme (lines 727 and 737).
 
