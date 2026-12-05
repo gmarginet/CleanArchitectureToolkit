@@ -26,29 +26,33 @@
   
 ##### >> [Cat\.Sagas Assembly](index.md 'index') >> [Cat\.Sagas Namespace](Cat.Sagas.md 'Cat\.Sagas') >> [CatSagaEngine Class](CatSagaEngine.md 'Cat\.Sagas\.CatSagaEngine')
 
-## CatSagaEngine\(ICatSagaStore, ICatSagaSerializer, CatSagaContext, ICatMessageSender, CatSagaOptions\) Constructor
+## CatSagaEngine\(ICatSagaStore, ICatSagaSerializer, CatSagaContext, ICatMessageSender, CatSagaSinkCheck, IServiceProvider\) Constructor
 
 ```csharp
-public CatSagaEngine(Cat.Sagas.Abstractions.ICatSagaStore store, Cat.Sagas.Abstractions.ICatSagaSerializer serializer, Cat.Sagas.CatSagaContext context, Cat.Messaging.Abstractions.ICatMessageSender sender, Cat.Sagas.CatSagaOptions options);
+public CatSagaEngine(Cat.Sagas.Abstractions.ICatSagaStore store, Cat.Sagas.Abstractions.ICatSagaSerializer serializer, Cat.Sagas.CatSagaContext context, Cat.Messaging.Abstractions.ICatMessageSender sender, Cat.Sagas.CatSagaSinkCheck sinkCheck, System.IServiceProvider serviceProvider);
 ```
 #### Parameters
 
-<a name='Cat.Sagas.CatSagaEngine.CatSagaEngine(Cat.Sagas.Abstractions.ICatSagaStore,Cat.Sagas.Abstractions.ICatSagaSerializer,Cat.Sagas.CatSagaContext,Cat.Messaging.Abstractions.ICatMessageSender,Cat.Sagas.CatSagaOptions).store'></a>
+<a name='Cat.Sagas.CatSagaEngine.CatSagaEngine(Cat.Sagas.Abstractions.ICatSagaStore,Cat.Sagas.Abstractions.ICatSagaSerializer,Cat.Sagas.CatSagaContext,Cat.Messaging.Abstractions.ICatMessageSender,Cat.Sagas.CatSagaSinkCheck,System.IServiceProvider).store'></a>
 
 `store` [ICatSagaStore](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/ICatSagaStore.md 'Cat\.Sagas\.Abstractions\.ICatSagaStore')
 
-<a name='Cat.Sagas.CatSagaEngine.CatSagaEngine(Cat.Sagas.Abstractions.ICatSagaStore,Cat.Sagas.Abstractions.ICatSagaSerializer,Cat.Sagas.CatSagaContext,Cat.Messaging.Abstractions.ICatMessageSender,Cat.Sagas.CatSagaOptions).serializer'></a>
+<a name='Cat.Sagas.CatSagaEngine.CatSagaEngine(Cat.Sagas.Abstractions.ICatSagaStore,Cat.Sagas.Abstractions.ICatSagaSerializer,Cat.Sagas.CatSagaContext,Cat.Messaging.Abstractions.ICatMessageSender,Cat.Sagas.CatSagaSinkCheck,System.IServiceProvider).serializer'></a>
 
 `serializer` [ICatSagaSerializer](../../../Cat.Sagas/namespaces/Cat.Sagas.Abstractions/ICatSagaSerializer.md 'Cat\.Sagas\.Abstractions\.ICatSagaSerializer')
 
-<a name='Cat.Sagas.CatSagaEngine.CatSagaEngine(Cat.Sagas.Abstractions.ICatSagaStore,Cat.Sagas.Abstractions.ICatSagaSerializer,Cat.Sagas.CatSagaContext,Cat.Messaging.Abstractions.ICatMessageSender,Cat.Sagas.CatSagaOptions).context'></a>
+<a name='Cat.Sagas.CatSagaEngine.CatSagaEngine(Cat.Sagas.Abstractions.ICatSagaStore,Cat.Sagas.Abstractions.ICatSagaSerializer,Cat.Sagas.CatSagaContext,Cat.Messaging.Abstractions.ICatMessageSender,Cat.Sagas.CatSagaSinkCheck,System.IServiceProvider).context'></a>
 
 `context` [CatSagaContext](CatSagaContext.md 'Cat\.Sagas\.CatSagaContext')
 
-<a name='Cat.Sagas.CatSagaEngine.CatSagaEngine(Cat.Sagas.Abstractions.ICatSagaStore,Cat.Sagas.Abstractions.ICatSagaSerializer,Cat.Sagas.CatSagaContext,Cat.Messaging.Abstractions.ICatMessageSender,Cat.Sagas.CatSagaOptions).sender'></a>
+<a name='Cat.Sagas.CatSagaEngine.CatSagaEngine(Cat.Sagas.Abstractions.ICatSagaStore,Cat.Sagas.Abstractions.ICatSagaSerializer,Cat.Sagas.CatSagaContext,Cat.Messaging.Abstractions.ICatMessageSender,Cat.Sagas.CatSagaSinkCheck,System.IServiceProvider).sender'></a>
 
 `sender` [ICatMessageSender](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatMessageSender.md 'Cat\.Messaging\.Abstractions\.ICatMessageSender')
 
-<a name='Cat.Sagas.CatSagaEngine.CatSagaEngine(Cat.Sagas.Abstractions.ICatSagaStore,Cat.Sagas.Abstractions.ICatSagaSerializer,Cat.Sagas.CatSagaContext,Cat.Messaging.Abstractions.ICatMessageSender,Cat.Sagas.CatSagaOptions).options'></a>
+<a name='Cat.Sagas.CatSagaEngine.CatSagaEngine(Cat.Sagas.Abstractions.ICatSagaStore,Cat.Sagas.Abstractions.ICatSagaSerializer,Cat.Sagas.CatSagaContext,Cat.Messaging.Abstractions.ICatMessageSender,Cat.Sagas.CatSagaSinkCheck,System.IServiceProvider).sinkCheck'></a>
 
-`options` [CatSagaOptions](CatSagaOptions.md 'Cat\.Sagas\.CatSagaOptions')
+`sinkCheck` [CatSagaSinkCheck](CatSagaSinkCheck.md 'Cat\.Sagas\.CatSagaSinkCheck')
+
+<a name='Cat.Sagas.CatSagaEngine.CatSagaEngine(Cat.Sagas.Abstractions.ICatSagaStore,Cat.Sagas.Abstractions.ICatSagaSerializer,Cat.Sagas.CatSagaContext,Cat.Messaging.Abstractions.ICatMessageSender,Cat.Sagas.CatSagaSinkCheck,System.IServiceProvider).serviceProvider'></a>
+
+`serviceProvider` [System\.IServiceProvider](https://learn.microsoft.com/en-us/dotnet/api/system.iserviceprovider 'System\.IServiceProvider')

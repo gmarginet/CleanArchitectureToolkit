@@ -29,7 +29,8 @@
 ## CatSagaEngine Class
 
 The part that runner and dispatcher share\. It turns the outcome of a workflow run into a saved instance,
-and sends the request messages only after the instance is saved\. An answer can then never arrive before its instance exists\.
+and sends the request messages after the instance is saved, so an answer can never arrive before its instance exists\.
+With an [ICatStoringMessageSink](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatStoringMessageSink.md 'Cat\.Messaging\.Abstractions\.ICatStoringMessageSink'), such as the one of the outbox, it hands the messages over first, so one save commits both\.
 
 ```csharp
 internal sealed class CatSagaEngine
@@ -39,14 +40,15 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Constructors | |
 | :--- | :--- |
-| [CatSagaEngine\(ICatSagaStore, ICatSagaSerializer, CatSagaContext, ICatMessageSender, CatSagaOptions\)](CatSagaEngine..ctor.66FHRKW7SPX3KL18WCCTVL096.md 'Cat\.Sagas\.CatSagaEngine\.CatSagaEngine\(Cat\.Sagas\.Abstractions\.ICatSagaStore, Cat\.Sagas\.Abstractions\.ICatSagaSerializer, Cat\.Sagas\.CatSagaContext, Cat\.Messaging\.Abstractions\.ICatMessageSender, Cat\.Sagas\.CatSagaOptions\)') | |
+| [CatSagaEngine\(ICatSagaStore, ICatSagaSerializer, CatSagaContext, ICatMessageSender, CatSagaSinkCheck, IServiceProvider\)](CatSagaEngine..ctor.YF4QMYKWR58YFEOYKAHTUH639.md 'Cat\.Sagas\.CatSagaEngine\.CatSagaEngine\(Cat\.Sagas\.Abstractions\.ICatSagaStore, Cat\.Sagas\.Abstractions\.ICatSagaSerializer, Cat\.Sagas\.CatSagaContext, Cat\.Messaging\.Abstractions\.ICatMessageSender, Cat\.Sagas\.CatSagaSinkCheck, System\.IServiceProvider\)') | |
 
 | Fields | |
 | :--- | :--- |
 | [\_context](CatSagaEngine._context.md 'Cat\.Sagas\.CatSagaEngine\.\_context') | |
-| [\_options](CatSagaEngine._options.md 'Cat\.Sagas\.CatSagaEngine\.\_options') | |
 | [\_sender](CatSagaEngine._sender.md 'Cat\.Sagas\.CatSagaEngine\.\_sender') | |
 | [\_serializer](CatSagaEngine._serializer.md 'Cat\.Sagas\.CatSagaEngine\.\_serializer') | |
+| [\_serviceProvider](CatSagaEngine._serviceProvider.md 'Cat\.Sagas\.CatSagaEngine\.\_serviceProvider') | |
+| [\_sinkCheck](CatSagaEngine._sinkCheck.md 'Cat\.Sagas\.CatSagaEngine\.\_sinkCheck') | |
 | [\_store](CatSagaEngine._store.md 'Cat\.Sagas\.CatSagaEngine\.\_store') | |
 
 | Methods | |

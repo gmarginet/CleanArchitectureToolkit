@@ -23,7 +23,8 @@ internal sealed class CatSagaStoredError
 
 /// <summary>
 /// The part that runner and dispatcher share. It turns the outcome of a workflow run into a saved instance,
-/// and sends the request messages only after the instance is saved. An answer can then never arrive before its instance exists.
+/// and sends the request messages after the instance is saved, so an answer can never arrive before its instance exists.
+/// With an <see cref="ICatStoringMessageSink"/>, such as the one of the outbox, it hands the messages over first, so one save commits both.
 /// </summary>
 internal sealed class CatSagaEngine
 {
@@ -31,15 +32,18 @@ internal sealed class CatSagaEngine
     private readonly ICatSagaSerializer _serializer;
     private readonly CatSagaContext _context;
     private readonly ICatMessageSender _sender;
-    private readonly CatSagaOptions _options;
+    private readonly CatSagaSinkCheck _sinkCheck;
+    private readonly IServiceProvider _serviceProvider;
 
-    public CatSagaEngine(ICatSagaStore store, ICatSagaSerializer serializer, CatSagaContext context, ICatMessageSender sender, CatSagaOptions options)
+    public CatSagaEngine(ICatSagaStore store, ICatSagaSerializer serializer, CatSagaContext context, ICatMessageSender sender,
+        CatSagaSinkCheck sinkCheck, IServiceProvider serviceProvider)
     {
         _store = store;
         _serializer = serializer;
         _context = context;
         _sender = sender;
-        _options = options;
+        _sinkCheck = sinkCheck;
+        _serviceProvider = serviceProvider;
     }
 
     public List<CatSagaWait> ReadWaits(CatSagaInstance instance)
@@ -84,7 +88,9 @@ internal sealed class CatSagaEngine
             instance.UpdatedAt = now;
 
             // With the outbox the sender only adds a row to the context, and the save commits it together with the instance.
-            if (_options.SendBeforeSave)
+            // Any other sink, or none at all, as in a test with a fake sender: the engine saves first.
+            var sendBeforeSave = _sinkCheck.StoresUntilSave(_serviceProvider);
+            if (sendBeforeSave)
             {
                 await SendPendingAsync(cancellationToken);
             }
@@ -98,7 +104,7 @@ internal sealed class CatSagaEngine
                 await _store.UpdateAsync(instance, cancellationToken);
             }
 
-            if (!_options.SendBeforeSave)
+            if (!sendBeforeSave)
             {
                 await SendPendingAsync(cancellationToken);
             }

@@ -242,7 +242,7 @@ public static class SagaTestHost
 {
     public const string TimeoutQueue = "Tests.SagaTimeout";
 
-    public static ServiceProvider Create()
+    public static ServiceProvider Create(Action<IServiceCollection>? configure = null)
     {
         var services = new ServiceCollection();
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
@@ -267,6 +267,7 @@ public static class SagaTestHost
         services.AddCatSagaAnswer<PaymentTaken>();
         services.AddCatSagaAnswer<PaymentDeclined>();
         services.AddCatSagaAnswer<ShipmentConfirmed>();
+        configure?.Invoke(services);
         return services.BuildServiceProvider();
     }
 }

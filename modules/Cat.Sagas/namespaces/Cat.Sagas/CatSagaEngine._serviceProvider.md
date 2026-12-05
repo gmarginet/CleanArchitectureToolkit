@@ -24,17 +24,13 @@
 
 # Code Reference  
   
-##### >> [Cat\.Sagas Assembly](index.md 'index') >> [Cat\.Sagas Namespace](Cat.Sagas.md 'Cat\.Sagas') >> [CatSagaOptions Class](CatSagaOptions.md 'Cat\.Sagas\.CatSagaOptions')
+##### >> [Cat\.Sagas Assembly](index.md 'index') >> [Cat\.Sagas Namespace](Cat.Sagas.md 'Cat\.Sagas') >> [CatSagaEngine Class](CatSagaEngine.md 'Cat\.Sagas\.CatSagaEngine')
 
-## CatSagaOptions\.SendBeforeSave Property
-
-When true, the engine hands the request message to the sender first and saves the instance after that, in one go\.
-Use it with the outbox of `Cat.Messaging`, where the sender only adds a row to the context and the save commits it with the instance\.
-`AddCatSagasOutbox` sets it\. When false, the engine saves the instance first and sends after, so an answer cannot arrive before its instance exists\.
+## CatSagaEngine\.\_serviceProvider Field
 
 ```csharp
-public bool SendBeforeSave { get; set; }
+private readonly IServiceProvider _serviceProvider;
 ```
 
-#### Property Value
-[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+#### Field Value
+[System\.IServiceProvider](https://learn.microsoft.com/en-us/dotnet/api/system.iserviceprovider 'System\.IServiceProvider')

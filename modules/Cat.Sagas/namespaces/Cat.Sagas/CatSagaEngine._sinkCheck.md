@@ -26,11 +26,11 @@
   
 ##### >> [Cat\.Sagas Assembly](index.md 'index') >> [Cat\.Sagas Namespace](Cat.Sagas.md 'Cat\.Sagas') >> [CatSagaEngine Class](CatSagaEngine.md 'Cat\.Sagas\.CatSagaEngine')
 
-## CatSagaEngine\.\_options Field
+## CatSagaEngine\.\_sinkCheck Field
 
 ```csharp
-private readonly CatSagaOptions _options;
+private readonly CatSagaSinkCheck _sinkCheck;
 ```
 
 #### Field Value
-[CatSagaOptions](CatSagaOptions.md 'Cat\.Sagas\.CatSagaOptions')
+[CatSagaSinkCheck](CatSagaSinkCheck.md 'Cat\.Sagas\.CatSagaSinkCheck')

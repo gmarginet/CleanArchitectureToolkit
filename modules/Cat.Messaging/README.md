@@ -335,6 +335,8 @@ Things to know:
 
 Without the outbox, a message is sent at once, and a crash between saving the data and sending the message loses it. The outbox of the module `Cat.Outbox` closes that gap. It plugs into the sender through `ICatOutgoingMessageSink`, so your code does not change. `Cat.Messaging` never references it. See the [module readme of Cat.Outbox](../Cat.Outbox/README.md#turn-the-outbox-on).
 
+A sink of your own that stores the message until the next `SaveChanges` implements `ICatStoringMessageSink` instead. A module that saves data and sends in one go, such as `Cat.Sagas`, then hands the message over before it saves. A decorator around a storing sink, such as the one of the outbox, implements `ICatStoringMessageSink` too, or the marker is gone.
+
 ### Send past the outbox
 
 Some background work already has its own way to repeat a failed send, such as a reader with a saved position. With the outbox on, `ICatMessageSender` would only store its message in a unit of work that nothing saves, so the message is lost. Inject `ICatDirectMessageSender` there. It builds the message like `ICatMessageSender` and gives it straight to the transport, also when the outbox is on. The call returns when the broker took the message, or it throws.

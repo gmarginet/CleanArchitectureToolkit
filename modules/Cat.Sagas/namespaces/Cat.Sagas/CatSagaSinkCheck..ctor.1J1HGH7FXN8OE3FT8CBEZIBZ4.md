@@ -24,21 +24,15 @@
 
 # Code Reference  
   
-##### >> [Cat\.Sagas Assembly](index.md 'index') >> [Cat\.Sagas\.Extensions Namespace](Cat.Sagas.Extensions.md 'Cat\.Sagas\.Extensions') >> [ServiceCollectionExtensions Class](ServiceCollectionExtensions.md 'Cat\.Sagas\.Extensions\.ServiceCollectionExtensions')
+##### >> [Cat\.Sagas Assembly](index.md 'index') >> [Cat\.Sagas Namespace](Cat.Sagas.md 'Cat\.Sagas') >> [CatSagaSinkCheck Class](CatSagaSinkCheck.md 'Cat\.Sagas\.CatSagaSinkCheck')
 
-## ServiceCollectionExtensions\.AddCatSagasOutbox\(this IServiceCollection\) Method
-
-Tells the engine that the outbox of `Cat.Messaging` is on\. The engine then hands the request to the sender first and saves once,
-so the instance and the outbox row commit together\. Call it next to the outbox registration, in any order with [AddCatSagasModule\(this IServiceCollection, string\)](ServiceCollectionExtensions.AddCatSagasModule.6VD8UGGDFZYL4GEXSZXNM0GE8.md 'Cat\.Sagas\.Extensions\.ServiceCollectionExtensions\.AddCatSagasModule\(this Microsoft\.Extensions\.DependencyInjection\.IServiceCollection, string\)')\.
-Without the outbox, do not call it\. The request would go out before the instance is saved\.
+## CatSagaSinkCheck\(IServiceCollection\) Constructor
 
 ```csharp
-public static void AddCatSagasOutbox(this Microsoft.Extensions.DependencyInjection.IServiceCollection services);
+public CatSagaSinkCheck(Microsoft.Extensions.DependencyInjection.IServiceCollection services);
 ```
 #### Parameters
 
-<a name='Cat.Sagas.Extensions.ServiceCollectionExtensions.AddCatSagasOutbox(thisMicrosoft.Extensions.DependencyInjection.IServiceCollection).services'></a>
+<a name='Cat.Sagas.CatSagaSinkCheck.CatSagaSinkCheck(Microsoft.Extensions.DependencyInjection.IServiceCollection).services'></a>
 
 `services` [Microsoft\.Extensions\.DependencyInjection\.IServiceCollection](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.iservicecollection 'Microsoft\.Extensions\.DependencyInjection\.IServiceCollection')
-
-The service collection to add to\.

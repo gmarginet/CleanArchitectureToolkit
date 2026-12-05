@@ -329,7 +329,6 @@ public partial class ReceiverInboxIntegrationTests
         services.AddCatBuildInCommandWorkflowStep();
         services.AddCatFluentWorkflowsFlows(typeof(TwoVisitsFlow));
         services.AddCatSagasModule("Receiver.SagaTimeout");
-        services.AddCatSagasOutbox();
         services.AddCatSagasEFCore<ReceiverDbContext>();
         services.AddCatSaga<VisitSaga, VisitState>();
         services.AddCatSagaAnswer<VisitApproved>();
@@ -453,6 +452,29 @@ public partial class ReceiverInboxIntegrationTests
             Assert.That(await CountAsync<Visit>(), Is.EqualTo(1));
             Assert.That(await HandledAsync(), Is.EqualTo(1));
             Assert.That(await CountAsync<CatSagaInstance>(), Is.EqualTo(1));
+        }
+    }
+
+    [Test]
+    public async Task Start_OfASagaWithTheOutbox_SavesTheInstanceAndTheRequestInOneSave()
+    {
+        var id = Guid.NewGuid();
+        using (var scope = _provider.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<ICatSagaRunner>().StartAsync<VisitSaga, VisitState>(new VisitState { Note = "first" }, id);
+        }
+
+        // The second instance has the key of the first one, so its save fails. Its request must not stay behind.
+        using (var scope = _provider.CreateScope())
+        {
+            var runner = scope.ServiceProvider.GetRequiredService<ICatSagaRunner>();
+            await Assert.ThrowsAsync<CatSagaConcurrencyException>(() => runner.StartAsync<VisitSaga, VisitState>(new VisitState { Note = "second" }, id));
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(await CountAsync<CatSagaInstance>(), Is.EqualTo(1));
+            Assert.That(await CountAsync<Cat.Outbox.EFCore.CatOutboxMessage>(), Is.EqualTo(1));
         }
     }
 

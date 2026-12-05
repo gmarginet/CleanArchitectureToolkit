@@ -51,9 +51,7 @@ public static class OrderSagaExtensions
         services.AddCatSaga<PlaceOrderWorkflow, PlaceOrderState>();
         services.AddCatSagaAnswer<PaymentProcessed>();
 
-        // The request goes into the outbox table and the instance is saved in the same transaction.
-        services.AddCatSagasOutbox();
-
+        // The outbox is on, so the request goes into the outbox table and the instance is saved in the same transaction.
         // A message needs a valid token of a logged in caller, and a message of Orders carries the token of the user,
         // or the client credentials token of Orders when there is no user request.
         services.AddCatEventProcessor(configuration, processor => processor

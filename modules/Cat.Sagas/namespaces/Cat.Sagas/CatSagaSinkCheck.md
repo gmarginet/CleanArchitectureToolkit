@@ -26,16 +26,26 @@
   
 ##### >> [Cat\.Sagas Assembly](index.md 'index') >> [Cat\.Sagas Namespace](Cat.Sagas.md 'Cat\.Sagas')
 
-## CatSagaOptions Class
+## CatSagaSinkCheck Class
 
-Settings of the saga engine\. Register them with the extension methods and do not create them yourself\.
+Tells whether the registered [ICatOutgoingMessageSink](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatOutgoingMessageSink.md 'Cat\.Messaging\.Abstractions\.ICatOutgoingMessageSink') is an [ICatStoringMessageSink](../../../Cat.Messaging/namespaces/Cat.Messaging.Abstractions/ICatStoringMessageSink.md 'Cat\.Messaging\.Abstractions\.ICatStoringMessageSink')\.
+It reads the registration and builds the sink only when the registration is a factory, so a test with a fake sender
+needs nothing that the default sink needs, such as a transport\.
 
 ```csharp
-public sealed class CatSagaOptions
+internal sealed class CatSagaSinkCheck
 ```
 
-Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → CatSagaOptions
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → CatSagaSinkCheck
 
-| Properties | |
+| Constructors | |
 | :--- | :--- |
-| [SendBeforeSave](CatSagaOptions.SendBeforeSave.md 'Cat\.Sagas\.CatSagaOptions\.SendBeforeSave') | When true, the engine hands the request message to the sender first and saves the instance after that, in one go\. Use it with the outbox of `Cat.Messaging`, where the sender only adds a row to the context and the save commits it with the instance\. `AddCatSagasOutbox` sets it\. When false, the engine saves the instance first and sends after, so an answer cannot arrive before its instance exists\. |
+| [CatSagaSinkCheck\(IServiceCollection\)](CatSagaSinkCheck..ctor.1J1HGH7FXN8OE3FT8CBEZIBZ4.md 'Cat\.Sagas\.CatSagaSinkCheck\.CatSagaSinkCheck\(Microsoft\.Extensions\.DependencyInjection\.IServiceCollection\)') | |
+
+| Fields | |
+| :--- | :--- |
+| [\_services](CatSagaSinkCheck._services.md 'Cat\.Sagas\.CatSagaSinkCheck\.\_services') | |
+
+| Methods | |
+| :--- | :--- |
+| [StoresUntilSave\(IServiceProvider\)](CatSagaSinkCheck.StoresUntilSave.TKM6K6LOSNZISQNNCFPXTGFV5.md 'Cat\.Sagas\.CatSagaSinkCheck\.StoresUntilSave\(System\.IServiceProvider\)') | Reads the registration that wins, at the time of the call, so the order of the registrations does not matter\. |

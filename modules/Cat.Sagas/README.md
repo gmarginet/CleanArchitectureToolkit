@@ -62,6 +62,7 @@ A message that arrives twice, or a workflow that changed while instances wait, d
   - [Clean the saga table](#clean-the-saga-table)
   - [Rules to follow](#rules-to-follow)
   - [Upgrade to wait ids and a timeout queue per service](#upgrade-to-wait-ids-and-a-timeout-queue-per-service)
+  - [Upgrade to a saga that finds the outbox](#upgrade-to-a-saga-that-finds-the-outbox)
   - [Test a saga](#test-a-saga)
 
 ## NuGet packages
@@ -234,19 +235,18 @@ An answer can therefore never arrive before its instance exists. Without the out
 The saga does not undo the save, because an undo can fail for the same reason as the send. The outbox of `Cat.Messaging` closes both gaps, so use it for every saga that keeps its instances in a database. See [Use the outbox](#use-the-outbox). Without the outbox, look for such a saga with [Find a stuck saga](#find-a-stuck-saga).
 
 ### Use the outbox
-With the outbox of [Cat.Outbox](../Cat.Outbox/README.md) on, `ICatMessageSender` does not send. It adds a row to the context, and the next `SaveChanges` saves it. The order above would then add the request row after the instance is saved, and nothing would save it. The outbox only logs a warning for such a row, and the saga waits forever. Tell the saga about the outbox, next to the outbox registration:
+With the outbox of [Cat.Outbox](../Cat.Outbox/README.md) on, `ICatMessageSender` does not send. It adds a row to the context, and the next `SaveChanges` saves it. Turn the outbox on and use the EF Core store on the same context. The saga needs no call of its own:
 
 ```csharp
 services.AddCatOutboxEfCore<OrdersDbContext>();
 services.AddCatOutbox();
 services.AddCatSagasModule("Orders.SagaTimeout");
 services.AddCatSagasEFCore<OrdersDbContext>();
-services.AddCatSagasOutbox();
 ```
 
-The engine then hands the request to the sender first and saves once. The instance, its wait rows and the request row commit in the same `SaveChanges`, so a crash loses neither or both. When the save fails, for example on a version conflict, no request row is saved either.
+The engine sees that the registered `ICatOutgoingMessageSink` is an `ICatStoringMessageSink`. It then hands the request to the sender first and saves once. The instance, its wait rows and the request row commit in the same `SaveChanges`, so a crash loses neither or both. When the save fails, for example on a version conflict, no request row is saved either.
 
-Call `AddCatSagasOutbox` only when the outbox is on, and use the EF Core store on the same context. Without the outbox the request would leave before the instance is saved, and a fast answer could find no instance. When you turn the outbox on later for a service that already has sagas, add `AddCatSagasOutbox` in the same change.
+With any other sink the engine saves first and sends after, in the order above. A sink of your own that stores the message for later implements `ICatStoringMessageSink`, see the [Cat.Messaging](../Cat.Messaging/README.md#use-the-outbox) readme. Without it the request is added after the instance is saved, nothing saves it, and the saga waits forever.
 
 ### Answer from another service
 The other service receives the request, does its work and sends the answer with the same correlation id. In your service, the event processor receives the answer and hands it to the handler of `AddCatSagaAnswer`. The handler gives it to the dispatcher, which does this:
@@ -432,6 +432,11 @@ An older version of the module put the instance id in every request and sent eve
 
 An instance that waits during the upgrade still finishes. Its request carried the instance id, and an answer with an instance id still finds its wait by its answer type. A wait type that was stored with an assembly version is still read.
 
+### Upgrade to a saga that finds the outbox
+An older version of the module needed a call of its own when the outbox was on. The saga now reads the registered sink, see [Use the outbox](#use-the-outbox). When you upgrade:
+
+1. **Remove the call to `AddCatSagasOutbox`.** The method is gone, and so is the class `CatSagaOptions` that it set.
+2. **A sink of your own that stores for later** implements `ICatStoringMessageSink` of `Cat.Messaging.Abstractions`.
 ### Test a saga
 Use `CatInMemorySagaStore` and a fake message sender, such as `FakeMessageSender` of [Cat.UnitTesting](../Cat.UnitTesting/README.md). Start the saga and read the request from the sender. Then call `ICatSagaDispatcher.ResumeAsync` with the correlation id of the request and an answer that carries the same id, as the other service does. Read the instance from the store to see the status and the state.
 
