@@ -28,8 +28,8 @@ Mermaid is for diagrams where the structure matters more than the exact position
 - Entity names are PascalCase and match the C# class names, for example `OrderLine`.
 - Attribute types are C# style: `Guid`, `int`, `decimal`, `string`, `datetime`.
 - Show the inherited columns of the `Cat.EFCore` base classes. Check `modules/Cat.EFCore/Cat.EFCore.Entities/` for the current members.
-  - `CatEntityBase` (regular entities): `Guid Id PK` and `int SequenceId`.
-  - `CatTemporalEntityBase` (temporal data): the same as `CatEntityBase`, plus `datetime ValidFrom` and `datetime ValidUntil`. They are the period columns of the temporal table.
+  - `CatSqlServerEntityBase` and `CatPostgreSqlEntityBase` (regular entities): `Guid Id PK` and `int SequenceId`, from their common type `CatEntityBase`.
+  - `CatTemporalEntityBase` (temporal data, SQL Server): the same as `CatSqlServerEntityBase`, plus `datetime ValidFrom` and `datetime ValidUntil`. They are the period columns of the temporal table.
   - `CatReferenceEntityBase` (a table owned by another service): only `Guid Id PK`, no `SequenceId`. It appears in a diagram only when the services share a database. See the foreign key rules below.
   - Database first entities (scaffolded, like the Inventory service) inherit none of these. Show only the columns of the existing database, with its own key types and names, and say so in the sentence above the diagram.
   - Say in the sentence above the diagram which base class each entity uses.
@@ -41,7 +41,7 @@ Mermaid is for diagrams where the structure matters more than the exact position
 - Services own their data. Check whether the services share a database. The demo plan says which ones do.
   - **Separate databases (the default):** a reference to another service has no `FK`. Give the attribute a short comment instead, for example `Guid ProductId "Book in Catalog, no foreign key"`.
   - **Shared database:** a service may have a foreign key to a table of another service. It maps that table as an entity that inherits `CatReferenceEntityBase` in its own `DbContext`. Draw that entity in the diagram with only the columns the service needs, and say in the sentence above the diagram which service owns it. Mark the foreign key with `FK`.
-- A lookup table the service owns, such as a status, is a normal entity that inherits `CatEntityBase`. It is not reference data in the `CatReferenceEntityBase` sense.
+- A lookup table the service owns, such as a status, is a normal entity that inherits the base class of its database. It is not reference data in the `CatReferenceEntityBase` sense.
 
 ## Class and sequence diagrams
 - Same naming as the code. Use the real type and member names.
