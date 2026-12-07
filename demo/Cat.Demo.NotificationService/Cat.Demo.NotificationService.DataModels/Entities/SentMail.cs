@@ -1,5 +1,5 @@
 using System;
-using Cat.EFCore.Entities;
+using Cat.EFCore.Entities.PostgreSQL;
 
 namespace Cat.Demo.NotificationService.DataModels.Entities;
 
@@ -7,7 +7,7 @@ namespace Cat.Demo.NotificationService.DataModels.Entities;
 /// A mail that Notifications has sent. The pair of <see cref="OrderId"/> and <see cref="Kind"/> is unique,
 /// so a message that arrives twice sends one mail.
 /// </summary>
-public class SentMail : CatEntityBase
+public class SentMail : CatPostgreSqlEntityBase
 {
     /// <summary>The order the mail is about.</summary>
     public Guid OrderId { get; set; }

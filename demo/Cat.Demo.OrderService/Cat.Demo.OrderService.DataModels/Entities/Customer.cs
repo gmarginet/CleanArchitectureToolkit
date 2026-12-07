@@ -1,8 +1,8 @@
-using Cat.EFCore.Entities;
+using Cat.EFCore.Entities.SqlServer;
 
 namespace Cat.Demo.OrderService.DataModels.Entities;
 
-public class Customer : CatEntityBase
+public class Customer : CatSqlServerEntityBase
 {
     /// <summary>The <c>sub</c> claim of the access token. It identifies the user in the identity provider.</summary>
     public required string ExternalId { get; set; }

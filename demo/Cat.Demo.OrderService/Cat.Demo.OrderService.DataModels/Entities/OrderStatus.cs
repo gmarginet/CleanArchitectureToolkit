@@ -1,8 +1,8 @@
-using Cat.EFCore.Entities;
+using Cat.EFCore.Entities.SqlServer;
 
 namespace Cat.Demo.OrderService.DataModels.Entities;
 
-public class OrderStatus : CatEntityBase
+public class OrderStatus : CatSqlServerEntityBase
 {
     public required string Code { get; set; }
 }

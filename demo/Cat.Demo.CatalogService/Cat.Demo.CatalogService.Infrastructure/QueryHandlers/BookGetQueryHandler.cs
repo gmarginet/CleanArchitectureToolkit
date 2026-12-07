@@ -18,7 +18,6 @@ public class BookGetQueryHandler(CatalogDbContext dbContext, ICatTranslator tran
     public override async Task<ICatResponse<Book>> HandleAsync(BookGetQuery query, CancellationToken cancellationToken = default)
     {
         var book = await Set<Book>()
-            .AsNoTracking()
             .Include(x => x.Category)
             .Include(x => x.BookPrice)
             .FirstOrDefaultAsync(x => x.Id == query.BookId, cancellationToken);

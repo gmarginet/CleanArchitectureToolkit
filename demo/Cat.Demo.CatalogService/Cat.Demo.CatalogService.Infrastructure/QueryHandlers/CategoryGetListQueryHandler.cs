@@ -21,7 +21,6 @@ public class CategoryGetListQueryHandler(CatalogDbContext dbContext, ICatTransla
     public override async Task<ICatResponse<IList<Category>>> HandleAsync(CategoryGetListQuery query, CancellationToken cancellationToken = default)
     {
         var result = await Set<Category>()
-            .AsNoTracking()
             .ToListAsync(cancellationToken);
 
         // The name comes in the language of the request, so the order is by the translated name.

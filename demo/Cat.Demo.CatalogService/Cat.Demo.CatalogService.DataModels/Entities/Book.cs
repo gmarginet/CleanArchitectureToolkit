@@ -1,9 +1,9 @@
 using System;
-using Cat.EFCore.Entities;
+using Cat.EFCore.Entities.SqlServer;
 
 namespace Cat.Demo.CatalogService.DataModels.Entities;
 
-public class Book : CatEntityBase
+public class Book : CatSqlServerEntityBase
 {
     public required string Isbn { get; set; }
     public Guid CategoryId { get; set; }

@@ -19,7 +19,7 @@ public class CategoryGetQueryHandler(CatalogDbContext dbContext, ICatTranslator 
 
     public override async Task<ICatResponse<CategoryEditModel>> HandleAsync(CategoryGetQuery query, CancellationToken cancellationToken = default)
     {
-        var category = await Set<Category>().AsNoTracking().FirstOrDefaultAsync(x => x.Id == query.CategoryId, cancellationToken);
+        var category = await Set<Category>().FirstOrDefaultAsync(x => x.Id == query.CategoryId, cancellationToken);
         if (category is null)
         {
             return CatResponse.NotFound<CategoryEditModel>(

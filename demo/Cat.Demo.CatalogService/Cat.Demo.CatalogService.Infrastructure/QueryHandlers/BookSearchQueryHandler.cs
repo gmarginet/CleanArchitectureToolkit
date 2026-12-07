@@ -20,7 +20,6 @@ public class BookSearchQueryHandler(CatalogDbContext dbContext, ICatTranslator t
     public override async Task<ICatResponse<IList<Book>>> HandleAsync(BookSearchQuery query, CancellationToken cancellationToken = default)
     {
         IQueryable<Book> books = Set<Book>()
-            .AsNoTracking()
             .Include(x => x.Category)
             .Include(x => x.BookPrice);
 

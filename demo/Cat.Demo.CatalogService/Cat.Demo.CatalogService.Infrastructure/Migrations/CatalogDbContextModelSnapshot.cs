@@ -16,7 +16,7 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261121210713_AddCategoryTranslations";
+    public override string LastMigrationId => "20261205035223_MoveBookPriceHistory";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -30,7 +30,6 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Cat.Demo.CatalogService.DataModels.Entities.Book", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<string>("Author")
@@ -77,7 +76,6 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Cat.Demo.CatalogService.DataModels.Entities.BookPrice", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<decimal>("Amount")
@@ -124,7 +122,7 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
 
                 b.ToTable(tb => tb.IsTemporal(ttb =>
                         {
-                            ttb.UseHistoryTable("BookPrice", "History");
+                            ttb.UseHistoryTable("BookPrice", "dbo_history");
                             ttb
                                 .HasPeriodStart("ValidFrom")
                                 .HasColumnName("ValidFrom");
@@ -137,7 +135,6 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Cat.Demo.CatalogService.DataModels.Entities.Category", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<string>("Name")

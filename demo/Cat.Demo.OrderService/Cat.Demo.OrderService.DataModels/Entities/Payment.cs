@@ -1,9 +1,9 @@
 using System;
-using Cat.EFCore.Entities;
+using Cat.EFCore.Entities.SqlServer;
 
 namespace Cat.Demo.OrderService.DataModels.Entities;
 
-public class Payment : CatEntityBase
+public class Payment : CatSqlServerEntityBase
 {
     public const string ApprovedStatus = "Approved";
     public const string DeclinedStatus = "Declined";

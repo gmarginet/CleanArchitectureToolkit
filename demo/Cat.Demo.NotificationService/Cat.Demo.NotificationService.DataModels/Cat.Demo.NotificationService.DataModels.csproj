@@ -5,7 +5,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\..\modules\Cat.EFCore\Cat.EFCore.Entities\Cat.EFCore.Entities.csproj" />
+      <ProjectReference Include="..\..\..\modules\Cat.EFCore\Cat.EFCore.Entities.PostgreSQL\Cat.EFCore.Entities.PostgreSQL.csproj" />
     </ItemGroup>
 
 </Project>

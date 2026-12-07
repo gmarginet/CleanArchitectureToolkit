@@ -1,9 +1,9 @@
 using System;
-using Cat.EFCore.Entities;
+using Cat.EFCore.Entities.SqlServer;
 
 namespace Cat.Demo.OrderService.DataModels.Entities;
 
-public class OrderLine : CatEntityBase
+public class OrderLine : CatSqlServerEntityBase
 {
     public Guid OrderId { get; set; }
 

@@ -1,10 +1,10 @@
 using System;
-using Cat.EFCore.Entities;
+using Cat.EFCore.Entities.SqlServer;
 
 namespace Cat.Demo.OrderService.DataModels.Entities;
 
 /// <summary>Holds the last order counter handed out on one UTC day.</summary>
-public class DailyOrderCounter : CatEntityBase
+public class DailyOrderCounter : CatSqlServerEntityBase
 {
     /// <summary>The UTC day. Unique.</summary>
     public DateOnly Date { get; set; }

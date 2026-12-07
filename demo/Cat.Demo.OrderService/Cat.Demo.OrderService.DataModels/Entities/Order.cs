@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Cat.EFCore.Entities;
+using Cat.EFCore.Entities.SqlServer;
 
 namespace Cat.Demo.OrderService.DataModels.Entities;
 
-public class Order : CatEntityBase
+public class Order : CatSqlServerEntityBase
 {
     /// <summary>The unique number, in the format <c>YYYYMMDD-0000</c>.</summary>
     public required string OrderNumber { get; set; }
