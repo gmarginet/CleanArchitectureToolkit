@@ -58,7 +58,7 @@ The owner decided this phase on 2026-12-04, while answering question 8 of the `C
   - `FakeCommandProcessor` of `Cat.UnitTesting` drops the interface.
   - The 3 handlers of the demo OrderService, `PaymentRefundedHandler`, `RefundPaymentHandler` and `TakePaymentHandler`, inject `ICatCommandProcessor`.
   - Breaking change, with an upgrade note in the `Cat.Commands`, `Cat.ServiceRequests` and `Cat.UnitTesting` readmes: replace `ICatCurrentScopeCommandProcessor` with `ICatCommandProcessor`, and `ProcessInCurrentScopeAsync` with `ProcessAsync`.
-- **The `Cat.EFCore` readme keeps its sentence** (owner on 2026-12-04, question 8 of the `Cat.EFCore` plan). "Every command runs in its own scope with its own `DbContext`, so two commands never share a transaction" (`Cat.EFCore` readme line 225) is true after this phase. Check it when the phase is built.
+- **The `Cat.EFCore` readme keeps its sentence** (owner on 2026-12-04, question 8 of the `Cat.EFCore` plan). "Every command runs in its own scope with its own `DbContext`, so two commands never share a transaction" (`Cat.EFCore` readme line 245) is true after this phase. Check it when the phase is built.
 
 #### Documents
 - The `Cat.Commands` readme: the chapter on the current scope (line 216 and its example) goes.
