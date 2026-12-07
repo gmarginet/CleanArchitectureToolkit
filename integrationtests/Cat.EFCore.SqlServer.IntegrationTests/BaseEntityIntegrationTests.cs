@@ -14,13 +14,20 @@ public class WidgetStatus : CatReferenceEntityBase
     public string Code { get; set; } = "";
 }
 
-public class Widget : CatEntityBase
+public class Widget : CatSqlServerEntityBase
 {
     public string Name { get; set; } = "";
 
     public Guid StatusId { get; set; }
 
     public WidgetStatus? Status { get; set; }
+
+    public List<WidgetPart> Parts { get; } = [];
+}
+
+public class WidgetPart : CatSqlServerEntityBase
+{
+    public Guid WidgetId { get; set; }
 }
 
 public class Gadget : CatTemporalEntityBase
@@ -41,7 +48,9 @@ public class WidgetDbContext : DbContext
         {
             e.Property(x => x.Name).HasMaxLength(100);
             e.HasOne(x => x.Status).WithMany().HasForeignKey(x => x.StatusId);
+            e.HasMany(x => x.Parts).WithOne().HasForeignKey(x => x.WidgetId);
         });
+        modelBuilder.ConfigureCatEntity<WidgetPart>("WidgetPart");
         modelBuilder.ConfigureCatTemporalEntity<Gadget>("Gadget", e => e.Property(x => x.Name).HasMaxLength(100));
     }
 }
@@ -87,8 +96,9 @@ public class BaseEntityIntegrationTests : SqlServerDatabaseTests
 
         await context.SaveChangesAsync();
 
+        // One batch gives no promise about which row gets the lower number, so the test does not compare them that way.
         Assert.That(first.SequenceId, Is.GreaterThan(0));
-        Assert.That(second.SequenceId, Is.GreaterThan(first.SequenceId));
+        Assert.That(second.SequenceId, Is.GreaterThan(0).And.Not.EqualTo(first.SequenceId));
     }
 
     [Test]
@@ -146,6 +156,77 @@ public class BaseEntityIntegrationTests : SqlServerDatabaseTests
     }
 
     [Test]
+    public async Task Save_InsertsANewChildOfALoadedEntity()
+    {
+        var id = await SaveAWidgetAsync();
+
+        await using (var context = NewContext())
+        {
+            var widget = await context.Set<Widget>().Include(x => x.Parts).SingleAsync(x => x.Id == id);
+            widget.Parts.Add(new WidgetPart());
+            await context.SaveChangesAsync();
+        }
+
+        await using var readContext = NewContext();
+        Assert.That(await readContext.Set<WidgetPart>().CountAsync(x => x.WidgetId == id), Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Save_WithANewObjectForAnExistingStatus_FailsAndLeavesTheRowOfTheOwner()
+    {
+        var id = await SaveAWidgetAsync();
+
+        await using (var context = NewContext())
+        {
+            var widget = await context.Set<Widget>().SingleAsync(x => x.Id == id);
+            widget.Status = new WidgetStatus { Id = ActiveId };
+            await Assert.ThatAsync(() => context.SaveChangesAsync(), Throws.TypeOf<InvalidOperationException>());
+        }
+
+        await using var readContext = NewContext();
+        Assert.That((await readContext.Set<WidgetStatus>().SingleAsync(x => x.Id == ActiveId)).Code, Is.EqualTo("active"));
+    }
+
+    [Test]
+    public async Task Save_WithANewObjectForAnUnknownStatus_FailsAndWritesNoRowToTheOwner()
+    {
+        var id = await SaveAWidgetAsync();
+        var unknownId = Guid.NewGuid();
+
+        await using (var context = NewContext())
+        {
+            var widget = await context.Set<Widget>().SingleAsync(x => x.Id == id);
+            widget.Status = new WidgetStatus { Id = unknownId };
+            await Assert.ThatAsync(() => context.SaveChangesAsync(), Throws.TypeOf<InvalidOperationException>());
+        }
+
+        await using var readContext = NewContext();
+        Assert.That(await readContext.Set<WidgetStatus>().CountAsync(x => x.Id == unknownId), Is.EqualTo(0));
+    }
+
+    [Test]
+    public async Task NewIds_LandAtTheEndOfTheIndexOnId()
+    {
+        // One save per widget, because EF Core orders the rows of one batch itself.
+        var saved = new List<Guid>();
+        for (var i = 0; i < 30; i++) saved.Add(await SaveAWidgetAsync());
+
+        await using var context = NewContext();
+        var inTheOrderOfTheIndex = await context.Set<Widget>().OrderBy(x => x.Id).Select(x => x.Id).ToListAsync();
+
+        Assert.That(inTheOrderOfTheIndex, Is.EqualTo(saved));
+    }
+
+    private async Task<Guid> SaveAWidgetAsync()
+    {
+        await using var context = NewContext();
+        var widget = new Widget { Name = "widget", StatusId = ActiveId };
+        context.Add(widget);
+        await context.SaveChangesAsync();
+        return widget.Id;
+    }
+
+    [Test]
     public async Task Lookups_FindTheEntityByIdAndBySequenceId()
     {
         Guid id;
@@ -198,7 +279,7 @@ public class BaseEntityIntegrationTests : SqlServerDatabaseTests
     }
 
     [Test]
-    public async Task TemporalEntity_PutsTheHistoryInTheHistorySchema()
+    public async Task TemporalEntity_PutsTheHistoryInTheHistorySchemaOfItsSchema()
     {
         await using var context = NewContext();
 
@@ -206,6 +287,6 @@ public class BaseEntityIntegrationTests : SqlServerDatabaseTests
             .SqlQueryRaw<string>("SELECT TABLE_SCHEMA + '.' + TABLE_NAME AS Value FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'Gadget' ORDER BY 1")
             .ToListAsync();
 
-        Assert.That(tables, Is.EqualTo(new[] { "dbo.Gadget", "History.Gadget" }));
+        Assert.That(tables, Is.EqualTo(new[] { "dbo.Gadget", "dbo_history.Gadget" }));
     }
 }

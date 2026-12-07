@@ -38,9 +38,13 @@
         <Compile Include="..\Shared\OutboxTemplateTableIntegrationTests.cs" Link="Shared\OutboxTemplateTableIntegrationTests.cs" />
         <Compile Include="..\Shared\InboxTemplateTableIntegrationTests.cs" Link="Shared\InboxTemplateTableIntegrationTests.cs" />
         <Compile Include="..\Shared\SagaTemplateTableIntegrationTests.cs" Link="Shared\SagaTemplateTableIntegrationTests.cs" />
+        <Compile Include="..\Shared\CatTableTemplateIntegrationTests.cs" Link="Shared\CatTableTemplateIntegrationTests.cs" />
     </ItemGroup>
 
     <ItemGroup>
+        <!-- The scripts of the templates cat-table and cat-service, so a test can check them against the Cat model. -->
+        <None Include="..\..\templates\Cat.Templates\content\items\table\ServiceName.Database\Scripts\ItemName.sql" Link="CatTableTemplate\ItemName.sql" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="..\..\templates\Cat.Templates\content\service\ServiceName.Database\Scripts\ExampleItem.sql" Link="CatTableTemplate\ExampleItem.sql" CopyToOutputDirectory="PreserveNewest" />
         <!-- The scripts of the template cat-outbox-table, so a test can check them against the model of the outbox. -->
         <None Include="..\..\templates\Cat.Templates\content\items\outbox-table\ServiceName.Database\Scripts\*.sql" Link="OutboxTemplate\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
         <!-- The script of the template cat-inbox-table, and its copy in the template cat-service, so a test can check them against the model of the inbox. -->

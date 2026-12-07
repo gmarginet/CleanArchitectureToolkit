@@ -1,4 +1,5 @@
 using Cat.EFCore.Entities;
+using Cat.EFCore.Entities.PostgreSQL;
 using Cat.EFCore.Extensions;
 using Cat.EFCore.Extensions.PostgreSQL;
 using Cat.IntegrationTesting.PostgreSQL.NUnit;
@@ -13,13 +14,20 @@ public class WidgetStatus : CatReferenceEntityBase
     public string Code { get; set; } = "";
 }
 
-public class Widget : CatEntityBase
+public class Widget : CatPostgreSqlEntityBase
 {
     public string Name { get; set; } = "";
 
     public Guid StatusId { get; set; }
 
     public WidgetStatus? Status { get; set; }
+
+    public List<WidgetPart> Parts { get; } = [];
+}
+
+public class WidgetPart : CatPostgreSqlEntityBase
+{
+    public Guid WidgetId { get; set; }
 }
 
 public class WidgetDbContext : DbContext
@@ -35,7 +43,9 @@ public class WidgetDbContext : DbContext
         {
             e.Property(x => x.Name).HasMaxLength(100);
             e.HasOne(x => x.Status).WithMany().HasForeignKey(x => x.StatusId);
+            e.HasMany(x => x.Parts).WithOne().HasForeignKey(x => x.WidgetId);
         });
+        modelBuilder.ConfigureCatEntity<WidgetPart>("WidgetPart");
     }
 }
 
@@ -66,8 +76,7 @@ public class BaseEntityIntegrationTests : PostgreSQLDatabaseTests
         await using var context = NewContext();
         await context.Set<Widget>().ExecuteDeleteAsync();
         await context.Set<WidgetStatus>().ExecuteDeleteAsync();
-        context.Add(new WidgetStatus { Id = ActiveId, Code = "active" });
-        await context.SaveChangesAsync();
+        await context.Database.ExecuteSqlAsync($"INSERT INTO public.\"WidgetStatus\" (\"Id\", \"Code\") VALUES ({ActiveId}, 'active')");
     }
 
     [Test]
@@ -131,6 +140,77 @@ public class BaseEntityIntegrationTests : PostgreSQLDatabaseTests
         context.Add(new Widget { Name = "orphan", StatusId = Guid.NewGuid() });
 
         await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync());
+    }
+
+    [Test]
+    public async Task Save_InsertsANewChildOfALoadedEntity()
+    {
+        var id = await SaveAWidgetAsync();
+
+        await using (var context = NewContext())
+        {
+            var widget = await context.Set<Widget>().Include(x => x.Parts).SingleAsync(x => x.Id == id);
+            widget.Parts.Add(new WidgetPart());
+            await context.SaveChangesAsync();
+        }
+
+        await using var readContext = NewContext();
+        Assert.That(await readContext.Set<WidgetPart>().CountAsync(x => x.WidgetId == id), Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Save_WithANewObjectForAnExistingStatus_FailsAndLeavesTheRowOfTheOwner()
+    {
+        var id = await SaveAWidgetAsync();
+
+        await using (var context = NewContext())
+        {
+            var widget = await context.Set<Widget>().SingleAsync(x => x.Id == id);
+            widget.Status = new WidgetStatus { Id = ActiveId };
+            await Assert.ThatAsync(() => context.SaveChangesAsync(), Throws.TypeOf<InvalidOperationException>());
+        }
+
+        await using var readContext = NewContext();
+        Assert.That((await readContext.Set<WidgetStatus>().SingleAsync(x => x.Id == ActiveId)).Code, Is.EqualTo("active"));
+    }
+
+    [Test]
+    public async Task Save_WithANewObjectForAnUnknownStatus_FailsAndWritesNoRowToTheOwner()
+    {
+        var id = await SaveAWidgetAsync();
+        var unknownId = Guid.NewGuid();
+
+        await using (var context = NewContext())
+        {
+            var widget = await context.Set<Widget>().SingleAsync(x => x.Id == id);
+            widget.Status = new WidgetStatus { Id = unknownId };
+            await Assert.ThatAsync(() => context.SaveChangesAsync(), Throws.TypeOf<InvalidOperationException>());
+        }
+
+        await using var readContext = NewContext();
+        Assert.That(await readContext.Set<WidgetStatus>().CountAsync(x => x.Id == unknownId), Is.EqualTo(0));
+    }
+
+    [Test]
+    public async Task NewIds_LandAtTheEndOfTheIndexOnId()
+    {
+        // One save per widget, because EF Core orders the rows of one batch itself.
+        var saved = new List<Guid>();
+        for (var i = 0; i < 30; i++) saved.Add(await SaveAWidgetAsync());
+
+        await using var context = NewContext();
+        var inTheOrderOfTheIndex = await context.Set<Widget>().OrderBy(x => x.Id).Select(x => x.Id).ToListAsync();
+
+        Assert.That(inTheOrderOfTheIndex, Is.EqualTo(saved));
+    }
+
+    private async Task<Guid> SaveAWidgetAsync()
+    {
+        await using var context = NewContext();
+        var widget = new Widget { Name = "widget", StatusId = ActiveId };
+        context.Add(widget);
+        await context.SaveChangesAsync();
+        return widget.Id;
     }
 
     [Test]
