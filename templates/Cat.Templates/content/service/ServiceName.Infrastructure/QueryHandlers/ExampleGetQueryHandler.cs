@@ -15,7 +15,6 @@ public class ExampleGetQueryHandler(ServiceShortDbContext dbContext)
     public override async Task<ICatResponse<ExampleItem>> HandleAsync(ExampleGetQuery query, CancellationToken cancellationToken = default)
     {
         var item = await Set<ExampleItem>()
-            .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == query.ExampleId, cancellationToken);
 
         return item is null

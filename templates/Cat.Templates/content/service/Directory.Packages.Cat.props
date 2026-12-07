@@ -15,6 +15,7 @@
     <PackageVersion Include="gmarginet.Cat.EFCore.Extensions.SqlServer" Version="$(CatVersion)" />
     <!--#endif-->
     <!--#if (PostgreSQL)-->
+    <PackageVersion Include="gmarginet.Cat.EFCore.Entities.PostgreSQL" Version="$(CatVersion)" />
     <PackageVersion Include="gmarginet.Cat.EFCore.Extensions.PostgreSQL" Version="$(CatVersion)" />
     <!--#endif-->
     <PackageVersion Include="gmarginet.Cat.Api.Client" Version="$(CatVersion)" />

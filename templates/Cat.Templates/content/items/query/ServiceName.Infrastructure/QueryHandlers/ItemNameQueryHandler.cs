@@ -15,7 +15,6 @@ public class ItemNameQueryHandler(ServiceShortDbContext dbContext)
     public override async Task<ICatResponse<ResultEntity>> HandleAsync(ItemNameQuery query, CancellationToken cancellationToken = default)
     {
         var item = await Set<ResultEntity>()
-            .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == query.Id, cancellationToken);
 
         return item is null

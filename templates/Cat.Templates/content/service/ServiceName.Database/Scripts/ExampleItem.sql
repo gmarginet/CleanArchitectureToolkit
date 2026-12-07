@@ -6,3 +6,5 @@ CREATE TABLE IF NOT EXISTS "ExampleItem"
     "SequenceId" integer GENERATED ALWAYS AS IDENTITY NOT NULL,
     "Name"       varchar(100) NOT NULL
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS "IX_ExampleItem_SequenceId" ON "ExampleItem" ("SequenceId");

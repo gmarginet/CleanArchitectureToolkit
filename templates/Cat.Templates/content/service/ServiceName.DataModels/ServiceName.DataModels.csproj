@@ -9,6 +9,9 @@
         <!--#if (SqlServer)-->
         <PackageReference Include="gmarginet.Cat.EFCore.Entities.SqlServer" />
         <!--#endif-->
+        <!--#if (PostgreSQL)-->
+        <PackageReference Include="gmarginet.Cat.EFCore.Entities.PostgreSQL" />
+        <!--#endif-->
     </ItemGroup>
 
 </Project>

@@ -14,12 +14,21 @@ public partial class ExampleItem
     public string Name { get; set; } = null!;
 }
 #else
-using Cat.EFCore.Entities;
+#if (SqlServer)
+using Cat.EFCore.Entities.SqlServer;
+#else
+using Cat.EFCore.Entities.PostgreSQL;
+#endif
 
 namespace ServiceName.DataModels.Entities;
 
 /// <summary>The example entity. Replace it with the entities of the service.</summary>
-public class ExampleItem : CatEntityBase
+public class ExampleItem
+#if (SqlServer)
+    : CatSqlServerEntityBase
+#else
+    : CatPostgreSqlEntityBase
+#endif
 {
     public required string Name { get; set; }
 }
