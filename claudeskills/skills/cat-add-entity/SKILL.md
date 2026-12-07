@@ -16,7 +16,7 @@ The service is code first or database first. The skill follows the one the servi
 ## Steps for code first
 1. Ask for the name, the properties and the relations in plain words.
 2. Run `dotnet new cat-entity --help`, then run the template with `--Database SqlServer` or `--Database PostgreSQL`, the database of the service. It writes the entity in `DataModels` and its configuration in `Infrastructure`.
-3. Fill in the properties. Add the `DbSet` to the context of the service, and call the `Configure<Name>()` extension that the template wrote from `OnModelCreating` of that context.
+3. Fill in the properties. The entity keeps the base class of its database, `CatSqlServerEntityBase` or `CatPostgreSqlEntityBase`, and the `DataModels` project references the package of that class, `gmarginet.Cat.EFCore.Entities.SqlServer` or `gmarginet.Cat.EFCore.Entities.PostgreSQL`. A foreign key to a table of another service goes without a navigation, as the chapter "When to use `CatReferenceEntityBase`" shows. Add the `DbSet` to the context of the service, and call the `Configure<Name>()` extension that the template wrote from `OnModelCreating` of that context.
 4. Add the migration: `dotnet ef migrations add <Name> --project <Infrastructure project> --startup-project <Api project>`. Read the migration before you accept it.
 5. Run `dotnet build`. Fix what fails.
 
