@@ -6,4 +6,7 @@ M:Cat.EFCore.Extensions.PostgreSQL.ModelBuilderExtensions.ConfigureCatEntity``1(
 M:Cat.EFCore.Extensions.PostgreSQL.ModelBuilderExtensions.ConfigureCatReferenceEntity``1(Microsoft.EntityFrameworkCore.ModelBuilder,System.String,System.String)|ModelBuilderExtensions.ConfigureCatReferenceEntity.MB0F5VR3FY1FDJPF4J7LE4L92.md|ConfigureCatReferenceEntity<TEntity>(this ModelBuilder, string, string)
 N:Cat.EFCore.Extensions.PostgreSQL|Cat.EFCore.Extensions.PostgreSQL.md|Cat.EFCore.Extensions.PostgreSQL
 T:Cat.EFCore.Extensions.PostgreSQL.ModelBuilderExtensions|ModelBuilderExtensions.md|ModelBuilderExtensions
+P:Cat.EFCore.Extensions.PostgreSQL.PostgreSqlIdValueGenerator.GeneratesTemporaryValues|PostgreSqlIdValueGenerator.GeneratesTemporaryValues.md|GeneratesTemporaryValues
+M:Cat.EFCore.Extensions.PostgreSQL.PostgreSqlIdValueGenerator.Next(Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry)|PostgreSqlIdValueGenerator.Next.4JHAV6DHLHHO46M49A8ZUUSOC.md|Next(EntityEntry)
+T:Cat.EFCore.Extensions.PostgreSQL.PostgreSqlIdValueGenerator|PostgreSqlIdValueGenerator.md|PostgreSqlIdValueGenerator
 ?:Cat.EFCore.Extensions.PostgreSQL.ModelBuilderExtensions.ConfigureCatEntity|ModelBuilderExtensions.ConfigureCatEntity.md|ConfigureCatEntity

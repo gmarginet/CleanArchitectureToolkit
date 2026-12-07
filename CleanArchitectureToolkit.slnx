@@ -112,8 +112,10 @@
     <Project Path="modules/Cat.Decorators/Cat.Decorators/Cat.Decorators.csproj" />
   </Folder>
   <Folder Name="/modules/Cat.EFCore/">
+    <File Path="modules/Cat.EFCore/README.md" />
     <Project Path="modules/Cat.EFCore/Cat.EFCore.Commands/Cat.EFCore.Commands.csproj" />
     <Project Path="modules/Cat.EFCore/Cat.EFCore.Entities/Cat.EFCore.Entities.csproj" />
+    <Project Path="modules/Cat.EFCore/Cat.EFCore.Entities.PostgreSQL/Cat.EFCore.Entities.PostgreSQL.csproj" />
     <Project Path="modules/Cat.EFCore/Cat.EFCore.Entities.SqlServer/Cat.EFCore.Entities.SqlServer.csproj" />
     <Project Path="modules/Cat.EFCore/Cat.EFCore.Extensions/Cat.EFCore.Extensions.csproj" />
     <Project Path="modules/Cat.EFCore/Cat.EFCore.Extensions.PostgreSQL/Cat.EFCore.Extensions.PostgreSQL.csproj" />

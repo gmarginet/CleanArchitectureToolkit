@@ -28,7 +28,8 @@
 
 ## DbSetLookupExtensions\.FindByIdAsync\<TEntity\>\(this DbSet\<TEntity\>, Guid, CancellationToken\) Method
 
-Finds an entity by its [Id](../../../Cat.EFCore/namespaces/Cat.EFCore.Entities/CatEntityBase.Id.md 'Cat\.EFCore\.Entities\.CatEntityBase\.Id')\. It looks in the change tracker first, like `Find`, and then queries the database\.
+Finds an entity by its [Id](../../../Cat.EFCore/namespaces/Cat.EFCore.Entities/CatEntityBase.Id.md 'Cat\.EFCore\.Entities\.CatEntityBase\.Id')\. It looks in the change tracker first, and then queries the database\.
+Like `Find`, it returns a tracked entity also when it is marked as deleted\.
 
 ```csharp
 public static System.Threading.Tasks.ValueTask<TEntity?> FindByIdAsync<TEntity>(this Microsoft.EntityFrameworkCore.DbSet<TEntity> set, System.Guid id, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken))

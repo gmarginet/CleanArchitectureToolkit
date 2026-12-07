@@ -29,7 +29,7 @@ public class TemporalModelTests
 
         Assert.That(entityType.IsTemporal(), Is.True);
         Assert.That(entityType.GetHistoryTableName(), Is.EqualTo("Temporal"));
-        Assert.That(entityType.GetHistoryTableSchema(), Is.EqualTo("History"));
+        Assert.That(entityType.GetHistoryTableSchema(), Is.EqualTo("dbo_history"));
     }
 
     [Test]

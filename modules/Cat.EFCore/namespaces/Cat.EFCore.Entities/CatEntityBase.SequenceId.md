@@ -31,6 +31,8 @@
 Gets or sets the sequence number of the entity\.
 The database generates it as an identity column\. On SQL Server it is the clustered index\.
 It never changes after the first save\.
+On SQL Server, entities added in one save get their numbers in no useful order, because EF Core sorts the rows of a batch by their [Id](CatEntityBase.Id.md 'Cat\.EFCore\.Entities\.CatEntityBase\.Id')\.
+Keep a property of your own when the order of such entities matters\.
 
 ```csharp
 public int SequenceId { get; set; }

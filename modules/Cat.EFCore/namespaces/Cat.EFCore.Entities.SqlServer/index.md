@@ -30,4 +30,4 @@
 
 | Namespaces | |
 | :--- | :--- |
-| [Cat\.EFCore\.Entities\.SqlServer](Cat.EFCore.Entities.SqlServer.md 'Cat\.EFCore\.Entities\.SqlServer') | Holds the entity base class for SQL Server temporal tables\. |
+| [Cat\.EFCore\.Entities\.SqlServer](Cat.EFCore.Entities.SqlServer.md 'Cat\.EFCore\.Entities\.SqlServer') | Holds the entity base classes for regular and temporal tables on SQL Server\. |

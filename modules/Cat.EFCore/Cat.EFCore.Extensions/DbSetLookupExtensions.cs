@@ -18,7 +18,8 @@ namespace Cat.EFCore.Extensions;
 public static class DbSetLookupExtensions
 {
     /// <summary>
-    /// Finds an entity by its <see cref="CatEntityBase.Id"/>. It looks in the change tracker first, like <c>Find</c>, and then queries the database.
+    /// Finds an entity by its <see cref="CatEntityBase.Id"/>. It looks in the change tracker first, and then queries the database.
+    /// Like <c>Find</c>, it returns a tracked entity also when it is marked as deleted.
     /// </summary>
     /// <typeparam name="TEntity">The entity type.</typeparam>
     /// <param name="set">The set to look in.</param>
@@ -36,6 +37,7 @@ public static class DbSetLookupExtensions
 
     /// <summary>
     /// Finds an entity by its <see cref="CatEntityBase.SequenceId"/>. It looks in the change tracker first, and then queries the database.
+    /// Like <c>Find</c>, it returns a tracked entity also when it is marked as deleted.
     /// </summary>
     /// <typeparam name="TEntity">The entity type.</typeparam>
     /// <param name="set">The set to look in.</param>
@@ -70,14 +72,12 @@ public static class DbSetLookupExtensions
             return await set.FindAsync(new[] { value }, cancellationToken).ConfigureAwait(false);
         }
 
-        // Otherwise look in the change tracker first, like Find does, and then query.
+        // Otherwise look in the change tracker first, and then query. Like Find, a tracked entity
+        // is returned in every state, also when it is marked as deleted.
         var compiled = predicate.Compile();
         foreach (var entry in context.ChangeTracker.Entries<TEntity>())
         {
-            if (entry.State == EntityState.Detached || !compiled(entry.Entity)) continue;
-
-            // A tracked entity that is marked as deleted counts as gone, like it does for Find.
-            return entry.State == EntityState.Deleted ? null : entry.Entity;
+            if (entry.State != EntityState.Detached && compiled(entry.Entity)) return entry.Entity;
         }
 
         return await set.FirstOrDefaultAsync(predicate, cancellationToken).ConfigureAwait(false);

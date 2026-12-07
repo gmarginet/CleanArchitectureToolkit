@@ -30,13 +30,14 @@
 
 Base class for entities that live in a temporal table\.
 The database keeps the history of every change in a separate history table\.
+The id is the same as of [CatSqlServerEntityBase](CatSqlServerEntityBase.md 'Cat\.EFCore\.Entities\.SqlServer\.CatSqlServerEntityBase')\.
 The period properties exist on `net11.0` only, because EF Core 10 needs them as shadow properties\.
 
 ```csharp
-public class CatTemporalEntityBase : Cat.EFCore.Entities.CatEntityBase
+public class CatTemporalEntityBase : Cat.EFCore.Entities.SqlServer.CatSqlServerEntityBase
 ```
 
-Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [CatEntityBase](../../../Cat.EFCore/namespaces/Cat.EFCore.Entities/CatEntityBase.md 'Cat\.EFCore\.Entities\.CatEntityBase') → CatTemporalEntityBase
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [CatEntityBase](../../../Cat.EFCore/namespaces/Cat.EFCore.Entities/CatEntityBase.md 'Cat\.EFCore\.Entities\.CatEntityBase') → [CatSqlServerEntityBase](CatSqlServerEntityBase.md 'Cat\.EFCore\.Entities\.SqlServer\.CatSqlServerEntityBase') → CatTemporalEntityBase
 
 | Properties | |
 | :--- | :--- |

@@ -6,6 +6,6 @@ namespace Cat.EFCore.Entities.SqlServer;
 // The XML documentation of this class can be used for a general description of the namespace.
 
 /// <summary>
-/// Holds the entity base class for SQL Server temporal tables.
+/// Holds the entity base classes for regular and temporal tables on SQL Server.
 /// </summary>
 internal static class NamespaceDoc { }

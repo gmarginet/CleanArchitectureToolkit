@@ -1,4 +1,5 @@
 using Cat.EFCore.Entities;
+using Cat.EFCore.Entities.PostgreSQL;
 using Cat.EFCore.Extensions.PostgreSQL;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -85,14 +86,14 @@ public class ModelShapeTests
         Assert.That(foreignKey.PrincipalKey.Properties.Single().Name, Is.EqualTo(nameof(CatReferenceEntityBase.Id)));
     }
 
-    private class ShapeEntity : CatEntityBase
+    private class ShapeEntity : CatPostgreSqlEntityBase
     {
         public Guid OwnerId { get; set; }
 
         public ShapeReferenceEntity? Owner { get; set; }
     }
 
-    private class ShapeOtherEntity : CatEntityBase;
+    private class ShapeOtherEntity : CatPostgreSqlEntityBase;
 
     private class ShapeReferenceEntity : CatReferenceEntityBase;
 

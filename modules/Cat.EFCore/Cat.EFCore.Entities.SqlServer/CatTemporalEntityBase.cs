@@ -1,13 +1,12 @@
-using Cat.EFCore.Entities;
-
 namespace Cat.EFCore.Entities.SqlServer;
 
 /// <summary>
 /// Base class for entities that live in a temporal table.
 /// The database keeps the history of every change in a separate history table.
+/// The id is the same as of <see cref="CatSqlServerEntityBase"/>.
 /// The period properties exist on <c>net11.0</c> only, because EF Core 10 needs them as shadow properties.
 /// </summary>
-public class CatTemporalEntityBase : CatEntityBase
+public class CatTemporalEntityBase : CatSqlServerEntityBase
 {
 #if NET11_0_OR_GREATER
     /// <summary>

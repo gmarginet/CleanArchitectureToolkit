@@ -29,6 +29,7 @@
 ## DbSetLookupExtensions\.FindBySequenceIdAsync\<TEntity\>\(this DbSet\<TEntity\>, int, CancellationToken\) Method
 
 Finds an entity by its [SequenceId](../../../Cat.EFCore/namespaces/Cat.EFCore.Entities/CatEntityBase.SequenceId.md 'Cat\.EFCore\.Entities\.CatEntityBase\.SequenceId')\. It looks in the change tracker first, and then queries the database\.
+Like `Find`, it returns a tracked entity also when it is marked as deleted\.
 
 ```csharp
 public static System.Threading.Tasks.ValueTask<TEntity?> FindBySequenceIdAsync<TEntity>(this Microsoft.EntityFrameworkCore.DbSet<TEntity> set, int sequenceId, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken))

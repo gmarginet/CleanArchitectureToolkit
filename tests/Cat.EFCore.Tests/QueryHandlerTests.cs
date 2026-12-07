@@ -99,6 +99,17 @@ public class QueryHandlerTests
         Assert.That(_context.ChangeTracker.Entries(), Has.Exactly(25).Items);
     }
 
+    [Test]
+    public async Task Handler_CanSwitchTrackingOnForAContextThatDoesNotTrack()
+    {
+        _context.ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
+        var handler = new TrackingItemListHandler(_context);
+
+        await handler.HandleAsync(new ItemListQuery());
+
+        Assert.That(_context.ChangeTracker.Entries(), Has.Exactly(25).Items);
+    }
+
     private class Item
     {
         public int Id { get; set; }

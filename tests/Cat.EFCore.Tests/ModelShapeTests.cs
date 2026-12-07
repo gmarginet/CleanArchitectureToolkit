@@ -1,5 +1,6 @@
 using System.Reflection;
 using Cat.EFCore.Entities;
+using Cat.EFCore.Entities.SqlServer;
 using Cat.EFCore.Extensions.SqlServer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -89,7 +90,7 @@ public class ModelShapeTests
         Assert.That(providers, Is.Empty);
     }
 
-    private class ShapeEntity : CatEntityBase;
+    private class ShapeEntity : CatSqlServerEntityBase;
 
     private class ShapeReferenceEntity : CatReferenceEntityBase;
 

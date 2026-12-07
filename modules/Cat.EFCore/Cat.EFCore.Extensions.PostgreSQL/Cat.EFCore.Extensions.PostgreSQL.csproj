@@ -18,6 +18,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Cat.EFCore.Entities\Cat.EFCore.Entities.csproj" />
+        <ProjectReference Include="..\Cat.EFCore.Entities.PostgreSQL\Cat.EFCore.Entities.PostgreSQL.csproj" />
         <ProjectReference Include="..\Cat.EFCore.Extensions\Cat.EFCore.Extensions.csproj" />
     </ItemGroup>
 

@@ -28,8 +28,9 @@
 
 ## Cat\.EFCore\.Entities\.SqlServer Namespace
 
-Holds the entity base class for SQL Server temporal tables\.
+Holds the entity base classes for regular and temporal tables on SQL Server\.
 
 | Classes | |
 | :--- | :--- |
-| [CatTemporalEntityBase](CatTemporalEntityBase.md 'Cat\.EFCore\.Entities\.SqlServer\.CatTemporalEntityBase') | Base class for entities that live in a temporal table\. The database keeps the history of every change in a separate history table\. The period properties exist on `net11.0` only, because EF Core 10 needs them as shadow properties\. |
+| [CatSqlServerEntityBase](CatSqlServerEntityBase.md 'Cat\.EFCore\.Entities\.SqlServer\.CatSqlServerEntityBase') | Base class for entities that live in a regular SQL Server table\. |
+| [CatTemporalEntityBase](CatTemporalEntityBase.md 'Cat\.EFCore\.Entities\.SqlServer\.CatTemporalEntityBase') | Base class for entities that live in a temporal table\. The database keeps the history of every change in a separate history table\. The id is the same as of [CatSqlServerEntityBase](CatSqlServerEntityBase.md 'Cat\.EFCore\.Entities\.SqlServer\.CatSqlServerEntityBase')\. The period properties exist on `net11.0` only, because EF Core 10 needs them as shadow properties\. |

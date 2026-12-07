@@ -31,6 +31,7 @@
 Configures an entity that maps a table owned by someone else\.
 Sets the primary key and excludes the table from migrations\.
 Use it to define foreign keys to a table of another service in a shared database\.
+The id is never generated and never inserted, so a new object on a navigation fails the save and does not write to the table of the owner\.
 
 ```csharp
 public static void ConfigureCatReferenceEntity<TEntity>(this Microsoft.EntityFrameworkCore.ModelBuilder modelBuilder, string tableName, string schemaName="public")

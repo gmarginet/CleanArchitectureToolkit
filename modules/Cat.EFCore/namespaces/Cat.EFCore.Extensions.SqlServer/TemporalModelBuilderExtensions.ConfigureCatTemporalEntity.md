@@ -30,16 +30,17 @@
 
 | Overloads | |
 | :--- | :--- |
-| [ConfigureCatTemporalEntity&lt;TEntity&gt;\(this ModelBuilder, string, string, Action&lt;EntityTypeBuilder&lt;TEntity&gt;&gt;\)](TemporalModelBuilderExtensions.ConfigureCatTemporalEntity.md#Cat.EFCore.Extensions.SqlServer.TemporalModelBuilderExtensions.ConfigureCatTemporalEntity_TEntity_(thisMicrosoft.EntityFrameworkCore.ModelBuilder,string,string,System.Action_Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder_TEntity__) 'Cat\.EFCore\.Extensions\.SqlServer\.TemporalModelBuilderExtensions\.ConfigureCatTemporalEntity\<TEntity\>\(this Microsoft\.EntityFrameworkCore\.ModelBuilder, string, string, System\.Action\<Microsoft\.EntityFrameworkCore\.Metadata\.Builders\.EntityTypeBuilder\<TEntity\>\>\)') | Configures a temporal entity with an explicit table name and schema\. The history table gets the same name in the `History` schema\. |
-| [ConfigureCatTemporalEntity&lt;TEntity&gt;\(this ModelBuilder, string, Action&lt;EntityTypeBuilder&lt;TEntity&gt;&gt;\)](TemporalModelBuilderExtensions.ConfigureCatTemporalEntity.md#Cat.EFCore.Extensions.SqlServer.TemporalModelBuilderExtensions.ConfigureCatTemporalEntity_TEntity_(thisMicrosoft.EntityFrameworkCore.ModelBuilder,string,System.Action_Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder_TEntity__) 'Cat\.EFCore\.Extensions\.SqlServer\.TemporalModelBuilderExtensions\.ConfigureCatTemporalEntity\<TEntity\>\(this Microsoft\.EntityFrameworkCore\.ModelBuilder, string, System\.Action\<Microsoft\.EntityFrameworkCore\.Metadata\.Builders\.EntityTypeBuilder\<TEntity\>\>\)') | Configures a temporal entity with an explicit table name\. The schema comes from the model and falls back to `dbo`\. |
-| [ConfigureCatTemporalEntity&lt;TEntity&gt;\(this ModelBuilder, Action&lt;EntityTypeBuilder&lt;TEntity&gt;&gt;\)](TemporalModelBuilderExtensions.ConfigureCatTemporalEntity.md#Cat.EFCore.Extensions.SqlServer.TemporalModelBuilderExtensions.ConfigureCatTemporalEntity_TEntity_(thisMicrosoft.EntityFrameworkCore.ModelBuilder,System.Action_Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder_TEntity__) 'Cat\.EFCore\.Extensions\.SqlServer\.TemporalModelBuilderExtensions\.ConfigureCatTemporalEntity\<TEntity\>\(this Microsoft\.EntityFrameworkCore\.ModelBuilder, System\.Action\<Microsoft\.EntityFrameworkCore\.Metadata\.Builders\.EntityTypeBuilder\<TEntity\>\>\)') | Configures a temporal entity with the table name and schema already known to the model\. The history table gets the same name in the `History` schema\. |
+| [ConfigureCatTemporalEntity&lt;TEntity&gt;\(this ModelBuilder, string, string, Action&lt;EntityTypeBuilder&lt;TEntity&gt;&gt;\)](TemporalModelBuilderExtensions.ConfigureCatTemporalEntity.md#Cat.EFCore.Extensions.SqlServer.TemporalModelBuilderExtensions.ConfigureCatTemporalEntity_TEntity_(thisMicrosoft.EntityFrameworkCore.ModelBuilder,string,string,System.Action_Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder_TEntity__) 'Cat\.EFCore\.Extensions\.SqlServer\.TemporalModelBuilderExtensions\.ConfigureCatTemporalEntity\<TEntity\>\(this Microsoft\.EntityFrameworkCore\.ModelBuilder, string, string, System\.Action\<Microsoft\.EntityFrameworkCore\.Metadata\.Builders\.EntityTypeBuilder\<TEntity\>\>\)') | Configures a temporal entity with an explicit table name and schema\. The history table gets the same name in the schema `<schema>_history`, such as `sales_history` for `sales`\. Pick another name with `UseHistoryTable` in the build action\. |
+| [ConfigureCatTemporalEntity&lt;TEntity&gt;\(this ModelBuilder, string, Action&lt;EntityTypeBuilder&lt;TEntity&gt;&gt;\)](TemporalModelBuilderExtensions.ConfigureCatTemporalEntity.md#Cat.EFCore.Extensions.SqlServer.TemporalModelBuilderExtensions.ConfigureCatTemporalEntity_TEntity_(thisMicrosoft.EntityFrameworkCore.ModelBuilder,string,System.Action_Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder_TEntity__) 'Cat\.EFCore\.Extensions\.SqlServer\.TemporalModelBuilderExtensions\.ConfigureCatTemporalEntity\<TEntity\>\(this Microsoft\.EntityFrameworkCore\.ModelBuilder, string, System\.Action\<Microsoft\.EntityFrameworkCore\.Metadata\.Builders\.EntityTypeBuilder\<TEntity\>\>\)') | Configures a temporal entity with an explicit table name\. The schema comes from the entity, then from the default schema of the model, and falls back to `dbo`\. Call `HasDefaultSchema` before this method\. |
+| [ConfigureCatTemporalEntity&lt;TEntity&gt;\(this ModelBuilder, Action&lt;EntityTypeBuilder&lt;TEntity&gt;&gt;\)](TemporalModelBuilderExtensions.ConfigureCatTemporalEntity.md#Cat.EFCore.Extensions.SqlServer.TemporalModelBuilderExtensions.ConfigureCatTemporalEntity_TEntity_(thisMicrosoft.EntityFrameworkCore.ModelBuilder,System.Action_Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder_TEntity__) 'Cat\.EFCore\.Extensions\.SqlServer\.TemporalModelBuilderExtensions\.ConfigureCatTemporalEntity\<TEntity\>\(this Microsoft\.EntityFrameworkCore\.ModelBuilder, System\.Action\<Microsoft\.EntityFrameworkCore\.Metadata\.Builders\.EntityTypeBuilder\<TEntity\>\>\)') | Configures a temporal entity with the table name and schema already known to the model\. The history table gets the same name in the schema `<schema>_history`, such as `sales_history` for `sales`\. Pick another name with `UseHistoryTable` in the build action\. |
 
 <a name='Cat.EFCore.Extensions.SqlServer.TemporalModelBuilderExtensions.ConfigureCatTemporalEntity_TEntity_(thisMicrosoft.EntityFrameworkCore.ModelBuilder,string,string,System.Action_Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder_TEntity__)'></a>
 
 ## TemporalModelBuilderExtensions\.ConfigureCatTemporalEntity\<TEntity\>\(this ModelBuilder, string, string, Action\<EntityTypeBuilder\<TEntity\>\>\) Method
 
 Configures a temporal entity with an explicit table name and schema\.
-The history table gets the same name in the `History` schema\.
+The history table gets the same name in the schema `<schema>_history`, such as `sales_history` for `sales`\.
+Pick another name with `UseHistoryTable` in the build action\.
 
 ```csharp
 public static void ConfigureCatTemporalEntity<TEntity>(this Microsoft.EntityFrameworkCore.ModelBuilder modelBuilder, string tableName, string schemaName, System.Action<Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>>? entityTypeBuildAction=null)
@@ -83,7 +84,8 @@ Optional extra configuration for the entity\.
 ## TemporalModelBuilderExtensions\.ConfigureCatTemporalEntity\<TEntity\>\(this ModelBuilder, string, Action\<EntityTypeBuilder\<TEntity\>\>\) Method
 
 Configures a temporal entity with an explicit table name\.
-The schema comes from the model and falls back to `dbo`\.
+The schema comes from the entity, then from the default schema of the model, and falls back to `dbo`\.
+Call `HasDefaultSchema` before this method\.
 
 ```csharp
 public static void ConfigureCatTemporalEntity<TEntity>(this Microsoft.EntityFrameworkCore.ModelBuilder modelBuilder, string tableName, System.Action<Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>>? entityTypeBuildAction=null)
@@ -121,7 +123,8 @@ Optional extra configuration for the entity\.
 ## TemporalModelBuilderExtensions\.ConfigureCatTemporalEntity\<TEntity\>\(this ModelBuilder, Action\<EntityTypeBuilder\<TEntity\>\>\) Method
 
 Configures a temporal entity with the table name and schema already known to the model\.
-The history table gets the same name in the `History` schema\.
+The history table gets the same name in the schema `<schema>_history`, such as `sales_history` for `sales`\.
+Pick another name with `UseHistoryTable` in the build action\.
 
 ```csharp
 public static void ConfigureCatTemporalEntity<TEntity>(this Microsoft.EntityFrameworkCore.ModelBuilder modelBuilder, System.Action<Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>>? entityTypeBuildAction=null)
@@ -150,5 +153,5 @@ Optional extra configuration for the entity\.
 
 #### Exceptions
 
-[System\.Exception](https://learn.microsoft.com/en-us/dotnet/api/system.exception 'System\.Exception')  
+[System\.InvalidOperationException](https://learn.microsoft.com/en-us/dotnet/api/system.invalidoperationexception 'System\.InvalidOperationException')  
 The entity type has no table name in the model\.

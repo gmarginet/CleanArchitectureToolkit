@@ -32,8 +32,8 @@
 | :--- | :--- |
 | [ConfigureCatEntity&lt;TEntity&gt;\(this ModelBuilder, string, string, Action&lt;EntityTypeBuilder&lt;TEntity&gt;&gt;\)](ModelBuilderExtensions.ConfigureCatEntity.md#Cat.EFCore.Extensions.SqlServer.ModelBuilderExtensions.ConfigureCatEntity_TEntity_(thisMicrosoft.EntityFrameworkCore.ModelBuilder,string,string,System.Action_Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder_TEntity__) 'Cat\.EFCore\.Extensions\.SqlServer\.ModelBuilderExtensions\.ConfigureCatEntity\<TEntity\>\(this Microsoft\.EntityFrameworkCore\.ModelBuilder, string, string, System\.Action\<Microsoft\.EntityFrameworkCore\.Metadata\.Builders\.EntityTypeBuilder\<TEntity\>\>\)') | Configures an entity with an explicit table name and schema\. |
 | [ConfigureCatEntity&lt;TEntity&gt;\(this ModelBuilder, string, string, Action&lt;EntityTypeBuilder&lt;TEntity&gt;&gt;, Action&lt;TableBuilder&lt;TEntity&gt;&gt;\)](ModelBuilderExtensions.ConfigureCatEntity.md#Cat.EFCore.Extensions.SqlServer.ModelBuilderExtensions.ConfigureCatEntity_TEntity_(thisMicrosoft.EntityFrameworkCore.ModelBuilder,string,string,System.Action_Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder_TEntity__,System.Action_Microsoft.EntityFrameworkCore.Metadata.Builders.TableBuilder_TEntity__) 'Cat\.EFCore\.Extensions\.SqlServer\.ModelBuilderExtensions\.ConfigureCatEntity\<TEntity\>\(this Microsoft\.EntityFrameworkCore\.ModelBuilder, string, string, System\.Action\<Microsoft\.EntityFrameworkCore\.Metadata\.Builders\.EntityTypeBuilder\<TEntity\>\>, System\.Action\<Microsoft\.EntityFrameworkCore\.Metadata\.Builders\.TableBuilder\<TEntity\>\>\)') | |
-| [ConfigureCatEntity&lt;TEntity&gt;\(this ModelBuilder, string, Action&lt;EntityTypeBuilder&lt;TEntity&gt;&gt;\)](ModelBuilderExtensions.ConfigureCatEntity.md#Cat.EFCore.Extensions.SqlServer.ModelBuilderExtensions.ConfigureCatEntity_TEntity_(thisMicrosoft.EntityFrameworkCore.ModelBuilder,string,System.Action_Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder_TEntity__) 'Cat\.EFCore\.Extensions\.SqlServer\.ModelBuilderExtensions\.ConfigureCatEntity\<TEntity\>\(this Microsoft\.EntityFrameworkCore\.ModelBuilder, string, System\.Action\<Microsoft\.EntityFrameworkCore\.Metadata\.Builders\.EntityTypeBuilder\<TEntity\>\>\)') | Configures an entity with an explicit table name\. The schema comes from the model and falls back to `dbo`\. |
-| [ConfigureCatEntity&lt;TEntity&gt;\(this ModelBuilder, Action&lt;EntityTypeBuilder&lt;TEntity&gt;&gt;\)](ModelBuilderExtensions.ConfigureCatEntity.md#Cat.EFCore.Extensions.SqlServer.ModelBuilderExtensions.ConfigureCatEntity_TEntity_(thisMicrosoft.EntityFrameworkCore.ModelBuilder,System.Action_Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder_TEntity__) 'Cat\.EFCore\.Extensions\.SqlServer\.ModelBuilderExtensions\.ConfigureCatEntity\<TEntity\>\(this Microsoft\.EntityFrameworkCore\.ModelBuilder, System\.Action\<Microsoft\.EntityFrameworkCore\.Metadata\.Builders\.EntityTypeBuilder\<TEntity\>\>\)') | Configures an entity with the table name and schema already known to the model\. The schema falls back to `dbo`\. Sets the non\-clustered primary key on [Id](../../../Cat.EFCore/namespaces/Cat.EFCore.Entities/CatEntityBase.Id.md 'Cat\.EFCore\.Entities\.CatEntityBase\.Id') and a unique clustered index on the identity column [SequenceId](../../../Cat.EFCore/namespaces/Cat.EFCore.Entities/CatEntityBase.SequenceId.md 'Cat\.EFCore\.Entities\.CatEntityBase\.SequenceId')\. |
+| [ConfigureCatEntity&lt;TEntity&gt;\(this ModelBuilder, string, Action&lt;EntityTypeBuilder&lt;TEntity&gt;&gt;\)](ModelBuilderExtensions.ConfigureCatEntity.md#Cat.EFCore.Extensions.SqlServer.ModelBuilderExtensions.ConfigureCatEntity_TEntity_(thisMicrosoft.EntityFrameworkCore.ModelBuilder,string,System.Action_Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder_TEntity__) 'Cat\.EFCore\.Extensions\.SqlServer\.ModelBuilderExtensions\.ConfigureCatEntity\<TEntity\>\(this Microsoft\.EntityFrameworkCore\.ModelBuilder, string, System\.Action\<Microsoft\.EntityFrameworkCore\.Metadata\.Builders\.EntityTypeBuilder\<TEntity\>\>\)') | Configures an entity with an explicit table name\. The schema comes from the entity, then from the default schema of the model, and falls back to `dbo`\. Call `HasDefaultSchema` before this method\. |
+| [ConfigureCatEntity&lt;TEntity&gt;\(this ModelBuilder, Action&lt;EntityTypeBuilder&lt;TEntity&gt;&gt;\)](ModelBuilderExtensions.ConfigureCatEntity.md#Cat.EFCore.Extensions.SqlServer.ModelBuilderExtensions.ConfigureCatEntity_TEntity_(thisMicrosoft.EntityFrameworkCore.ModelBuilder,System.Action_Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder_TEntity__) 'Cat\.EFCore\.Extensions\.SqlServer\.ModelBuilderExtensions\.ConfigureCatEntity\<TEntity\>\(this Microsoft\.EntityFrameworkCore\.ModelBuilder, System\.Action\<Microsoft\.EntityFrameworkCore\.Metadata\.Builders\.EntityTypeBuilder\<TEntity\>\>\)') | Configures an entity with the table name and schema already known to the model\. The schema falls back to the default schema of the model, and then to `dbo`\. Call `HasDefaultSchema` before this method\. Sets the non\-clustered primary key on [Id](../../../Cat.EFCore/namespaces/Cat.EFCore.Entities/CatEntityBase.Id.md 'Cat\.EFCore\.Entities\.CatEntityBase\.Id') and a unique clustered index on the identity column [SequenceId](../../../Cat.EFCore/namespaces/Cat.EFCore.Entities/CatEntityBase.SequenceId.md 'Cat\.EFCore\.Entities\.CatEntityBase\.SequenceId')\. |
 
 <a name='Cat.EFCore.Extensions.SqlServer.ModelBuilderExtensions.ConfigureCatEntity_TEntity_(thisMicrosoft.EntityFrameworkCore.ModelBuilder,string,string,System.Action_Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder_TEntity__)'></a>
 
@@ -43,7 +43,7 @@ Configures an entity with an explicit table name and schema\.
 
 ```csharp
 public static void ConfigureCatEntity<TEntity>(this Microsoft.EntityFrameworkCore.ModelBuilder modelBuilder, string tableName, string schemaName, System.Action<Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>>? entityTypeBuildAction=null)
-    where TEntity : Cat.EFCore.Entities.CatEntityBase;
+    where TEntity : Cat.EFCore.Entities.SqlServer.CatSqlServerEntityBase;
 ```
 #### Type parameters
 
@@ -84,7 +84,7 @@ Optional extra configuration for the entity\.
 
 ```csharp
 internal static void ConfigureCatEntity<TEntity>(this Microsoft.EntityFrameworkCore.ModelBuilder modelBuilder, string tableName, string schemaName, System.Action<Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>>? entityTypeBuildAction, System.Action<Microsoft.EntityFrameworkCore.Metadata.Builders.TableBuilder<TEntity>>? tableBuildAction)
-    where TEntity : Cat.EFCore.Entities.CatEntityBase;
+    where TEntity : Cat.EFCore.Entities.SqlServer.CatSqlServerEntityBase;
 ```
 #### Type parameters
 
@@ -118,11 +118,12 @@ internal static void ConfigureCatEntity<TEntity>(this Microsoft.EntityFrameworkC
 ## ModelBuilderExtensions\.ConfigureCatEntity\<TEntity\>\(this ModelBuilder, string, Action\<EntityTypeBuilder\<TEntity\>\>\) Method
 
 Configures an entity with an explicit table name\.
-The schema comes from the model and falls back to `dbo`\.
+The schema comes from the entity, then from the default schema of the model, and falls back to `dbo`\.
+Call `HasDefaultSchema` before this method\.
 
 ```csharp
 public static void ConfigureCatEntity<TEntity>(this Microsoft.EntityFrameworkCore.ModelBuilder modelBuilder, string tableName, System.Action<Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>>? entityTypeBuildAction=null)
-    where TEntity : Cat.EFCore.Entities.CatEntityBase;
+    where TEntity : Cat.EFCore.Entities.SqlServer.CatSqlServerEntityBase;
 ```
 #### Type parameters
 
@@ -156,12 +157,13 @@ Optional extra configuration for the entity\.
 ## ModelBuilderExtensions\.ConfigureCatEntity\<TEntity\>\(this ModelBuilder, Action\<EntityTypeBuilder\<TEntity\>\>\) Method
 
 Configures an entity with the table name and schema already known to the model\.
-The schema falls back to `dbo`\. Sets the non\-clustered primary key on [Id](../../../Cat.EFCore/namespaces/Cat.EFCore.Entities/CatEntityBase.Id.md 'Cat\.EFCore\.Entities\.CatEntityBase\.Id')
+The schema falls back to the default schema of the model, and then to `dbo`\.
+Call `HasDefaultSchema` before this method\. Sets the non\-clustered primary key on [Id](../../../Cat.EFCore/namespaces/Cat.EFCore.Entities/CatEntityBase.Id.md 'Cat\.EFCore\.Entities\.CatEntityBase\.Id')
 and a unique clustered index on the identity column [SequenceId](../../../Cat.EFCore/namespaces/Cat.EFCore.Entities/CatEntityBase.SequenceId.md 'Cat\.EFCore\.Entities\.CatEntityBase\.SequenceId')\.
 
 ```csharp
 public static void ConfigureCatEntity<TEntity>(this Microsoft.EntityFrameworkCore.ModelBuilder modelBuilder, System.Action<Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>>? entityTypeBuildAction=null)
-    where TEntity : Cat.EFCore.Entities.CatEntityBase;
+    where TEntity : Cat.EFCore.Entities.SqlServer.CatSqlServerEntityBase;
 ```
 #### Type parameters
 
@@ -186,5 +188,5 @@ Optional extra configuration for the entity\.
 
 #### Exceptions
 
-[System\.Exception](https://learn.microsoft.com/en-us/dotnet/api/system.exception 'System\.Exception')  
+[System\.InvalidOperationException](https://learn.microsoft.com/en-us/dotnet/api/system.invalidoperationexception 'System\.InvalidOperationException')  
 The entity type has no table name in the model\.

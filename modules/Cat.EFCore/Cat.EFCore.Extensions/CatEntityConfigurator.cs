@@ -44,6 +44,14 @@ internal static class CatEntityConfigurator
     }
 
     /// <summary>
+    /// Creates the error for an entity type that has no table name in the model.
+    /// </summary>
+    /// <typeparam name="TEntity">The entity type.</typeparam>
+    /// <returns>An error that names the type and the way out.</returns>
+    internal static InvalidOperationException UnknownEntityType<TEntity>() =>
+        new($"The entity type `{typeof(TEntity).Name}` is not in the model. Add a `DbSet<{typeof(TEntity).Name}>` to the context, or call the overload with a table name.");
+
+    /// <summary>
     /// Configures a table that someone else owns and excludes it from migrations.
     /// Then runs the configuration of the database provider, which sets the key on <see cref="CatReferenceEntityBase.Id"/>.
     /// </summary>

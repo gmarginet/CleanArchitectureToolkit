@@ -34,3 +34,4 @@ that configure keys, indexes and tables for the entity base classes on PostgreSQ
 | Classes | |
 | :--- | :--- |
 | [ModelBuilderExtensions](ModelBuilderExtensions.md 'Cat\.EFCore\.Extensions\.PostgreSQL\.ModelBuilderExtensions') | Extension methods on [Microsoft\.EntityFrameworkCore\.ModelBuilder](https://learn.microsoft.com/en-us/dotnet/api/microsoft.entityframeworkcore.modelbuilder 'Microsoft\.EntityFrameworkCore\.ModelBuilder') that apply the standard Cat table setup on PostgreSQL\. |
+| [PostgreSqlIdValueGenerator](PostgreSqlIdValueGenerator.md 'Cat\.EFCore\.Extensions\.PostgreSQL\.PostgreSqlIdValueGenerator') | Gives an entity with an empty id the same kind of id as `CatPostgreSqlEntityBase` does\. |

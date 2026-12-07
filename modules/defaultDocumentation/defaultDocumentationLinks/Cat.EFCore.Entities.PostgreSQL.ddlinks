@@ -1,0 +1,4 @@
+../../../Cat.EFCore/namespaces/Cat.EFCore.Entities.PostgreSQL/
+M:Cat.EFCore.Entities.PostgreSQL.CatPostgreSqlEntityBase.#ctor|CatPostgreSqlEntityBase.CatPostgreSqlEntityBase().md|CatPostgreSqlEntityBase()
+N:Cat.EFCore.Entities.PostgreSQL|Cat.EFCore.Entities.PostgreSQL.md|Cat.EFCore.Entities.PostgreSQL
+T:Cat.EFCore.Entities.PostgreSQL.CatPostgreSqlEntityBase|CatPostgreSqlEntityBase.md|CatPostgreSqlEntityBase

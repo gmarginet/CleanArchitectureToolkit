@@ -1,4 +1,6 @@
+using System.Data.SqlTypes;
 using Cat.EFCore.Entities;
+using Cat.EFCore.Entities.SqlServer;
 using Cat.EFCore.Extensions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -92,32 +94,56 @@ public class DbSetLookupTests
         Assert.That(found, Is.SameAs(tracked));
     }
 
+    // The lookups promise to behave like Find. This test shows when EF Core changes what Find does.
     [Test]
-    public async Task FindByIdAsync_TheEntityIsDeleted_ReturnsNull()
+    public async Task Find_TheEntityIsDeleted_ReturnsTheTrackedEntity()
     {
-        var tracked = (await _context.SequenceKeyed.FindByIdAsync(_sequenceKeyed))!;
-        _context.SequenceKeyed.Remove(tracked);
+        var tracked = (await _context.IdKeyed.FindByIdAsync(_idKeyed))!;
+        _context.IdKeyed.Remove(tracked);
 
-        Assert.That(await _context.SequenceKeyed.FindByIdAsync(_sequenceKeyed), Is.Null);
+        Assert.That(await _context.IdKeyed.FindAsync(_idKeyed), Is.SameAs(tracked));
     }
 
     [Test]
-    public void NewEntity_GetsATimeOrderedGuidOfVersion7()
+    public async Task FindByIdAsync_TheEntityIsDeleted_ReturnsItLikeFind()
+    {
+        var idKeyed = (await _context.IdKeyed.FindByIdAsync(_idKeyed))!;
+        var sequenceKeyed = (await _context.SequenceKeyed.FindByIdAsync(_sequenceKeyed))!;
+        _context.Remove(idKeyed);
+        _context.Remove(sequenceKeyed);
+
+        Assert.That(await _context.IdKeyed.FindByIdAsync(_idKeyed), Is.SameAs(idKeyed));
+        Assert.That(await _context.SequenceKeyed.FindByIdAsync(_sequenceKeyed), Is.SameAs(sequenceKeyed));
+    }
+
+    [Test]
+    public async Task FindBySequenceIdAsync_TheEntityIsDeleted_ReturnsItLikeFind()
+    {
+        var idKeyed = (await _context.IdKeyed.FindBySequenceIdAsync(11))!;
+        var sequenceKeyed = (await _context.SequenceKeyed.FindBySequenceIdAsync(22))!;
+        _context.Remove(idKeyed);
+        _context.Remove(sequenceKeyed);
+
+        Assert.That(await _context.IdKeyed.FindBySequenceIdAsync(11), Is.SameAs(idKeyed));
+        Assert.That(await _context.SequenceKeyed.FindBySequenceIdAsync(22), Is.SameAs(sequenceKeyed));
+    }
+
+    [Test]
+    public void NewSqlServerEntity_GetsAnIdInTheOrderOfSqlServer()
     {
         var ids = Enumerable.Range(0, 200).Select(_ => new IdKeyedEntity().Id).ToList();
 
         Assert.Multiple(() =>
         {
             Assert.That(ids.Distinct().Count(), Is.EqualTo(200));
-            Assert.That(ids.All(id => id.ToString()[14] == '7'), Is.True);
-            // The string form of a version 7 GUID sorts in creation order.
-            Assert.That(ids.Select(id => id.ToString()), Is.Ordered);
+            // SqlGuid compares in the byte order that SQL Server sorts a uniqueidentifier in.
+            Assert.That(ids.Select(id => new SqlGuid(id)), Is.Ordered);
         });
     }
 
-    private class IdKeyedEntity : CatEntityBase;
+    private class IdKeyedEntity : CatSqlServerEntityBase;
 
-    private class SequenceKeyedEntity : CatEntityBase;
+    private class SequenceKeyedEntity : CatSqlServerEntityBase;
 
     private class LookupDbContext(DbContextOptions<LookupDbContext> options) : DbContext(options)
     {

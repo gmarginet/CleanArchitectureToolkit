@@ -89,7 +89,7 @@ Cat.Localizations has no dependencies on other CAT modules.
 Put the marker on the entity. The entity keeps the default text in its own field, and that text is the fallback. The core of a service, such as a `DataModels` project, only needs `Cat.Localizations.Abstractions`.
 
 ```csharp
-public class Category : CatEntityBase, ICatTranslatable
+public class Category : CatSqlServerEntityBase, ICatTranslatable
 {
     public string Name { get; set; } = "";
 }

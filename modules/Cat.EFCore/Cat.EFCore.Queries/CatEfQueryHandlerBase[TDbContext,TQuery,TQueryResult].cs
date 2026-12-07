@@ -38,14 +38,15 @@ public abstract class CatEfQueryHandlerBase<TDbContext, TQuery, TQueryResult> : 
 
     /// <summary>
     /// Gives the entities of one type to start a query on.
-    /// They are not tracked, unless <see cref="TrackChanges"/> is <c>true</c>.
+    /// They are tracked when <see cref="TrackChanges"/> is <c>true</c>, and not tracked when it is <c>false</c>,
+    /// whatever the context does by default.
     /// </summary>
     /// <typeparam name="TEntity">The entity type.</typeparam>
     /// <returns>A query on the entity set.</returns>
     protected IQueryable<TEntity> Set<TEntity>() where TEntity : class
     {
         IQueryable<TEntity> set = DbContext.Set<TEntity>();
-        return TrackChanges ? set : set.AsNoTracking();
+        return TrackChanges ? set.AsTracking() : set.AsNoTracking();
     }
 
     /// <inheritdoc />

@@ -11,9 +11,11 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
-        <PackageReference Include="Scrutor" />
-        <PackageReference Include="SequentialGuid" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="Cat.EFCore.Entities.SqlServer" />
+        <InternalsVisibleTo Include="Cat.EFCore.Entities.PostgreSQL" />
     </ItemGroup>
 
 </Project>

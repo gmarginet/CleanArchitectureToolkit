@@ -29,7 +29,8 @@
 ## CatEfQueryHandlerBase\<TDbContext,TQuery,TQueryResult\>\.Set\<TEntity\>\(\) Method
 
 Gives the entities of one type to start a query on\.
-They are not tracked, unless [TrackChanges](CatEfQueryHandlerBase_TDbContext,TQuery,TQueryResult_.TrackChanges.md 'Cat\.EFCore\.Queries\.CatEfQueryHandlerBase\<TDbContext,TQuery,TQueryResult\>\.TrackChanges') is `true`\.
+They are tracked when [TrackChanges](CatEfQueryHandlerBase_TDbContext,TQuery,TQueryResult_.TrackChanges.md 'Cat\.EFCore\.Queries\.CatEfQueryHandlerBase\<TDbContext,TQuery,TQueryResult\>\.TrackChanges') is `true`, and not tracked when it is `false`,
+whatever the context does by default\.
 
 ```csharp
 protected System.Linq.IQueryable<TEntity> Set<TEntity>()
