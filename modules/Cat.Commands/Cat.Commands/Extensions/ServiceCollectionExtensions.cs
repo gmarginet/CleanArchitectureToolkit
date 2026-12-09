@@ -36,6 +36,5 @@ public static class ServiceCollectionExtensions
         );
 
         services.AddScoped<ICatCommandProcessor, CatCommandProcessor>();
-        services.AddScoped<ICatCurrentScopeCommandProcessor, CatCommandProcessor>();
     }
 }

@@ -20,15 +20,14 @@ namespace Cat.Demo.OrderService.CoreService.ServiceRequestHandlers;
 /// and never charges for a saga that no longer waits. When the saga stops waiting while the provider is called, the handler
 /// refunds the charge at once. The refund uses the same id as its idempotency key, so a message that is delivered again
 /// refunds once. A message for a saga that no longer waits only refunds, which is safe: a provider that has no charge for the order answers that nothing was refunded.
-/// The publish runs in the scope of the handler, through <see cref="ICatCurrentScopeCommandProcessor"/>, so the inbox row of the receiver is saved with it.
 /// </summary>
 public class TakePaymentHandler : ICatServiceRequestHandler<TakePayment>
 {
     private readonly IPaymentProvider _provider;
-    private readonly ICatCurrentScopeCommandProcessor _commandProcessor;
+    private readonly ICatCommandProcessor _commandProcessor;
     private readonly ICatSagaStore _sagaStore;
 
-    public TakePaymentHandler(IPaymentProvider provider, ICatCurrentScopeCommandProcessor commandProcessor, ICatSagaStore sagaStore)
+    public TakePaymentHandler(IPaymentProvider provider, ICatCommandProcessor commandProcessor, ICatSagaStore sagaStore)
     {
         _provider = provider;
         _commandProcessor = commandProcessor;
@@ -54,7 +53,7 @@ public class TakePaymentHandler : ICatServiceRequestHandler<TakePayment>
             return await RefundLateAsync(serviceRequest, cancellationToken);
         }
 
-        return await _commandProcessor.ProcessInCurrentScopeAsync(
+        return await _commandProcessor.ProcessAsync(
             new PaymentProcessedPublishCommand(serviceRequest.CorrelationId, serviceRequest.OrderNumber, result.Approved, result.Reference),
             cancellationToken);
     }

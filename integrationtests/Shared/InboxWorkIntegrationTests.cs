@@ -92,6 +92,34 @@ public class AddVisitHandler : ICatCommandHandler<AddVisit>
 }
 
 /// <summary>
+/// A command that adds a visit and publishes an event. The outbox row and the visit share one save.
+/// </summary>
+public class AddVisitAndPublish : ICatCommand
+{
+    public string Note { get; set; } = "";
+}
+
+public class AddVisitAndPublishHandler : ICatCommandHandler<AddVisitAndPublish>
+{
+    private readonly ReceiverDbContext _dbContext;
+    private readonly ICatMessageSender _sender;
+
+    public AddVisitAndPublishHandler(ReceiverDbContext dbContext, ICatMessageSender sender)
+    {
+        _dbContext = dbContext;
+        _sender = sender;
+    }
+
+    public async Task<ICatResponse> HandleAsync(AddVisitAndPublish command, CancellationToken cancellationToken = default)
+    {
+        _dbContext.Set<Visit>().Add(new Visit { Id = Guid.NewGuid(), Note = command.Note });
+        await _sender.PublishAsync(new VisitRecorded { Note = command.Note }, cancellationToken: cancellationToken);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return CatResponse.Ok();
+    }
+}
+
+/// <summary>
 /// A command whose first try fails in its save, because the note is too long for the column. A retry of <c>Cat.Resilience</c> runs it again.
 /// </summary>
 public class AddVisitWithRetry : ICatCommand
@@ -166,13 +194,11 @@ public class AddVisitInTransactionHandler : ICatCommandHandler<AddVisitInTransac
 public class RecordVisitByCommandHandler : ICatServiceRequestHandler<RecordVisitByCommand>
 {
     private readonly ICatCommandProcessor _commands;
-    private readonly ICatMessageSender _sender;
     private readonly HandlerGate _gate;
 
-    public RecordVisitByCommandHandler(ICatCommandProcessor commands, ICatMessageSender sender, HandlerGate gate)
+    public RecordVisitByCommandHandler(ICatCommandProcessor commands, HandlerGate gate)
     {
         _commands = commands;
-        _sender = sender;
         _gate = gate;
     }
 
@@ -182,13 +208,10 @@ public class RecordVisitByCommandHandler : ICatServiceRequestHandler<RecordVisit
         {
             "retry" => new AddVisitWithRetry { Note = serviceRequest.Note },
             "transaction" => new AddVisitInTransaction { Note = serviceRequest.Note },
+            "publish" => new AddVisitAndPublish { Note = serviceRequest.Note },
             _ => new AddVisit { Note = serviceRequest.Note }
         };
         var response = await _commands.ProcessAsync(command, cancellationToken);
-        if (response.IsSucceeded && serviceRequest.Kind == "publish")
-        {
-            await _sender.PublishAsync(new VisitRecorded { Note = serviceRequest.Note }, cancellationToken: cancellationToken);
-        }
 
         var afterWork = _gate.AfterWork;
         if (response.IsSucceeded && afterWork != null)
@@ -399,7 +422,7 @@ public partial class ReceiverInboxIntegrationTests
     }
 
     [Test]
-    public async Task Receive_OfAHandlerThatPublishesAfterTheCommand_SavesTheOutboxRowToo()
+    public async Task Receive_OfACommandThatPublishes_SavesTheOutboxRowWithTheVisitAndTheMark()
     {
         var result = await ReceiveAsync("publish-1", new RecordVisitByCommand { Note = "published", Kind = "publish" });
 
@@ -408,7 +431,7 @@ public partial class ReceiverInboxIntegrationTests
             Assert.That(result.Settlement, Is.EqualTo(CatSettlement.Complete));
             Assert.That(await CountAsync<Visit>(), Is.EqualTo(1));
             Assert.That(await HandledAsync(), Is.EqualTo(1));
-            Assert.That(await CountAsync<Cat.Outbox.EFCore.CatOutboxMessage>(), Is.EqualTo(1), "The receiver still saves its own pending changes.");
+            Assert.That(await CountAsync<Cat.Outbox.EFCore.CatOutboxMessage>(), Is.EqualTo(1), "The command saves the outbox row with its work.");
         }
     }
 

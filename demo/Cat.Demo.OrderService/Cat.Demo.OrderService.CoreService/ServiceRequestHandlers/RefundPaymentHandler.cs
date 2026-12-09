@@ -15,14 +15,13 @@ namespace Cat.Demo.OrderService.CoreService.ServiceRequestHandlers;
 /// <see cref="PaymentRefunded"/> with the correlation id of the request.
 /// The order number is the idempotency key, so a message that is delivered again never refunds twice.
 /// A provider that cannot answer gives a failed response, which the event processor turns into a new delivery.
-/// The publish runs in the scope of the handler, through <see cref="ICatCurrentScopeCommandProcessor"/>, so the inbox row of the receiver is saved with it.
 /// </summary>
 public class RefundPaymentHandler : ICatServiceRequestHandler<RefundPayment>
 {
     private readonly IPaymentProvider _provider;
-    private readonly ICatCurrentScopeCommandProcessor _commandProcessor;
+    private readonly ICatCommandProcessor _commandProcessor;
 
-    public RefundPaymentHandler(IPaymentProvider provider, ICatCurrentScopeCommandProcessor commandProcessor)
+    public RefundPaymentHandler(IPaymentProvider provider, ICatCommandProcessor commandProcessor)
     {
         _provider = provider;
         _commandProcessor = commandProcessor;
@@ -36,7 +35,7 @@ public class RefundPaymentHandler : ICatServiceRequestHandler<RefundPayment>
             return CatResponse.InternalServerError(OrderErrorDefinitions.PaymentProviderUnavailable.CreateCatError(serviceRequest.OrderNumber));
         }
 
-        return await _commandProcessor.ProcessInCurrentScopeAsync(
+        return await _commandProcessor.ProcessAsync(
             new PaymentRefundedPublishCommand(serviceRequest.CorrelationId, serviceRequest.OrderNumber, result.Refunded),
             cancellationToken);
     }

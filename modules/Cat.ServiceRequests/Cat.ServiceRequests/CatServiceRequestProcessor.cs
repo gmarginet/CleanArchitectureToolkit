@@ -12,11 +12,10 @@ using Nito.AsyncEx;
 namespace Cat.ServiceRequests;
 
 /// <summary>
-/// Default <see cref="ICatServiceRequestProcessor"/> and <see cref="ICatCurrentScopeServiceRequestProcessor"/>.
+/// Default <see cref="ICatServiceRequestProcessor"/>.
 /// Opens a new scope per request, gets the decorated handler from it and invokes the handler.
-/// The current scope variant skips the new scope and uses the scope of the caller.
 /// </summary>
-internal class CatServiceRequestProcessor : ICatServiceRequestProcessor, ICatCurrentScopeServiceRequestProcessor
+internal class CatServiceRequestProcessor : ICatServiceRequestProcessor
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly ICatDecoratorFactory _decoratorFactory;
@@ -38,13 +37,6 @@ internal class CatServiceRequestProcessor : ICatServiceRequestProcessor, ICatCur
         await using var scope = _serviceProvider.CreateAsyncScope();
 
         return await RunHandlerAsync(scope.ServiceProvider, catServiceRequest, cancellationToken);
-    }
-
-    /// <inheritdoc />
-    public Task<ICatResponse> ProcessInCurrentScopeAsync(ICatServiceRequest catServiceRequest, CancellationToken cancellationToken = default)
-    {
-        // The processor is scoped, so the provider it got is the provider of the scope of the caller.
-        return RunHandlerAsync(_serviceProvider, catServiceRequest, cancellationToken);
     }
 
     private async Task<ICatResponse> RunHandlerAsync(IServiceProvider provider, ICatServiceRequest catServiceRequest, CancellationToken cancellationToken)

@@ -144,12 +144,9 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
             }
 
             // Resolved after the authorization, so everything in the scope sees the user of the message.
-            // The handler runs in this scope when it can. The mark of the inbox follows the work into a scope of its own too,
-            // such as the one of a command or of a processor of your own, through the handling that is opened below.
-            var currentScopeProcessor = scope.ServiceProvider.GetService<ICatCurrentScopeServiceRequestProcessor>();
-            var processor = currentScopeProcessor == null
-                ? scope.ServiceProvider.GetRequiredService<ICatServiceRequestProcessor>()
-                : null;
+            // The processor opens a scope of its own for the handler. The mark of the inbox follows the work into that scope,
+            // through the handling that is opened below.
+            var processor = scope.ServiceProvider.GetRequiredService<ICatServiceRequestProcessor>();
 
             // Opened in this method, because it awaits the handler. A value that an async helper sets is gone when the helper returns.
             using var handling = CatInboxHandling.Begin();
@@ -171,9 +168,7 @@ internal sealed class CatMessageReceiver : ICatMessageReceiver
             ICatResponse response;
             try
             {
-                response = currentScopeProcessor != null
-                    ? await currentScopeProcessor.ProcessInCurrentScopeAsync(serviceRequest, cancellationToken).ConfigureAwait(false)
-                    : await processor!.ProcessAsync(serviceRequest, cancellationToken).ConfigureAwait(false);
+                response = await processor.ProcessAsync(serviceRequest, cancellationToken).ConfigureAwait(false);
             }
             catch when (inbox != null)
             {

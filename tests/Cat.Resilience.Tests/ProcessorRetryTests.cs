@@ -193,15 +193,6 @@ public class ProcessorRetryTests
     }
 
     [Test]
-    public void Command_ACurrentScopeProcessorIsNotWrapped()
-    {
-        using var provider = Build(commands: options => options.Retry<ListedCommand>());
-        using var scope = provider.CreateScope();
-
-        Assert.That(scope.ServiceProvider.GetRequiredService<ICatCurrentScopeCommandProcessor>().GetType().Name, Is.EqualTo("CatCommandProcessor"));
-    }
-
-    [Test]
     public void AddCatCommandRetry_AListedTypeAndNoProcessor_Throws()
     {
         var services = new ServiceCollection();

@@ -14,9 +14,8 @@ public static class ServiceCollectionExtensions
     /// <summary>
     /// Retries the command types that you list, through a resilience profile, with a fresh scope for every try.
     /// Register the commands module with <c>AddCatCommandsModule</c> and the resilience module with <c>AddCatResilienceModule</c> first,
-    /// because the processor is wrapped and the pipelines come from there. <c>ICatCurrentScopeCommandProcessor</c> is not wrapped,
-    /// because it runs in the current scope on purpose.
-    /// </summary>
+    /// because the processor is wrapped and the pipelines come from there.
+    ///</summary>
     /// <param name="services">The service collection to add to.</param>
     /// <param name="configure">Lists the command types, for example <c>options.Retry&lt;PlaceOrderCommand&gt;()</c>.</param>
     /// <returns>The same service collection, for chaining.</returns>

@@ -30,8 +30,7 @@
 
 Retries the command types that you list, through a resilience profile, with a fresh scope for every try\.
 Register the commands module with `AddCatCommandsModule` and the resilience module with `AddCatResilienceModule` first,
-because the processor is wrapped and the pipelines come from there\. `ICatCurrentScopeCommandProcessor` is not wrapped,
-because it runs in the current scope on purpose\.
+because the processor is wrapped and the pipelines come from there\.
 
 ```csharp
 public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddCatCommandRetry(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<Cat.Resilience.Commands.CatCommandRetryOptions> configure);
