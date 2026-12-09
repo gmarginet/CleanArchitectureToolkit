@@ -52,6 +52,8 @@ The database first scaffold template (`CodeTemplates/EFCore/EntityType.t4`, buil
 
 #### Decided
 - The SQL Server template recognizes a temporal table and derives the entity from `CatTemporalEntityBase` (owner on 2026-12-09).
+- The template skips `ValidFrom` and `ValidUntil` for every temporal entity, on both frameworks (question 20, owner on 2026-12-09). The scaffolded context keeps them as period properties. Check during the build that it compiles with the base class on `net10.0` and `net11.0`.
+- The template reads the annotation that the SQL Server provider puts on a temporal entity type, and does not guess from column names (question 21, owner on 2026-12-09). Confirm the exact annotation name against a scaffold during the build.
 - SQL Server only. PostgreSQL has no temporal tables, so `EntityType.PostgreSQL.t4` stays as it is.
 - Tests: the scaffold integration test on SQL Server gets a temporal table, checks the base class and saves an entity.
 - Afterwards the module readme (`### Database first`), the readme of the service template and the `cat-add-entity` skill lose the by hand note.
@@ -62,22 +64,5 @@ The database first scaffold template (`CodeTemplates/EFCore/EntityType.t4`, buil
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 20-->
-#### Question 20
-How does the template skip the period columns on `net10.0`, where the base class has no `ValidFrom` and `ValidUntil` properties but the scaffold still finds both columns?
-- Skip them when the entity is temporal, on both frameworks. The scaffolded context keeps them as period properties in its `ToTable` call. This costs nothing extra to write, and the scaffolded class never holds them.
-- Keep them as properties on `net10.0`. This duplicates what the base class gives on `net11.0` and does not compile there.
-
-Recommendation: skip them when the entity is temporal. It is the same class on both frameworks. Check that the scaffolded context compiles with the base class on `net10.0`.
-<!-- region end: Question 20-->
-
-<!-- region start: Question 21-->
-#### Question 21
-How does the template see that a table is temporal?
-- Read the annotation that the SQL Server provider puts on the entity type, such as `SqlServer:IsTemporal`. It follows what the provider scaffolds, so no extra query is needed.
-- Check the period column names `ValidFrom` and `ValidUntil` only. This guesses, and a table with such columns that is not temporal gets the wrong base class.
-
-Recommendation: read the annotation. Confirm the exact annotation name against a scaffold during the build.
-<!-- region end: Question 21-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 3-->
