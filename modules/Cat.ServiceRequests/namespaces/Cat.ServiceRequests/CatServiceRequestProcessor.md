@@ -41,12 +41,13 @@ Implements [ICatServiceRequestProcessor](../../../Cat.ServiceRequests/namespaces
 
 | Constructors | |
 | :--- | :--- |
-| [CatServiceRequestProcessor\(IServiceProvider, ICatDecoratorFactory\)](CatServiceRequestProcessor..ctor.0OC9KO82KE4TQ804ZYRHMOD08.md 'Cat\.ServiceRequests\.CatServiceRequestProcessor\.CatServiceRequestProcessor\(System\.IServiceProvider, Cat\.Decorators\.Abstractions\.ICatDecoratorFactory\)') | Creates the processor\. |
+| [CatServiceRequestProcessor\(IServiceProvider, ICatDecoratorFactory, CatValidationDecoratorCheck\)](CatServiceRequestProcessor..ctor.0KVHVZS85368BC6PVJ4Y1OO1C.md 'Cat\.ServiceRequests\.CatServiceRequestProcessor\.CatServiceRequestProcessor\(System\.IServiceProvider, Cat\.Decorators\.Abstractions\.ICatDecoratorFactory, Cat\.ServiceRequests\.CatValidationDecoratorCheck\)') | Creates the processor\. |
 
 | Fields | |
 | :--- | :--- |
 | [\_decoratorFactory](CatServiceRequestProcessor._decoratorFactory.md 'Cat\.ServiceRequests\.CatServiceRequestProcessor\.\_decoratorFactory') | |
 | [\_serviceProvider](CatServiceRequestProcessor._serviceProvider.md 'Cat\.ServiceRequests\.CatServiceRequestProcessor\.\_serviceProvider') | |
+| [\_validationCheck](CatServiceRequestProcessor._validationCheck.md 'Cat\.ServiceRequests\.CatServiceRequestProcessor\.\_validationCheck') | |
 
 | Methods | |
 | :--- | :--- |

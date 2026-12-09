@@ -24,25 +24,15 @@
 
 # Code Reference  
   
-##### >> [Cat\.ServiceRequests Assembly](index.md 'index') >> [Cat\.ServiceRequests Namespace](Cat.ServiceRequests.md 'Cat\.ServiceRequests') >> [CatServiceRequestProcessor Class](CatServiceRequestProcessor.md 'Cat\.ServiceRequests\.CatServiceRequestProcessor')
+##### >> [Cat\.ServiceRequests Assembly](index.md 'index') >> [Cat\.ServiceRequests Namespace](Cat.ServiceRequests.md 'Cat\.ServiceRequests') >> [CatValidationDecoratorCheck Class](CatValidationDecoratorCheck.md 'Cat\.ServiceRequests\.CatValidationDecoratorCheck')
 
-## CatServiceRequestProcessor\(IServiceProvider, ICatDecoratorFactory\) Constructor
+## CatValidationDecoratorCheck\.ValidatorTypeName Field
 
-Creates the processor\.
+The full name of `ICatValidator<TModel>` of `Cat.Validators.Abstractions`\.
 
 ```csharp
-public CatServiceRequestProcessor(System.IServiceProvider serviceProvider, Cat.Decorators.Abstractions.ICatDecoratorFactory decoratorFactory);
+internal const string ValidatorTypeName = "Cat.Validators.Abstractions.ICatValidator`1";
 ```
-#### Parameters
 
-<a name='Cat.ServiceRequests.CatServiceRequestProcessor.CatServiceRequestProcessor(System.IServiceProvider,Cat.Decorators.Abstractions.ICatDecoratorFactory).serviceProvider'></a>
-
-`serviceProvider` [System\.IServiceProvider](https://learn.microsoft.com/en-us/dotnet/api/system.iserviceprovider 'System\.IServiceProvider')
-
-Used to open a scope for each request\.
-
-<a name='Cat.ServiceRequests.CatServiceRequestProcessor.CatServiceRequestProcessor(System.IServiceProvider,Cat.Decorators.Abstractions.ICatDecoratorFactory).decoratorFactory'></a>
-
-`decoratorFactory` [ICatDecoratorFactory](../../../Cat.Decorators/namespaces/Cat.Decorators.Abstractions/ICatDecoratorFactory.md 'Cat\.Decorators\.Abstractions\.ICatDecoratorFactory')
-
-Builds the handler together with its registered decorators\.
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')

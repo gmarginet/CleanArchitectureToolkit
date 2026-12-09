@@ -39,6 +39,7 @@ public static class ServiceCollectionExtensions
             .WithScopedLifetime()
         );
         
+        services.AddSingleton<CatValidationDecoratorCheck>();
         services.AddScoped<ICatServiceRequestProcessor, CatServiceRequestProcessor>();
     }
 }

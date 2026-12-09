@@ -34,3 +34,4 @@ It resolves the matching handler, wraps it in the registered decorators and runs
 | Classes | |
 | :--- | :--- |
 | [CatServiceRequestProcessor](CatServiceRequestProcessor.md 'Cat\.ServiceRequests\.CatServiceRequestProcessor') | Default [ICatServiceRequestProcessor](../../../Cat.ServiceRequests/namespaces/Cat.ServiceRequests.Abstractions/ICatServiceRequestProcessor.md 'Cat\.ServiceRequests\.Abstractions\.ICatServiceRequestProcessor')\. Opens a new scope per request, gets the decorated handler from it and invokes the handler\. |
+| [CatValidationDecoratorCheck](CatValidationDecoratorCheck.md 'Cat\.ServiceRequests\.CatValidationDecoratorCheck') | Warns once per request type when a validator is registered for it and no validation decorator runs before the handler\. `Cat.ServiceRequests` does not reference `Cat.Validators` or the validation decorator, so the check finds both by type name\. A unit test pins the two names\. |

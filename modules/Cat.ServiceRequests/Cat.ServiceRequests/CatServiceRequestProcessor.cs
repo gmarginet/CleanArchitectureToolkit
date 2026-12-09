@@ -19,16 +19,19 @@ internal class CatServiceRequestProcessor : ICatServiceRequestProcessor
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly ICatDecoratorFactory _decoratorFactory;
+    private readonly CatValidationDecoratorCheck _validationCheck;
 
     /// <summary>
     /// Creates the processor.
     /// </summary>
     /// <param name="serviceProvider">Used to open a scope for each request.</param>
     /// <param name="decoratorFactory">Builds the handler together with its registered decorators.</param>
-    public CatServiceRequestProcessor(IServiceProvider serviceProvider, ICatDecoratorFactory decoratorFactory)
+    /// <param name="validationCheck">Warns once per request type that has a validator and no validation decorator.</param>
+    public CatServiceRequestProcessor(IServiceProvider serviceProvider, ICatDecoratorFactory decoratorFactory, CatValidationDecoratorCheck validationCheck)
     {
         _serviceProvider = serviceProvider;
         _decoratorFactory = decoratorFactory;
+        _validationCheck = validationCheck;
     }
 
     /// <inheritdoc />
@@ -44,6 +47,7 @@ internal class CatServiceRequestProcessor : ICatServiceRequestProcessor
         var serviceRequestType = catServiceRequest.GetType();
         var handlerType = typeof(ICatServiceRequestHandler<>).MakeGenericType(serviceRequestType);
         var handler = _decoratorFactory.GetRequiredDecoratedService(provider, handlerType);
+        _validationCheck.CheckOnce(provider, serviceRequestType, handlerType, handler);
 
         var method = handlerType.GetMethod("HandleAsync");
         var task = (Task<ICatResponse>)InvokeHandler(method!, handler, catServiceRequest, cancellationToken);
@@ -58,6 +62,7 @@ internal class CatServiceRequestProcessor : ICatServiceRequestProcessor
         var serviceRequestType = catServiceRequest.GetType();
         var handlerType = typeof(ICatServiceRequestHandler<,>).MakeGenericType(serviceRequestType, typeof(TResponse));
         var handler = _decoratorFactory.GetRequiredDecoratedService(scope.ServiceProvider, handlerType);
+        _validationCheck.CheckOnce(scope.ServiceProvider, serviceRequestType, handlerType, handler);
 
         var method = handlerType.GetMethod("HandleAsync");
         var task = (Task<ICatResponse<TResponse>>)InvokeHandler(method!, handler, catServiceRequest, cancellationToken);
