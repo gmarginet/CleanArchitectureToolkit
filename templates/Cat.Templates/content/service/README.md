@@ -78,7 +78,7 @@ dotnet ef dbcontext scaffold "<connection string>" Npgsql.EntityFrameworkCore.Po
 <!--#endif-->
 ```
 
-The scaffold uses the template `ServiceName.Infrastructure/CodeTemplates/EFCore/EntityType.t4`. EF Core finds it by itself. A table with the key `Id` (a Guid) and the column `SequenceId` (a `bigint`) is scaffolded as a class that derives from <!--#if (SqlServer)-->`CatSqlServerEntityBase`<!--#else-->`CatPostgreSqlEntityBase`<!--#endif-->, without `Id` and `SequenceId`. The class sets `Id` in its constructor, so a new entity gets a time ordered id and `FindByIdAsync` works as in code first. Any other table is scaffolded as EF Core does by default. The template is the default one of EF Core with two changes marked `CAT`. Compare it with the default template of a new EF Core version when you update, see "Updating templates" on Microsoft Learn.
+The scaffold uses the template `ServiceName.Infrastructure/CodeTemplates/EFCore/EntityType.t4`. EF Core finds it by itself. A table with the key `Id` (a Guid) and the column `SequenceId` (a `bigint`) is scaffolded as a class that derives from <!--#if (SqlServer)-->`CatSqlServerEntityBase`<!--#else-->`CatPostgreSqlEntityBase`<!--#endif-->, without `Id` and `SequenceId`. The class sets `Id` in its constructor, so a new entity gets a time ordered id and `FindByIdAsync` works as in code first. <!--#if (SqlServer)-->A temporal table derives from `CatTemporalEntityBase`, without the period columns. <!--#endif-->Any other table is scaffolded as EF Core does by default. The template is the default one of EF Core with the changes marked `CAT`. Compare it with the default template of a new EF Core version when you update, see "Updating templates" on Microsoft Learn.
 
 <!--#endif-->
 ## Versions

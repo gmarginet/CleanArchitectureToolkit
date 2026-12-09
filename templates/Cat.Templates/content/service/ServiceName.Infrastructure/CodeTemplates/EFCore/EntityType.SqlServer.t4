@@ -14,7 +14,7 @@
 <#@ import namespace="Microsoft.EntityFrameworkCore.Design" #>
 <#@ import namespace="Microsoft.Extensions.DependencyInjection" #>
 <#
-    // This is the default EntityType.t4 of Microsoft.EntityFrameworkCore.Templates, with two changes marked CAT.
+    // This is the default EntityType.t4 of Microsoft.EntityFrameworkCore.Templates, with the changes marked CAT. Only this SQL Server file knows temporal tables.
     // Compare it with the default template of every new EF Core version, see "Updating templates" on Microsoft Learn.
     if (EntityType.IsSimpleManyToManyJoinEntityType())
     {
@@ -41,6 +41,9 @@
         && idProperty != null && idProperty.ClrType == typeof(Guid)
         && sequenceIdProperty != null && sequenceIdProperty.ClrType == typeof(long)
         && primaryKey != null && primaryKey.Properties.Count == 1 && primaryKey.Properties[0] == idProperty;
+    // A temporal table derives from CatTemporalEntityBase, which has the period columns on net11.0 and as shadow properties on net10.0.
+    var isTemporal = isCatEntity && EntityType.FindAnnotation("SqlServer:IsTemporal")?.Value is true;
+    var baseClass = isTemporal ? "CatTemporalEntityBase" : "CatSqlServerEntityBase";
     if (isCatEntity)
     {
         usings.Add("Cat.EFCore.Entities.SqlServer");
@@ -80,14 +83,15 @@ namespace <#= NamespaceHint #>;
         }
     }
 #>
-public partial class <#= EntityType.Name #><#= isCatEntity ? " : CatSqlServerEntityBase" : "" #>
+public partial class <#= EntityType.Name #><#= isCatEntity ? " : " + baseClass : "" #>
 {
 <#
     var firstProperty = true;
     foreach (var property in EntityType.GetProperties().OrderBy(p => p.GetColumnOrder() ?? -1))
     {
         // CAT 2 of 2: Id and SequenceId come from the base class.
-        if (isCatEntity && (property.Name == "Id" || property.Name == "SequenceId"))
+        if (isCatEntity && (property.Name == "Id" || property.Name == "SequenceId"
+            || (isTemporal && (property.Name == "ValidFrom" || property.Name == "ValidUntil"))))
         {
             continue;
         }

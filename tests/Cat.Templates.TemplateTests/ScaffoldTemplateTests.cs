@@ -25,6 +25,9 @@ public abstract class ScaffoldTemplateTests
 
     protected abstract string ConnectionStringOfTheDatabase { get; }
 
+    /// <summary>The SQL of a temporal table named Gadget, or null when the database has none.</summary>
+    protected virtual string? TemporalTableSql => null;
+
     /// <summary>Runs the SQL files of the service on the database, the way the readme of the service says.</summary>
     protected abstract Task CreateTablesAsync(string serviceFolder);
 
@@ -48,6 +51,13 @@ public abstract class ScaffoldTemplateTests
         await _runner.InstallAsync(TemplateRunner.PackPath!);
     }
 
+    [TearDown]
+    public void RemoveTheService()
+    {
+        var folder = Path.Combine(_runner.Root, ServiceName);
+        if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+    }
+
     [OneTimeTearDown]
     public void RemoveTheFolders()
     {
@@ -57,10 +67,11 @@ public abstract class ScaffoldTemplateTests
         }
     }
 
-    [Test]
-    public async Task Scaffold_OfATableWithIdAndSequenceId_DerivesFromTheBaseClassAndSavesNewEntities()
+    [TestCase("net10.0")]
+    [TestCase("net11.0")]
+    public async Task Scaffold_OfATableWithIdAndSequenceId_DerivesFromTheBaseClassAndSavesNewEntities(string framework)
     {
-        var folder = await _runner.CreateServiceAsync(ServiceName, $"--Database {Database} --Approach DatabaseFirst --ExampleRequest false");
+        var folder = await _runner.CreateServiceAsync(ServiceName, $"--Database {Database} --Framework {framework} --Approach DatabaseFirst --ExampleRequest false");
         await CreateTablesAsync(folder);
 
         // The scaffold needs a restored project, as a developer has after the first build.
@@ -81,6 +92,25 @@ public abstract class ScaffoldTemplateTests
             Assert.That(entity, Does.Not.Contain("public Guid Id"), "The base class has the id.");
             Assert.That(entity, Does.Not.Contain("SequenceId"), "The base class has the sequence number.");
             Assert.That(entity, Does.Contain("public string Name"));
+        }
+
+        string temporalTest = string.Empty;
+        if (TemporalTableSql is not null)
+        {
+            var gadget = await File.ReadAllTextAsync(Path.Combine(folder, $"{ServiceName}.DataModels", "Entities", "Gadget.cs"));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(gadget, Does.Contain("public partial class Gadget : CatTemporalEntityBase"));
+                Assert.That(gadget, Does.Not.Contain("ValidFrom"), "The base class has the period columns.");
+                Assert.That(gadget, Does.Not.Contain("ValidUntil"));
+                Assert.That(gadget, Does.Contain("public string Name"));
+            }
+
+            temporalTest = """
+                    context.Gadgets.Add(new Gadget { Name = "gadget" });
+                    await context.SaveChangesAsync();
+                    Assert.That(await context.Gadgets.TemporalAll().CountAsync(), Is.EqualTo(1));
+                """;
         }
 
         // The tests project has no reference to the infrastructure, so the test adds it, and a test that saves two new entities.
@@ -116,6 +146,7 @@ public abstract class ScaffoldTemplateTests
                     Assert.That(first.SequenceId, Is.GreaterThan(0));
                     Assert.That(second.SequenceId, Is.GreaterThan(0).And.Not.EqualTo(first.SequenceId));
                     Assert.That(await context.ExampleItems.CountAsync(), Is.EqualTo(2));
+            {{temporalTest}}
                 }
             }
             """);
@@ -131,7 +162,7 @@ public abstract class ScaffoldTemplateTests
 [TestFixture]
 public class SqlServerScaffoldTemplateTests : ScaffoldTemplateTests
 {
-    private readonly Fixture _fixture = new();
+    private Fixture _fixture = new();
 
     protected override string Database => "SqlServer";
 
@@ -143,11 +174,30 @@ public class SqlServerScaffoldTemplateTests : ScaffoldTemplateTests
 
     protected override string ConnectionStringOfTheDatabase => _fixture.Connection;
 
+    protected override string? TemporalTableSql => """
+        CREATE TABLE dbo.Gadget
+        (
+            Id         uniqueidentifier NOT NULL CONSTRAINT PK_Gadget PRIMARY KEY NONCLUSTERED,
+            SequenceId bigint IDENTITY(1, 1) NOT NULL,
+            Name       nvarchar(100)    NOT NULL,
+            ValidFrom  datetime2 GENERATED ALWAYS AS ROW START HIDDEN NOT NULL,
+            ValidUntil datetime2 GENERATED ALWAYS AS ROW END HIDDEN NOT NULL,
+            PERIOD FOR SYSTEM_TIME (ValidFrom, ValidUntil)
+        )
+        WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = dbo.GadgetHistory));
+        """;
+
     protected override async Task CreateTablesAsync(string serviceFolder)
     {
         var script = await File.ReadAllTextAsync(Path.Combine(serviceFolder, $"{ServiceName}.Database", "Tables", "ExampleItem.sql"));
         await using var connection = new SqlConnection(_fixture.Connection);
         await connection.OpenAsync();
+
+        await using (var temporal = connection.CreateCommand())
+        {
+            temporal.CommandText = TemporalTableSql!;
+            await temporal.ExecuteNonQueryAsync();
+        }
 
         // The SQL project runs a file in batches that GO separates.
         foreach (var batch in System.Text.RegularExpressions.Regex.Split(script, @"^\s*GO\s*$", System.Text.RegularExpressions.RegexOptions.Multiline))
@@ -165,17 +215,22 @@ public class SqlServerScaffoldTemplateTests : ScaffoldTemplateTests
         public string Connection => ConnectionString;
     }
 
-    [OneTimeSetUp]
-    public async Task CreateTheDatabase() => await _fixture.CreateDatabase();
+    // A database for every test, because two tests create the same tables.
+    [SetUp]
+    public async Task CreateTheDatabase()
+    {
+        _fixture = new Fixture();
+        await _fixture.CreateDatabase();
+    }
 
-    [OneTimeTearDown]
+    [TearDown]
     public async Task DropTheDatabase() => await _fixture.DropDatabase();
 }
 
 [TestFixture]
 public class PostgreSqlScaffoldTemplateTests : ScaffoldTemplateTests
 {
-    private readonly Fixture _fixture = new();
+    private Fixture _fixture = new();
 
     protected override string Database => "PostgreSQL";
 
@@ -203,9 +258,14 @@ public class PostgreSqlScaffoldTemplateTests : ScaffoldTemplateTests
         public string Connection => ConnectionString;
     }
 
-    [OneTimeSetUp]
-    public async Task CreateTheDatabase() => await _fixture.CreateDatabase();
+    // A database for every test, because two tests create the same tables.
+    [SetUp]
+    public async Task CreateTheDatabase()
+    {
+        _fixture = new Fixture();
+        await _fixture.CreateDatabase();
+    }
 
-    [OneTimeTearDown]
+    [TearDown]
     public async Task DropTheDatabase() => await _fixture.DropDatabase();
 }

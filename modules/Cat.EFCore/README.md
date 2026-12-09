@@ -293,7 +293,7 @@ The database first variant of `cat-service` also brings the scaffold template `C
 
 - A table with a `uniqueidentifier` or `uuid` key `Id` and a `bigint` column `SequenceId` becomes a class that derives from `CatSqlServerEntityBase` or `CatPostgreSqlEntityBase`. The class has no `Id` and no `SequenceId` of its own, so a new entity gets its id in the constructor and `FindByIdAsync` works as in code first.
 - Any other table is scaffolded as EF Core does by default.
-- A temporal table is not recognized. It is scaffolded as a plain table, so derive it from `CatTemporalEntityBase` by hand.
+- On SQL Server a temporal table with those columns derives from `CatTemporalEntityBase`. The class has no `ValidFrom` and `ValidUntil` either, and the scaffolded context keeps them as period columns. It works on `net10.0` and on `net11.0`. PostgreSQL has no temporal tables.
 - The template is the default template of EF Core with two small changes. Compare it with the default of a new EF Core version when you update.
 
 ### Upgrade to a base class per database
