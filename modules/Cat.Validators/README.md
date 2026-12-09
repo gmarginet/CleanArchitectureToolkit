@@ -114,6 +114,8 @@ builder.Services.AddCatCompiledMemberExpressionCache();
 builder.Services.AddCatValidatorsModule(typeof(TodoValidator));
 ```
 
+Registering the validators does not run them before a handler. For service requests, also add the validation decorator of `Cat.ServiceRequests`, with `app.Services.AddCatServiceRequestsModuleValidationDecorator()`. Without it, a request reaches its handler unchecked, and the processor logs a warning the first time it handles a request type that has a validator. See [Validate service requests automatically](#validate-service-requests-automatically).
+
 ### Write a validator
 
 A validator implements `ICatValidator<TModel>` for one model type. In `Build`, pick a property with a lambda and add rules to it. Chain as many rules as you like.

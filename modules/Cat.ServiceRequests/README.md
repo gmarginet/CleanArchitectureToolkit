@@ -294,6 +294,17 @@ app.Services.AddCatServiceRequestsModuleValidationDecorator();
 app.Services.AddCatServiceRequestsModuleValidationDecorator(validationRequired: true);
 ```
 
+A validator does nothing on its own. Only this decorator runs it before a handler. When you write a validator for a request and forget the decorator, the request reaches the handler unchecked. The processor logs a warning the first time it handles such a request type, once per type for the life of the application:
+
+```
+TodoSaveRequest has a validator, but no validation decorator runs it. Add AddCatServiceRequestsModuleValidationDecorator, or validate the request by hand.
+```
+
+What to know:
+- **A warning, not an error.** Validating by hand is a fair choice, so the request still runs. Call `AddCatServiceRequestsModuleValidationDecorator` to fix it, or ignore the warning when you validate in the handler.
+- **It needs a logger.** Without an `ILogger` in the service provider, the check does nothing.
+- **Found by name.** `Cat.ServiceRequests` does not reference `Cat.Validators`, so the check looks for `ICatValidator<>` and the validation decorator by type name. A decorator of your own that wraps the handler keeps working, as long as it stores the handler it wraps in a field of the handler interface type.
+
 Write the validator with [Cat.Validators](../Cat.Validators/README.md).
 
 #### Logging
