@@ -16,7 +16,7 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203064530_AddJobRunLeaseAndDueTimeIndex";
+    public override string LastMigrationId => "20261209161814_SequenceIdBigint";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -30,7 +30,6 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Cat.Demo.OrderService.DataModels.Entities.Customer", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<string>("Email")
@@ -48,9 +47,9 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)");
 
-                var sequenceId = b.Property<int>("SequenceId")
+                var sequenceId = b.Property<long>("SequenceId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("bigint");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(sequenceId);
 
@@ -72,7 +71,6 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Cat.Demo.OrderService.DataModels.Entities.DailyOrderCounter", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<DateOnly>("Date")
@@ -81,9 +79,9 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("LastNumber")
                     .HasColumnType("int");
 
-                var sequenceId = b.Property<int>("SequenceId")
+                var sequenceId = b.Property<long>("SequenceId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("bigint");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(sequenceId);
 
@@ -105,7 +103,6 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Cat.Demo.OrderService.DataModels.Entities.Order", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<DateTime?>("ConfirmedAt")
@@ -125,9 +122,9 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("PlacedAt")
                     .HasColumnType("datetime2");
 
-                var sequenceId = b.Property<int>("SequenceId")
+                var sequenceId = b.Property<long>("SequenceId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("bigint");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(sequenceId);
 
@@ -157,7 +154,6 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Cat.Demo.OrderService.DataModels.Entities.OrderLine", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<Guid>("BookId")
@@ -169,9 +165,9 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Quantity")
                     .HasColumnType("int");
 
-                var sequenceId = b.Property<int>("SequenceId")
+                var sequenceId = b.Property<long>("SequenceId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("bigint");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(sequenceId);
 
@@ -196,7 +192,6 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Cat.Demo.OrderService.DataModels.Entities.OrderStatus", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<string>("Code")
@@ -204,9 +199,9 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                var sequenceId = b.Property<int>("SequenceId")
+                var sequenceId = b.Property<long>("SequenceId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("bigint");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(sequenceId);
 
@@ -228,7 +223,6 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Cat.Demo.OrderService.DataModels.Entities.Payment", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<decimal>("Amount")
@@ -241,9 +235,9 @@ partial class OrderDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime?>("PaidAt")
                     .HasColumnType("datetime2");
 
-                var sequenceId = b.Property<int>("SequenceId")
+                var sequenceId = b.Property<long>("SequenceId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("bigint");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(sequenceId);
 

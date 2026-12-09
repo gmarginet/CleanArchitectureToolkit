@@ -28,7 +28,7 @@ Mermaid is for diagrams where the structure matters more than the exact position
 - Entity names are PascalCase and match the C# class names, for example `OrderLine`.
 - Attribute types are C# style: `Guid`, `int`, `decimal`, `string`, `datetime`.
 - Show the inherited columns of the `Cat.EFCore` base classes. Check `modules/Cat.EFCore/Cat.EFCore.Entities/` for the current members.
-  - `CatSqlServerEntityBase` and `CatPostgreSqlEntityBase` (regular entities): `Guid Id PK` and `int SequenceId`, from their common type `CatEntityBase`.
+  - `CatSqlServerEntityBase` and `CatPostgreSqlEntityBase` (regular entities): `Guid Id PK` and `long SequenceId`, from their common type `CatEntityBase`.
   - `CatTemporalEntityBase` (temporal data, SQL Server): the same as `CatSqlServerEntityBase`, plus `datetime ValidFrom` and `datetime ValidUntil`. They are the period columns of the temporal table.
   - `CatReferenceEntityBase` (a table owned by another service): only `Guid Id PK`, no `SequenceId`. It appears in a diagram only when the services share a database. See the foreign key rules below.
   - Database first entities (scaffolded, like the Inventory service) inherit none of these. Show only the columns of the existing database, with its own key types and names, and say so in the sentence above the diagram.

@@ -16,7 +16,7 @@ partial class NotificationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261121115528_InitialCreate";
+    public override string LastMigrationId => "20261209161830_SequenceIdBigint";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -30,7 +30,6 @@ partial class NotificationDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Cat.Demo.NotificationService.DataModels.Entities.SentMail", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
 
                 b.Property<string>("Kind")
@@ -49,9 +48,9 @@ partial class NotificationDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("SentAt")
                     .HasColumnType("timestamp with time zone");
 
-                var sequenceId = b.Property<int>("SequenceId")
+                var sequenceId = b.Property<long>("SequenceId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("integer");
+                    .HasColumnType("bigint");
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(sequenceId);
 

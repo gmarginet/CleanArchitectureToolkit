@@ -625,7 +625,7 @@ erDiagram
 
     Category {
         Guid Id PK
-        int SequenceId
+        long SequenceId
         string Name
     }
     Translation {
@@ -638,7 +638,7 @@ erDiagram
     }
     Book {
         Guid Id PK
-        int SequenceId
+        long SequenceId
         string Isbn UK
         Guid CategoryId FK
         string Title
@@ -646,7 +646,7 @@ erDiagram
     }
     BookPrice {
         Guid Id PK
-        int SequenceId
+        long SequenceId
         Guid BookId FK
         decimal Amount
         string LastUpdatedBy
@@ -800,19 +800,19 @@ erDiagram
 
     Customer {
         Guid Id PK
-        int SequenceId
+        long SequenceId
         string ExternalId UK "sub claim of the token"
         string Name
         string Email
     }
     OrderStatus {
         Guid Id PK
-        int SequenceId
+        long SequenceId
         string Code UK
     }
     Order {
         Guid Id PK
-        int SequenceId
+        long SequenceId
         string OrderNumber UK
         Guid CustomerId FK
         Guid OrderStatusId FK
@@ -822,7 +822,7 @@ erDiagram
     }
     OrderLine {
         Guid Id PK
-        int SequenceId
+        long SequenceId
         Guid OrderId FK
         Guid BookId "Book in Catalog, no foreign key"
         int Quantity
@@ -830,7 +830,7 @@ erDiagram
     }
     Payment {
         Guid Id PK
-        int SequenceId
+        long SequenceId
         Guid OrderId FK
         decimal Amount
         string Status
@@ -838,7 +838,7 @@ erDiagram
     }
     DailyOrderCounter {
         Guid Id PK
-        int SequenceId
+        long SequenceId
         datetime Date UK "UTC day"
         int LastNumber
     }
@@ -1035,7 +1035,7 @@ The service uses no entity base classes. It shows that you use only the modules 
 erDiagram
     SentMail {
         Guid Id PK
-        int SequenceId
+        long SequenceId
         Guid OrderId "unique with Kind"
         string Kind "unique with OrderId"
         string Recipient

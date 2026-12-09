@@ -16,7 +16,7 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205035223_MoveBookPriceHistory";
+    public override string LastMigrationId => "20261209161738_SequenceIdBigint";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -45,9 +45,9 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(13)
                     .HasColumnType("nvarchar(13)");
 
-                var sequenceId = b.Property<int>("SequenceId")
+                var sequenceId = b.Property<long>("SequenceId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("bigint");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(sequenceId);
 
@@ -90,9 +90,9 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
 
-                var sequenceId = b.Property<int>("SequenceId")
+                var sequenceId = b.Property<long>("SequenceId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("bigint");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(sequenceId);
 
@@ -142,9 +142,9 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
 
-                var sequenceId = b.Property<int>("SequenceId")
+                var sequenceId = b.Property<long>("SequenceId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("bigint");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(sequenceId);
 
