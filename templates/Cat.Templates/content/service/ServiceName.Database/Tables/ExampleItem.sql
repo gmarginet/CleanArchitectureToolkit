@@ -2,7 +2,7 @@
 CREATE TABLE dbo.ExampleItem
 (
     Id         uniqueidentifier NOT NULL CONSTRAINT PK_ExampleItem PRIMARY KEY NONCLUSTERED,
-    SequenceId int IDENTITY(1, 1) NOT NULL,
+    SequenceId bigint IDENTITY(1, 1) NOT NULL,
     Name       nvarchar(100)    NOT NULL
 );
 GO

@@ -32,7 +32,7 @@ public static class DbSetLookupExtensions
         CancellationToken cancellationToken = default)
         where TEntity : CatEntityBase
     {
-        return FindAsync(set, nameof(CatEntityBase.Id), id, e => e.Id == id, cancellationToken);
+        return FindAsync(set, nameof(CatEntityBase.Id), id, e => e.Id == id, e => e.Id == id, cancellationToken);
     }
 
     /// <summary>
@@ -46,18 +46,20 @@ public static class DbSetLookupExtensions
     /// <returns>The tracked entity, or <c>null</c> when none has this sequence number.</returns>
     public static ValueTask<TEntity?> FindBySequenceIdAsync<TEntity>(
         this DbSet<TEntity> set,
-        int sequenceId,
+        long sequenceId,
         CancellationToken cancellationToken = default)
         where TEntity : CatEntityBase
     {
-        return FindAsync(set, nameof(CatEntityBase.SequenceId), sequenceId, e => e.SequenceId == sequenceId, cancellationToken);
+        return FindAsync(set, nameof(CatEntityBase.SequenceId), sequenceId, e => e.SequenceId == sequenceId, e => e.SequenceId == sequenceId, cancellationToken);
     }
 
+    // The expression goes to the database. The plain delegate walks the change tracker, so no call compiles an expression.
     private static async ValueTask<TEntity?> FindAsync<TEntity>(
         DbSet<TEntity> set,
         string propertyName,
         object value,
         Expression<Func<TEntity, bool>> predicate,
+        Func<TEntity, bool> trackedPredicate,
         CancellationToken cancellationToken)
         where TEntity : CatEntityBase
     {
@@ -74,10 +76,9 @@ public static class DbSetLookupExtensions
 
         // Otherwise look in the change tracker first, and then query. Like Find, a tracked entity
         // is returned in every state, also when it is marked as deleted.
-        var compiled = predicate.Compile();
         foreach (var entry in context.ChangeTracker.Entries<TEntity>())
         {
-            if (entry.State != EntityState.Detached && compiled(entry.Entity)) return entry.Entity;
+            if (entry.State != EntityState.Detached && trackedPredicate(entry.Entity)) return entry.Entity;
         }
 
         return await set.FirstOrDefaultAsync(predicate, cancellationToken).ConfigureAwait(false);

@@ -106,9 +106,34 @@ public class BaseEntityIntegrationTests : PostgreSQLDatabaseTests
     }
 
     [Test]
+    public async Task Save_TakesASequenceIdAboveTheLimitOfAnInt()
+    {
+        await using (var context = NewContext())
+        {
+            await context.Database.ExecuteSqlRawAsync($"ALTER TABLE public.\"Widget\" ALTER COLUMN \"SequenceId\" RESTART WITH {(long)int.MaxValue + 1}");
+        }
+
+        long sequenceId;
+        Guid id;
+        await using (var context = NewContext())
+        {
+            var widget = new Widget { Name = "big", StatusId = ActiveId };
+            context.Add(widget);
+            await context.SaveChangesAsync();
+            sequenceId = widget.SequenceId;
+            id = widget.Id;
+        }
+
+        await using var readContext = NewContext();
+        var found = await readContext.Set<Widget>().FindBySequenceIdAsync(sequenceId);
+        Assert.That(sequenceId, Is.GreaterThan(int.MaxValue));
+        Assert.That(found!.Id, Is.EqualTo(id));
+    }
+
+    [Test]
     public async Task Save_NeverWritesTheSequenceIdAfterTheFirstSave()
     {
-        int sequenceId;
+        long sequenceId;
         Guid id;
         await using (var context = NewContext())
         {
@@ -217,7 +242,7 @@ public class BaseEntityIntegrationTests : PostgreSQLDatabaseTests
     public async Task Lookups_FindTheEntityByIdAndBySequenceId()
     {
         Guid id;
-        int sequenceId;
+        long sequenceId;
         await using (var context = NewContext())
         {
             var widget = new Widget { Name = "lookup", StatusId = ActiveId };

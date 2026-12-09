@@ -24,10 +24,10 @@ public abstract class CatEntityBase
 
     /// <summary>
     /// Gets or sets the sequence number of the entity.
-    /// The database generates it as an identity column. On SQL Server it is the clustered index.
+    /// The database generates it as a <c>bigint</c> identity column. On SQL Server it is the clustered index.
     /// It never changes after the first save.
     /// On SQL Server, entities added in one save get their numbers in no useful order, because EF Core sorts the rows of a batch by their <see cref="Id"/>.
     /// Keep a property of your own when the order of such entities matters.
     /// </summary>
-    public int SequenceId { get; set; }
+    public long SequenceId { get; set; }
 }

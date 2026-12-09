@@ -29,14 +29,14 @@
 ## CatEntityBase\.SequenceId Property
 
 Gets or sets the sequence number of the entity\.
-The database generates it as an identity column\. On SQL Server it is the clustered index\.
+The database generates it as a `bigint` identity column\. On SQL Server it is the clustered index\.
 It never changes after the first save\.
 On SQL Server, entities added in one save get their numbers in no useful order, because EF Core sorts the rows of a batch by their [Id](CatEntityBase.Id.md 'Cat\.EFCore\.Entities\.CatEntityBase\.Id')\.
 Keep a property of your own when the order of such entities matters\.
 
 ```csharp
-public int SequenceId { get; set; }
+public long SequenceId { get; set; }
 ```
 
 #### Property Value
-[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')

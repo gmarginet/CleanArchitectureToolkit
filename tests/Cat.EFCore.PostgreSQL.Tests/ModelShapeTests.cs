@@ -50,6 +50,7 @@ public class ModelShapeTests
 
         Assert.That(property.GetValueGenerationStrategy(), Is.EqualTo(NpgsqlValueGenerationStrategy.IdentityAlwaysColumn));
         Assert.That(property.GetAfterSaveBehavior(), Is.EqualTo(PropertySaveBehavior.Ignore));
+        Assert.That(property.ClrType, Is.EqualTo(typeof(long)), "A bigint identity does not run out after 2.1 billion values.");
     }
 
     [Test]

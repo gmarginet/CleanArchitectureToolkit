@@ -3,7 +3,7 @@
 CREATE TABLE IF NOT EXISTS "ExampleItem"
 (
     "Id"         uuid         NOT NULL CONSTRAINT "PK_ExampleItem" PRIMARY KEY,
-    "SequenceId" integer GENERATED ALWAYS AS IDENTITY NOT NULL,
+    "SequenceId" bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
     "Name"       varchar(100) NOT NULL
 );
 

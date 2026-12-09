@@ -3,7 +3,7 @@
 CREATE TABLE IF NOT EXISTS "ItemName"
 (
     "Id"         uuid    NOT NULL CONSTRAINT "PK_ItemName" PRIMARY KEY,
-    "SequenceId" integer GENERATED ALWAYS AS IDENTITY NOT NULL
+    "SequenceId" bigint GENERATED ALWAYS AS IDENTITY NOT NULL
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS "IX_ItemName_SequenceId" ON "ItemName" ("SequenceId");

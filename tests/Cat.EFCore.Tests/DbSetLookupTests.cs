@@ -94,6 +94,21 @@ public class DbSetLookupTests
         Assert.That(found, Is.SameAs(tracked));
     }
 
+    [Test]
+    public async Task FindBySequenceIdAsync_ASequenceIdAboveTheLimitOfAnInt_FindsTheEntity()
+    {
+        const long big = 3_000_000_000;
+        var tracked = new IdKeyedEntity { SequenceId = big };
+        _context.IdKeyed.Add(tracked);
+        _context.SequenceKeyed.Add(new SequenceKeyedEntity { SequenceId = big });
+        await _context.SaveChangesAsync();
+        _context.ChangeTracker.Clear();
+        _context.IdKeyed.Attach(tracked);
+
+        Assert.That(await _context.IdKeyed.FindBySequenceIdAsync(big), Is.SameAs(tracked));
+        Assert.That(await _context.SequenceKeyed.FindBySequenceIdAsync(big), Is.Not.Null);
+    }
+
     // The lookups promise to behave like Find. This test shows when EF Core changes what Find does.
     [Test]
     public async Task Find_TheEntityIsDeleted_ReturnsTheTrackedEntity()
