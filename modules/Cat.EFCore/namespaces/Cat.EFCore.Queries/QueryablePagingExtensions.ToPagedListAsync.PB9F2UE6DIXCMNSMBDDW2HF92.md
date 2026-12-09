@@ -59,7 +59,7 @@ The number of the page to read\. The first page is 1\.
 
 `pageSize` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
-The maximum number of items on a page\.
+The maximum number of items on a page\. The method only refuses a size below 1\. Set the largest size in the validator of the request, such as `InclusiveBetween(1, 100)` of Cat\.Validators, or a caller can read the whole table\.
 
 <a name='Cat.EFCore.Queries.QueryablePagingExtensions.ToPagedListAsync_T_(thisSystem.Linq.IQueryable_T_,int,int,System.Threading.CancellationToken).cancellationToken'></a>
 

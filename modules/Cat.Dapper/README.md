@@ -270,6 +270,7 @@ var page = await Session.QueryPagedAsync<OrderOverviewRow>(
 - Every column needs its own name, and the statement may not start with `WITH`, because the helper counts the rows with a derived table.
 - A page number past the end gives an empty page with the right total.
 - A page number or size below 1 throws an `ArgumentOutOfRangeException`.
+- **Limit the page size in the validator of the request.** The helper sets no largest size, so a handler that passes on the page size of a caller can read the whole table. You know the size of your rows, so you own the limit, for example with `InclusiveBetween(1, 100)` of [Cat.Validators](../Cat.Validators/README.md) on the page size of the request.
 
 ### Handle database errors
 `Cat.Dapper.SqlServer` references `Cat.Db.Errors.SqlServer`, `Cat.Dapper.MySql` references `Cat.Db.Errors.MySql` and `Cat.Dapper.PostgreSQL` references `Cat.Db.Errors.PostgreSQL`, with the same check names. Ask the exception what happened, and do not write error numbers in the handler. See the [module readme of Cat.Db.Errors](../Cat.Db.Errors/README.md) for every check.

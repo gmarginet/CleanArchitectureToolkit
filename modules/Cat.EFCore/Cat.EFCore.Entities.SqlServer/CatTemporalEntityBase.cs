@@ -12,12 +12,14 @@ public class CatTemporalEntityBase : CatSqlServerEntityBase
     /// <summary>
     /// The start of the period in which this version of the row was current.
     /// EF Core and the database set it. Do not set it yourself.
+    /// SQL Server stores it in UTC, and it comes back with <see cref="DateTimeKind.Unspecified"/>. A temporal query such as <c>TemporalAsOf</c> takes a time in UTC too.
     /// </summary>
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
     /// The end of the period in which this version of the row was current.
     /// EF Core and the database set it. Do not set it yourself.
+    /// SQL Server stores it in UTC, and it comes back with <see cref="DateTimeKind.Unspecified"/>.
     /// </summary>
     public DateTime ValidUntil { get; set; }
 #endif

@@ -30,6 +30,7 @@
 
 The start of the period in which this version of the row was current\.
 EF Core and the database set it\. Do not set it yourself\.
+SQL Server stores it in UTC, and it comes back with [System\.DateTimeKind\.Unspecified](https://learn.microsoft.com/en-us/dotnet/api/system.datetimekind.unspecified 'System\.DateTimeKind\.Unspecified')\. A temporal query such as `TemporalAsOf` takes a time in UTC too\.
 
 ```csharp
 public System.DateTime ValidFrom { get; set; }

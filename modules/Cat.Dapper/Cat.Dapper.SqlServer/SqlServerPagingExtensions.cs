@@ -27,7 +27,7 @@ public static class SqlServerPagingExtensions
     /// <param name="sql">A <c>SELECT</c> statement without an <c>ORDER BY</c>.</param>
     /// <param name="orderBy">The columns to sort on, such as <c>CreatedAt DESC, Id</c>. Make the order unique, otherwise the pages have no stable order.</param>
     /// <param name="pageNumber">The number of the page to read. The first page is 1.</param>
-    /// <param name="pageSize">The maximum number of rows on a page.</param>
+    /// <param name="pageSize">The maximum number of rows on a page. The method only refuses a size below 1. Set the largest size in the validator of the request, such as <c>InclusiveBetween(1, 100)</c> of Cat.Validators, or a caller can read the whole table.</param>
     /// <param name="param">An object whose properties are the parameters of the SQL, or <c>null</c>.</param>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>The page, with the total row count of the whole statement.</returns>

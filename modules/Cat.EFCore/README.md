@@ -171,7 +171,7 @@ The methods without a schema parameter use the schema of the entity, then the de
 
 The model has the same keys as on SQL Server. The differences:
 - **No clustered index.** PostgreSQL stores a table as a heap, so the keys and the index on `SequenceId` have no clustered part.
-- **The sequence column.** `SequenceId` is `GENERATED ALWAYS AS IDENTITY`. The database fills it, and an insert that gives a value fails. EF Core never writes it after the first save.
+- **The sequence column.** `SequenceId` is a `bigint` that is `GENERATED ALWAYS AS IDENTITY`. The database fills it, and an insert that gives a value fails. EF Core never writes it after the first save.
 - **The schema.** The default schema is `public` and not `dbo`.
 - **Temporal tables.** PostgreSQL has none, so there is no PostgreSQL version of `ConfigureCatTemporalEntity`.
 - **The Guid** is stored as the native `uuid` type.
@@ -194,8 +194,24 @@ A temporal table is a SQL Server feature. It keeps the full history of your data
 - SQL Server stores the current rows in the table itself.
 - Every update or delete moves the old row to a history table.
 - `ConfigureCatTemporalEntity` puts the history table in the schema `<schema>_history`, with the name of the table. `sales.Item` gets `sales_history.Item`, and `dbo.Item` gets `dbo_history.Item`. Pick another name with `e.ToTable(t => t.IsTemporal(tt => tt.UseHistoryTable("Name", "Schema")))` in the build action.
-- Two period columns, `ValidFrom` and `ValidUntil`, say when a row version was valid. On `net11.0`, `CatTemporalEntityBase` has them as properties, so you can read them in a query. EF Core 10 only accepts a period column as a shadow property, so on `net10.0` the class has no such properties, and you read them with `EF.Property<DateTime>(entity, "ValidFrom")`. EF Core and SQL Server set the values, so never set them yourself.
-- You can query the data as it was at any point in time.
+- Two period columns, `ValidFrom` and `ValidUntil`, say when a row version was valid. On `net11.0`, `CatTemporalEntityBase` has them as properties, so you can read them in a query. EF Core 10 only accepts a period column as a shadow property, so on `net10.0` the class has no such properties, and you read them in a query with `EF.Property<DateTime>(entity, "ValidFrom")`. `EF.Property` works only inside a query. EF Core and SQL Server set the values, so never set them yourself.
+- **The period columns are in UTC.** SQL Server stores `ValidFrom` and `ValidUntil` in UTC, and they come back with `Kind` `Unspecified`, so `ToLocalTime()` on them gives a wrong result. Convert with `DateTime.SpecifyKind(value, DateTimeKind.Utc)` first, and then to the zone you show.
+- You can query the data as it was at any point in time. A temporal query such as `TemporalAsOf` takes a time in UTC, so pass `DateTime.UtcNow` or a time you converted to UTC, never a local time. A local time is off by the offset of your zone.
+
+  ```csharp
+  var asOfYesterday = await context.Gadgets
+      .TemporalAsOf(DateTime.UtcNow.AddDays(-1))
+      .ToListAsync(cancellationToken);
+
+  // On net10.0 the period columns are shadow properties. Read one in a query,
+  var validFrom = await context.Gadgets
+      .Where(g => g.Id == id)
+      .Select(g => EF.Property<DateTime>(g, "ValidFrom"))
+      .SingleAsync(cancellationToken);
+
+  // or from a tracked entity.
+  var tracked = context.Entry(gadget).Property<DateTime>("ValidFrom").CurrentValue;
+  ```
 - Only SQL Server supports them. Read the [overview of temporal tables](https://learn.microsoft.com/en-us/sql/relational-databases/tables/temporal/overview?view=sql-server-ver17) for the details.
 
 ### When to use `CatReferenceEntityBase`
@@ -233,6 +249,7 @@ public class BookGetQueryHandler(CatalogDbContext dbContext)
 - The context type is any `DbContext`, so a scaffolded context of a database first service works.
 - `Set<TEntity>()` does not track the entities. Override `TrackChanges` in a handler that needs tracking. The property decides it, whatever the context does by default.
 - `ToPagedListAsync(pageNumber, pageSize)` on an `IQueryable` returns an `ICatPagedList`. Sort the query first. Sorting and filtering stay in your handler.
+- **Limit the page size in the validator of the request.** `ToPagedListAsync` only refuses a page size below 1. A handler that passes on the page size of a caller reads the whole table for a huge one. You know the size of your rows, so you own the limit, for example with `InclusiveBetween(1, 100)` of [Cat.Validators](../Cat.Validators/README.md) on the page size of the request.
 
 ### Command handlers
 Inherit from `CatEfCommandHandlerBase`. Use the version with a third type parameter when the command returns a result.
@@ -252,11 +269,32 @@ public class BookSaveCommandHandler(CatalogDbContext dbContext)
 
 - The base class only gives you `DbContext`. You decide when to start a transaction and when to call `SaveChanges`.
 - `SaveChanges` is one transaction by itself. You only need your own transaction when you mix it with raw SQL or call it more than once.
+- **A transaction with retries.** With retries on, EF Core throws an `InvalidOperationException` when you call `BeginTransactionAsync` outside an execution strategy ([Connection resiliency](https://learn.microsoft.com/ef/core/miscellaneous/connection-resiliency)). You can have retries on without turning them on yourself: `UseAzureSql` and `UseAzureSynapse` turn them on, and `ConfigureSqlEngine(c => c.EnableRetryOnFailureByDefault())` can do it from code you do not control. The Aspire client integration for SQL Server (`AddSqlServerDbContext`) retries 6 times by default, and `MaxRetryCount` of 0 turns that off ([the Aspire docs](https://aspire.dev/integrations/databases/efcore/sql-server/sql-server-connect/)). The Aspire integration for PostgreSQL has a `DisableRetry` setting, and its page does not state the default, so check it on your version. Wrap the transaction in the strategy:
+
+  ```csharp
+  var strategy = DbContext.Database.CreateExecutionStrategy();
+  return await strategy.ExecuteAsync(async () =>
+  {
+      await using var transaction = await DbContext.Database.BeginTransactionAsync(cancellationToken);
+      // ... the work and the calls to SaveChangesAsync
+      await transaction.CommitAsync(cancellationToken);
+      return CatResponse.Ok();
+  });
+  ```
+
+  The whole block runs again on a retry, so a mail or an HTTP call does not belong inside it.
 - You map database errors to responses yourself. `Cat.Db.Errors.SqlServer` has helpers such as `IsUniqueViolation`.
 - Every command runs in its own scope with its own `DbContext`, so two commands never share a transaction.
 
 ### Database first
 The table templates `cat-table` and `cat-service` write tables with the columns and indexes that the Cat model expects, also the unique index on `SequenceId`.
+
+The database first variant of `cat-service` also brings the scaffold template `CodeTemplates/EFCore/EntityType.t4` for your database, in `ServiceName.Infrastructure`. EF Core uses it by itself when you run `dotnet ef dbcontext scaffold`.
+
+- A table with a `uniqueidentifier` or `uuid` key `Id` and a `bigint` column `SequenceId` becomes a class that derives from `CatSqlServerEntityBase` or `CatPostgreSqlEntityBase`. The class has no `Id` and no `SequenceId` of its own, so a new entity gets its id in the constructor and `FindByIdAsync` works as in code first.
+- Any other table is scaffolded as EF Core does by default.
+- A temporal table is not recognized. It is scaffolded as a plain table, so derive it from `CatTemporalEntityBase` by hand.
+- The template is the default template of EF Core with two small changes. Compare it with the default of a new EF Core version when you update.
 
 ### Upgrade to a base class per database
 This version has breaking changes.
@@ -264,6 +302,7 @@ This version has breaking changes.
 - **Change the base class of every entity.** `CatEntityBase` is now abstract and you can't derive from it. Use `CatSqlServerEntityBase` of `Cat.EFCore.Entities.SqlServer`, or `CatPostgreSqlEntityBase` of the new package `Cat.EFCore.Entities.PostgreSQL`. `CatTemporalEntityBase` needs no change. The compiler shows every place. The base class needs no migration.
 - **New SQL Server ids look different.** They are in the order of SQL Server and do not read as a UUID version 7. Existing rows keep their ids.
 - **`SequenceId` has no useful order inside one save on SQL Server.** Entities added in one `SaveChanges` got their numbers in the order of the `Add` calls before. Now the order is the .NET order of their ids. Code that sorts such entities on `SequenceId` gets another order with no error. Keep a property of your own for the order.
+- **`SequenceId` is a `long`.** An `int` identity stops taking inserts after 2,147,483,647 values, and rolled back inserts use values too. Code that puts `SequenceId` in an `int`, or passes an `int` variable to `FindBySequenceIdAsync`, no longer compiles. Change the column to `bigint`. In a migration, `AlterColumn<long>` does it. The table templates write a `bigint` column. On SQL Server it costs 4 bytes more per row, and 4 bytes more per row in every other index, because each one carries the clustered key. Row or page compression takes that cost away.
 - **`Id` is never generated as a database key.** A new child of a loaded entity is now inserted. An existing entity that you read without tracking and put on a navigation of a tracked entity was updated before, and now fails on its key. This needs no migration.
 - **Reference entities refuse an id on insert.** A new object on a navigation now fails the save with an `InvalidOperationException`, instead of overwriting a row of the owner or inserting an unknown one.
 - **The history table moves.** Every temporal table moves its history table from the schema `History` to `<schema>_history`. Add a migration. It moves the table with a statement such as `ALTER SCHEMA dbo_history TRANSFER History.Item`, and a test on SQL Server shows that the history rows stay. To keep the old place, name it with `UseHistoryTable`.

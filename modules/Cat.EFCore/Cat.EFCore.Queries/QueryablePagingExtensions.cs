@@ -16,7 +16,7 @@ public static class QueryablePagingExtensions
     /// <typeparam name="T">The type of the items.</typeparam>
     /// <param name="source">The sorted and filtered query.</param>
     /// <param name="pageNumber">The number of the page to read. The first page is 1.</param>
-    /// <param name="pageSize">The maximum number of items on a page.</param>
+    /// <param name="pageSize">The maximum number of items on a page. The method only refuses a size below 1. Set the largest size in the validator of the request, such as <c>InclusiveBetween(1, 100)</c> of Cat.Validators, or a caller can read the whole table.</param>
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>The page, with the total item count of the whole query.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="source"/> is <c>null</c>.</exception>
