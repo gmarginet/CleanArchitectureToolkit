@@ -211,34 +211,9 @@ if (response.IsFailed)
 }
 ```
 
-### Process a command in the current scope
+### Upgrade from the current scope processor
 
-Sometimes the caller prepares work in its `DbContext` that the command must commit together with its own, so the command handler has to see that same `DbContext`. Inject `ICatCurrentScopeCommandProcessor` for this. The inbox of `Cat.Inbox` doesn't need it: its mark follows the work into the scope of `ICatCommandProcessor`. It runs the handler, with its decorators, in the scope of the caller and opens no scope of its own.
-
-```csharp
-using Cat.Commands.Abstractions;
-
-public class PaymentRefundedHandler : ICatServiceRequestHandler<PaymentRefunded>
-{
-    private readonly ICatCurrentScopeCommandProcessor _commandProcessor;
-
-    public PaymentRefundedHandler(ICatCurrentScopeCommandProcessor commandProcessor)
-    {
-        _commandProcessor = commandProcessor;
-    }
-
-    public Task<ICatResponse> HandleAsync(PaymentRefunded request, CancellationToken cancellationToken = default)
-    {
-        return _commandProcessor.ProcessInCurrentScopeAsync(new PaymentRefundedSaveCommand(request.OrderNumber), cancellationToken);
-    }
-}
-```
-
-What to know:
-- **Registered with the module.** `AddCatCommandsModule` registers it as scoped, next to `ICatCommandProcessor`.
-- **Both kinds of command.** It runs commands with and without a result.
-- **Calls share the scope.** Two calls in one scope share their scoped services, such as the `DbContext`. Use `ICatCommandProcessor` when each command needs its own.
-- **Async only.** There is no blocking `Process` method.
+Every command runs in a scope of its own, with its own `DbContext`, so a command is always one transaction. `ICatCurrentScopeCommandProcessor` is gone. Replace it with `ICatCommandProcessor`, and replace `ProcessInCurrentScopeAsync` with `ProcessAsync`. The inbox of `Cat.Inbox` needs nothing more: its mark follows the work into the scope of the command.
 
 ### Get a result from a command
 

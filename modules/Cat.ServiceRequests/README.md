@@ -46,7 +46,7 @@ Handlers can be wrapped in decorators for cross-cutting work. The module ships t
   - [Define a request](#define-a-request)
   - [Write a handler](#write-a-handler)
   - [Process a request](#process-a-request)
-  - [Process a request in the current scope](#process-a-request-in-the-current-scope)
+  - [Upgrade from the current scope processor](#upgrade-from-the-current-scope-processor)
   - [Handle a JSON Patch document](#handle-a-json-patch-document)
   - [Add decorators](#add-decorators)
     - [Validation](#validation)
@@ -217,33 +217,9 @@ var response = _processor.Process(new TodoGetRequest(id));
 
 To expose a request as an HTTP endpoint, see [Cat.Minimal.Api](../Cat.Minimal.Api/README.md).
 
-### Process a request in the current scope
+### Upgrade from the current scope processor
 
-Sometimes the caller prepares work in its `DbContext` that the handler must commit together with its own, so the handler has to see that same `DbContext`. Inject `ICatCurrentScopeServiceRequestProcessor` for this. The receiver of `Cat.EventProcessor` uses it, so a handler sees the scope of the message. It runs the handler, with its decorators, in the scope of the caller and opens no scope of its own.
-
-```csharp
-using Cat.ServiceRequests.Abstractions;
-
-public class MessageReceiver
-{
-    private readonly ICatCurrentScopeServiceRequestProcessor _processor;
-
-    public MessageReceiver(ICatCurrentScopeServiceRequestProcessor processor)
-    {
-        _processor = processor;
-    }
-
-    public Task<ICatResponse> ReceiveAsync(TodoSaveRequest request, CancellationToken cancellationToken)
-    {
-        return _processor.ProcessInCurrentScopeAsync(request, cancellationToken);
-    }
-}
-```
-
-What to know:
-- **Registered with the module.** `AddCatServiceRequestsModule` registers it as scoped, next to `ICatServiceRequestProcessor`.
-- **Requests without a payload only.** It takes an `ICatServiceRequest`, which is what a received message is.
-- **Calls share the scope.** Two calls in one scope share their scoped services, such as the `DbContext`. Use `ICatServiceRequestProcessor` when each call needs its own.
+Every request runs in a scope of its own. `ICatCurrentScopeServiceRequestProcessor` is gone. Replace it with `ICatServiceRequestProcessor`, and replace `ProcessInCurrentScopeAsync` with `ProcessAsync`. The receiver of `Cat.EventProcessor` runs a handler through `ICatServiceRequestProcessor`, so a processor of your own that you register only as `ICatServiceRequestProcessor` works with the inbox as it is.
 
 ### Handle a JSON Patch document
 
