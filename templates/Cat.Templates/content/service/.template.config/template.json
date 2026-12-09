@@ -22,7 +22,10 @@
         { "condition": "(!Messages)", "exclude": [ "**/ExampleReceived*.cs", "ServiceName.CoreService/Messages/**", "ServiceName.Api/Extensions/MessageHandlerExtensions.cs", "ServiceName.Database/**/CatInbox.sql" ] },
         { "condition": "(!DatabaseFirst)", "exclude": [ "ServiceName.Database/**" ] },
         { "condition": "(DatabaseFirst && !SqlServer)", "exclude": [ "ServiceName.Database/*.sqlproj", "ServiceName.Database/Tables/**" ] },
-        { "condition": "(DatabaseFirst && !PostgreSQL)", "exclude": [ "ServiceName.Database/Scripts/**" ] }
+        { "condition": "(DatabaseFirst && !PostgreSQL)", "exclude": [ "ServiceName.Database/Scripts/**" ] },
+        { "condition": "(!DatabaseFirst)", "exclude": [ "ServiceName.Infrastructure/CodeTemplates/**" ] },
+        { "condition": "(DatabaseFirst && SqlServer)", "exclude": [ "ServiceName.Infrastructure/CodeTemplates/EFCore/EntityType.PostgreSQL.t4" ], "rename": { "ServiceName.Infrastructure/CodeTemplates/EFCore/EntityType.SqlServer.t4": "ServiceName.Infrastructure/CodeTemplates/EFCore/EntityType.t4" } },
+        { "condition": "(DatabaseFirst && PostgreSQL)", "exclude": [ "ServiceName.Infrastructure/CodeTemplates/EFCore/EntityType.SqlServer.t4" ], "rename": { "ServiceName.Infrastructure/CodeTemplates/EFCore/EntityType.PostgreSQL.t4": "ServiceName.Infrastructure/CodeTemplates/EFCore/EntityType.t4" } }
       ]
     }
   ],

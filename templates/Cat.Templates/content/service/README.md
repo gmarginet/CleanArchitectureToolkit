@@ -78,6 +78,8 @@ dotnet ef dbcontext scaffold "<connection string>" Npgsql.EntityFrameworkCore.Po
 <!--#endif-->
 ```
 
+The scaffold uses the template `ServiceName.Infrastructure/CodeTemplates/EFCore/EntityType.t4`. EF Core finds it by itself. A table with the key `Id` (a Guid) and the column `SequenceId` (a `bigint`) is scaffolded as a class that derives from <!--#if (SqlServer)-->`CatSqlServerEntityBase`<!--#else-->`CatPostgreSqlEntityBase`<!--#endif-->, without `Id` and `SequenceId`. The class sets `Id` in its constructor, so a new entity gets a time ordered id and `FindByIdAsync` works as in code first. Any other table is scaffolded as EF Core does by default. The template is the default one of EF Core with two changes marked `CAT`. Compare it with the default template of a new EF Core version when you update, see "Updating templates" on Microsoft Learn.
+
 <!--#endif-->
 ## Versions
 `Directory.Packages.Cat.props` holds the version of the CAT packages in the property `CatVersion`, and the versions of the packages that follow .NET for `TARGET_FRAMEWORK`. Change the versions in that one file. `Directory.Packages.props` imports it. A solution that already has its own `Directory.Packages.props` needs the same import line. A service made with `--NewSolution false` merges its versions into `Directory.Packages.Cat.props` with a script, see the readme of the templates.

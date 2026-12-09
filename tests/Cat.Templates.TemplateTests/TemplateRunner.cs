@@ -122,7 +122,11 @@ public sealed class TemplateRunner
 
     public Task<ProcessResult> DotnetAsync(string arguments, string workingDirectory) => RunAsync("dotnet", arguments, workingDirectory);
 
-    private static async Task<ProcessResult> RunAsync(string fileName, string arguments, string workingDirectory)
+    /// <summary>Runs <c>dotnet</c> with one extra environment variable, such as the connection string a generated test reads.</summary>
+    public Task<ProcessResult> DotnetAsync(string arguments, string workingDirectory, (string Name, string Value) variable) =>
+        RunAsync("dotnet", arguments, workingDirectory, variable);
+
+    private static async Task<ProcessResult> RunAsync(string fileName, string arguments, string workingDirectory, (string Name, string Value)? variable = null)
     {
         var startInfo = new ProcessStartInfo(fileName, arguments)
         {
@@ -135,6 +139,7 @@ public sealed class TemplateRunner
         startInfo.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
         startInfo.Environment["DOTNET_NOLOGO"] = "1";
         startInfo.Environment["MSBUILDDISABLENODEREUSE"] = "1";
+        if (variable is { } extra) startInfo.Environment[extra.Name] = extra.Value;
 
         using var process = Process.Start(startInfo) ?? throw new InvalidOperationException($"Could not start {fileName}.");
         var output = new StringBuilder();

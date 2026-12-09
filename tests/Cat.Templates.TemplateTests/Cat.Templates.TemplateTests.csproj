@@ -22,4 +22,10 @@
         <Using Include="NUnit.Framework"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <!-- The scaffold tests need a database in a container. -->
+        <ProjectReference Include="..\..\modules\Cat.IntegrationTesting\Cat.IntegrationTesting.SqlServer.NUnit\Cat.IntegrationTesting.SqlServer.NUnit.csproj" />
+        <ProjectReference Include="..\..\modules\Cat.IntegrationTesting\Cat.IntegrationTesting.PostgreSQL.NUnit\Cat.IntegrationTesting.PostgreSQL.NUnit.csproj" />
+    </ItemGroup>
+
 </Project>

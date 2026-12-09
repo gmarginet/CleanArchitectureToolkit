@@ -23,7 +23,7 @@ The service is code first or database first. The skill follows the one the servi
 ## Steps for database first
 1. Run `dotnet new cat-table --help`, then run the template with `--Database`. On SQL Server the file goes in the SQL project, and on PostgreSQL in the scripts folder.
 2. Fill in the columns. Write the table as SQL, the way the other table files do.
-3. Tell the developer to deploy the schema to the database. Never deploy it yourself. After that, run the scaffold command from the readme of the service, `dotnet ef dbcontext scaffold ...`, and check the diff of the entities.
+3. Tell the developer to deploy the schema to the database. Never deploy it yourself. After that, run the scaffold command from the readme of the service, `dotnet ef dbcontext scaffold ...`, and check the diff of the entities. The scaffold template of the service makes a table with `Id` and `SequenceId` derive from the Cat base class. A temporal table is scaffolded as a plain table, so derive it from `CatTemporalEntityBase` by hand.
 4. The tables of the inbox, the outbox and the scheduler are table files too, from the `Cat.Inbox`, `Cat.Outbox` and `Cat.Scheduling` readmes.
 
 ## Rules
