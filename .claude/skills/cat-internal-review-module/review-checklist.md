@@ -113,6 +113,9 @@ When a review or a bug report finds a class of failure that is not here, add it,
 - Does a base class or a default configuration fill a key that the model treats as generated? EF Core then takes a new entity that it finds through a navigation as a saved row. Test the save of a new child on a loaded entity.
 - Is a table that someone else owns read-only only by convention? Excluding it from migrations does not stop a write through a navigation.
 - Does a configuration method read the model at the moment it is called, such as the default schema? Then the order of the calls in `OnModelCreating` changes the result.
+- Does a bulk or fast path skip what the normal path enforces, such as constraints, triggers, defaults, identity values or permissions?
+- Does a helper that wraps the SQL of a developer still work when it ends with a semicolon or a line comment?
+- Do related operations, such as insert and merge, match names by the same rules?
 
 ## Tests
 - Do the unit tests cover the failure paths, not only the happy path?
@@ -169,3 +172,4 @@ Where a class came from, so the owner can see why it is here.
 - Tests, an order checked in a form the database does not use: the first review of `Cat.EFCore` on 2026-12-04. The test sorted the text of the Guids, while SQL Server sorts on the last six bytes first, so the `Id` index fragmented.
 - Registration, a bridge that can be forgotten without an error: the owner asked for a check of every bridge on 2026-12-04. A forgotten `AddCatSagasOutbox` made a saga wait forever, a forgotten validation decorator skipped every validator, and the start checks for the inbox and the authorization ran only in the Service Bus listener.
 - Registration, work pulled into the scope of the caller: question 8 of the `Cat.EFCore` review on 2026-12-04. `ICatCurrentScopeCommandProcessor` let a developer bypass the rule that a command is one transaction, only to save the inbox mark with the work.
+- Database, a bulk path, wrapped SQL and name matching: the first review of `Cat.Dapper` on 2026-12-10. The bulk insert on SQL Server skipped constraints and triggers, paging failed on SQL that ended with a semicolon, and insert matched column names with case while merge did not.
