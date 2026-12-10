@@ -58,6 +58,10 @@ Found on 2026-12-10 by reading the code. No call was run. The paths start in `mo
 3. The toolkit answers such statuses itself. The API gateway answers 413 for a body that is too large, `Cat.Api.Gateway/Cat.Api.Gateway/Middleware/RequestLimitsMiddleware.cs:28`, and a minimal API endpoint that reads a body can answer 415, `Cat.Minimal.Api/Cat.Minimal.Api/CatEndpointRouteBuilderExtensions.cs:455`.
 4. The rate limiter of the API gateway answers 429, `Cat.Api.Gateway/Cat.Api.Gateway/CatApiGatewayExtensions.cs:170`. Today that call is tried again only because of finding 1, and a fix has to keep it that way.
 
+#### Decided
+- A 4xx status that has no response type becomes `BadRequest`, except 408 and 429, which stay `InternalServerError`. So a call that can never succeed is not tried again, and a timeout or a rate limit still is. A 5xx stays `InternalServerError`. The owner decided this on 2026-12-10.
+- After an upgrade, a service that passes such a response on answers 400, also when the cause is a mistake between the two services. The module readme says so.
+
 #### Notes for the build
 - New response types are planned apart, in [Cat.Responses](./Cat.Responses.md#phase-1). That phase maps a new type in `CatApiCall` too.
 - The commit message names the change, because a developer who retries or tests on `InternalServerError` sees another type after an upgrade.
@@ -67,14 +71,5 @@ Found on 2026-12-10 by reading the code. No call was run. The paths start in `mo
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 1-->
-#### Question 1
-What does the client make of a 4xx status that has no response type, such as 413, 415 or 422?
-
-- **`BadRequest`, except 408 and 429, which stay `InternalServerError`.** Such a failure is not tried again, and a message goes to the dead letter queue at once. A 408 and a 429 are still tried again. A service that passes the response on answers 400, also when the cause is a mistake between the two services.
-- **Keep every one of them `InternalServerError`, and write down why.** No change for anyone. A call that can never succeed is tried again.
-
-Recommendation: the first. A 4xx says that the same request fails again, and 408 and 429 are the exceptions that say to try later.
-<!-- region end: Question 1-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 1-->
