@@ -41,6 +41,7 @@
 - [Phase 1](#phase-1)
 - [Phase 2](#phase-2)
 - [Phase 3](#phase-3)
+- [Phase 4](#phase-4)
 <!-- region end: Phases-->
 
 <!-- region start: Phase 1-->
@@ -51,6 +52,9 @@
 ### Description
 <!-- region start: PhaseDescription-->
 Move the small major versions up: `SequentialGuid` 6.2.0 to 7.0.0 and `Scalar.AspNetCore` 2.21.0 to 3.5.0.
+
+#### Decided
+- The unused `Swashbuckle.AspNetCore.SwaggerUI` line is removed from `Directory.Packages.props`, and not upgraded.
 
 #### Facts
 Checked on 2026-12-10.
@@ -64,15 +68,6 @@ Checked on 2026-12-10.
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 1-->
-#### Question 1
-What happens with the unused `Swashbuckle.AspNetCore.SwaggerUI` version?
-
-- **Remove it:** no project loses anything. A project that needs it later adds the line again.
-- **Upgrade to 11:** the list stays complete for a later use, but a version that nothing builds is never tested.
-
-Recommendation: Remove it. Nothing references it.
-<!-- region end: Question 1-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 1-->
 
@@ -84,6 +79,10 @@ Recommendation: Remove it. Nothing references it.
 ### Description
 <!-- region start: PhaseDescription-->
 Move the AppHost of the demo and of the system template from Aspire 13.6.5 to 17, with `CommunityToolkit.Aspire.Hosting.SqlDatabaseProjects` 17.0.0.
+
+#### Decided
+- The demo and the system template move to Aspire 17. The AppHost then needs the Aspire CLI bundle, so a developer installs the Aspire CLI before the first run. The readmes name that step.
+- This phase upgrades the versions only. It keeps `Aspire.AppHost.Sdk` and suppresses `ASPIRE012`. [Phase 4](#phase-4) moves off the SDK.
 
 #### Facts
 Read on 2026-12-10 on [aspire.dev](https://aspire.dev/whats-new/aspire-17/).
@@ -103,24 +102,6 @@ Read on 2026-12-10 on [aspire.dev](https://aspire.dev/whats-new/aspire-17/).
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 2-->
-#### Question 2
-Do we accept that the AppHost needs the Aspire CLI bundle?
-
-- **Accept and upgrade:** the demo and every new system get Aspire 17. A developer has to install the Aspire CLI before the first run.
-- **Stay on 13.6:** `dotnet run` keeps working with no extra tool, and we get no more new features or fixes of Aspire.
-
-Recommendation: Accept and upgrade. Staying only delays it, and the readme can name the install step.
-<!-- region end: Question 2-->
-<!-- region start: Question 3-->
-#### Question 3
-Do we move off `Aspire.AppHost.Sdk` in the same step?
-
-- **Keep the SDK first:** suppress `ASPIRE012` and upgrade the versions only. The step stays small, and the migration comes later.
-- **Migrate at once:** one change in place of two. `AddSqlProject` reads the generated `Projects` class, which the new shape no longer makes by itself, so this can block the upgrade.
-
-Recommendation: Keep the SDK first. Migrate after a check that the SQL project still works in the new shape.
-<!-- region end: Question 3-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 2-->
 
@@ -131,7 +112,13 @@ Recommendation: Keep the SDK first. Migrate after a check that the SQL project s
 
 ### Description
 <!-- region start: PhaseDescription-->
-Decide on and, if chosen, move to `Microsoft.Data.SqlClient` 8.0.0.
+Move to `Microsoft.Data.SqlClient` 8.0.0.
+
+#### Decided
+- The toolkit does not support out-of-support runtimes, such as .NET 8 and .NET 9.
+- Every project asks for `Microsoft.Data.SqlClient` 8.0, with one version in `Directory.Packages.props`.
+- The target frameworks stay, so the SQL Server projects keep `netstandard2.0`.
+- The module readmes of the SQL Server projects say that they need .NET 10 or later, or a supported version of .NET Framework.
 
 #### Facts
 Read on 2026-12-10 on [Microsoft Learn](https://learn.microsoft.com/sql/connect/ado-net/microsoft-data-sql-client-release-notes).
@@ -140,25 +127,42 @@ Read on 2026-12-10 on [Microsoft Learn](https://learn.microsoft.com/sql/connect/
 - .NET 8 and .NET 9 reached end of support on November 10, 2026. No readme of the toolkit says that it supports them. The module projects target `netstandard2.0` where they can.
 - `Cat.Dapper.SqlServer`, `Cat.Db.Errors.SqlServer` and `Cat.IntegrationTesting.SqlServer` target `netstandard2.0` and reference the package. `Cat.Sql.Cdc` references it too.
 - `MultiSubnetFailover` defaults to `true`, and the wait for a pooled connection counts against `Connect Timeout`.
-- Version 8.0 is a Standard Term Support release, as 7.1 is. The Long Term Support line is 6.1.
+- Version 8.0 is a Standard Term Support release, as 7.1 is. The [support lifecycle](https://learn.microsoft.com/sql/connect/ado-net/sqlclient-driver-support-lifecycle) ends 7.1 on February 26, 2027. The Long Term Support line is 6.1, until August 14, 2028.
+- The version a module asks for is a minimum. A developer can reference a newer one in their application.
 - EF Core SqlServer 11.0.1 needs 7.1.2 or later.
 - PostgreSQL code does not use this package, so there is no counterpart to plan.
 
 #### Checks
-- Run the SQL Server integration tests with `dotnet cake --target=IntegrationTest`.
+- Run the SQL Server integration tests with `dotnet cake --target=IntegrationTest`. They also have to prove that 8.0 works with EF Core 10 and EF Core 11.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 4-->
-#### Question 4
-Which `Microsoft.Data.SqlClient` version do the modules ask for?
-
-- **Stay on 7.1:** the `netstandard2.0` modules keep working on .NET 8 and .NET 9. A developer on .NET 10 can still reference 8.0 in their own application. We miss the 8.0 fixes by default.
-- **Move all to 8.0:** every developer gets the fixes. A developer on .NET 8 or .NET 9 builds fine and fails at run time.
-- **Split by target framework:** 8.0 for `net10.0` and `net11.0`, 7.1 for `netstandard2.0`. The `netstandard2.0` modules then need more target frameworks, and there are two versions to test.
-
-Recommendation: Stay on 7.1. The `netstandard2.0` modules can still be used on .NET 8 and .NET 9, even though those are out of support, and a developer who wants 8.0 can take it. Move all to 8.0 when you decide that the modules only serve .NET 10 and later.
-<!-- region end: Question 4-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 3-->
+
+<!-- region start: Phase 4-->
+## Phase 4
+
+**Kind:** feature
+
+### Description
+<!-- region start: PhaseDescription-->
+Move the AppHost of the demo and of the system template off the deprecated `Aspire.AppHost.Sdk`.
+
+#### Needs
+- [Phase 2](#phase-2), which moves both AppHosts to Aspire 17.
+
+#### Facts
+Read on 2026-12-10 on [aspire.dev](https://aspire.dev/diagnostics/aspire012/).
+
+- The new shape is `Microsoft.NET.Sdk` with a reference to `Aspire.Hosting.AppHost` and `Aspire.Hosting.Dotnet`.
+- C# services move from `AddProject` to `AddDotnetProject`.
+- The new shape no longer generates the `Projects` classes by itself. `AddSqlProject` reads that class for the Inventory database. Check that the SQL project still works before the rest of the change.
+- The suppression of `ASPIRE012` from phase 2 goes with this phase.
+<!-- region end: PhaseDescription-->
+
+### Open Questions
+<!-- region start: PhaseOpenQuestions-->
+<!-- region end: PhaseOpenQuestions-->
+<!-- region end: Phase 4-->
