@@ -168,7 +168,10 @@ A Dapper handler gets a tested way to commit its work, its outbox message and it
 - To check: the context owns what the session takes over, so the session must not dispose it.
 - To check: the way with the outbox and the inbox, which no probe covered.
 - To check: a handler that calls `UseTransaction` itself, with an inbox and no `SaveChanges` inside the shared transaction, likely gets its mark saved after the handler, so it is not atomic. The helper always saves.
-- To check: what the inbox does today with a handler that returns a failed response without saving. When the helper rolls back, the mark is not written, so the message can come again each time. The helper should match what handlers with Entity Framework Core do.
+- After a failed response, the receiver and the endpoint filter of the inbox release the claim, so a rollback of the helper matches what happens today. `modules/Cat.EventProcessor/Cat.EventProcessor/CatMessageReceiver.cs:268`, `modules/Cat.Inbox/Cat.Inbox.AspNetCore/CatInboxEndpointFilter.cs:118`.
+- The inbox keeps its claim row tracked in the context that claimed it, `modules/Cat.Inbox/Cat.Inbox.EFCore/EfCoreInboxStore.cs:76`. The receiver of messages sends a request through `ICatServiceRequestProcessor`, which opens its own scope, `modules/Cat.ServiceRequests/Cat.ServiceRequests/CatServiceRequestProcessor.cs:40`, so the context of that handler does not hold the row. An endpoint behind the inbox filter that uses the context of the request does, as a changed entity.
+- The job claim store of `Cat.Scheduling` opens a scope for every call, so a job never meets its claim row. `modules/Cat.Scheduling/Cat.Scheduling.EFCore/EfCoreJobClaimStore.cs:45`.
+- To check when built: nothing else of the toolkit leaves an entity in the context of a handler before it runs, such as the saga store of `Cat.Sagas`.
 - To check: whether the helper can build on `ExecuteInTransactionAsync` and its `verifySucceeded` check, for a connection that drops during a commit.
 - When this is built, the module readme and `cat-add-dapper-handler` replace the safe order of phase 1 with the helper.
 - The proof with the outbox and the inbox is part of the build, as its integration tests.
@@ -184,7 +187,7 @@ The way needs tests with the outbox and the inbox on SQL Server and PostgreSQL, 
 - The bridge project references `Cat.Dapper.Abstractions` and Entity Framework Core, not the outbox or the inbox, so it forces no other module on a developer. It targets `net10.0;net11.0`.
 - The helper throws when the context already tracks something at the call, and clears the change tracker before each retry. Nothing is lost without an error, so a developer loads entities inside the block, or without tracking. The owner decided this on 2026-12-10.
 - The module readme says that, and that the work has to be safe to run twice.
-- To check when built: the toolkit tracks nothing in the context before the handler runs.
+- The rule also holds behind the inbox filter, where the context of the request tracks the claim row. Such an endpoint sends a command, which gets a clean context, and the module readme says so. The helper stays free of the inbox. The owner decided this on 2026-12-10.
 - Integration tests of the bridge project cover a forced retry on SQL Server and PostgreSQL. A dropped connection during a commit and the inbox during a retry are still to prove.
 - The call has a required check on the result of the work, such as `shouldCommit`. When it says no, the helper does not save, rolls back and still returns the result, so an inbox mark rolls back too. An exception also rolls back. The work always returns a result, so there is no call without one, and the helper needs no `CatResponse`. The owner decided this on 2026-12-10.
 <!-- region end: PhaseDescription-->
