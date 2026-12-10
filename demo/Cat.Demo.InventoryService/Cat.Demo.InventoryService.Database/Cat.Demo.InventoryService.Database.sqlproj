@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.Build.Sql/2.3.0">
+<Project Sdk="Microsoft.Build.Sql/2.4.0">
 
     <PropertyGroup>
         <Name>Cat.Demo.InventoryService.Database</Name>
