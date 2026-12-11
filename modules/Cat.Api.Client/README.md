@@ -258,9 +258,15 @@ All services share one error body. `CatProblemDetails` of `Cat.Api.Client` reads
 | Answers 403 | `Forbidden` with the errors of the service. |
 | Answers 404 | `NotFound` with the errors of the service. |
 | Answers 409 | `Conflict` with the errors of the service. |
-| Answers anything else | `InternalServerError` with the errors of the service. |
+| Answers 408 or 429 | `InternalServerError` with the errors of the service. |
+| Answers any other 4xx, such as 413, 415 or 422 | `BadRequest` with the errors of the service. |
+| Answers anything else, such as a 5xx | `InternalServerError` with the errors of the service. |
 | Answers without usable errors | The status picks the type, and the error is `CAT-GEN-1001`, an unexpected response from the named service. |
 | Cannot connect, times out or reads a body it does not understand | `InternalServerError` with `CAT-GEN-1001`. |
+
+The type also says whether a new try makes sense. The default retry rules of `Cat.Resilience`, the jobs of `Cat.Scheduling` and the message receiver of `Cat.EventProcessor` try an `InternalServerError` again. A call that the other service refuses fails the same way every time, so it becomes `BadRequest`. A timeout (408) and a rate limit (429) pass, so they stay `InternalServerError`.
+
+A service that passes such a response on answers 400 to its own caller. It does that too when the cause is a mistake between the two services, such as a body that is too large. Check this when you upgrade and you retry or test on `InternalServerError`.
 
 The `CAT-GEN` codes, such as `CAT-GEN-1001`, are listed in [Cat.Responses](../Cat.Responses/README.md#define-and-raise-errors).
 

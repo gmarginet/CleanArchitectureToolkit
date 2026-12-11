@@ -48,8 +48,20 @@ public class CatApiCallTests
     [TestCase(403, typeof(CatResponseType.Failed.Forbidden))]
     [TestCase(404, typeof(CatResponseType.Failed.NotFound))]
     [TestCase(409, typeof(CatResponseType.Failed.Conflict))]
+    [TestCase(405, typeof(CatResponseType.Failed.BadRequest))]
+    [TestCase(410, typeof(CatResponseType.Failed.BadRequest))]
+    [TestCase(413, typeof(CatResponseType.Failed.BadRequest))]
+    [TestCase(415, typeof(CatResponseType.Failed.BadRequest))]
+    [TestCase(422, typeof(CatResponseType.Failed.BadRequest))]
+    [TestCase(499, typeof(CatResponseType.Failed.BadRequest))]
+    [TestCase(408, typeof(CatResponseType.Failed.InternalServerError))]
+    [TestCase(429, typeof(CatResponseType.Failed.InternalServerError))]
+    [TestCase(201, typeof(CatResponseType.Failed.InternalServerError))]
+    [TestCase(302, typeof(CatResponseType.Failed.InternalServerError))]
     [TestCase(500, typeof(CatResponseType.Failed.InternalServerError))]
+    [TestCase(502, typeof(CatResponseType.Failed.InternalServerError))]
     [TestCase(503, typeof(CatResponseType.Failed.InternalServerError))]
+    [TestCase(504, typeof(CatResponseType.Failed.InternalServerError))]
     public async Task TheStatusOfTheAnswer_PicksTheTypeOfTheResponse(int status, Type expected)
     {
         var response = await CatApiCall.ExecuteAsync<int>(() => throw Failure(status, NotFoundBody), ServiceName);
@@ -99,6 +111,15 @@ public class CatApiCallTests
         var error = response.ErrorList.Single();
         Assert.That(error.Code, Is.EqualTo("CAT-GEN-1001"));
         Assert.That(error.Arguments, Is.EqualTo(new object?[] { ServiceName }));
+    }
+
+    [Test]
+    public async Task ARefusedCallWithoutUsableErrors_StillGetsTheTypeOfItsStatus()
+    {
+        var response = await CatApiCall.ExecuteAsync<int>(() => throw Failure(422, null), ServiceName);
+
+        Assert.That(response, CatIs.FailedWith(CatResponseType.BadRequest));
+        Assert.That(response.ErrorList.Single().Code, Is.EqualTo("CAT-GEN-1001"));
     }
 
     [Test]

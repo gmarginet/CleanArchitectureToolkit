@@ -25,8 +25,9 @@ public static class CatApiCall
     /// <param name="cancellationToken">The token of the caller. A cancel by the caller is not turned into a response.</param>
     /// <returns>
     /// A succeeded response with the value, or a failed response with the errors of the service.
-    /// The status of the answer picks the type: 400, 401, 403, 404 and 409 map to their own type, everything else
-    /// to <see cref="CatResponseType.InternalServerError"/>.
+    /// The status of the answer picks the type: 400, 401, 403, 404 and 409 map to their own type. Any other 4xx status
+    /// maps to <see cref="CatResponseType.BadRequest"/>, because the same call fails again. 408, 429 and everything else
+    /// map to <see cref="CatResponseType.InternalServerError"/>, so the call can be tried again.
     /// </returns>
     public static async Task<ICatResponse<TResponse>> ExecuteAsync<TResponse>(
         Func<Task<TResponse>> call,
@@ -90,6 +91,10 @@ public static class CatApiCall
             case 403: return CatResponse.Forbidden<TResponse>(errors);
             case 404: return CatResponse.NotFound<TResponse>(errors);
             case 409: return CatResponse.Conflict<TResponse>(errors);
+            // A timeout and a rate limit pass, so these two stay a failure that is worth a new try.
+            case 408:
+            case 429: return CatResponse.InternalServerError<TResponse>(errors);
+            case >= 400 and < 500: return CatResponse.BadRequest<TResponse>(errors);
             default: return CatResponse.InternalServerError<TResponse>(errors);
         }
     }
