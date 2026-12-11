@@ -46,6 +46,7 @@ A handler asks a session for the connection, runs a statement and returns a resp
   - [Write a query handler](#write-a-query-handler)
   - [Keep the SQL in .sql files](#keep-the-sql-in-sql-files)
   - [Write a command handler with a transaction](#write-a-command-handler-with-a-transaction)
+  - [Use the outbox and the inbox](#use-the-outbox-and-the-inbox)
   - [Page a result](#page-a-result)
   - [Handle database errors](#handle-database-errors)
   - [Insert, update, delete and merge many rows](#insert-update-delete-and-merge-many-rows)
@@ -127,9 +128,9 @@ services.AddCatDapperPostgreSQL(connectionString);
 
 Another database adds its own project next to these. It registers an `ICatDbConnectionFactory` and the neutral `Cat.Dapper` project stays the same. When a service already registers a factory, `AddCatDapperModule` keeps it.
 
-### Write a query handler
 `AddCatDapperSqlServer`, `AddCatDapperMySql` and `AddCatDapperPostgreSQL` never replace a factory. They throw an `InvalidOperationException` when one is already registered. With your own factory, call `AddCatDapperModule`. A setup that swaps the database, such as a test host with a test database, registers its own factory in place of that call.
 
+### Write a query handler
 Inherit `CatDapperQueryHandlerBase`. The `Session` property is the session of the scope. Keep the SQL in a constant of the handler class, with a raw string literal.
 
 ```csharp
@@ -248,9 +249,32 @@ public class StockMoveCommandHandler : CatDapperCommandHandlerBase<StockMoveComm
 - `Session.Transaction` is the running transaction, or `null`. The extension methods use it for you.
 - A second `BeginTransactionAsync` while one runs throws an `InvalidOperationException`.
 - After `Commit` or `Rollback` the transaction is gone and a new one can start.
-- A service that also uses Entity Framework Core can build its `DbContext` on the connection of the session, so both share one transaction.
 
 The session is not thread safe. Do not share it between tasks that run at the same time.
+
+### Use the outbox and the inbox
+The outbox and the inbox keep their rows in a `DbContext` of Entity Framework Core. A Dapper handler writes through the session, so its work is saved apart from those rows.
+
+- **Outbox.** `ICatMessageSender` only adds the message to the context. Nothing saves that context, so the message is never stored and never sent, unless the handler calls `SaveChangesAsync` on it.
+- **Inbox.** The mark of the inbox is saved with that context too, not with the work of the session.
+
+Use this order:
+1. Do the work on the session, and commit its transaction.
+2. Send the message, and call `SaveChangesAsync` on the context of the outbox and the inbox.
+
+```csharp
+var transaction = await Session.BeginTransactionAsync(cancellationToken: cancellationToken);
+await Session.ExecuteAsync(ReserveSql, new { command.Isbn, command.Quantity }, cancellationToken);
+transaction.Commit();
+
+// The sender and the context are injected next to the session.
+await _sender.PublishAsync(new StockReserved(command.Isbn), cancellationToken: cancellationToken);
+await _dbContext.SaveChangesAsync(cancellationToken);
+```
+
+- **The work, the message and the mark are not atomic.** A crash after the commit and before the save loses the message, and the inbox does not know the work was done.
+- **Make the handler safe to run twice.** After such a crash a retry runs the work again.
+- **Never save the context first.** The inbox would mark the work as done before it is committed.
 
 ### Page a result
 `QueryPagedAsync` is in `Cat.Dapper.SqlServer`, `Cat.Dapper.PostgreSQL` and `Cat.Dapper.MySql`, with the same arguments. MySQL and PostgreSQL page with `LIMIT` and `OFFSET`, SQL Server with `OFFSET` and `FETCH`. A developer who changes the database changes a `using`. A project that uses two of these namespaces needs the namespace of one of them in the call. It returns an `ICatPagedList`, the same shape as the paging helper of `Cat.EFCore.Queries`, and it counts and reads the page in one round trip.
