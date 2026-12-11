@@ -418,7 +418,6 @@ FodyWeavers.xsd
 
 # Cat specific
 artifacts/
-desktop.ini
 .idea/
 aspire.config.json
 .playwright-mcp/
