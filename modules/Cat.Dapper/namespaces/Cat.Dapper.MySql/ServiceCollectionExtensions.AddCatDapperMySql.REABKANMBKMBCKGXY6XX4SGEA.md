@@ -51,3 +51,8 @@ The connection string of the database\.
 #### Returns
 [Microsoft\.Extensions\.DependencyInjection\.IServiceCollection](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.iservicecollection 'Microsoft\.Extensions\.DependencyInjection\.IServiceCollection')  
 The same service collection, so calls can be chained\.
+
+#### Exceptions
+
+[System\.InvalidOperationException](https://learn.microsoft.com/en-us/dotnet/api/system.invalidoperationexception 'System\.InvalidOperationException')  
+Thrown when a connection factory is already registered\. A developer with an own factory calls `AddCatDapperModule`\.

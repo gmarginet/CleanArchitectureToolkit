@@ -182,4 +182,21 @@ public class CatDbSessionTests
 
         Assert.That(scope.ServiceProvider.GetRequiredService<ICatDbConnectionFactory>(), Is.SameAs(factory));
     }
+
+    [Test]
+    public void AddCatDapperDatabase_WithAFactoryThatIsAlreadyThere_Throws()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<ICatDbConnectionFactory>(new FakeDbConnectionFactory());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(() => SqlServer.Extensions.ServiceCollectionExtensions.AddCatDapperSqlServer(services, "Server=localhost;"),
+                Throws.InvalidOperationException.With.Message.Contains("AddCatDapperModule"));
+            Assert.That(() => MySql.Extensions.ServiceCollectionExtensions.AddCatDapperMySql(services, "Server=localhost;"),
+                Throws.InvalidOperationException);
+            Assert.That(() => PostgreSQL.Extensions.ServiceCollectionExtensions.AddCatDapperPostgreSQL(services, "Server=localhost;"),
+                Throws.InvalidOperationException);
+        });
+    }
 }

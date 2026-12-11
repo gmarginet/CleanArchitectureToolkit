@@ -128,6 +128,8 @@ services.AddCatDapperPostgreSQL(connectionString);
 Another database adds its own project next to these. It registers an `ICatDbConnectionFactory` and the neutral `Cat.Dapper` project stays the same. When a service already registers a factory, `AddCatDapperModule` keeps it.
 
 ### Write a query handler
+`AddCatDapperSqlServer`, `AddCatDapperMySql` and `AddCatDapperPostgreSQL` never replace a factory. They throw an `InvalidOperationException` when one is already registered. With your own factory, call `AddCatDapperModule`. A setup that swaps the database, such as a test host with a test database, registers its own factory in place of that call.
+
 Inherit `CatDapperQueryHandlerBase`. The `Session` property is the session of the scope. Keep the SQL in a constant of the handler class, with a raw string literal.
 
 ```csharp
