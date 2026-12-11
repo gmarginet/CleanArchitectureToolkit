@@ -38,39 +38,8 @@
 ## Table of contents <!-- omit in toc -->  
 <!-- region start: Phases-->
 <!-- no toc -->
-- [Phase 2](#phase-2)
 - [Phase 3](#phase-3)
 <!-- region end: Phases-->
-
-<!-- region start: Phase 2-->
-## Phase 2
-
-**Kind:** feature
-
-### Description
-<!-- region start: PhaseDescription-->
-Review of 2026-12-10 by the cat-internal-review-module skill.
-
-#### Findings
-1. The methods of `CatDbSessionExtensions` and `QueryPagedAsync` take no timeout, so a slow report or stored procedure stops at the default of the driver. The bulk operations do take one. `modules/Cat.Dapper/Cat.Dapper/CatDbSessionExtensions.cs:120`. Confirmed.
-
-#### Integration tests
-A timeout needs a test on each of the three databases.
-
-#### Decided
-- The methods of `CatDbSessionExtensions` and `QueryPagedAsync` get an optional `timeoutSeconds` argument, as the bulk operations have. The owner decided this on 2026-12-10.
-- After an upgrade, an assembly built against the old version has to be compiled again. The commit message says so, because the release notes are built from it.
-- `timeoutSeconds` goes after the `CancellationToken`, so no source code changes. The order differs from the bulk operations, and a developer passes the timeout by name. The owner decided this on 2026-12-10.
-- `QueryPagedAsync` supports SQL with a leading `WITH`, on all three databases, with one statement and no extra argument. It splits the SQL itself and puts the `WITH` part in front of the count query and of the page query. The owner decided this on 2026-12-10.
-- The split is after the first closing bracket at the outer level, behind the leading `WITH`, that is not followed by `,` or `AS`. A script of 2026-12-10 split this way with two named queries, a column list, a recursive query and brackets inside strings and comments. The same reader removes the comments and the semicolon at the end, and it knows the quoting of its database.
-- PostgreSQL allows a `SEARCH` and a `CYCLE` clause between a named query and the rest, so the split skips `SEARCH` up to the name after `SET`, and `CYCLE` up to the name after `USING`. A probe of 2026-12-10 on PostgreSQL 17 showed that the split without this gives a syntax error, and that with it the count and the page query work, also with `TO` and `DEFAULT` and with a second named query after both clauses.
-- Integration tests cover paging with `WITH` on the three databases, also a statement the split gets wrong, which the database has to refuse. The paging chapter of the module readme drops the limit about `WITH`.
-<!-- region end: PhaseDescription-->
-
-### Open Questions
-<!-- region start: PhaseOpenQuestions-->
-<!-- region end: PhaseOpenQuestions-->
-<!-- region end: Phase 2-->
 
 <!-- region start: Phase 3-->
 ## Phase 3
