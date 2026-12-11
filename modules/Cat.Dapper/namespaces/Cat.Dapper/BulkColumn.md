@@ -38,10 +38,17 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Constructors | |
 | :--- | :--- |
-| [BulkColumn\(string, Type, Func&lt;object,object&gt;\)](BulkColumn..ctor.Q3PSXED2RJD75911KAHHAE83.md 'Cat\.Dapper\.BulkColumn\.BulkColumn\(string, System\.Type, System\.Func\<object,object\>\)') | |
+| [BulkColumn\(string, Type, Func&lt;object,object&gt;, bool, string, bool\)](BulkColumn..ctor.HYHMEHZJTMI806WVHLLC2D1L4.md 'Cat\.Dapper\.BulkColumn\.BulkColumn\(string, System\.Type, System\.Func\<object,object\>, bool, string, bool\)') | |
 
 | Properties | |
 | :--- | :--- |
+| [DatabaseFilled](BulkColumn.DatabaseFilled.md 'Cat\.Dapper\.BulkColumn\.DatabaseFilled') | True for a column that the database fills, such as an identity\. A bulk operation never writes it\. |
+| [DataType](BulkColumn.DataType.md 'Cat\.Dapper\.BulkColumn\.DataType') | The type name of the column, for a type that the database cannot tell from the value\. |
 | [FieldType](BulkColumn.FieldType.md 'Cat\.Dapper\.BulkColumn\.FieldType') | |
 | [Getter](BulkColumn.Getter.md 'Cat\.Dapper\.BulkColumn\.Getter') | |
-| [Name](BulkColumn.Name.md 'Cat\.Dapper\.BulkColumn\.Name') | |
+| [HasSetter](BulkColumn.HasSetter.md 'Cat\.Dapper\.BulkColumn\.HasSetter') | Dapper only maps a property with a setter\. |
+| [Name](BulkColumn.Name.md 'Cat\.Dapper\.BulkColumn\.Name') | The property name for a column of a row class, and the name in the table once the column is bound to one\. |
+
+| Methods | |
+| :--- | :--- |
+| [BindTo\(TableColumn\)](BulkColumn.BindTo.TFGJ19IEIO4CG22OQ8XQZRYK5.md 'Cat\.Dapper\.BulkColumn\.BindTo\(Cat\.Dapper\.TableColumn\)') | |

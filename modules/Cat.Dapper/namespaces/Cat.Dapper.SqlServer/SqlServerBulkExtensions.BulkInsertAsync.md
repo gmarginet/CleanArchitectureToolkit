@@ -30,7 +30,7 @@
 
 | Overloads | |
 | :--- | :--- |
-| [BulkInsertAsync\(this ICatDbSession, IDataReader, string, int, Nullable&lt;int&gt;, CancellationToken\)](SqlServerBulkExtensions.BulkInsertAsync.md#Cat.Dapper.SqlServer.SqlServerBulkExtensions.BulkInsertAsync(thisCat.Dapper.Abstractions.ICatDbSession,System.Data.IDataReader,string,int,System.Nullable_int_,System.Threading.CancellationToken) 'Cat\.Dapper\.SqlServer\.SqlServerBulkExtensions\.BulkInsertAsync\(this Cat\.Dapper\.Abstractions\.ICatDbSession, System\.Data\.IDataReader, string, int, System\.Nullable\<int\>, System\.Threading\.CancellationToken\)') | Copies the rows of a reader into the table with `SqlBulkCopy`\. The column names of the reader are the column names of the table\. |
+| [BulkInsertAsync\(this ICatDbSession, IDataReader, string, int, Nullable&lt;int&gt;, CancellationToken\)](SqlServerBulkExtensions.BulkInsertAsync.md#Cat.Dapper.SqlServer.SqlServerBulkExtensions.BulkInsertAsync(thisCat.Dapper.Abstractions.ICatDbSession,System.Data.IDataReader,string,int,System.Nullable_int_,System.Threading.CancellationToken) 'Cat\.Dapper\.SqlServer\.SqlServerBulkExtensions\.BulkInsertAsync\(this Cat\.Dapper\.Abstractions\.ICatDbSession, System\.Data\.IDataReader, string, int, System\.Nullable\<int\>, System\.Threading\.CancellationToken\)') | Copies the rows of a reader into the table with `SqlBulkCopy`\. The column names of the reader are the column names of the table\. A column that the database fills is not copied\. |
 | [BulkInsertAsync&lt;T&gt;\(this ICatDbSession, IEnumerable&lt;T&gt;, string, IEnumerable&lt;string&gt;, int, Nullable&lt;int&gt;, CancellationToken\)](SqlServerBulkExtensions.BulkInsertAsync.md#Cat.Dapper.SqlServer.SqlServerBulkExtensions.BulkInsertAsync_T_(thisCat.Dapper.Abstractions.ICatDbSession,System.Collections.Generic.IEnumerable_T_,string,System.Collections.Generic.IEnumerable_string_,int,System.Nullable_int_,System.Threading.CancellationToken) 'Cat\.Dapper\.SqlServer\.SqlServerBulkExtensions\.BulkInsertAsync\<T\>\(this Cat\.Dapper\.Abstractions\.ICatDbSession, System\.Collections\.Generic\.IEnumerable\<T\>, string, System\.Collections\.Generic\.IEnumerable\<string\>, int, System\.Nullable\<int\>, System\.Threading\.CancellationToken\)') | Copies the rows into the table with `SqlBulkCopy`\. Generated values, such as an identity, are not returned\. |
 
 <a name='Cat.Dapper.SqlServer.SqlServerBulkExtensions.BulkInsertAsync(thisCat.Dapper.Abstractions.ICatDbSession,System.Data.IDataReader,string,int,System.Nullable_int_,System.Threading.CancellationToken)'></a>
@@ -38,6 +38,7 @@
 ## SqlServerBulkExtensions\.BulkInsertAsync\(this ICatDbSession, IDataReader, string, int, Nullable\<int\>, CancellationToken\) Method
 
 Copies the rows of a reader into the table with `SqlBulkCopy`\. The column names of the reader are the column names of the table\.
+A column that the database fills is not copied\.
 
 ```csharp
 public static System.Threading.Tasks.Task<int> BulkInsertAsync(this Cat.Dapper.Abstractions.ICatDbSession session, System.Data.IDataReader rows, string table, int batchSize=0, System.Nullable<int> timeoutSeconds=null, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
@@ -104,7 +105,7 @@ public static System.Threading.Tasks.Task<int> BulkInsertAsync<T>(this Cat.Dappe
 
 `T`
 
-The row class\. Its property names are the column names\.
+The row class\. Its properties belong to the columns as in a query of Dapper\.
 #### Parameters
 
 <a name='Cat.Dapper.SqlServer.SqlServerBulkExtensions.BulkInsertAsync_T_(thisCat.Dapper.Abstractions.ICatDbSession,System.Collections.Generic.IEnumerable_T_,string,System.Collections.Generic.IEnumerable_string_,int,System.Nullable_int_,System.Threading.CancellationToken).session'></a>
@@ -159,4 +160,7 @@ The number of copied rows\.
 Thrown when [session](SqlServerBulkExtensions.BulkInsertAsync.md#Cat.Dapper.SqlServer.SqlServerBulkExtensions.BulkInsertAsync_T_(thisCat.Dapper.Abstractions.ICatDbSession,System.Collections.Generic.IEnumerable_T_,string,System.Collections.Generic.IEnumerable_string_,int,System.Nullable_int_,System.Threading.CancellationToken).session 'Cat\.Dapper\.SqlServer\.SqlServerBulkExtensions\.BulkInsertAsync\<T\>\(this Cat\.Dapper\.Abstractions\.ICatDbSession, System\.Collections\.Generic\.IEnumerable\<T\>, string, System\.Collections\.Generic\.IEnumerable\<string\>, int, System\.Nullable\<int\>, System\.Threading\.CancellationToken\)\.session'), [rows](SqlServerBulkExtensions.BulkInsertAsync.md#Cat.Dapper.SqlServer.SqlServerBulkExtensions.BulkInsertAsync_T_(thisCat.Dapper.Abstractions.ICatDbSession,System.Collections.Generic.IEnumerable_T_,string,System.Collections.Generic.IEnumerable_string_,int,System.Nullable_int_,System.Threading.CancellationToken).rows 'Cat\.Dapper\.SqlServer\.SqlServerBulkExtensions\.BulkInsertAsync\<T\>\(this Cat\.Dapper\.Abstractions\.ICatDbSession, System\.Collections\.Generic\.IEnumerable\<T\>, string, System\.Collections\.Generic\.IEnumerable\<string\>, int, System\.Nullable\<int\>, System\.Threading\.CancellationToken\)\.rows') or [table](SqlServerBulkExtensions.BulkInsertAsync.md#Cat.Dapper.SqlServer.SqlServerBulkExtensions.BulkInsertAsync_T_(thisCat.Dapper.Abstractions.ICatDbSession,System.Collections.Generic.IEnumerable_T_,string,System.Collections.Generic.IEnumerable_string_,int,System.Nullable_int_,System.Threading.CancellationToken).table 'Cat\.Dapper\.SqlServer\.SqlServerBulkExtensions\.BulkInsertAsync\<T\>\(this Cat\.Dapper\.Abstractions\.ICatDbSession, System\.Collections\.Generic\.IEnumerable\<T\>, string, System\.Collections\.Generic\.IEnumerable\<string\>, int, System\.Nullable\<int\>, System\.Threading\.CancellationToken\)\.table') is `null`\.
 
 [System\.ArgumentException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentexception 'System\.ArgumentException')  
-Thrown when a name is not valid, or a column has no property\.
+Thrown when a name is not valid, or a property or a name matches no column\.
+
+### Remarks
+The copy checks constraints, runs triggers and keeps a given null, as a normal insert does\. The database numbers an identity column\.

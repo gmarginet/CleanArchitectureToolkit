@@ -24,25 +24,13 @@
 
 # Code Reference  
   
-##### >> [Cat\.Dapper Assembly](index.md 'index') >> [Cat\.Dapper Namespace](Cat.Dapper.md 'Cat\.Dapper') >> [BulkPlan Class](BulkPlan.md 'Cat\.Dapper\.BulkPlan')
+##### >> [Cat\.Dapper\.SqlServer Assembly](index.md 'index') >> [Cat\.Dapper\.SqlServer Namespace](Cat.Dapper.SqlServer.md 'Cat\.Dapper\.SqlServer') >> [SqlServerBulkSql Class](SqlServerBulkSql.md 'Cat\.Dapper\.SqlServer\.SqlServerBulkSql')
 
-## BulkPlan\.ValueColumn\<TKey\>\(string\) Method
-
-The column for a list of single values, such as the ids of a bulk delete\.
+## SqlServerBulkSql\.RowVersionType Field
 
 ```csharp
-internal static Cat.Dapper.BulkColumn ValueColumn<TKey>(string name);
+internal const string RowVersionType = "rowversion";
 ```
-#### Type parameters
 
-<a name='Cat.Dapper.BulkPlan.ValueColumn_TKey_(string).TKey'></a>
-
-`TKey`
-#### Parameters
-
-<a name='Cat.Dapper.BulkPlan.ValueColumn_TKey_(string).name'></a>
-
-`name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
-
-#### Returns
-[BulkColumn](BulkColumn.md 'Cat\.Dapper\.BulkColumn')
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')

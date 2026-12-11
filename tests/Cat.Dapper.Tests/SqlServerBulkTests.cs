@@ -71,6 +71,15 @@ public class SqlServerBulkTests
     }
 
     [Test]
+    public void BuildCreateStaging_AKeyThatTheDatabaseFills_TakesTheValuesOfTheRows()
+    {
+        var sql = SqlServerBulkSql.BuildCreateStaging("#S", "Orders", new[] { "Id", "Version" }, new[] { "Id", "Version" }, new[] { "Version" });
+
+        Assert.That(sql, Is.EqualTo(
+            "SELECT TOP 0 NULLIF([Id], 0) AS [Id], CAST([Version] AS binary(8)) AS [Version] INTO [#S] FROM [Orders];"));
+    }
+
+    [Test]
     public void BuildUpdate_JoinsOnAllKeysAndSetsTheColumns()
     {
         var sql = SqlServerBulkSql.BuildUpdate("#S", "dbo.Orders", new[] { "A", "B" }, new[] { "Name", "Quantity" });
@@ -125,15 +134,6 @@ public class SqlServerBulkTests
     }
 
     [Test]
-    public void BulkColumns_Select_MatchesWithoutCase_AndRejectsUnknownAndDoubleNames()
-    {
-        Assert.That(BulkColumns.Select(typeof(Order), new[] { "name", "ID" }, "c").Select(c => c.Name), Is.EqualTo(new[] { "Name", "Id" }));
-        Assert.Throws<ArgumentException>(() => BulkColumns.Select(typeof(Order), new[] { "Nope" }, "c"));
-        Assert.Throws<ArgumentException>(() => BulkColumns.Select(typeof(Order), new[] { "Id", "id" }, "c"));
-        Assert.Throws<ArgumentException>(() => BulkColumns.Select(typeof(Order), Array.Empty<string>(), "c"));
-    }
-
-    [Test]
     public void BulkDataReader_StreamsTheRows_WithNullsAsDbNullAndEnumsAsNumbers()
     {
         var id = Guid.NewGuid();
@@ -142,7 +142,7 @@ public class SqlServerBulkTests
             new Order { Id = id, Name = "a", Quantity = 3, Status = Status.Done, OptionalStatus = Status.New },
             new Order { Id = Guid.NewGuid(), Name = null, Quantity = null, Status = Status.New },
         };
-        var columns = BulkColumns.Select(typeof(Order), new[] { "Id", "Name", "Quantity", "Status", "OptionalStatus" }, "c");
+        var columns = BulkColumns.ForType(typeof(Order)).Take(5).ToList();
 
         using var reader = new BulkDataReader<Order>(rows, columns);
 
@@ -195,20 +195,8 @@ public class SqlServerBulkTests
             Assert.That(async () => await SqlServerBulkExtensions.BulkInsertAsync(null!, rows, "dbo.Orders"), Throws.TypeOf<ArgumentNullException>());
             Assert.That(async () => await _session.BulkInsertAsync<Order>(null!, "dbo.Orders"), Throws.TypeOf<ArgumentNullException>());
             Assert.That(async () => await _session.BulkInsertAsync(rows, "dbo.Orders]"), Throws.TypeOf<ArgumentException>());
-            Assert.That(async () => await _session.BulkInsertAsync(rows, "dbo.Orders", new[] { "Nope" }), Throws.TypeOf<ArgumentException>());
             Assert.That(async () => await _session.BulkUpdateAsync(rows, "dbo.Orders", null!), Throws.TypeOf<ArgumentNullException>());
-            Assert.That(async () => await _session.BulkUpdateAsync(rows, "dbo.Orders", new[] { "Id" }, new[] { "Id" }), Throws.TypeOf<ArgumentException>());
-            Assert.That(async () => await _session.BulkDeleteAsync(rows, "dbo.Orders", new[] { "Nope" }), Throws.TypeOf<ArgumentException>());
             Assert.That(async () => await _session.BulkDeleteAsync(new[] { 1 }, "dbo.Orders", "Id; DROP"), Throws.TypeOf<InvalidOperationException>());
-            Assert.That(async () => await _session.BulkMergeAsync(rows, "dbo.Orders", new[] { "Id" }, new[] { "Nope" }), Throws.TypeOf<ArgumentException>());
         });
-    }
-
-    [Test]
-    public void BulkUpdate_EveryPropertyIsAKey_Throws()
-    {
-        Assert.That(
-            async () => await _session.BulkUpdateAsync(new[] { new Order() }, "dbo.Orders", new[] { "Id", "Name", "Quantity", "Status", "OptionalStatus", "Computed" }),
-            Throws.TypeOf<ArgumentException>());
     }
 }

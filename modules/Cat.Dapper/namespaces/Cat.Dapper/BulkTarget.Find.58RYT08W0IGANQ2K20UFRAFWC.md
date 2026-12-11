@@ -24,15 +24,20 @@
 
 # Code Reference  
   
-##### >> [Cat\.Dapper\.SqlServer Assembly](index.md 'index') >> [Cat\.Dapper\.SqlServer Namespace](Cat.Dapper.SqlServer.md 'Cat\.Dapper\.SqlServer') >> [SqlServerBulkExtensions Class](SqlServerBulkExtensions.md 'Cat\.Dapper\.SqlServer\.SqlServerBulkExtensions')
+##### >> [Cat\.Dapper Assembly](index.md 'index') >> [Cat\.Dapper Namespace](Cat.Dapper.md 'Cat\.Dapper') >> [BulkTarget Class](BulkTarget.md 'Cat\.Dapper\.BulkTarget')
 
-## SqlServerBulkExtensions\.ValidateColumns\(IEnumerable\<BulkColumn\>\) Method
+## BulkTarget\.Find\(string\) Method
+
+The column with the given name, or `null`\. An exact match wins, otherwise the case does not matter\.
 
 ```csharp
-private static void ValidateColumns(System.Collections.Generic.IEnumerable<Cat.Dapper.BulkColumn> columns);
+internal Cat.Dapper.TableColumn? Find(string name);
 ```
 #### Parameters
 
-<a name='Cat.Dapper.SqlServer.SqlServerBulkExtensions.ValidateColumns(System.Collections.Generic.IEnumerable_Cat.Dapper.BulkColumn_).columns'></a>
+<a name='Cat.Dapper.BulkTarget.Find(string).name'></a>
 
-`columns` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[BulkColumn](../../../Cat.Dapper/namespaces/Cat.Dapper/BulkColumn.md 'Cat\.Dapper\.BulkColumn')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+`name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+#### Returns
+[TableColumn](TableColumn.md 'Cat\.Dapper\.TableColumn')

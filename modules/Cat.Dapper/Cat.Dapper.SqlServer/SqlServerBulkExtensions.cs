@@ -14,7 +14,10 @@ namespace Cat.Dapper.SqlServer;
 /// Bulk insert, update, delete and merge on SQL Server, on the connection and the transaction of the session.
 /// </summary>
 /// <remarks>
-/// Rows are objects of the same classes you already use with Dapper. A property name is a column name, and the optional column lists narrow the columns.
+/// Rows are objects of the same classes you already use with Dapper. A property belongs to the column that Dapper would read into it,
+/// so <c>MatchNamesWithUnderscores</c> and a custom type map count. A column list takes column names or property names and narrows the columns.
+/// Each call reads the columns of the target table first. A column that the database fills, such as an identity, a <c>rowversion</c> or a computed
+/// or generated column, is never written, and a property that matches no column throws.
 /// Table and column names go into the SQL text, so the helpers wrap every name in brackets and refuse a name that holds a bracket.
 /// Even so, give them constants of your handler and never user input.
 /// The helpers use the transaction of the session when one is running, and none otherwise.
@@ -26,7 +29,10 @@ public static class SqlServerBulkExtensions
     /// <summary>
     /// Copies the rows into the table with <c>SqlBulkCopy</c>. Generated values, such as an identity, are not returned.
     /// </summary>
-    /// <typeparam name="T">The row class. Its property names are the column names.</typeparam>
+    /// <remarks>
+    /// The copy checks constraints, runs triggers and keeps a given null, as a normal insert does. The database numbers an identity column.
+    /// </remarks>
+    /// <typeparam name="T">The row class. Its properties belong to the columns as in a query of Dapper.</typeparam>
     /// <param name="session">The session to run on.</param>
     /// <param name="rows">The rows to insert. They are streamed, never copied into a table in memory.</param>
     /// <param name="table">The target table, such as <c>dbo.Orders</c>.</param>
@@ -36,7 +42,7 @@ public static class SqlServerBulkExtensions
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>The number of copied rows.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="session"/>, <paramref name="rows"/> or <paramref name="table"/> is <c>null</c>.</exception>
-    /// <exception cref="ArgumentException">Thrown when a name is not valid, or a column has no property.</exception>
+    /// <exception cref="ArgumentException">Thrown when a name is not valid, or a property or a name matches no column.</exception>
     public static async Task<int> BulkInsertAsync<T>(
         this ICatDbSession session,
         IEnumerable<T> rows,
@@ -47,20 +53,23 @@ public static class SqlServerBulkExtensions
         CancellationToken cancellationToken = default)
     {
         BulkPlan.Require(session, rows, table);
-        var selected = BulkColumns.Select(typeof(T), columns, nameof(columns));
-        ValidateColumns(selected);
+        var names = BulkPlan.Names(columns, nameof(columns), ValidateColumn);
         SqlServerBulkSql.QuoteName(table);
         if (BulkPlan.IsEmpty(rows)) return 0;
 
         var (connection, transaction) = await GetSqlAsync(session, cancellationToken).ConfigureAwait(false);
+        var target = await ReadTargetAsync(connection, transaction, table, timeoutSeconds, cancellationToken).ConfigureAwait(false);
+        var selected = BulkPlan.Insert(typeof(T), names, target, ValidateColumn);
+        var mappings = selected.Select((c, i) => new KeyValuePair<int, string>(i, c.Name));
         using var reader = new BulkDataReader<T>(rows, selected);
-        await CopyAsync(connection, transaction, reader, table, selected.Select(c => c.Name), batchSize, timeoutSeconds, cancellationToken)
+        await CopyAsync(connection, transaction, reader, table, mappings, TargetOptions, batchSize, timeoutSeconds, cancellationToken)
             .ConfigureAwait(false);
         return reader.RowCount;
     }
 
     /// <summary>
     /// Copies the rows of a reader into the table with <c>SqlBulkCopy</c>. The column names of the reader are the column names of the table.
+    /// A column that the database fills is not copied.
     /// </summary>
     /// <param name="session">The session to run on.</param>
     /// <param name="rows">The reader to copy from. The method does not close it.</param>
@@ -83,13 +92,13 @@ public static class SqlServerBulkExtensions
         if (table is null) throw new ArgumentNullException(nameof(table));
         SqlServerBulkSql.QuoteName(table);
 
-        var names = new List<string>();
-        for (var i = 0; i < rows.FieldCount; i++) names.Add(rows.GetName(i));
-        foreach (var name in names) SqlServerBulkSql.QuoteColumn(name);
+        for (var i = 0; i < rows.FieldCount; i++) ValidateColumn(rows.GetName(i));
 
         var (connection, transaction) = await GetSqlAsync(session, cancellationToken).ConfigureAwait(false);
+        var target = await ReadTargetAsync(connection, transaction, table, timeoutSeconds, cancellationToken).ConfigureAwait(false);
+        var mappings = BulkPlan.Reader(rows, target, ValidateColumn).Select(c => new KeyValuePair<int, string>(c.Key, c.Value.Name));
         var copied = 0;
-        await CopyAsync(connection, transaction, rows, table, names, batchSize, timeoutSeconds, cancellationToken, c => copied = c)
+        await CopyAsync(connection, transaction, rows, table, mappings, TargetOptions, batchSize, timeoutSeconds, cancellationToken, c => copied = c)
             .ConfigureAwait(false);
         return copied;
     }
@@ -97,7 +106,7 @@ public static class SqlServerBulkExtensions
     /// <summary>
     /// Updates the rows of the table that match the given rows on the key columns.
     /// </summary>
-    /// <typeparam name="T">The row class. Its property names are the column names.</typeparam>
+    /// <typeparam name="T">The row class. Its properties belong to the columns as in a query of Dapper.</typeparam>
     /// <param name="session">The session to run on.</param>
     /// <param name="rows">The rows with the new values.</param>
     /// <param name="table">The target table, such as <c>dbo.Orders</c>.</param>
@@ -108,7 +117,7 @@ public static class SqlServerBulkExtensions
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>The number of updated rows.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="session"/>, <paramref name="rows"/>, <paramref name="table"/> or <paramref name="keyColumns"/> is <c>null</c>.</exception>
-    /// <exception cref="ArgumentException">Thrown when a name is not valid, a column has no property, or there is nothing to update.</exception>
+    /// <exception cref="ArgumentException">Thrown when a name is not valid, a property or a name matches no column, or there is nothing to update.</exception>
     public static async Task<int> BulkUpdateAsync<T>(
         this ICatDbSession session,
         IEnumerable<T> rows,
@@ -120,10 +129,15 @@ public static class SqlServerBulkExtensions
         CancellationToken cancellationToken = default)
     {
         BulkPlan.Require(session, rows, table);
-        var plan = BulkPlan.Plan(typeof(T), keyColumns, updateColumns, false, ValidateColumn);
+        if (keyColumns is null) throw new ArgumentNullException(nameof(keyColumns));
+        var keyList = BulkPlan.Names(keyColumns, nameof(keyColumns), ValidateColumn)!;
+        var updateList = BulkPlan.Names(updateColumns, nameof(updateColumns), ValidateColumn);
         SqlServerBulkSql.QuoteName(table);
         if (BulkPlan.IsEmpty(rows)) return 0;
 
+        var (connection, transaction) = await GetSqlAsync(session, cancellationToken).ConfigureAwait(false);
+        var target = await ReadTargetAsync(connection, transaction, table, timeoutSeconds, cancellationToken).ConfigureAwait(false);
+        var plan = BulkPlan.Plan(typeof(T), keyList, updateList, false, target, ValidateColumn);
         var staged = plan.Keys.Concat(plan.Update).ToList();
         return await RunStagedAsync(session, rows, staged, table, batchSize, timeoutSeconds, cancellationToken,
             (staging) => SqlServerBulkSql.BuildUpdate(staging, table, plan.KeyNames, plan.UpdateNames),
@@ -133,7 +147,7 @@ public static class SqlServerBulkExtensions
     /// <summary>
     /// Deletes the rows of the table that match the given rows on the key columns. It covers a composite key.
     /// </summary>
-    /// <typeparam name="T">The row class. Its property names are the column names.</typeparam>
+    /// <typeparam name="T">The row class. Its properties belong to the columns as in a query of Dapper.</typeparam>
     /// <param name="session">The session to run on.</param>
     /// <param name="rows">The rows to delete. Only the key columns are read.</param>
     /// <param name="table">The target table, such as <c>dbo.Orders</c>.</param>
@@ -143,7 +157,7 @@ public static class SqlServerBulkExtensions
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>The number of deleted rows.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="session"/>, <paramref name="rows"/>, <paramref name="table"/> or <paramref name="keyColumns"/> is <c>null</c>.</exception>
-    /// <exception cref="ArgumentException">Thrown when a name is not valid or a column has no property.</exception>
+    /// <exception cref="ArgumentException">Thrown when a name is not valid, or a property or a name matches no column.</exception>
     public static async Task<int> BulkDeleteAsync<T>(
         this ICatDbSession session,
         IEnumerable<T> rows,
@@ -155,11 +169,13 @@ public static class SqlServerBulkExtensions
     {
         BulkPlan.Require(session, rows, table);
         if (keyColumns is null) throw new ArgumentNullException(nameof(keyColumns));
-        var keys = BulkColumns.Select(typeof(T), keyColumns, nameof(keyColumns));
-        ValidateColumns(keys);
+        var keyList = BulkPlan.Names(keyColumns, nameof(keyColumns), ValidateColumn)!;
         SqlServerBulkSql.QuoteName(table);
         if (BulkPlan.IsEmpty(rows)) return 0;
 
+        var (connection, transaction) = await GetSqlAsync(session, cancellationToken).ConfigureAwait(false);
+        var target = await ReadTargetAsync(connection, transaction, table, timeoutSeconds, cancellationToken).ConfigureAwait(false);
+        var keys = BulkPlan.Keys(typeof(T), keyList, target, ValidateColumn);
         var keyNames = keys.Select(k => k.Name).ToList();
         return await RunStagedAsync(session, rows, keys, table, batchSize, timeoutSeconds, cancellationToken,
             staging => SqlServerBulkSql.BuildDelete(staging, table, keyNames),
@@ -195,9 +211,11 @@ public static class SqlServerBulkExtensions
         SqlServerBulkSql.QuoteName(table);
         if (BulkPlan.IsEmpty(keys)) return 0;
 
-        var column = BulkPlan.ValueColumn<TKey>(keyColumn);
+        var (connection, transaction) = await GetSqlAsync(session, cancellationToken).ConfigureAwait(false);
+        var target = await ReadTargetAsync(connection, transaction, table, timeoutSeconds, cancellationToken).ConfigureAwait(false);
+        var column = BulkPlan.ValueColumn<TKey>(keyColumn, target);
         return await RunStagedAsync(session, keys, new[] { column }, table, batchSize, timeoutSeconds, cancellationToken,
-            staging => SqlServerBulkSql.BuildDelete(staging, table, new[] { keyColumn }),
+            staging => SqlServerBulkSql.BuildDelete(staging, table, new[] { column.Name }),
             async command => await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false)).ConfigureAwait(false);
     }
 
@@ -206,9 +224,10 @@ public static class SqlServerBulkExtensions
     /// Rows that are missing from the given set are left alone.
     /// </summary>
     /// <remarks>
-    /// Every public property of the row class is a column that is inserted. A key column that is an identity column needs <c>IDENTITY_INSERT</c>, so give the key values yourself, such as a <c>Guid</c>.
+    /// Every public property of the row class is a column that is inserted, except a column that the database fills.
+    /// With an identity key, the rows that match are updated and the others are inserted, and the database numbers them.
     /// </remarks>
-    /// <typeparam name="T">The row class. Its property names are the column names.</typeparam>
+    /// <typeparam name="T">The row class. Its properties belong to the columns as in a query of Dapper.</typeparam>
     /// <param name="session">The session to run on.</param>
     /// <param name="rows">The rows to merge.</param>
     /// <param name="table">The target table, such as <c>dbo.Orders</c>.</param>
@@ -219,7 +238,7 @@ public static class SqlServerBulkExtensions
     /// <param name="cancellationToken">Token to cancel the work.</param>
     /// <returns>The number of inserted and the number of updated rows.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="session"/>, <paramref name="rows"/>, <paramref name="table"/> or <paramref name="keyColumns"/> is <c>null</c>.</exception>
-    /// <exception cref="ArgumentException">Thrown when a name is not valid or a column has no property.</exception>
+    /// <exception cref="ArgumentException">Thrown when a name is not valid, or a property or a name matches no column.</exception>
     public static async Task<CatBulkMergeResult> BulkMergeAsync<T>(
         this ICatDbSession session,
         IEnumerable<T> rows,
@@ -231,14 +250,20 @@ public static class SqlServerBulkExtensions
         CancellationToken cancellationToken = default)
     {
         BulkPlan.Require(session, rows, table);
-        var plan = BulkPlan.Plan(typeof(T), keyColumns, updateColumns, true, ValidateColumn);
+        if (keyColumns is null) throw new ArgumentNullException(nameof(keyColumns));
+        var keyList = BulkPlan.Names(keyColumns, nameof(keyColumns), ValidateColumn)!;
+        var updateList = BulkPlan.Names(updateColumns, nameof(updateColumns), ValidateColumn);
         SqlServerBulkSql.QuoteName(table);
         if (BulkPlan.IsEmpty(rows)) return new CatBulkMergeResult(0, 0);
 
-        var all = BulkColumns.ForType(typeof(T));
-        var allNames = all.Select(c => c.Name).ToList();
-        return await RunStagedAsync(session, rows, all, table, batchSize, timeoutSeconds, cancellationToken,
-            staging => SqlServerBulkSql.BuildMerge(staging, table, plan.KeyNames, allNames, plan.UpdateNames),
+        var (connection, transaction) = await GetSqlAsync(session, cancellationToken).ConfigureAwait(false);
+        var target = await ReadTargetAsync(connection, transaction, table, timeoutSeconds, cancellationToken).ConfigureAwait(false);
+        var plan = BulkPlan.Plan(typeof(T), keyList, updateList, true, target, ValidateColumn);
+        var insert = BulkPlan.Insert(typeof(T), null, target, ValidateColumn);
+        var insertNames = insert.Select(c => c.Name).ToList();
+        var staged = insert.Concat(plan.Keys.Where(k => !insertNames.Contains(k.Name))).ToList();
+        return await RunStagedAsync(session, rows, staged, table, batchSize, timeoutSeconds, cancellationToken,
+            staging => SqlServerBulkSql.BuildMerge(staging, table, plan.KeyNames, insertNames, plan.UpdateNames),
             async command =>
             {
                 var inserted = 0;
@@ -256,8 +281,6 @@ public static class SqlServerBulkExtensions
             }).ConfigureAwait(false);
     }
 
-    private static void ValidateColumns(IEnumerable<BulkColumn> columns) => BulkPlan.Validate(columns, ValidateColumn);
-
     private static void ValidateColumn(string column) => SqlServerBulkSql.QuoteColumn(column);
 
     private static async Task<(SqlConnection, SqlTransaction?)> GetSqlAsync(ICatDbSession session, CancellationToken cancellationToken)
@@ -271,25 +294,63 @@ public static class SqlServerBulkExtensions
         return (sqlConnection, session.Transaction as SqlTransaction);
     }
 
+    // A normal insert checks constraints, runs triggers and keeps a given null. These options make the copy do the same.
+    private const SqlBulkCopyOptions TargetOptions =
+        SqlBulkCopyOptions.CheckConstraints | SqlBulkCopyOptions.FireTriggers | SqlBulkCopyOptions.KeepNulls;
+
+    private static async Task<BulkTarget> ReadTargetAsync(
+        SqlConnection connection,
+        SqlTransaction? transaction,
+        string table,
+        int? timeoutSeconds,
+        CancellationToken cancellationToken)
+    {
+        using var command = new SqlCommand(SqlServerBulkSql.BuildReadColumns(table), connection, transaction);
+        if (timeoutSeconds.HasValue) command.CommandTimeout = timeoutSeconds.Value;
+        command.Parameters.AddWithValue("@table", SqlServerBulkSql.QuoteName(table));
+
+        using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        var columns = new List<TableColumn>();
+        foreach (DataRow row in reader.GetSchemaTable()!.Rows)
+        {
+            var filled = row["IsIdentity"] is true || row["IsReadOnly"] is true || row["IsRowVersion"] is true;
+            var type = row["IsRowVersion"] is true ? SqlServerBulkSql.RowVersionType
+                : row["IsIdentity"] is true ? SqlServerBulkSql.IdentityType
+                : null;
+            columns.Add(new TableColumn((string)row["ColumnName"], filled, type));
+        }
+
+        // SELECT * does not show a hidden column, and the database fills every one of them.
+        if (await reader.NextResultAsync(cancellationToken).ConfigureAwait(false))
+        {
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                columns.Add(new TableColumn(reader.GetString(0), true));
+            }
+        }
+
+        return new BulkTarget(table, columns);
+    }
+
     private static async Task CopyAsync(
         SqlConnection connection,
         SqlTransaction? transaction,
         IDataReader reader,
         string table,
-        IEnumerable<string> columns,
+        IEnumerable<KeyValuePair<int, string>> mappings,
+        SqlBulkCopyOptions options,
         int batchSize,
         int? timeoutSeconds,
         CancellationToken cancellationToken,
         Action<int>? copied = null)
     {
-        // KeepIdentity: a staging table keeps the identity property of the target, and the key values must arrive as they are.
-        using var bulkCopy = new SqlBulkCopy(connection, SqlBulkCopyOptions.KeepIdentity, transaction)
+        using var bulkCopy = new SqlBulkCopy(connection, options, transaction)
         {
             DestinationTableName = SqlServerBulkSql.QuoteName(table),
             BatchSize = batchSize,
         };
         if (timeoutSeconds.HasValue) bulkCopy.BulkCopyTimeout = timeoutSeconds.Value;
-        foreach (var column in columns) bulkCopy.ColumnMappings.Add(column, column);
+        foreach (var mapping in mappings) bulkCopy.ColumnMappings.Add(mapping.Key, mapping.Value);
 
         await bulkCopy.WriteToServerAsync(reader, cancellationToken).ConfigureAwait(false);
         copied?.Invoke((int)Math.Min(bulkCopy.RowsCopied64, int.MaxValue));
@@ -317,7 +378,9 @@ public static class SqlServerBulkExtensions
             return command;
         }
 
-        using (var create = NewCommand(SqlServerBulkSql.BuildCreateStaging(staging, table, names)))
+        var identities = stagedColumns.Where(c => c.DataType == SqlServerBulkSql.IdentityType).Select(c => c.Name).ToList();
+        var rowVersions = stagedColumns.Where(c => c.DataType == SqlServerBulkSql.RowVersionType).Select(c => c.Name).ToList();
+        using (var create = NewCommand(SqlServerBulkSql.BuildCreateStaging(staging, table, names, identities, rowVersions)))
         {
             await create.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
         }
@@ -326,7 +389,9 @@ public static class SqlServerBulkExtensions
         {
             using (var reader = new BulkDataReader<T>(rows, stagedColumns))
             {
-                await CopyAsync(connection, transaction, reader, staging, names, batchSize, timeoutSeconds, cancellationToken)
+                // KeepIdentity: the key values must arrive as they are.
+                var mappings = names.Select((name, i) => new KeyValuePair<int, string>(i, name));
+                await CopyAsync(connection, transaction, reader, staging, mappings, SqlBulkCopyOptions.KeepIdentity, batchSize, timeoutSeconds, cancellationToken)
                     .ConfigureAwait(false);
             }
 

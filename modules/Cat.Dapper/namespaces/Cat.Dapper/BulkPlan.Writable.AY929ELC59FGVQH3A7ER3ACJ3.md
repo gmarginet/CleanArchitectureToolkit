@@ -24,29 +24,26 @@
 
 # Code Reference  
   
-##### >> [Cat\.Dapper Assembly](index.md 'index') >> [Cat\.Dapper Namespace](Cat.Dapper.md 'Cat\.Dapper') >> [BulkColumns Class](BulkColumns.md 'Cat\.Dapper\.BulkColumns')
+##### >> [Cat\.Dapper Assembly](index.md 'index') >> [Cat\.Dapper Namespace](Cat.Dapper.md 'Cat\.Dapper') >> [BulkPlan Class](BulkPlan.md 'Cat\.Dapper\.BulkPlan')
 
-## BulkColumns\.Select\(Type, IEnumerable\<string\>, string\) Method
-
-The columns with the given names, in the order of the names\. All columns when [names](BulkColumns.Select.C6OFSBTLLDV69UMDYPOBYP0JE.md#Cat.Dapper.BulkColumns.Select(System.Type,System.Collections.Generic.IEnumerable_string_,string).names 'Cat\.Dapper\.BulkColumns\.Select\(System\.Type, System\.Collections\.Generic\.IEnumerable\<string\>, string\)\.names') is `null`\.
-The names match a property name without regard to case\.
+## BulkPlan\.Writable\(IEnumerable\<BulkColumn\>, BulkTarget, Action\<string\>\) Method
 
 ```csharp
-internal static System.Collections.Generic.IReadOnlyList<Cat.Dapper.BulkColumn> Select(System.Type type, System.Collections.Generic.IEnumerable<string>? names, string parameterName);
+private static System.Collections.Generic.IReadOnlyList<Cat.Dapper.BulkColumn> Writable(System.Collections.Generic.IEnumerable<Cat.Dapper.BulkColumn> columns, Cat.Dapper.BulkTarget target, System.Action<string> validateColumn);
 ```
 #### Parameters
 
-<a name='Cat.Dapper.BulkColumns.Select(System.Type,System.Collections.Generic.IEnumerable_string_,string).type'></a>
+<a name='Cat.Dapper.BulkPlan.Writable(System.Collections.Generic.IEnumerable_Cat.Dapper.BulkColumn_,Cat.Dapper.BulkTarget,System.Action_string_).columns'></a>
 
-`type` [System\.Type](https://learn.microsoft.com/en-us/dotnet/api/system.type 'System\.Type')
+`columns` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[BulkColumn](BulkColumn.md 'Cat\.Dapper\.BulkColumn')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
 
-<a name='Cat.Dapper.BulkColumns.Select(System.Type,System.Collections.Generic.IEnumerable_string_,string).names'></a>
+<a name='Cat.Dapper.BulkPlan.Writable(System.Collections.Generic.IEnumerable_Cat.Dapper.BulkColumn_,Cat.Dapper.BulkTarget,System.Action_string_).target'></a>
 
-`names` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+`target` [BulkTarget](BulkTarget.md 'Cat\.Dapper\.BulkTarget')
 
-<a name='Cat.Dapper.BulkColumns.Select(System.Type,System.Collections.Generic.IEnumerable_string_,string).parameterName'></a>
+<a name='Cat.Dapper.BulkPlan.Writable(System.Collections.Generic.IEnumerable_Cat.Dapper.BulkColumn_,Cat.Dapper.BulkTarget,System.Action_string_).validateColumn'></a>
 
-`parameterName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+`validateColumn` [System\.Action&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')
 
 #### Returns
 [System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[BulkColumn](BulkColumn.md 'Cat\.Dapper\.BulkColumn')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')

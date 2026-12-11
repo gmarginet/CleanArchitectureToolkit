@@ -40,7 +40,7 @@ public static System.Threading.Tasks.Task<Cat.Dapper.CatBulkMergeResult> BulkMer
 
 `T`
 
-The row class\. Its property names are the column names\.
+The row class\. Its properties belong to the columns as in a query of Dapper\.
 #### Parameters
 
 <a name='Cat.Dapper.PostgreSQL.PostgreSQLBulkExtensions.BulkMergeAsync_T_(thisCat.Dapper.Abstractions.ICatDbSession,System.Collections.Generic.IEnumerable_T_,string,System.Collections.Generic.IEnumerable_string_,System.Collections.Generic.IEnumerable_string_,int,System.Nullable_int_,System.Threading.CancellationToken).session'></a>
@@ -97,13 +97,18 @@ The number of inserted and the number of updated rows\.
 
 #### Exceptions
 
+[System\.InvalidOperationException](https://learn.microsoft.com/en-us/dotnet/api/system.invalidoperationexception 'System\.InvalidOperationException')  
+Thrown when the key is filled by the database and two rows hold the key of the same existing row\.
+
 [System\.ArgumentNullException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentnullexception 'System\.ArgumentNullException')  
 Thrown when [session](PostgreSQLBulkExtensions.BulkMergeAsync.CWVO1227XWE1FETOVQMZHB4R5.md#Cat.Dapper.PostgreSQL.PostgreSQLBulkExtensions.BulkMergeAsync_T_(thisCat.Dapper.Abstractions.ICatDbSession,System.Collections.Generic.IEnumerable_T_,string,System.Collections.Generic.IEnumerable_string_,System.Collections.Generic.IEnumerable_string_,int,System.Nullable_int_,System.Threading.CancellationToken).session 'Cat\.Dapper\.PostgreSQL\.PostgreSQLBulkExtensions\.BulkMergeAsync\<T\>\(this Cat\.Dapper\.Abstractions\.ICatDbSession, System\.Collections\.Generic\.IEnumerable\<T\>, string, System\.Collections\.Generic\.IEnumerable\<string\>, System\.Collections\.Generic\.IEnumerable\<string\>, int, System\.Nullable\<int\>, System\.Threading\.CancellationToken\)\.session'), [rows](PostgreSQLBulkExtensions.BulkMergeAsync.CWVO1227XWE1FETOVQMZHB4R5.md#Cat.Dapper.PostgreSQL.PostgreSQLBulkExtensions.BulkMergeAsync_T_(thisCat.Dapper.Abstractions.ICatDbSession,System.Collections.Generic.IEnumerable_T_,string,System.Collections.Generic.IEnumerable_string_,System.Collections.Generic.IEnumerable_string_,int,System.Nullable_int_,System.Threading.CancellationToken).rows 'Cat\.Dapper\.PostgreSQL\.PostgreSQLBulkExtensions\.BulkMergeAsync\<T\>\(this Cat\.Dapper\.Abstractions\.ICatDbSession, System\.Collections\.Generic\.IEnumerable\<T\>, string, System\.Collections\.Generic\.IEnumerable\<string\>, System\.Collections\.Generic\.IEnumerable\<string\>, int, System\.Nullable\<int\>, System\.Threading\.CancellationToken\)\.rows'), [table](PostgreSQLBulkExtensions.BulkMergeAsync.CWVO1227XWE1FETOVQMZHB4R5.md#Cat.Dapper.PostgreSQL.PostgreSQLBulkExtensions.BulkMergeAsync_T_(thisCat.Dapper.Abstractions.ICatDbSession,System.Collections.Generic.IEnumerable_T_,string,System.Collections.Generic.IEnumerable_string_,System.Collections.Generic.IEnumerable_string_,int,System.Nullable_int_,System.Threading.CancellationToken).table 'Cat\.Dapper\.PostgreSQL\.PostgreSQLBulkExtensions\.BulkMergeAsync\<T\>\(this Cat\.Dapper\.Abstractions\.ICatDbSession, System\.Collections\.Generic\.IEnumerable\<T\>, string, System\.Collections\.Generic\.IEnumerable\<string\>, System\.Collections\.Generic\.IEnumerable\<string\>, int, System\.Nullable\<int\>, System\.Threading\.CancellationToken\)\.table') or [keyColumns](PostgreSQLBulkExtensions.BulkMergeAsync.CWVO1227XWE1FETOVQMZHB4R5.md#Cat.Dapper.PostgreSQL.PostgreSQLBulkExtensions.BulkMergeAsync_T_(thisCat.Dapper.Abstractions.ICatDbSession,System.Collections.Generic.IEnumerable_T_,string,System.Collections.Generic.IEnumerable_string_,System.Collections.Generic.IEnumerable_string_,int,System.Nullable_int_,System.Threading.CancellationToken).keyColumns 'Cat\.Dapper\.PostgreSQL\.PostgreSQLBulkExtensions\.BulkMergeAsync\<T\>\(this Cat\.Dapper\.Abstractions\.ICatDbSession, System\.Collections\.Generic\.IEnumerable\<T\>, string, System\.Collections\.Generic\.IEnumerable\<string\>, System\.Collections\.Generic\.IEnumerable\<string\>, int, System\.Nullable\<int\>, System\.Threading\.CancellationToken\)\.keyColumns') is `null`\.
 
 [System\.ArgumentException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentexception 'System\.ArgumentException')  
-Thrown when a name is not valid or a column has no property\.
+Thrown when a name is not valid, or a property or a name matches no column\.
 
 ### Remarks
 The key columns need a unique constraint or a unique index, because `ON CONFLICT` uses it\.
 The given rows must not hold the same key twice, because PostgreSQL refuses to change a row twice in one statement\.
-Every public property of the row class is a column that is inserted\. A column that is generated always, such as an identity, cannot be a property, so give the key values yourself, such as a `Guid`\.
+Every public property of the row class is a column that is inserted, except a column that the database fills\.
+With a key that the database fills, such as an identity, one statement with `UPDATE` and `INSERT` updates the rows that match
+and inserts the others, and the database numbers them\. On a partitioned table the counts can be off when another transaction writes the same key\.

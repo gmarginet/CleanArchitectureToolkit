@@ -12,22 +12,46 @@ namespace Cat.Dapper;
 /// </summary>
 internal sealed class BulkColumn
 {
-    internal BulkColumn(string name, Type fieldType, Func<object, object?> getter)
+    internal BulkColumn(string name, Type fieldType, Func<object, object?> getter, bool hasSetter = true, string? dataType = null, bool databaseFilled = false)
     {
         Name = name;
         FieldType = fieldType;
         Getter = getter;
+        HasSetter = hasSetter;
+        DataType = dataType;
+        DatabaseFilled = databaseFilled;
     }
 
+    /// <summary>
+    /// The property name for a column of a row class, and the name in the table once the column is bound to one.
+    /// </summary>
     internal string Name { get; }
 
     internal Type FieldType { get; }
 
     internal Func<object, object?> Getter { get; }
+
+    /// <summary>
+    /// Dapper only maps a property with a setter.
+    /// </summary>
+    internal bool HasSetter { get; }
+
+    /// <summary>
+    /// The type name of the column, for a type that the database cannot tell from the value.
+    /// </summary>
+    internal string? DataType { get; }
+
+    /// <summary>
+    /// True for a column that the database fills, such as an identity. A bulk operation never writes it.
+    /// </summary>
+    internal bool DatabaseFilled { get; }
+
+    internal BulkColumn BindTo(TableColumn column) =>
+        new(column.Name, FieldType, Getter, HasSetter, column.DataType, column.DatabaseFilled);
 }
 
 /// <summary>
-/// Finds the columns of a row class by reflection, once per type, and keeps them.
+/// Finds the properties of a row class by reflection, once per type, and keeps them.
 /// </summary>
 internal static class BulkColumns
 {
@@ -37,29 +61,6 @@ internal static class BulkColumns
     /// All public readable instance properties of the type, in declaration order.
     /// </summary>
     internal static IReadOnlyList<BulkColumn> ForType(Type type) => Cache.GetOrAdd(type, Build);
-
-    /// <summary>
-    /// The columns with the given names, in the order of the names. All columns when <paramref name="names"/> is <c>null</c>.
-    /// The names match a property name without regard to case.
-    /// </summary>
-    internal static IReadOnlyList<BulkColumn> Select(Type type, IEnumerable<string>? names, string parameterName)
-    {
-        var all = ForType(type);
-        if (names is null) return all;
-
-        var list = new List<BulkColumn>();
-        foreach (var name in names)
-        {
-            if (name is null) throw new ArgumentException("A column name is null.", parameterName);
-            var column = all.FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase));
-            if (column is null) throw new ArgumentException($"The type {type.Name} has no property for the column '{name}'.", parameterName);
-            if (list.Contains(column)) throw new ArgumentException($"The column '{name}' is given twice.", parameterName);
-            list.Add(column);
-        }
-
-        if (list.Count == 0) throw new ArgumentException("The list of columns is empty.", parameterName);
-        return list;
-    }
 
     private static IReadOnlyList<BulkColumn> Build(Type type)
     {
@@ -90,6 +91,6 @@ internal static class BulkColumns
         }
 
         var getter = Expression.Lambda<Func<object, object?>>(Expression.Convert(value, typeof(object)), row).Compile();
-        return new BulkColumn(property.Name, fieldType, getter);
+        return new BulkColumn(property.Name, fieldType, getter, property.GetSetMethod(true) != null);
     }
 }

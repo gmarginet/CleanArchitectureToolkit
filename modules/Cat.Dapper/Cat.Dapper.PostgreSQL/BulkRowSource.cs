@@ -57,38 +57,45 @@ internal sealed class EnumerableRowSource<T> : BulkRowSource
 internal sealed class ReaderRowSource : BulkRowSource
 {
     private readonly IDataReader _reader;
+    private readonly IReadOnlyList<int> _ordinals;
 
-    internal ReaderRowSource(IDataReader reader) => _reader = reader;
+    internal ReaderRowSource(IDataReader reader, IReadOnlyList<int> ordinals)
+    {
+        _reader = reader;
+        _ordinals = ordinals;
+    }
 
-    internal override int FieldCount => _reader.FieldCount;
+    internal override int FieldCount => _ordinals.Count;
 
     internal override bool Read() => _reader.Read();
 
-    internal override object? GetValue(int ordinal) => _reader.IsDBNull(ordinal) ? null : _reader.GetValue(ordinal);
+    internal override object? GetValue(int ordinal) => _reader.IsDBNull(_ordinals[ordinal]) ? null : _reader.GetValue(_ordinals[ordinal]);
 }
 
 /// <summary>
 /// Writes a value of any type to a binary importer. The importer picks the PostgreSQL type from the type of the value,
-/// so the type of the value must match the type of the column.
+/// so the type of the value must match the type of the column. A type name overrides that, such as <c>jsonb</c> for a string.
 /// </summary>
 internal static class ImporterWriter
 {
-    private static readonly ConcurrentDictionary<Type, Func<NpgsqlBinaryImporter, object, CancellationToken, Task>> Writers = new();
+    private static readonly ConcurrentDictionary<Type, Func<NpgsqlBinaryImporter, object, string?, CancellationToken, Task>> Writers = new();
 
     private static readonly MethodInfo WriteTypedMethod =
         typeof(ImporterWriter).GetMethod(nameof(WriteTyped), BindingFlags.NonPublic | BindingFlags.Static)!;
 
-    internal static Task WriteAsync(NpgsqlBinaryImporter importer, object? value, CancellationToken cancellationToken)
+    internal static Task WriteAsync(NpgsqlBinaryImporter importer, object? value, string? dataType, CancellationToken cancellationToken)
     {
         if (value is null || value is DBNull) return importer.WriteNullAsync(cancellationToken);
 
         var writer = Writers.GetOrAdd(value.GetType(), type =>
-            (Func<NpgsqlBinaryImporter, object, CancellationToken, Task>)WriteTypedMethod
+            (Func<NpgsqlBinaryImporter, object, string?, CancellationToken, Task>)WriteTypedMethod
                 .MakeGenericMethod(type)
-                .CreateDelegate(typeof(Func<NpgsqlBinaryImporter, object, CancellationToken, Task>)));
-        return writer(importer, value, cancellationToken);
+                .CreateDelegate(typeof(Func<NpgsqlBinaryImporter, object, string?, CancellationToken, Task>)));
+        return writer(importer, value, dataType, cancellationToken);
     }
 
-    private static Task WriteTyped<TValue>(NpgsqlBinaryImporter importer, object value, CancellationToken cancellationToken) =>
-        importer.WriteAsync((TValue)value, cancellationToken);
+    private static Task WriteTyped<TValue>(NpgsqlBinaryImporter importer, object value, string? dataType, CancellationToken cancellationToken) =>
+        dataType is null
+            ? importer.WriteAsync((TValue)value, cancellationToken)
+            : importer.WriteAsync((TValue)value, dataType, cancellationToken);
 }

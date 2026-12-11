@@ -28,6 +28,8 @@
 
 ## BulkColumn\.Name Property
 
+The property name for a column of a row class, and the name in the table once the column is bound to one\.
+
 ```csharp
 internal string Name { internal get; }
 ```

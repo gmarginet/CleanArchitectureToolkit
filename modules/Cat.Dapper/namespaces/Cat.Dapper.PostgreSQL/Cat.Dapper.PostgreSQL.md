@@ -35,7 +35,7 @@ Holds what is specific to PostgreSQL: the connection factory, a paging helper th
 | :--- | :--- |
 | [BulkRowSource](BulkRowSource.md 'Cat\.Dapper\.PostgreSQL\.BulkRowSource') | The rows that go to a `COPY`, one at a time\. |
 | [EnumerableRowSource&lt;T&gt;](EnumerableRowSource_T_.md 'Cat\.Dapper\.PostgreSQL\.EnumerableRowSource\<T\>') | Rows from a list of objects, read through the columns of the row class\. |
-| [ImporterWriter](ImporterWriter.md 'Cat\.Dapper\.PostgreSQL\.ImporterWriter') | Writes a value of any type to a binary importer\. The importer picks the PostgreSQL type from the type of the value, so the type of the value must match the type of the column\. |
+| [ImporterWriter](ImporterWriter.md 'Cat\.Dapper\.PostgreSQL\.ImporterWriter') | Writes a value of any type to a binary importer\. The importer picks the PostgreSQL type from the type of the value, so the type of the value must match the type of the column\. A type name overrides that, such as `jsonb` for a string\. |
 | [PostgreSQLBulkExtensions](PostgreSQLBulkExtensions.md 'Cat\.Dapper\.PostgreSQL\.PostgreSQLBulkExtensions') | Bulk insert, update, delete and merge on PostgreSQL, on the connection and the transaction of the session\. |
 | [PostgreSQLBulkSql](PostgreSQLBulkSql.md 'Cat\.Dapper\.PostgreSQL\.PostgreSQLBulkSql') | Builds the SQL text of the bulk operations\. Every table and column name goes through [QuoteName\(string\)](PostgreSQLBulkSql.QuoteName.BTCXSMZ5IG7MGGZ4A39TGZAA1.md 'Cat\.Dapper\.PostgreSQL\.PostgreSQLBulkSql\.QuoteName\(string\)')\. |
 | [PostgreSQLConnectionFactory](PostgreSQLConnectionFactory.md 'Cat\.Dapper\.PostgreSQL\.PostgreSQLConnectionFactory') | Creates PostgreSQL connections for one connection string\. |

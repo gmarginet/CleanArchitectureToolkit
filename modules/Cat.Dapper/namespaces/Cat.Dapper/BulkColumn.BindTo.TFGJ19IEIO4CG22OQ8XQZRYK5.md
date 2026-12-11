@@ -24,15 +24,18 @@
 
 # Code Reference  
   
-##### >> [Cat\.Dapper\.PostgreSQL Assembly](index.md 'index') >> [Cat\.Dapper\.PostgreSQL Namespace](Cat.Dapper.PostgreSQL.md 'Cat\.Dapper\.PostgreSQL') >> [ReaderRowSource Class](ReaderRowSource.md 'Cat\.Dapper\.PostgreSQL\.ReaderRowSource')
+##### >> [Cat\.Dapper Assembly](index.md 'index') >> [Cat\.Dapper Namespace](Cat.Dapper.md 'Cat\.Dapper') >> [BulkColumn Class](BulkColumn.md 'Cat\.Dapper\.BulkColumn')
 
-## ReaderRowSource\(IDataReader\) Constructor
+## BulkColumn\.BindTo\(TableColumn\) Method
 
 ```csharp
-internal ReaderRowSource(System.Data.IDataReader reader);
+internal Cat.Dapper.BulkColumn BindTo(Cat.Dapper.TableColumn column);
 ```
 #### Parameters
 
-<a name='Cat.Dapper.PostgreSQL.ReaderRowSource.ReaderRowSource(System.Data.IDataReader).reader'></a>
+<a name='Cat.Dapper.BulkColumn.BindTo(Cat.Dapper.TableColumn).column'></a>
 
-`reader` [System\.Data\.IDataReader](https://learn.microsoft.com/en-us/dotnet/api/system.data.idatareader 'System\.Data\.IDataReader')
+`column` [TableColumn](TableColumn.md 'Cat\.Dapper\.TableColumn')
+
+#### Returns
+[BulkColumn](BulkColumn.md 'Cat\.Dapper\.BulkColumn')

@@ -38,10 +38,11 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Constructors | |
 | :--- | :--- |
-| [ReaderRowSource\(IDataReader\)](ReaderRowSource..ctor.O7JNICGC7FK06AKUFUAT7KPBC.md 'Cat\.Dapper\.PostgreSQL\.ReaderRowSource\.ReaderRowSource\(System\.Data\.IDataReader\)') | |
+| [ReaderRowSource\(IDataReader, IReadOnlyList&lt;int&gt;\)](ReaderRowSource..ctor.EJMR5CYWFAB0GIOL1ND66I0J4.md 'Cat\.Dapper\.PostgreSQL\.ReaderRowSource\.ReaderRowSource\(System\.Data\.IDataReader, System\.Collections\.Generic\.IReadOnlyList\<int\>\)') | |
 
 | Fields | |
 | :--- | :--- |
+| [\_ordinals](ReaderRowSource._ordinals.md 'Cat\.Dapper\.PostgreSQL\.ReaderRowSource\.\_ordinals') | |
 | [\_reader](ReaderRowSource._reader.md 'Cat\.Dapper\.PostgreSQL\.ReaderRowSource\.\_reader') | |
 
 | Properties | |

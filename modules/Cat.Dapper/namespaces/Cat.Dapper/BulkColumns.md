@@ -28,7 +28,7 @@
 
 ## BulkColumns Class
 
-Finds the columns of a row class by reflection, once per type, and keeps them\.
+Finds the properties of a row class by reflection, once per type, and keeps them\.
 
 ```csharp
 internal static class BulkColumns
@@ -49,4 +49,3 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 | [Build\(Type\)](BulkColumns.Build.SVVGUBTYPP8ABGZQZQCHVOR19.md 'Cat\.Dapper\.BulkColumns\.Build\(System\.Type\)') | |
 | [Create\(Type, PropertyInfo\)](BulkColumns.Create.O2W80KRXJ23L66O4G7NDGZ5I2.md 'Cat\.Dapper\.BulkColumns\.Create\(System\.Type, System\.Reflection\.PropertyInfo\)') | |
 | [ForType\(Type\)](BulkColumns.ForType.YCO463D3TBVXQJ6QK7L4IZMYA.md 'Cat\.Dapper\.BulkColumns\.ForType\(System\.Type\)') | All public readable instance properties of the type, in declaration order\. |
-| [Select\(Type, IEnumerable&lt;string&gt;, string\)](BulkColumns.Select.C6OFSBTLLDV69UMDYPOBYP0JE.md 'Cat\.Dapper\.BulkColumns\.Select\(System\.Type, System\.Collections\.Generic\.IEnumerable\<string\>, string\)') | The columns with the given names, in the order of the names\. All columns when [names](BulkColumns.Select.C6OFSBTLLDV69UMDYPOBYP0JE.md#Cat.Dapper.BulkColumns.Select(System.Type,System.Collections.Generic.IEnumerable_string_,string).names 'Cat\.Dapper\.BulkColumns\.Select\(System\.Type, System\.Collections\.Generic\.IEnumerable\<string\>, string\)\.names') is `null`\. The names match a property name without regard to case\. |

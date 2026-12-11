@@ -29,7 +29,7 @@
 ## BulkPlan\.Validate\(IEnumerable\<BulkColumn\>, Action\<string\>\) Method
 
 ```csharp
-internal static void Validate(System.Collections.Generic.IEnumerable<Cat.Dapper.BulkColumn> columns, System.Action<string> validateColumn);
+private static void Validate(System.Collections.Generic.IEnumerable<Cat.Dapper.BulkColumn> columns, System.Action<string> validateColumn);
 ```
 #### Parameters
 

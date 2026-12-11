@@ -29,7 +29,7 @@
 ## ImporterWriter Class
 
 Writes a value of any type to a binary importer\. The importer picks the PostgreSQL type from the type of the value,
-so the type of the value must match the type of the column\.
+so the type of the value must match the type of the column\. A type name overrides that, such as `jsonb` for a string\.
 
 ```csharp
 internal static class ImporterWriter
@@ -48,5 +48,5 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 | Methods | |
 | :--- | :--- |
-| [WriteAsync\(NpgsqlBinaryImporter, object, CancellationToken\)](ImporterWriter.WriteAsync.SJ4AP8M5442G8DF99YQ1IISAC.md 'Cat\.Dapper\.PostgreSQL\.ImporterWriter\.WriteAsync\(Npgsql\.NpgsqlBinaryImporter, object, System\.Threading\.CancellationToken\)') | |
-| [WriteTyped&lt;TValue&gt;\(NpgsqlBinaryImporter, object, CancellationToken\)](ImporterWriter.WriteTyped.53BZHUDAPGUFI8NGJ6UB9OPCB.md 'Cat\.Dapper\.PostgreSQL\.ImporterWriter\.WriteTyped\<TValue\>\(Npgsql\.NpgsqlBinaryImporter, object, System\.Threading\.CancellationToken\)') | |
+| [WriteAsync\(NpgsqlBinaryImporter, object, string, CancellationToken\)](ImporterWriter.WriteAsync.GH32SG24ZO5V52Z3W508SE488.md 'Cat\.Dapper\.PostgreSQL\.ImporterWriter\.WriteAsync\(Npgsql\.NpgsqlBinaryImporter, object, string, System\.Threading\.CancellationToken\)') | |
+| [WriteTyped&lt;TValue&gt;\(NpgsqlBinaryImporter, object, string, CancellationToken\)](ImporterWriter.WriteTyped.8B5CK4Y30OAX41M9D708LIDBD.md 'Cat\.Dapper\.PostgreSQL\.ImporterWriter\.WriteTyped\<TValue\>\(Npgsql\.NpgsqlBinaryImporter, object, string, System\.Threading\.CancellationToken\)') | |

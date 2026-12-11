@@ -2,28 +2,62 @@
 P:Cat.Dapper.BulkColumn.Name|BulkColumn.Name.md|Name
 P:Cat.Dapper.BulkColumn.FieldType|BulkColumn.FieldType.md|FieldType
 P:Cat.Dapper.BulkColumn.Getter|BulkColumn.Getter.md|Getter
-M:Cat.Dapper.BulkColumn.#ctor(System.String,System.Type,System.Func{System.Object,System.Object})|BulkColumn..ctor.Q3PSXED2RJD75911KAHHAE83.md|BulkColumn(string, Type, Func<object,object>)
+P:Cat.Dapper.BulkColumn.HasSetter|BulkColumn.HasSetter.md|HasSetter
+P:Cat.Dapper.BulkColumn.DataType|BulkColumn.DataType.md|DataType
+P:Cat.Dapper.BulkColumn.DatabaseFilled|BulkColumn.DatabaseFilled.md|DatabaseFilled
+M:Cat.Dapper.BulkColumn.#ctor(System.String,System.Type,System.Func{System.Object,System.Object},System.Boolean,System.String,System.Boolean)|BulkColumn..ctor.HYHMEHZJTMI806WVHLLC2D1L4.md|BulkColumn(string, Type, Func<object,object>, bool, string, bool)
+M:Cat.Dapper.BulkColumn.BindTo(Cat.Dapper.TableColumn)|BulkColumn.BindTo.TFGJ19IEIO4CG22OQ8XQZRYK5.md|BindTo(TableColumn)
 N:Cat.Dapper|Cat.Dapper.md|Cat.Dapper
 T:Cat.Dapper.BulkColumn|BulkColumn.md|BulkColumn
 F:Cat.Dapper.BulkColumns.Cache|BulkColumns.Cache.md|Cache
 M:Cat.Dapper.BulkColumns.ForType(System.Type)|BulkColumns.ForType.YCO463D3TBVXQJ6QK7L4IZMYA.md|ForType(Type)
-M:Cat.Dapper.BulkColumns.Select(System.Type,System.Collections.Generic.IEnumerable{System.String},System.String)|BulkColumns.Select.C6OFSBTLLDV69UMDYPOBYP0JE.md|Select(Type, IEnumerable<string>, string)
 M:Cat.Dapper.BulkColumns.Build(System.Type)|BulkColumns.Build.SVVGUBTYPP8ABGZQZQCHVOR19.md|Build(Type)
 M:Cat.Dapper.BulkColumns.Create(System.Type,System.Reflection.PropertyInfo)|BulkColumns.Create.O2W80KRXJ23L66O4G7NDGZ5I2.md|Create(Type, PropertyInfo)
 M:Cat.Dapper.BulkColumns.#cctor|BulkColumns.BulkColumns().md|BulkColumns()
 T:Cat.Dapper.BulkColumns|BulkColumns.md|BulkColumns
+F:Cat.Dapper.BulkMapping.BackingFieldEnd|BulkMapping.BackingFieldEnd.md|BackingFieldEnd
+F:Cat.Dapper.BulkMapping._type|BulkMapping._type.md|_type
+F:Cat.Dapper.BulkMapping._target|BulkMapping._target.md|_target
+F:Cat.Dapper.BulkMapping._properties|BulkMapping._properties.md|_properties
+F:Cat.Dapper.BulkMapping._columns|BulkMapping._columns.md|_columns
+P:Cat.Dapper.BulkMapping.Properties|BulkMapping.Properties.md|Properties
+M:Cat.Dapper.BulkMapping.#ctor(System.Type,Cat.Dapper.BulkTarget)|BulkMapping..ctor.7AABZLJJ5QM98WID3K7G2WU75.md|BulkMapping(Type, BulkTarget)
+M:Cat.Dapper.BulkMapping.Bind(Cat.Dapper.BulkColumn)|BulkMapping.Bind.PIMD3BSNCX15U02RMQVGFUECD.md|Bind(BulkColumn)
+M:Cat.Dapper.BulkMapping.Select(System.Collections.Generic.IReadOnlyList{System.String},System.String)|BulkMapping.Select.Z35LLGBMG2V6PTISEVC40C9U5.md|Select(IReadOnlyList<string>, string)
+M:Cat.Dapper.BulkMapping.Add(System.String,Cat.Dapper.TableColumn)|BulkMapping.Add.FHVYJEDKTE7EMLHDKRHA7FKUB.md|Add(string, TableColumn)
+M:Cat.Dapper.BulkMapping.Prefer(System.Collections.Generic.IEnumerable{Cat.Dapper.TableColumn},System.String,System.StringComparison)|BulkMapping.Prefer.5I8FPO19HEZQGYRJOXGVYGJJ9.md|Prefer(IEnumerable<TableColumn>, string, StringComparison)
+M:Cat.Dapper.BulkMapping.PropertyOfBackingField(System.String)|BulkMapping.PropertyOfBackingField.STADSEG5409O09BSGXIZAQ7I5.md|PropertyOfBackingField(string)
+M:Cat.Dapper.BulkMapping.NameMatches(System.String,System.String)|BulkMapping.NameMatches.ZXLZOFM7HV58SBTR362IZF44D.md|NameMatches(string, string)
+T:Cat.Dapper.BulkMapping|BulkMapping.md|BulkMapping
 P:Cat.Dapper.ColumnPlan.Keys|ColumnPlan.Keys.md|Keys
 P:Cat.Dapper.ColumnPlan.Update|ColumnPlan.Update.md|Update
 P:Cat.Dapper.ColumnPlan.KeyNames|ColumnPlan.KeyNames.md|KeyNames
 P:Cat.Dapper.ColumnPlan.UpdateNames|ColumnPlan.UpdateNames.md|UpdateNames
 M:Cat.Dapper.ColumnPlan.#ctor(System.Collections.Generic.IReadOnlyList{Cat.Dapper.BulkColumn},System.Collections.Generic.IReadOnlyList{Cat.Dapper.BulkColumn})|ColumnPlan..ctor.FWWREXUT51EHLYDXHUBF2ZQ15.md|ColumnPlan(IReadOnlyList<BulkColumn>, IReadOnlyList<BulkColumn>)
 T:Cat.Dapper.ColumnPlan|ColumnPlan.md|ColumnPlan
-M:Cat.Dapper.BulkPlan.Plan(System.Type,System.Collections.Generic.IEnumerable{System.String},System.Collections.Generic.IEnumerable{System.String},System.Boolean,System.Action{System.String})|BulkPlan.Plan.9347788T91E29T7O7ITKSZ2S8.md|Plan(Type, IEnumerable<string>, IEnumerable<string>, bool, Action<string>)
-M:Cat.Dapper.BulkPlan.Validate(System.Collections.Generic.IEnumerable{Cat.Dapper.BulkColumn},System.Action{System.String})|BulkPlan.Validate.I5AXVRQA83ZYTZ93G111C3KH9.md|Validate(IEnumerable<BulkColumn>, Action<string>)
+M:Cat.Dapper.BulkPlan.Names(System.Collections.Generic.IEnumerable{System.String},System.String,System.Action{System.String})|BulkPlan.Names.GGXFLW70IF6KNA941FHI3HEQ2.md|Names(IEnumerable<string>, string, Action<string>)
+M:Cat.Dapper.BulkPlan.Insert(System.Type,System.Collections.Generic.IReadOnlyList{System.String},Cat.Dapper.BulkTarget,System.Action{System.String})|BulkPlan.Insert.334EP026QBI2SJ31GTG95WL66.md|Insert(Type, IReadOnlyList<string>, BulkTarget, Action<string>)
+M:Cat.Dapper.BulkPlan.Plan(System.Type,System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String},System.Boolean,Cat.Dapper.BulkTarget,System.Action{System.String})|BulkPlan.Plan.LDE6XAYSK111CWHD481FXU5CB.md|Plan(Type, IReadOnlyList<string>, IReadOnlyList<string>, bool, BulkTarget, Action<string>)
+M:Cat.Dapper.BulkPlan.Keys(System.Type,System.Collections.Generic.IReadOnlyList{System.String},Cat.Dapper.BulkTarget,System.Action{System.String})|BulkPlan.Keys.ABUA6SGJZTF5381WN122PHN99.md|Keys(Type, IReadOnlyList<string>, BulkTarget, Action<string>)
+M:Cat.Dapper.BulkPlan.Reader(System.Data.IDataReader,Cat.Dapper.BulkTarget,System.Action{System.String})|BulkPlan.Reader.P5KGUSTHQZBQVN8FKOK0OZXO6.md|Reader(IDataReader, BulkTarget, Action<string>)
+M:Cat.Dapper.BulkPlan.ValueColumn``1(System.String,Cat.Dapper.BulkTarget)|BulkPlan.ValueColumn.3U9JVNVXMGUKWXKQ72QJ8X1Z6.md|ValueColumn<TKey>(string, BulkTarget)
 M:Cat.Dapper.BulkPlan.Require``1(Cat.Dapper.Abstractions.ICatDbSession,System.Collections.Generic.IEnumerable{``0},System.String)|BulkPlan.Require.LBA8MFNCTUWOIT6D799MVKAME.md|Require<T>(ICatDbSession, IEnumerable<T>, string)
 M:Cat.Dapper.BulkPlan.IsEmpty``1(System.Collections.Generic.IEnumerable{``0})|BulkPlan.IsEmpty.AKCV9I9IYJDKHDPZ9SH094KK8.md|IsEmpty<T>(IEnumerable<T>)
-M:Cat.Dapper.BulkPlan.ValueColumn``1(System.String)|BulkPlan.ValueColumn.1FM20G3UC8P7Q501MC3ECE238.md|ValueColumn<TKey>(string)
+M:Cat.Dapper.BulkPlan.Writable(System.Collections.Generic.IEnumerable{Cat.Dapper.BulkColumn},Cat.Dapper.BulkTarget,System.Action{System.String})|BulkPlan.Writable.AY929ELC59FGVQH3A7ER3ACJ3.md|Writable(IEnumerable<BulkColumn>, BulkTarget, Action<string>)
+M:Cat.Dapper.BulkPlan.NothingToWrite(Cat.Dapper.BulkTarget)|BulkPlan.NothingToWrite.9QQJ0B930O6JC7Q0YN8573LA4.md|NothingToWrite(BulkTarget)
+M:Cat.Dapper.BulkPlan.Validate(System.Collections.Generic.IEnumerable{Cat.Dapper.BulkColumn},System.Action{System.String})|BulkPlan.Validate.I5AXVRQA83ZYTZ93G111C3KH9.md|Validate(IEnumerable<BulkColumn>, Action<string>)
 T:Cat.Dapper.BulkPlan|BulkPlan.md|BulkPlan
+P:Cat.Dapper.TableColumn.Name|TableColumn.Name.md|Name
+P:Cat.Dapper.TableColumn.DatabaseFilled|TableColumn.DatabaseFilled.md|DatabaseFilled
+P:Cat.Dapper.TableColumn.DataType|TableColumn.DataType.md|DataType
+M:Cat.Dapper.TableColumn.#ctor(System.String,System.Boolean,System.String)|TableColumn..ctor.90PZKUE1PLXDCIANRNWJJX6YA.md|TableColumn(string, bool, string)
+T:Cat.Dapper.TableColumn|TableColumn.md|TableColumn
+P:Cat.Dapper.BulkTarget.Table|BulkTarget.Table.md|Table
+P:Cat.Dapper.BulkTarget.Columns|BulkTarget.Columns.md|Columns
+P:Cat.Dapper.BulkTarget.Partitioned|BulkTarget.Partitioned.md|Partitioned
+M:Cat.Dapper.BulkTarget.#ctor(System.String,System.Collections.Generic.IReadOnlyList{Cat.Dapper.TableColumn},System.Boolean)|BulkTarget..ctor.TYNUT13R0XXP5BUXHY8VB0RI5.md|BulkTarget(string, IReadOnlyList<TableColumn>, bool)
+M:Cat.Dapper.BulkTarget.Find(System.String)|BulkTarget.Find.58RYT08W0IGANQ2K20UFRAFWC.md|Find(string)
+T:Cat.Dapper.BulkTarget|BulkTarget.md|BulkTarget
 P:Cat.Dapper.CatBulkMergeResult.Inserted|CatBulkMergeResult.Inserted.md|Inserted
 P:Cat.Dapper.CatBulkMergeResult.Updated|CatBulkMergeResult.Updated.md|Updated
 M:Cat.Dapper.CatBulkMergeResult.#ctor(System.Int32,System.Int32)|CatBulkMergeResult..ctor.CDYK4NOY127AOJW95H7UOVL45.md|CatBulkMergeResult(int, int)
@@ -58,6 +92,20 @@ M:Cat.Dapper.CatDbSessionExtensions.ExecuteAsync(Cat.Dapper.Abstractions.ICatDbS
 M:Cat.Dapper.CatDbSessionExtensions.ExecuteScalarAsync``1(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.Object,System.Threading.CancellationToken)|CatDbSessionExtensions.ExecuteScalarAsync.K75890MCJHMZ9IKOQLFKI5VH4.md|ExecuteScalarAsync<T>(this ICatDbSession, string, object, CancellationToken)
 M:Cat.Dapper.CatDbSessionExtensions.PrepareAsync(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.Object,System.Threading.CancellationToken)|CatDbSessionExtensions.PrepareAsync.XEAZ0FVE7R9S1QI3R4YUKHV7.md|PrepareAsync(this ICatDbSession, string, object, CancellationToken)
 T:Cat.Dapper.CatDbSessionExtensions|CatDbSessionExtensions.md|CatDbSessionExtensions
+F:Cat.Dapper.SqlDialect.SqlServer|SqlDialect.md#Cat.Dapper.SqlDialect.SqlServer|SqlServer
+F:Cat.Dapper.SqlDialect.PostgreSQL|SqlDialect.md#Cat.Dapper.SqlDialect.PostgreSQL|PostgreSQL
+F:Cat.Dapper.SqlDialect.MySql|SqlDialect.md#Cat.Dapper.SqlDialect.MySql|MySql
+T:Cat.Dapper.SqlDialect|SqlDialect.md|SqlDialect
+M:Cat.Dapper.SqlText.TrimStatementEnd(System.String,Cat.Dapper.SqlDialect)|SqlText.TrimStatementEnd.9BHZLJDBYPHG1SITA21QQEGGE.md|TrimStatementEnd(string, SqlDialect)
+M:Cat.Dapper.SqlText.At(System.String,System.Int32)|SqlText.At.OTYWOCLLSNQKRT31Z60SDDJL2.md|At(string, int)
+M:Cat.Dapper.SqlText.IsWordCharacter(System.Char)|SqlText.IsWordCharacter.HLPUVZESO1JM0EBY2VVMQ4ER3.md|IsWordCharacter(char)
+M:Cat.Dapper.SqlText.StartsLineComment(System.String,System.Int32,Cat.Dapper.SqlDialect)|SqlText.StartsLineComment.NMAXJL3YNNV59WAVR73WLXXP2.md|StartsLineComment(string, int, SqlDialect)
+M:Cat.Dapper.SqlText.EndOfLine(System.String,System.Int32,Cat.Dapper.SqlDialect)|SqlText.EndOfLine.IQ7BJSOHDEOVHHO9UBG32QUF.md|EndOfLine(string, int, SqlDialect)
+M:Cat.Dapper.SqlText.EndOfBlockComment(System.String,System.Int32,Cat.Dapper.SqlDialect)|SqlText.EndOfBlockComment.4B89BR1AIUQ4D3UO93I06IPL2.md|EndOfBlockComment(string, int, SqlDialect)
+M:Cat.Dapper.SqlText.UsesBackslash(System.String,System.Int32,Cat.Dapper.SqlDialect)|SqlText.UsesBackslash.WN7QKYCSP5GP247BH058AD907.md|UsesBackslash(string, int, SqlDialect)
+M:Cat.Dapper.SqlText.EndOfQuote(System.String,System.Int32,System.Char,System.Boolean)|SqlText.EndOfQuote.LI37LQJT8LRD19XMPVISRR7I4.md|EndOfQuote(string, int, char, bool)
+M:Cat.Dapper.SqlText.EndOfDollarQuote(System.String,System.Int32)|SqlText.EndOfDollarQuote.6MUDCTLEJC1QNLXPV9KBTHI71.md|EndOfDollarQuote(string, int)
+T:Cat.Dapper.SqlText|SqlText.md|SqlText
 M:Cat.Dapper.Extensions.ServiceCollectionExtensions.AddCatDapperModule(Microsoft.Extensions.DependencyInjection.IServiceCollection)|ServiceCollectionExtensions.AddCatDapperModule.30WTJV7WW5Q08S8MUTXEA3G59.md|AddCatDapperModule(this IServiceCollection)
 N:Cat.Dapper.Extensions|Cat.Dapper.Extensions.md|Cat.Dapper.Extensions
 T:Cat.Dapper.Extensions.ServiceCollectionExtensions|ServiceCollectionExtensions.md|ServiceCollectionExtensions

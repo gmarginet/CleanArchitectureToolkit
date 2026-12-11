@@ -34,8 +34,10 @@ that use plain SQL, the extension methods that run the SQL with Dapper, and the 
 | Classes | |
 | :--- | :--- |
 | [BulkColumn](BulkColumn.md 'Cat\.Dapper\.BulkColumn') | One column of a bulk call: its name, the type of its values and how to read it from a row\. |
-| [BulkColumns](BulkColumns.md 'Cat\.Dapper\.BulkColumns') | Finds the columns of a row class by reflection, once per type, and keeps them\. |
+| [BulkColumns](BulkColumns.md 'Cat\.Dapper\.BulkColumns') | Finds the properties of a row class by reflection, once per type, and keeps them\. |
+| [BulkMapping](BulkMapping.md 'Cat\.Dapper\.BulkMapping') | Says which property of a row class belongs to which column of the target, with the rules that Dapper uses for queries\. |
 | [BulkPlan](BulkPlan.md 'Cat\.Dapper\.BulkPlan') | The checks and the column choices that the bulk operations of every database share\. |
+| [BulkTarget](BulkTarget.md 'Cat\.Dapper\.BulkTarget') | The table that a bulk call writes to\. Every database reads it in its own way\. |
 | [CatBulkMergeResult](CatBulkMergeResult.md 'Cat\.Dapper\.CatBulkMergeResult') | The outcome of a bulk merge, on every database that has one\. |
 | [CatDapperCommandHandlerBase&lt;TCommand,TResult&gt;](CatDapperCommandHandlerBase_TCommand,TResult_.md 'Cat\.Dapper\.CatDapperCommandHandlerBase\<TCommand,TResult\>') | Base class for command handlers that change data with plain SQL and Dapper and return a result\. It only gives the handler its [ICatDbSession](../../../Cat.Dapper/namespaces/Cat.Dapper.Abstractions/ICatDbSession.md 'Cat\.Dapper\.Abstractions\.ICatDbSession')\. The handler decides when to start a transaction and when to commit it\. |
 | [CatDapperCommandHandlerBase&lt;TCommand&gt;](CatDapperCommandHandlerBase_TCommand_.md 'Cat\.Dapper\.CatDapperCommandHandlerBase\<TCommand\>') | Base class for command handlers that change data with plain SQL and Dapper and return no result\. It only gives the handler its [ICatDbSession](../../../Cat.Dapper/namespaces/Cat.Dapper.Abstractions/ICatDbSession.md 'Cat\.Dapper\.Abstractions\.ICatDbSession')\. The handler decides when to start a transaction and when to commit it\. |
@@ -43,3 +45,9 @@ that use plain SQL, the extension methods that run the SQL with Dapper, and the 
 | [CatDbSession](CatDbSession.md 'Cat\.Dapper\.CatDbSession') | The default [ICatDbSession](../../../Cat.Dapper/namespaces/Cat.Dapper.Abstractions/ICatDbSession.md 'Cat\.Dapper\.Abstractions\.ICatDbSession')\. It takes one connection from the factory, opens it on first use and disposes it, and a transaction that was not committed, with the scope\. |
 | [CatDbSessionExtensions](CatDbSessionExtensions.md 'Cat\.Dapper\.CatDbSessionExtensions') | Runs plain SQL on a [ICatDbSession](../../../Cat.Dapper/namespaces/Cat.Dapper.Abstractions/ICatDbSession.md 'Cat\.Dapper\.Abstractions\.ICatDbSession') with Dapper\. Every method opens the connection when it is needed and takes part in the transaction of the session, if one is running\. |
 | [ColumnPlan](ColumnPlan.md 'Cat\.Dapper\.ColumnPlan') | The columns of an update, a delete or a merge: the key columns and the columns to change\. |
+| [SqlText](SqlText.md 'Cat\.Dapper\.SqlText') | Reads SQL text far enough to tell code apart from quotes and comments\. |
+| [TableColumn](TableColumn.md 'Cat\.Dapper\.TableColumn') | One column of the target table, as the database describes it\. |
+
+| Enums | |
+| :--- | :--- |
+| [SqlDialect](SqlDialect.md 'Cat\.Dapper\.SqlDialect') | The database that a SQL text is written for\. It decides how quotes and comments are read\. |

@@ -24,15 +24,29 @@
 
 # Code Reference  
   
-##### >> [Cat\.Dapper\.PostgreSQL Assembly](index.md 'index') >> [Cat\.Dapper\.PostgreSQL Namespace](Cat.Dapper.PostgreSQL.md 'Cat\.Dapper\.PostgreSQL') >> [PostgreSQLBulkExtensions Class](PostgreSQLBulkExtensions.md 'Cat\.Dapper\.PostgreSQL\.PostgreSQLBulkExtensions')
+##### >> [Cat\.Dapper Assembly](index.md 'index') >> [Cat\.Dapper Namespace](Cat.Dapper.md 'Cat\.Dapper') >> [BulkPlan Class](BulkPlan.md 'Cat\.Dapper\.BulkPlan')
 
-## PostgreSQLBulkExtensions\.ValidateColumns\(IEnumerable\<BulkColumn\>\) Method
+## BulkPlan\.ValueColumn\<TKey\>\(string, BulkTarget\) Method
+
+The column for a list of single values, such as the ids of a bulk delete\.
 
 ```csharp
-private static void ValidateColumns(System.Collections.Generic.IEnumerable<Cat.Dapper.BulkColumn> columns);
+internal static Cat.Dapper.BulkColumn ValueColumn<TKey>(string name, Cat.Dapper.BulkTarget target);
 ```
+#### Type parameters
+
+<a name='Cat.Dapper.BulkPlan.ValueColumn_TKey_(string,Cat.Dapper.BulkTarget).TKey'></a>
+
+`TKey`
 #### Parameters
 
-<a name='Cat.Dapper.PostgreSQL.PostgreSQLBulkExtensions.ValidateColumns(System.Collections.Generic.IEnumerable_Cat.Dapper.BulkColumn_).columns'></a>
+<a name='Cat.Dapper.BulkPlan.ValueColumn_TKey_(string,Cat.Dapper.BulkTarget).name'></a>
 
-`columns` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[BulkColumn](../../../Cat.Dapper/namespaces/Cat.Dapper/BulkColumn.md 'Cat\.Dapper\.BulkColumn')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+`name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='Cat.Dapper.BulkPlan.ValueColumn_TKey_(string,Cat.Dapper.BulkTarget).target'></a>
+
+`target` [BulkTarget](BulkTarget.md 'Cat\.Dapper\.BulkTarget')
+
+#### Returns
+[BulkColumn](BulkColumn.md 'Cat\.Dapper\.BulkColumn')

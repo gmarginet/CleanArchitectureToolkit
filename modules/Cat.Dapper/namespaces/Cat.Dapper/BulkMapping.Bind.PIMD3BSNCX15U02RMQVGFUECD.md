@@ -24,26 +24,20 @@
 
 # Code Reference  
   
-##### >> [Cat\.Dapper\.PostgreSQL Assembly](index.md 'index') >> [Cat\.Dapper\.PostgreSQL Namespace](Cat.Dapper.PostgreSQL.md 'Cat\.Dapper\.PostgreSQL') >> [ImporterWriter Class](ImporterWriter.md 'Cat\.Dapper\.PostgreSQL\.ImporterWriter')
+##### >> [Cat\.Dapper Assembly](index.md 'index') >> [Cat\.Dapper Namespace](Cat.Dapper.md 'Cat\.Dapper') >> [BulkMapping Class](BulkMapping.md 'Cat\.Dapper\.BulkMapping')
 
-## ImporterWriter\.WriteAsync\(NpgsqlBinaryImporter, object, CancellationToken\) Method
+## BulkMapping\.Bind\(BulkColumn\) Method
+
+The property bound to its column\.
 
 ```csharp
-internal static System.Threading.Tasks.Task WriteAsync(Npgsql.NpgsqlBinaryImporter importer, object? value, System.Threading.CancellationToken cancellationToken);
+internal Cat.Dapper.BulkColumn Bind(Cat.Dapper.BulkColumn property);
 ```
 #### Parameters
 
-<a name='Cat.Dapper.PostgreSQL.ImporterWriter.WriteAsync(Npgsql.NpgsqlBinaryImporter,object,System.Threading.CancellationToken).importer'></a>
+<a name='Cat.Dapper.BulkMapping.Bind(Cat.Dapper.BulkColumn).property'></a>
 
-`importer` [Npgsql\.NpgsqlBinaryImporter](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlbinaryimporter 'Npgsql\.NpgsqlBinaryImporter')
-
-<a name='Cat.Dapper.PostgreSQL.ImporterWriter.WriteAsync(Npgsql.NpgsqlBinaryImporter,object,System.Threading.CancellationToken).value'></a>
-
-`value` [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object')
-
-<a name='Cat.Dapper.PostgreSQL.ImporterWriter.WriteAsync(Npgsql.NpgsqlBinaryImporter,object,System.Threading.CancellationToken).cancellationToken'></a>
-
-`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+`property` [BulkColumn](BulkColumn.md 'Cat\.Dapper\.BulkColumn')
 
 #### Returns
-[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')
+[BulkColumn](BulkColumn.md 'Cat\.Dapper\.BulkColumn')

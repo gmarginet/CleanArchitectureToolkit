@@ -24,23 +24,23 @@
 
 # Code Reference  
   
-##### >> [Cat\.Dapper Assembly](index.md 'index') >> [Cat\.Dapper Namespace](Cat.Dapper.md 'Cat\.Dapper') >> [BulkColumn Class](BulkColumn.md 'Cat\.Dapper\.BulkColumn')
+##### >> [Cat\.Dapper Assembly](index.md 'index') >> [Cat\.Dapper Namespace](Cat.Dapper.md 'Cat\.Dapper') >> [TableColumn Class](TableColumn.md 'Cat\.Dapper\.TableColumn')
 
-## BulkColumn\(string, Type, Func\<object,object\>\) Constructor
+## TableColumn\(string, bool, string\) Constructor
 
 ```csharp
-internal BulkColumn(string name, System.Type fieldType, System.Func<object,object?> getter);
+internal TableColumn(string name, bool databaseFilled=false, string? dataType=null);
 ```
 #### Parameters
 
-<a name='Cat.Dapper.BulkColumn.BulkColumn(string,System.Type,System.Func_object,object_).name'></a>
+<a name='Cat.Dapper.TableColumn.TableColumn(string,bool,string).name'></a>
 
 `name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
-<a name='Cat.Dapper.BulkColumn.BulkColumn(string,System.Type,System.Func_object,object_).fieldType'></a>
+<a name='Cat.Dapper.TableColumn.TableColumn(string,bool,string).databaseFilled'></a>
 
-`fieldType` [System\.Type](https://learn.microsoft.com/en-us/dotnet/api/system.type 'System\.Type')
+`databaseFilled` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
-<a name='Cat.Dapper.BulkColumn.BulkColumn(string,System.Type,System.Func_object,object_).getter'></a>
+<a name='Cat.Dapper.TableColumn.TableColumn(string,bool,string).dataType'></a>
 
-`getter` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')
+`dataType` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')

@@ -30,7 +30,7 @@
 
 | Overloads | |
 | :--- | :--- |
-| [BulkInsertAsync\(this ICatDbSession, IDataReader, string, int, Nullable&lt;int&gt;, CancellationToken\)](PostgreSQLBulkExtensions.BulkInsertAsync.md#Cat.Dapper.PostgreSQL.PostgreSQLBulkExtensions.BulkInsertAsync(thisCat.Dapper.Abstractions.ICatDbSession,System.Data.IDataReader,string,int,System.Nullable_int_,System.Threading.CancellationToken) 'Cat\.Dapper\.PostgreSQL\.PostgreSQLBulkExtensions\.BulkInsertAsync\(this Cat\.Dapper\.Abstractions\.ICatDbSession, System\.Data\.IDataReader, string, int, System\.Nullable\<int\>, System\.Threading\.CancellationToken\)') | Copies the rows of a reader into the table with a binary `COPY`\. The column names of the reader are the column names of the table\. |
+| [BulkInsertAsync\(this ICatDbSession, IDataReader, string, int, Nullable&lt;int&gt;, CancellationToken\)](PostgreSQLBulkExtensions.BulkInsertAsync.md#Cat.Dapper.PostgreSQL.PostgreSQLBulkExtensions.BulkInsertAsync(thisCat.Dapper.Abstractions.ICatDbSession,System.Data.IDataReader,string,int,System.Nullable_int_,System.Threading.CancellationToken) 'Cat\.Dapper\.PostgreSQL\.PostgreSQLBulkExtensions\.BulkInsertAsync\(this Cat\.Dapper\.Abstractions\.ICatDbSession, System\.Data\.IDataReader, string, int, System\.Nullable\<int\>, System\.Threading\.CancellationToken\)') | Copies the rows of a reader into the table with a binary `COPY`\. The column names of the reader are the column names of the table\. A column that the database fills is not copied\. |
 | [BulkInsertAsync&lt;T&gt;\(this ICatDbSession, IEnumerable&lt;T&gt;, string, IEnumerable&lt;string&gt;, int, Nullable&lt;int&gt;, CancellationToken\)](PostgreSQLBulkExtensions.BulkInsertAsync.md#Cat.Dapper.PostgreSQL.PostgreSQLBulkExtensions.BulkInsertAsync_T_(thisCat.Dapper.Abstractions.ICatDbSession,System.Collections.Generic.IEnumerable_T_,string,System.Collections.Generic.IEnumerable_string_,int,System.Nullable_int_,System.Threading.CancellationToken) 'Cat\.Dapper\.PostgreSQL\.PostgreSQLBulkExtensions\.BulkInsertAsync\<T\>\(this Cat\.Dapper\.Abstractions\.ICatDbSession, System\.Collections\.Generic\.IEnumerable\<T\>, string, System\.Collections\.Generic\.IEnumerable\<string\>, int, System\.Nullable\<int\>, System\.Threading\.CancellationToken\)') | Copies the rows into the table with a binary `COPY`\. Generated values, such as an identity, are not returned\. |
 
 <a name='Cat.Dapper.PostgreSQL.PostgreSQLBulkExtensions.BulkInsertAsync(thisCat.Dapper.Abstractions.ICatDbSession,System.Data.IDataReader,string,int,System.Nullable_int_,System.Threading.CancellationToken)'></a>
@@ -38,6 +38,7 @@
 ## PostgreSQLBulkExtensions\.BulkInsertAsync\(this ICatDbSession, IDataReader, string, int, Nullable\<int\>, CancellationToken\) Method
 
 Copies the rows of a reader into the table with a binary `COPY`\. The column names of the reader are the column names of the table\.
+A column that the database fills is not copied\.
 
 ```csharp
 public static System.Threading.Tasks.Task<int> BulkInsertAsync(this Cat.Dapper.Abstractions.ICatDbSession session, System.Data.IDataReader rows, string table, int batchSize=0, System.Nullable<int> timeoutSeconds=null, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
@@ -104,7 +105,7 @@ public static System.Threading.Tasks.Task<int> BulkInsertAsync<T>(this Cat.Dappe
 
 `T`
 
-The row class\. Its property names are the column names\.
+The row class\. Its properties belong to the columns as in a query of Dapper\.
 #### Parameters
 
 <a name='Cat.Dapper.PostgreSQL.PostgreSQLBulkExtensions.BulkInsertAsync_T_(thisCat.Dapper.Abstractions.ICatDbSession,System.Collections.Generic.IEnumerable_T_,string,System.Collections.Generic.IEnumerable_string_,int,System.Nullable_int_,System.Threading.CancellationToken).session'></a>
@@ -129,7 +130,7 @@ The target table, such as `public.Orders`\.
 
 `columns` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
 
-The columns to copy, or `null` for every public property\. A column that is generated always, such as an identity, cannot be in the list\.
+The columns to copy, or `null` for every public property\. A column that the database fills is left out\.
 
 <a name='Cat.Dapper.PostgreSQL.PostgreSQLBulkExtensions.BulkInsertAsync_T_(thisCat.Dapper.Abstractions.ICatDbSession,System.Collections.Generic.IEnumerable_T_,string,System.Collections.Generic.IEnumerable_string_,int,System.Nullable_int_,System.Threading.CancellationToken).batchSize'></a>
 
@@ -159,4 +160,4 @@ The number of copied rows\.
 Thrown when [session](PostgreSQLBulkExtensions.BulkInsertAsync.md#Cat.Dapper.PostgreSQL.PostgreSQLBulkExtensions.BulkInsertAsync_T_(thisCat.Dapper.Abstractions.ICatDbSession,System.Collections.Generic.IEnumerable_T_,string,System.Collections.Generic.IEnumerable_string_,int,System.Nullable_int_,System.Threading.CancellationToken).session 'Cat\.Dapper\.PostgreSQL\.PostgreSQLBulkExtensions\.BulkInsertAsync\<T\>\(this Cat\.Dapper\.Abstractions\.ICatDbSession, System\.Collections\.Generic\.IEnumerable\<T\>, string, System\.Collections\.Generic\.IEnumerable\<string\>, int, System\.Nullable\<int\>, System\.Threading\.CancellationToken\)\.session'), [rows](PostgreSQLBulkExtensions.BulkInsertAsync.md#Cat.Dapper.PostgreSQL.PostgreSQLBulkExtensions.BulkInsertAsync_T_(thisCat.Dapper.Abstractions.ICatDbSession,System.Collections.Generic.IEnumerable_T_,string,System.Collections.Generic.IEnumerable_string_,int,System.Nullable_int_,System.Threading.CancellationToken).rows 'Cat\.Dapper\.PostgreSQL\.PostgreSQLBulkExtensions\.BulkInsertAsync\<T\>\(this Cat\.Dapper\.Abstractions\.ICatDbSession, System\.Collections\.Generic\.IEnumerable\<T\>, string, System\.Collections\.Generic\.IEnumerable\<string\>, int, System\.Nullable\<int\>, System\.Threading\.CancellationToken\)\.rows') or [table](PostgreSQLBulkExtensions.BulkInsertAsync.md#Cat.Dapper.PostgreSQL.PostgreSQLBulkExtensions.BulkInsertAsync_T_(thisCat.Dapper.Abstractions.ICatDbSession,System.Collections.Generic.IEnumerable_T_,string,System.Collections.Generic.IEnumerable_string_,int,System.Nullable_int_,System.Threading.CancellationToken).table 'Cat\.Dapper\.PostgreSQL\.PostgreSQLBulkExtensions\.BulkInsertAsync\<T\>\(this Cat\.Dapper\.Abstractions\.ICatDbSession, System\.Collections\.Generic\.IEnumerable\<T\>, string, System\.Collections\.Generic\.IEnumerable\<string\>, int, System\.Nullable\<int\>, System\.Threading\.CancellationToken\)\.table') is `null`\.
 
 [System\.ArgumentException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentexception 'System\.ArgumentException')  
-Thrown when a name is not valid, or a column has no property\.
+Thrown when a name is not valid, or a property or a name matches no column\.

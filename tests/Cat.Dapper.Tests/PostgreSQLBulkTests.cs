@@ -140,12 +140,32 @@ public class PostgreSQLBulkTests
             Assert.That(async () => await PostgreSQLBulkExtensions.BulkInsertAsync(null!, rows, "public.Orders"), Throws.TypeOf<ArgumentNullException>());
             Assert.That(async () => await _session.BulkInsertAsync<Order>(null!, "public.Orders"), Throws.TypeOf<ArgumentNullException>());
             Assert.That(async () => await _session.BulkInsertAsync(rows, "public.Orders\""), Throws.TypeOf<ArgumentException>());
-            Assert.That(async () => await _session.BulkInsertAsync(rows, "public.Orders", new[] { "Nope" }), Throws.TypeOf<ArgumentException>());
             Assert.That(async () => await _session.BulkUpdateAsync(rows, "public.Orders", null!), Throws.TypeOf<ArgumentNullException>());
-            Assert.That(async () => await _session.BulkUpdateAsync(rows, "public.Orders", new[] { "Id" }, new[] { "Id" }), Throws.TypeOf<ArgumentException>());
-            Assert.That(async () => await _session.BulkUpdateAsync(rows, "public.Orders", new[] { "Id", "Name", "Quantity" }), Throws.TypeOf<ArgumentException>());
-            Assert.That(async () => await _session.BulkDeleteAsync(rows, "public.Orders", new[] { "Nope" }), Throws.TypeOf<ArgumentException>());
-            Assert.That(async () => await _session.BulkMergeAsync(rows, "public.Orders", new[] { "Id" }, new[] { "Nope" }), Throws.TypeOf<ArgumentException>());
+        });
+    }
+    [Test]
+    public void BuildMergeCounted_CountsTheRowsThatExistWithoutXmax()
+    {
+        var sql = PostgreSQLBulkSql.BuildMergeCounted("s", "Orders", new[] { "Id" }, new[] { "Id", "Name" }, new[] { "Name" });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(sql, Does.StartWith("WITH existing AS (SELECT count(*) AS n FROM \"s\" AS s WHERE EXISTS"));
+            Assert.That(sql, Does.Contain("ON CONFLICT (\"Id\") DO UPDATE SET \"Name\" = EXCLUDED.\"Name\" RETURNING 1)"));
+            Assert.That(sql, Does.Not.Contain("xmax"));
+        });
+    }
+
+    [Test]
+    public void BuildMergeByKey_UpdatesTheMatchesAndInsertsTheOthers()
+    {
+        var sql = PostgreSQLBulkSql.BuildMergeByKey("s", "Orders", new[] { "Id" }, new[] { "Name" }, new[] { "Name" });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(sql, Does.StartWith("WITH updated AS (UPDATE \"Orders\" AS t SET \"Name\" = s.\"Name\" FROM \"s\" AS s"));
+            Assert.That(sql, Does.Contain("INSERT INTO \"Orders\" (\"Name\") SELECT s.\"Name\" FROM \"s\" AS s WHERE NOT EXISTS"));
+            Assert.That(sql, Does.Not.Contain("ON CONFLICT"));
         });
     }
 }

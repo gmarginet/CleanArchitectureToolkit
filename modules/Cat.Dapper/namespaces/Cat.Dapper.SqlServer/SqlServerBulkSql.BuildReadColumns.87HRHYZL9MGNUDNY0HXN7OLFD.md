@@ -26,26 +26,19 @@
   
 ##### >> [Cat\.Dapper\.SqlServer Assembly](index.md 'index') >> [Cat\.Dapper\.SqlServer Namespace](Cat.Dapper.SqlServer.md 'Cat\.Dapper\.SqlServer') >> [SqlServerBulkSql Class](SqlServerBulkSql.md 'Cat\.Dapper\.SqlServer\.SqlServerBulkSql')
 
-## SqlServerBulkSql\.BuildCreateStaging\(string, string, IEnumerable\<string\>\) Method
+## SqlServerBulkSql\.BuildReadColumns\(string\) Method
 
-An empty copy of the target with only the given columns\. The types come from the target table\.
+Reads the columns of the target\. The first result has no rows, and its description holds every column that `SELECT *` shows\.
+The second result holds the hidden columns\. A linked server name, with four parts, has no second result\.
 
 ```csharp
-internal static string BuildCreateStaging(string staging, string table, System.Collections.Generic.IEnumerable<string> columns);
+internal static string BuildReadColumns(string table);
 ```
 #### Parameters
 
-<a name='Cat.Dapper.SqlServer.SqlServerBulkSql.BuildCreateStaging(string,string,System.Collections.Generic.IEnumerable_string_).staging'></a>
-
-`staging` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
-
-<a name='Cat.Dapper.SqlServer.SqlServerBulkSql.BuildCreateStaging(string,string,System.Collections.Generic.IEnumerable_string_).table'></a>
+<a name='Cat.Dapper.SqlServer.SqlServerBulkSql.BuildReadColumns(string).table'></a>
 
 `table` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
-
-<a name='Cat.Dapper.SqlServer.SqlServerBulkSql.BuildCreateStaging(string,string,System.Collections.Generic.IEnumerable_string_).columns'></a>
-
-`columns` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
 
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')

@@ -12,6 +12,10 @@ internal static class SqlServerBulkSql
 {
     internal const string ActionColumn = "Action";
 
+    internal const string RowVersionType = "rowversion";
+
+    internal const string IdentityType = "identity";
+
     /// <summary>
     /// Wraps a table or column name in brackets. A table name may have up to four parts, such as <c>dbo.Orders</c>.
     /// </summary>
@@ -47,10 +51,41 @@ internal static class SqlServerBulkSql
     internal static string NewStagingName() => "#CatBulk_" + Guid.NewGuid().ToString("N");
 
     /// <summary>
-    /// An empty copy of the target with only the given columns. The types come from the target table.
+    /// Reads the columns of the target. The first result has no rows, and its description holds every column that <c>SELECT *</c> shows.
+    /// The second result holds the hidden columns. A linked server name, with four parts, has no second result.
     /// </summary>
-    internal static string BuildCreateStaging(string staging, string table, IEnumerable<string> columns) =>
-        $"SELECT TOP 0 {ColumnList(columns, null)} INTO {QuoteName(staging)} FROM {QuoteName(table)};";
+    internal static string BuildReadColumns(string table)
+    {
+        var sql = $"SELECT TOP 0 * FROM {QuoteName(table)};";
+        var parts = table.Split('.');
+        if (parts.Length > 3) return sql;
+
+        var database = parts.Length == 3 ? QuoteName(parts[0]) + "." : string.Empty;
+        return sql + $"\nSELECT [name] FROM {database}sys.columns WHERE object_id = OBJECT_ID(@table) AND is_hidden = 1;";
+    }
+
+    /// <summary>
+    /// An empty copy of the target with only the given columns. The types come from the target table.
+    /// A column of <paramref name="identities"/> can only be a key. It loses the identity, so it takes the values of the rows, also the null of a new row.
+    /// <c>NULLIF</c> is there for the type of the column only, because no row is copied.
+    /// A column of <paramref name="rowVersions"/> becomes <c>binary(8)</c>, because the server gives a <c>rowversion</c> column a new value of its own.
+    /// </summary>
+    internal static string BuildCreateStaging(
+        string staging,
+        string table,
+        IEnumerable<string> columns,
+        ICollection<string>? identities = null,
+        ICollection<string>? rowVersions = null)
+    {
+        var select = columns.Select(c =>
+        {
+            var quoted = QuoteColumn(c);
+            if (rowVersions != null && rowVersions.Contains(c)) return $"CAST({quoted} AS binary(8)) AS {quoted}";
+            return identities != null && identities.Contains(c) ? $"NULLIF({quoted}, 0) AS {quoted}" : quoted;
+        });
+
+        return $"SELECT TOP 0 {string.Join(", ", select)} INTO {QuoteName(staging)} FROM {QuoteName(table)};";
+    }
 
     internal static string BuildDropStaging(string staging) => $"DROP TABLE IF EXISTS {QuoteName(staging)};";
 

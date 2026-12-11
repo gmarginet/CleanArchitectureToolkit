@@ -26,27 +26,31 @@
   
 ##### >> [Cat\.Dapper\.PostgreSQL Assembly](index.md 'index') >> [Cat\.Dapper\.PostgreSQL Namespace](Cat.Dapper.PostgreSQL.md 'Cat\.Dapper\.PostgreSQL') >> [ImporterWriter Class](ImporterWriter.md 'Cat\.Dapper\.PostgreSQL\.ImporterWriter')
 
-## ImporterWriter\.WriteTyped\<TValue\>\(NpgsqlBinaryImporter, object, CancellationToken\) Method
+## ImporterWriter\.WriteTyped\<TValue\>\(NpgsqlBinaryImporter, object, string, CancellationToken\) Method
 
 ```csharp
-private static System.Threading.Tasks.Task WriteTyped<TValue>(Npgsql.NpgsqlBinaryImporter importer, object value, System.Threading.CancellationToken cancellationToken);
+private static System.Threading.Tasks.Task WriteTyped<TValue>(Npgsql.NpgsqlBinaryImporter importer, object value, string? dataType, System.Threading.CancellationToken cancellationToken);
 ```
 #### Type parameters
 
-<a name='Cat.Dapper.PostgreSQL.ImporterWriter.WriteTyped_TValue_(Npgsql.NpgsqlBinaryImporter,object,System.Threading.CancellationToken).TValue'></a>
+<a name='Cat.Dapper.PostgreSQL.ImporterWriter.WriteTyped_TValue_(Npgsql.NpgsqlBinaryImporter,object,string,System.Threading.CancellationToken).TValue'></a>
 
 `TValue`
 #### Parameters
 
-<a name='Cat.Dapper.PostgreSQL.ImporterWriter.WriteTyped_TValue_(Npgsql.NpgsqlBinaryImporter,object,System.Threading.CancellationToken).importer'></a>
+<a name='Cat.Dapper.PostgreSQL.ImporterWriter.WriteTyped_TValue_(Npgsql.NpgsqlBinaryImporter,object,string,System.Threading.CancellationToken).importer'></a>
 
 `importer` [Npgsql\.NpgsqlBinaryImporter](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlbinaryimporter 'Npgsql\.NpgsqlBinaryImporter')
 
-<a name='Cat.Dapper.PostgreSQL.ImporterWriter.WriteTyped_TValue_(Npgsql.NpgsqlBinaryImporter,object,System.Threading.CancellationToken).value'></a>
+<a name='Cat.Dapper.PostgreSQL.ImporterWriter.WriteTyped_TValue_(Npgsql.NpgsqlBinaryImporter,object,string,System.Threading.CancellationToken).value'></a>
 
 `value` [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object')
 
-<a name='Cat.Dapper.PostgreSQL.ImporterWriter.WriteTyped_TValue_(Npgsql.NpgsqlBinaryImporter,object,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='Cat.Dapper.PostgreSQL.ImporterWriter.WriteTyped_TValue_(Npgsql.NpgsqlBinaryImporter,object,string,System.Threading.CancellationToken).dataType'></a>
+
+`dataType` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='Cat.Dapper.PostgreSQL.ImporterWriter.WriteTyped_TValue_(Npgsql.NpgsqlBinaryImporter,object,string,System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
