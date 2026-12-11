@@ -113,24 +113,16 @@ Read on 2026-12-11.
 
 #### Decided
 - The developer writes `OPTION (...)` at the end of the SQL, and the SQL Server helper moves it behind the paging, in the count query and in the page query. Other hints, such as `RECOMPILE`, work the same way. No signature changes, so the helpers of the three databases keep the same arguments. The owner decided this on 2026-12-11.
+- On MySQL the module readme says to run `SET SESSION cte_max_recursion_depth` on the session before the call, for a query deeper than 1000 levels. Both queries run on the one connection of the session, so the helper stays as it is. The owner decided this on 2026-12-11.
 
 #### Notes for the build
 - The SQL reader of the `WITH` split finds the clause. An `OPTION` inside brackets, quotes or a comment stays where it is.
-- Integration tests page a recursive query deeper than 100 levels on SQL Server.
+- Integration tests page a recursive query deeper than 100 levels on SQL Server, and deeper than 1000 levels on MySQL after the session setting.
+- The module readme also says that the setting stays on the connection for the rest of the scope.
 - The paging chapter of the module readme replaces the limit of 100 levels with the way to raise it.
 <!-- region end: PhaseDescription-->
 
 ### Open Questions
 <!-- region start: PhaseOpenQuestions-->
-<!-- region start: Question 1-->
-#### Question 1
-How does a developer page a recursive query deeper than 1000 levels on MySQL?
-
-- **Session setting:** the module readme says to run `SET SESSION cte_max_recursion_depth` on the session before the call. It costs a readme line and one integration test, and no code. The setting stays on the connection for the rest of the scope.
-- **Move the hint:** the MySQL helper also puts a `SET_VAR` hint on the count query. It costs parsing and tests, and it only works when the variable is allowed in a hint, which needs a test first.
-- **Name the limit only:** the readme says that MySQL stops at 1000 levels and gives no way around it. It costs nothing, and a developer has to find the setting alone.
-
-Recommendation: Session setting. Both queries run on the one connection of the session, so the setting reaches them without any parsing.
-<!-- region end: Question 1-->
 <!-- region end: PhaseOpenQuestions-->
 <!-- region end: Phase 4-->
