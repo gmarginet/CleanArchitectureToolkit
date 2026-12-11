@@ -300,7 +300,11 @@ var page = await Session.QueryPagedAsync<OrderOverviewRow>(
 - Give one `SELECT` statement without its own `ORDER BY`. The helper adds it from the second argument.
 - A semicolon or a comment at the end is fine, which a `.sql` file often has. The helper removes them from its own copy of the SQL, and leaves text in quotes alone. A `.sql` constant keeps them.
 - Make the order unique, for example end it with the id. Otherwise the pages have no stable order.
-- Every column needs its own name, and the statement may not start with `WITH`, because the helper counts the rows with a derived table.
+- Every column needs its own name, because the helper counts the rows with a derived table.
+- The statement may start with `WITH`. The helper puts the named queries in front of the count query and of the page query, so the database runs them twice. `SEARCH` and `CYCLE` of PostgreSQL work too.
+- A named query may only read. PostgreSQL allows `INSERT`, `UPDATE`, `DELETE` and `MERGE` there, and the helper throws an `ArgumentException` for them, because the write would run twice. A function that writes is not seen, so do not call one.
+- A recursive query on SQL Server stops after 100 levels. The helper has no place for `OPTION (MAXRECURSION n)`, so write the two queries yourself for a deeper tree.
+- A slow page takes `timeoutSeconds` too, passed by name.
 - A page number past the end gives an empty page with the right total.
 - A page number or size below 1 throws an `ArgumentOutOfRangeException`.
 - **Limit the page size in the validator of the request.** The helper sets no largest size, so a handler that passes on the page size of a caller can read the whole table. You know the size of your rows, so you own the limit, for example with `InclusiveBetween(1, 100)` of [Cat.Validators](../Cat.Validators/README.md) on the page size of the request.

@@ -85,18 +85,23 @@ M:Cat.Dapper.CatDbSession.BeginTransactionAsync(System.Data.IsolationLevel,Syste
 M:Cat.Dapper.CatDbSession.Dispose|CatDbSession.Dispose().md|Dispose()
 M:Cat.Dapper.CatDbSession.ThrowIfDisposed|CatDbSession.ThrowIfDisposed().md|ThrowIfDisposed()
 T:Cat.Dapper.CatDbSession|CatDbSession.md|CatDbSession
-M:Cat.Dapper.CatDbSessionExtensions.QueryAsync``1(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.Object,System.Threading.CancellationToken)|CatDbSessionExtensions.QueryAsync.W08URJB7Q2RX7FDXV3PYMVHF5.md|QueryAsync<T>(this ICatDbSession, string, object, CancellationToken)
-M:Cat.Dapper.CatDbSessionExtensions.QueryFirstOrDefaultAsync``1(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.Object,System.Threading.CancellationToken)|CatDbSessionExtensions.QueryFirstOrDefaultAsync.78YZ37MSPG4NSHWPYVKMMMB77.md|QueryFirstOrDefaultAsync<T>(this ICatDbSession, string, object, CancellationToken)
-M:Cat.Dapper.CatDbSessionExtensions.QuerySingleOrDefaultAsync``1(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.Object,System.Threading.CancellationToken)|CatDbSessionExtensions.QuerySingleOrDefaultAsync.XYSORTP92PMKR05SNXELY8YN9.md|QuerySingleOrDefaultAsync<T>(this ICatDbSession, string, object, CancellationToken)
-M:Cat.Dapper.CatDbSessionExtensions.ExecuteAsync(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.Object,System.Threading.CancellationToken)|CatDbSessionExtensions.ExecuteAsync.BC0KMCHH17BHLR5CMKS8EOZUD.md|ExecuteAsync(this ICatDbSession, string, object, CancellationToken)
-M:Cat.Dapper.CatDbSessionExtensions.ExecuteScalarAsync``1(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.Object,System.Threading.CancellationToken)|CatDbSessionExtensions.ExecuteScalarAsync.K75890MCJHMZ9IKOQLFKI5VH4.md|ExecuteScalarAsync<T>(this ICatDbSession, string, object, CancellationToken)
-M:Cat.Dapper.CatDbSessionExtensions.PrepareAsync(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.Object,System.Threading.CancellationToken)|CatDbSessionExtensions.PrepareAsync.XEAZ0FVE7R9S1QI3R4YUKHV7.md|PrepareAsync(this ICatDbSession, string, object, CancellationToken)
+M:Cat.Dapper.CatDbSessionExtensions.QueryAsync``1(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.Object,System.Threading.CancellationToken,System.Nullable{System.Int32})|CatDbSessionExtensions.QueryAsync.BIIDRMG0XGBVCLHG09ZUFR8C4.md|QueryAsync<T>(this ICatDbSession, string, object, CancellationToken, Nullable<int>)
+M:Cat.Dapper.CatDbSessionExtensions.QueryFirstOrDefaultAsync``1(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.Object,System.Threading.CancellationToken,System.Nullable{System.Int32})|CatDbSessionExtensions.QueryFirstOrDefaultAsync.SUMVHV1TRBKARKBEK99QTTRK9.md|QueryFirstOrDefaultAsync<T>(this ICatDbSession, string, object, CancellationToken, Nullable<int>)
+M:Cat.Dapper.CatDbSessionExtensions.QuerySingleOrDefaultAsync``1(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.Object,System.Threading.CancellationToken,System.Nullable{System.Int32})|CatDbSessionExtensions.QuerySingleOrDefaultAsync.BV8LIJ3EEC7IEU7DR1P0NLTI5.md|QuerySingleOrDefaultAsync<T>(this ICatDbSession, string, object, CancellationToken, Nullable<int>)
+M:Cat.Dapper.CatDbSessionExtensions.ExecuteAsync(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.Object,System.Threading.CancellationToken,System.Nullable{System.Int32})|CatDbSessionExtensions.ExecuteAsync.2OY28BATXDG6LB4VSFGD32UXA.md|ExecuteAsync(this ICatDbSession, string, object, CancellationToken, Nullable<int>)
+M:Cat.Dapper.CatDbSessionExtensions.ExecuteScalarAsync``1(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.Object,System.Threading.CancellationToken,System.Nullable{System.Int32})|CatDbSessionExtensions.ExecuteScalarAsync.K3A45JIDFQ7BR2381H1X5DGQA.md|ExecuteScalarAsync<T>(this ICatDbSession, string, object, CancellationToken, Nullable<int>)
+M:Cat.Dapper.CatDbSessionExtensions.PrepareAsync(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.Object,System.Threading.CancellationToken,System.Nullable{System.Int32})|CatDbSessionExtensions.PrepareAsync.75ZLLF0G5AAALCMKQ7BSFURM9.md|PrepareAsync(this ICatDbSession, string, object, CancellationToken, Nullable<int>)
 T:Cat.Dapper.CatDbSessionExtensions|CatDbSessionExtensions.md|CatDbSessionExtensions
 F:Cat.Dapper.SqlDialect.SqlServer|SqlDialect.md#Cat.Dapper.SqlDialect.SqlServer|SqlServer
 F:Cat.Dapper.SqlDialect.PostgreSQL|SqlDialect.md#Cat.Dapper.SqlDialect.PostgreSQL|PostgreSQL
 F:Cat.Dapper.SqlDialect.MySql|SqlDialect.md#Cat.Dapper.SqlDialect.MySql|MySql
 T:Cat.Dapper.SqlDialect|SqlDialect.md|SqlDialect
 M:Cat.Dapper.SqlText.TrimStatementEnd(System.String,Cat.Dapper.SqlDialect)|SqlText.TrimStatementEnd.9BHZLJDBYPHG1SITA21QQEGGE.md|TrimStatementEnd(string, SqlDialect)
+M:Cat.Dapper.SqlText.SplitWith(System.String,Cat.Dapper.SqlDialect)|SqlText.SplitWith.2KK2J4MVLX2ARMXOYL1TSAPW3.md|SplitWith(string, SqlDialect)
+M:Cat.Dapper.SqlText.Writes(System.String,Cat.Dapper.SqlText.Piece,Cat.Dapper.SqlText.Piece,System.Boolean)|SqlText.Writes.IH2JOUHHDZ8V361IAC2A85W4F.md|Writes(string, Piece, Piece, bool)
+M:Cat.Dapper.SqlText.SkipSearchAndCycle(System.String,Cat.Dapper.SqlText.Piece@,Cat.Dapper.SqlDialect)|SqlText.SkipSearchAndCycle.Z752DG8RUHDN7TCYJKWQMRGY2.md|SkipSearchAndCycle(string, Piece, SqlDialect)
+M:Cat.Dapper.SqlText.NextCode(System.String,System.Int32,Cat.Dapper.SqlDialect)|SqlText.NextCode.35ZP433GRV60ELMGMN8D9HE01.md|NextCode(string, int, SqlDialect)
+M:Cat.Dapper.SqlText.EndOfPiece(System.String,System.Int32,Cat.Dapper.SqlDialect,System.Boolean@)|SqlText.EndOfPiece.1X239CJXJX390ZYL6ZSOGQDR1.md|EndOfPiece(string, int, SqlDialect, bool)
 M:Cat.Dapper.SqlText.At(System.String,System.Int32)|SqlText.At.OTYWOCLLSNQKRT31Z60SDDJL2.md|At(string, int)
 M:Cat.Dapper.SqlText.IsWordCharacter(System.Char)|SqlText.IsWordCharacter.HLPUVZESO1JM0EBY2VVMQ4ER3.md|IsWordCharacter(char)
 M:Cat.Dapper.SqlText.StartsLineComment(System.String,System.Int32,Cat.Dapper.SqlDialect)|SqlText.StartsLineComment.NMAXJL3YNNV59WAVR73WLXXP2.md|StartsLineComment(string, int, SqlDialect)
@@ -109,3 +114,8 @@ T:Cat.Dapper.SqlText|SqlText.md|SqlText
 M:Cat.Dapper.Extensions.ServiceCollectionExtensions.AddCatDapperModule(Microsoft.Extensions.DependencyInjection.IServiceCollection)|ServiceCollectionExtensions.AddCatDapperModule.30WTJV7WW5Q08S8MUTXEA3G59.md|AddCatDapperModule(this IServiceCollection)
 N:Cat.Dapper.Extensions|Cat.Dapper.Extensions.md|Cat.Dapper.Extensions
 T:Cat.Dapper.Extensions.ServiceCollectionExtensions|ServiceCollectionExtensions.md|ServiceCollectionExtensions
+P:Cat.Dapper.SqlText.Piece.Start|SqlText.Piece.Start.md|Start
+P:Cat.Dapper.SqlText.Piece.End|SqlText.Piece.End.md|End
+M:Cat.Dapper.SqlText.Piece.#ctor(System.Int32,System.Int32)|SqlText.Piece..ctor.A4EJGO93SFLE7OI49OCBWRWCD.md|Piece(int, int)
+M:Cat.Dapper.SqlText.Piece.Is(System.String,System.String)|SqlText.Piece.Is.AUGVLGBPBGVXTZ5U0YLW45PNC.md|Is(string, string)
+T:Cat.Dapper.SqlText.Piece|SqlText.Piece.md|Piece

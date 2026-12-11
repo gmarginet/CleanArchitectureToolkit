@@ -48,6 +48,10 @@ that use plain SQL, the extension methods that run the SQL with Dapper, and the 
 | [SqlText](SqlText.md 'Cat\.Dapper\.SqlText') | Reads SQL text far enough to tell code apart from quotes and comments\. |
 | [TableColumn](TableColumn.md 'Cat\.Dapper\.TableColumn') | One column of the target table, as the database describes it\. |
 
+| Structs | |
+| :--- | :--- |
+| [SqlText\.Piece](SqlText.Piece.md 'Cat\.Dapper\.SqlText\.Piece') | |
+
 | Enums | |
 | :--- | :--- |
 | [SqlDialect](SqlDialect.md 'Cat\.Dapper\.SqlDialect') | The database that a SQL text is written for\. It decides how quotes and comments are read\. |

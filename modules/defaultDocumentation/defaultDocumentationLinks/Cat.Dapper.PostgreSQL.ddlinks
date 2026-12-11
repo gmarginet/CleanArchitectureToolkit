@@ -61,7 +61,7 @@ M:Cat.Dapper.PostgreSQL.PostgreSQLConnectionFactory.CreateConnection|PostgreSQLC
 T:Cat.Dapper.PostgreSQL.PostgreSQLConnectionFactory|PostgreSQLConnectionFactory.md|PostgreSQLConnectionFactory
 F:Cat.Dapper.PostgreSQL.PostgreSQLPagingExtensions.SkipParameter|PostgreSQLPagingExtensions.SkipParameter.md|SkipParameter
 F:Cat.Dapper.PostgreSQL.PostgreSQLPagingExtensions.TakeParameter|PostgreSQLPagingExtensions.TakeParameter.md|TakeParameter
-M:Cat.Dapper.PostgreSQL.PostgreSQLPagingExtensions.QueryPagedAsync``1(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.String,System.Int32,System.Int32,System.Object,System.Threading.CancellationToken)|PostgreSQLPagingExtensions.QueryPagedAsync.18WEJMPYXTL0BUHYI2VAUT9L7.md|QueryPagedAsync<T>(this ICatDbSession, string, string, int, int, object, CancellationToken)
+M:Cat.Dapper.PostgreSQL.PostgreSQLPagingExtensions.QueryPagedAsync``1(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.String,System.Int32,System.Int32,System.Object,System.Threading.CancellationToken,System.Nullable{System.Int32})|PostgreSQLPagingExtensions.QueryPagedAsync.U6S3YD8PTWWL6UMEV8M39LU68.md|QueryPagedAsync<T>(this ICatDbSession, string, string, int, int, object, CancellationToken, Nullable<int>)
 M:Cat.Dapper.PostgreSQL.PostgreSQLPagingExtensions.CalculateSkip(System.Int32,System.Int32)|PostgreSQLPagingExtensions.CalculateSkip.UQ0XXGNHB1C8D5CA6VHC11E22.md|CalculateSkip(int, int)
 M:Cat.Dapper.PostgreSQL.PostgreSQLPagingExtensions.BuildSql(System.String,System.String)|PostgreSQLPagingExtensions.BuildSql.Q8L2K6CTVTGTCO9039IA9V9A8.md|BuildSql(string, string)
 T:Cat.Dapper.PostgreSQL.PostgreSQLPagingExtensions|PostgreSQLPagingExtensions.md|PostgreSQLPagingExtensions

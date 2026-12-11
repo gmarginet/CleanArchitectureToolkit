@@ -73,7 +73,7 @@ M:Cat.Dapper.SqlServer.SqlServerConnectionFactory.CreateConnection|SqlServerConn
 T:Cat.Dapper.SqlServer.SqlServerConnectionFactory|SqlServerConnectionFactory.md|SqlServerConnectionFactory
 F:Cat.Dapper.SqlServer.SqlServerPagingExtensions.SkipParameter|SqlServerPagingExtensions.SkipParameter.md|SkipParameter
 F:Cat.Dapper.SqlServer.SqlServerPagingExtensions.TakeParameter|SqlServerPagingExtensions.TakeParameter.md|TakeParameter
-M:Cat.Dapper.SqlServer.SqlServerPagingExtensions.QueryPagedAsync``1(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.String,System.Int32,System.Int32,System.Object,System.Threading.CancellationToken)|SqlServerPagingExtensions.QueryPagedAsync.PQOBI3F3PILWXXV0S24GXWI68.md|QueryPagedAsync<T>(this ICatDbSession, string, string, int, int, object, CancellationToken)
+M:Cat.Dapper.SqlServer.SqlServerPagingExtensions.QueryPagedAsync``1(Cat.Dapper.Abstractions.ICatDbSession,System.String,System.String,System.Int32,System.Int32,System.Object,System.Threading.CancellationToken,System.Nullable{System.Int32})|SqlServerPagingExtensions.QueryPagedAsync.DIPGGDBPY5M7CDNSRDD4KYCO8.md|QueryPagedAsync<T>(this ICatDbSession, string, string, int, int, object, CancellationToken, Nullable<int>)
 M:Cat.Dapper.SqlServer.SqlServerPagingExtensions.CalculateSkip(System.Int32,System.Int32)|SqlServerPagingExtensions.CalculateSkip.FPMC2HJB1USADXOQNZ2D5VVM4.md|CalculateSkip(int, int)
 M:Cat.Dapper.SqlServer.SqlServerPagingExtensions.BuildSql(System.String,System.String)|SqlServerPagingExtensions.BuildSql.R3EO9HJFEB8WBZEHV16BS8WJ2.md|BuildSql(string, string)
 T:Cat.Dapper.SqlServer.SqlServerPagingExtensions|SqlServerPagingExtensions.md|SqlServerPagingExtensions

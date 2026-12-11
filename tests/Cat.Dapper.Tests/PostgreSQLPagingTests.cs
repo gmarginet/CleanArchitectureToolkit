@@ -37,6 +37,16 @@ public class PostgreSQLPagingTests
         });
     }
 
+    [Test]
+    public void BuildSql_WithNamedQueries_PutsThemInFrontOfTheCountAndOfThePage()
+    {
+        var sql = PostgreSQLPagingExtensions.BuildSql(";WITH a AS (SELECT 1 AS Id) SELECT Id FROM a; -- done", "Id");
+
+        Assert.That(sql, Is.EqualTo(
+            "WITH a AS (SELECT 1 AS Id)\nSELECT COUNT(*) FROM ( SELECT Id FROM a) AS CatCount;\n" +
+            "WITH a AS (SELECT 1 AS Id) SELECT Id FROM a\nORDER BY Id\nLIMIT @CatTake OFFSET @CatSkip;"));
+    }
+
     [TestCase(0, 10)]
     [TestCase(1, 0)]
     [TestCase(-1, 10)]
