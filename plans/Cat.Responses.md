@@ -78,7 +78,7 @@ Read in the code and on Microsoft Learn on 2026-12-10. The paths start in `modul
 A new type is handled in each of these places, in one phase:
 - `CatResponseType` and the factories of `CatResponse`, with a value, without one and in `CatResponse.List`.
 - `ToHttpStatusCode` and `ToTitle` in `Cat.Minimal.Api/Cat.Minimal.Api/Extensions/CatResponseTypeExtensions.cs`, and the OpenAPI responses.
-- `CatApiCall` of `Cat.Api.Client`, so the type survives a call between services. What it does with other statuses is in [Cat.Api.Client](./Cat.Api.Client.md#phase-1).
+- `CatApiCall` of `Cat.Api.Client`, so the type survives a call between services. What it does with other statuses is in [How errors map to a response](../modules/Cat.Api.Client/README.md#how-errors-map-to-a-response) of the module readme.
 - The retry rules of `Cat.Resilience` for commands and queries, `CatFailureTable` and `CatJobRunner`.
 - `Cat.Caching` and `CatIs` of `Cat.UnitTesting` need no change, read on 2026-12-10. The cache only stores successes and `NotFound`, so a new failure type goes past it. `CatIs` has no list of types.
 - `AddRateLimiting` of `Cat.Api.Gateway` sets the header of a rejected request, with a test.
