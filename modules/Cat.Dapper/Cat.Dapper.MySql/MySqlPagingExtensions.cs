@@ -19,6 +19,7 @@ public static class MySqlPagingExtensions
     /// <remarks>
     /// Give the statement without an <c>ORDER BY</c>, because the helper wraps it to count the rows and adds the order itself.
     /// Every column needs a name of its own, and the statement may not start with <c>WITH</c>.
+    /// A semicolon or a comment at the end is removed from the copy of the statement that runs.
     /// Pass values through <paramref name="param"/>. The <paramref name="sql"/> and <paramref name="orderBy"/> are added to the SQL text as they are,
     /// so they must be constants of the handler and never come from user input.
     /// </remarks>
@@ -71,7 +72,11 @@ public static class MySqlPagingExtensions
     internal static int CalculateSkip(int pageNumber, int pageSize) =>
         (int)Math.Min((long)(pageNumber - 1) * pageSize, int.MaxValue);
 
-    internal static string BuildSql(string sql, string orderBy) =>
-        $"SELECT COUNT(*) FROM ({sql}) AS CatCount;\n" +
-        $"{sql}\nORDER BY {orderBy}\nLIMIT @{TakeParameter} OFFSET @{SkipParameter};";
+    internal static string BuildSql(string sql, string orderBy)
+    {
+        // A semicolon or a line comment at the end would break the count query and the ORDER BY.
+        var statement = SqlText.TrimStatementEnd(sql, SqlDialect.MySql);
+        return $"SELECT COUNT(*) FROM ({statement}) AS CatCount;\n" +
+            $"{statement}\nORDER BY {orderBy}\nLIMIT @{TakeParameter} OFFSET @{SkipParameter};";
+    }
 }

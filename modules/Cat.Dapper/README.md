@@ -253,7 +253,7 @@ public class StockMoveCommandHandler : CatDapperCommandHandlerBase<StockMoveComm
 The session is not thread safe. Do not share it between tasks that run at the same time.
 
 ### Page a result
-`QueryPagedAsync` is in `Cat.Dapper.SqlServer` and in `Cat.Dapper.MySql`, with the same arguments. MySQL pages with `LIMIT` and `OFFSET`, SQL Server with `OFFSET` and `FETCH`. A developer who changes the database changes a `using`. A project that uses both namespaces needs the namespace of one of them in the call. It returns an `ICatPagedList`, the same shape as the paging helper of `Cat.EFCore.Queries`, and it counts and reads the page in one round trip.
+`QueryPagedAsync` is in `Cat.Dapper.SqlServer`, `Cat.Dapper.PostgreSQL` and `Cat.Dapper.MySql`, with the same arguments. MySQL and PostgreSQL page with `LIMIT` and `OFFSET`, SQL Server with `OFFSET` and `FETCH`. A developer who changes the database changes a `using`. A project that uses two of these namespaces needs the namespace of one of them in the call. It returns an `ICatPagedList`, the same shape as the paging helper of `Cat.EFCore.Queries`, and it counts and reads the page in one round trip.
 
 ```csharp
 using Cat.Dapper.SqlServer;
@@ -267,7 +267,8 @@ var page = await Session.QueryPagedAsync<OrderOverviewRow>(
     cancellationToken);
 ```
 
-- Give the statement without an `ORDER BY`. The helper adds it from the second argument.
+- Give one `SELECT` statement without its own `ORDER BY`. The helper adds it from the second argument.
+- A semicolon or a comment at the end is fine, which a `.sql` file often has. The helper removes them from its own copy of the SQL, and leaves text in quotes alone. A `.sql` constant keeps them.
 - Make the order unique, for example end it with the id. Otherwise the pages have no stable order.
 - Every column needs its own name, and the statement may not start with `WITH`, because the helper counts the rows with a derived table.
 - A page number past the end gives an empty page with the right total.

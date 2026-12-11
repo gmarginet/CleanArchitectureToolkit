@@ -7,6 +7,7 @@
     <ItemGroup>
         <InternalsVisibleTo Include="Cat.Dapper.Tests" />
         <InternalsVisibleTo Include="Cat.Dapper.SqlServer" />
+        <InternalsVisibleTo Include="Cat.Dapper.MySql" />
         <InternalsVisibleTo Include="Cat.Dapper.PostgreSQL" />
     </ItemGroup>
 

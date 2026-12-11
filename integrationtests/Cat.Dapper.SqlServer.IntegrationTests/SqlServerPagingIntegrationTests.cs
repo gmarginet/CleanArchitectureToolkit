@@ -55,4 +55,13 @@ public class SqlServerPagingIntegrationTests : SqlServerDatabaseTests
         Assert.That(filtered.TotalItemCount, Is.EqualTo(5));
         Assert.That(filtered.List.Select(i => i.Id), Is.EqualTo(new[] { 25, 24, 23, 22, 21 }));
     }
+
+    [Test]
+    public async Task QueryPaged_TakesASemicolonAndCommentsAtTheEnd()
+    {
+        var page = await _session.QueryPagedAsync<Item>(
+            "SELECT Id, [Name] FROM dbo.Items WHERE Name <> N';--'; /* a /* nested */ one */ -- end\r\n", "Id", 1, 10);
+
+        Assert.That(page.TotalItemCount, Is.EqualTo(25));
+    }
 }
