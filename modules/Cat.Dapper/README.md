@@ -171,6 +171,12 @@ The handler never opens the connection. The extension methods of `CatDbSessionEx
 
 The query handler returns the result class straight from Dapper. There is no extra mapping step.
 
+Every method takes an optional `timeoutSeconds` argument, for a slow report or a stored procedure. Without it the command has your `SqlMapper.Settings.CommandTimeout` of Dapper, or else the default of the driver, mostly 30 seconds. 0 means no timeout. It comes after the `CancellationToken`, so pass it by name.
+
+```csharp
+await Session.ExecuteAsync(ReportSql, new { query.Month }, cancellationToken, timeoutSeconds: 300);
+```
+
 ### Keep the SQL in .sql files
 A constant in the handler class is one place for the SQL. A `.sql` file next to the handler is the other. It gets syntax highlighting and a database tool can open it. A source generator turns each file into a `const string`, so the handler uses it like the constant above. A missing or misspelled file is a compile error.
 

@@ -26,38 +26,44 @@
   
 ##### >> [Cat\.Dapper Assembly](index.md 'index') >> [Cat\.Dapper Namespace](Cat.Dapper.md 'Cat\.Dapper') >> [CatDbSessionExtensions Class](CatDbSessionExtensions.md 'Cat\.Dapper\.CatDbSessionExtensions')
 
-## CatDbSessionExtensions\.ExecuteAsync\(this ICatDbSession, string, object, CancellationToken\) Method
+## CatDbSessionExtensions\.ExecuteAsync\(this ICatDbSession, string, object, CancellationToken, Nullable\<int\>\) Method
 
 Runs a statement that returns no rows, such as an insert, an update or a stored procedure\.
 
 ```csharp
-public static System.Threading.Tasks.Task<int> ExecuteAsync(this Cat.Dapper.Abstractions.ICatDbSession session, string sql, object? param=null, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+public static System.Threading.Tasks.Task<int> ExecuteAsync(this Cat.Dapper.Abstractions.ICatDbSession session, string sql, object? param=null, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken), System.Nullable<int> timeoutSeconds=null);
 ```
 #### Parameters
 
-<a name='Cat.Dapper.CatDbSessionExtensions.ExecuteAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken).session'></a>
+<a name='Cat.Dapper.CatDbSessionExtensions.ExecuteAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken,System.Nullable_int_).session'></a>
 
 `session` [ICatDbSession](../../../Cat.Dapper/namespaces/Cat.Dapper.Abstractions/ICatDbSession.md 'Cat\.Dapper\.Abstractions\.ICatDbSession')
 
 The session to run the SQL on\.
 
-<a name='Cat.Dapper.CatDbSessionExtensions.ExecuteAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken).sql'></a>
+<a name='Cat.Dapper.CatDbSessionExtensions.ExecuteAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken,System.Nullable_int_).sql'></a>
 
 `sql` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The SQL text\.
 
-<a name='Cat.Dapper.CatDbSessionExtensions.ExecuteAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken).param'></a>
+<a name='Cat.Dapper.CatDbSessionExtensions.ExecuteAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken,System.Nullable_int_).param'></a>
 
 `param` [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object')
 
 An object whose properties are the parameters of the SQL, or `null`\.
 
-<a name='Cat.Dapper.CatDbSessionExtensions.ExecuteAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='Cat.Dapper.CatDbSessionExtensions.ExecuteAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken,System.Nullable_int_).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
 Token to cancel the work\.
+
+<a name='Cat.Dapper.CatDbSessionExtensions.ExecuteAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken,System.Nullable_int_).timeoutSeconds'></a>
+
+`timeoutSeconds` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The timeout of the command in seconds, or `null` for the default of Dapper and the driver\. 0 means no timeout\. Pass it by name\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
@@ -66,4 +72,4 @@ The number of rows the statement changed\.
 #### Exceptions
 
 [System\.ArgumentNullException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentnullexception 'System\.ArgumentNullException')  
-Thrown when [session](CatDbSessionExtensions.ExecuteAsync.BC0KMCHH17BHLR5CMKS8EOZUD.md#Cat.Dapper.CatDbSessionExtensions.ExecuteAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken).session 'Cat\.Dapper\.CatDbSessionExtensions\.ExecuteAsync\(this Cat\.Dapper\.Abstractions\.ICatDbSession, string, object, System\.Threading\.CancellationToken\)\.session') or [sql](CatDbSessionExtensions.ExecuteAsync.BC0KMCHH17BHLR5CMKS8EOZUD.md#Cat.Dapper.CatDbSessionExtensions.ExecuteAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken).sql 'Cat\.Dapper\.CatDbSessionExtensions\.ExecuteAsync\(this Cat\.Dapper\.Abstractions\.ICatDbSession, string, object, System\.Threading\.CancellationToken\)\.sql') is `null`\.
+Thrown when [session](CatDbSessionExtensions.ExecuteAsync.2OY28BATXDG6LB4VSFGD32UXA.md#Cat.Dapper.CatDbSessionExtensions.ExecuteAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken,System.Nullable_int_).session 'Cat\.Dapper\.CatDbSessionExtensions\.ExecuteAsync\(this Cat\.Dapper\.Abstractions\.ICatDbSession, string, object, System\.Threading\.CancellationToken, System\.Nullable\<int\>\)\.session') or [sql](CatDbSessionExtensions.ExecuteAsync.2OY28BATXDG6LB4VSFGD32UXA.md#Cat.Dapper.CatDbSessionExtensions.ExecuteAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken,System.Nullable_int_).sql 'Cat\.Dapper\.CatDbSessionExtensions\.ExecuteAsync\(this Cat\.Dapper\.Abstractions\.ICatDbSession, string, object, System\.Threading\.CancellationToken, System\.Nullable\<int\>\)\.sql') is `null`\.

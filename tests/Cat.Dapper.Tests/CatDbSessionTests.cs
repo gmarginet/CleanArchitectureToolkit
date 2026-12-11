@@ -183,6 +183,16 @@ public class CatDbSessionTests
         Assert.That(scope.ServiceProvider.GetRequiredService<ICatDbConnectionFactory>(), Is.SameAs(factory));
     }
 
+    [TestCase(null)]
+    [TestCase(0)]
+    [TestCase(120)]
+    public async Task PrepareAsync_PutsTheTimeoutOnTheCommand(int? timeoutSeconds)
+    {
+        var (_, command) = await _session.PrepareAsync("SELECT 1", timeoutSeconds: timeoutSeconds);
+
+        Assert.That(command.CommandTimeout, Is.EqualTo(timeoutSeconds));
+    }
+
     [Test]
     public void AddCatDapperDatabase_WithAFactoryThatIsAlreadyThere_Throws()
     {

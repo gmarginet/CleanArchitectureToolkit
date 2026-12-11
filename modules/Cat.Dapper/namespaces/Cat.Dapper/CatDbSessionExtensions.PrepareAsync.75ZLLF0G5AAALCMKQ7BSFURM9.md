@@ -26,39 +26,45 @@
   
 ##### >> [Cat\.Dapper Assembly](index.md 'index') >> [Cat\.Dapper Namespace](Cat.Dapper.md 'Cat\.Dapper') >> [CatDbSessionExtensions Class](CatDbSessionExtensions.md 'Cat\.Dapper\.CatDbSessionExtensions')
 
-## CatDbSessionExtensions\.PrepareAsync\(this ICatDbSession, string, object, CancellationToken\) Method
+## CatDbSessionExtensions\.PrepareAsync\(this ICatDbSession, string, object, CancellationToken, Nullable\<int\>\) Method
 
 Builds the Dapper command for a piece of SQL, with the transaction of the session\. Use it to call Dapper directly,
 for example for `QueryMultipleAsync`\.
 
 ```csharp
-public static System.Threading.Tasks.Task<(System.Data.Common.DbConnection Connection,CommandDefinition Command)> PrepareAsync(this Cat.Dapper.Abstractions.ICatDbSession session, string sql, object? param=null, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+public static System.Threading.Tasks.Task<(System.Data.Common.DbConnection Connection,CommandDefinition Command)> PrepareAsync(this Cat.Dapper.Abstractions.ICatDbSession session, string sql, object? param=null, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken), System.Nullable<int> timeoutSeconds=null);
 ```
 #### Parameters
 
-<a name='Cat.Dapper.CatDbSessionExtensions.PrepareAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken).session'></a>
+<a name='Cat.Dapper.CatDbSessionExtensions.PrepareAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken,System.Nullable_int_).session'></a>
 
 `session` [ICatDbSession](../../../Cat.Dapper/namespaces/Cat.Dapper.Abstractions/ICatDbSession.md 'Cat\.Dapper\.Abstractions\.ICatDbSession')
 
 The session to run the SQL on\.
 
-<a name='Cat.Dapper.CatDbSessionExtensions.PrepareAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken).sql'></a>
+<a name='Cat.Dapper.CatDbSessionExtensions.PrepareAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken,System.Nullable_int_).sql'></a>
 
 `sql` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The SQL text\.
 
-<a name='Cat.Dapper.CatDbSessionExtensions.PrepareAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken).param'></a>
+<a name='Cat.Dapper.CatDbSessionExtensions.PrepareAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken,System.Nullable_int_).param'></a>
 
 `param` [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object')
 
 An object whose properties are the parameters of the SQL, or `null`\.
 
-<a name='Cat.Dapper.CatDbSessionExtensions.PrepareAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='Cat.Dapper.CatDbSessionExtensions.PrepareAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken,System.Nullable_int_).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
 Token to cancel the work\.
+
+<a name='Cat.Dapper.CatDbSessionExtensions.PrepareAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken,System.Nullable_int_).timeoutSeconds'></a>
+
+`timeoutSeconds` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The timeout of the command in seconds, or `null` for the default of Dapper and the driver\. 0 means no timeout\. Pass it by name\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Data\.Common\.DbConnection](https://learn.microsoft.com/en-us/dotnet/api/system.data.common.dbconnection 'System\.Data\.Common\.DbConnection')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[Dapper\.CommandDefinition](https://learn.microsoft.com/en-us/dotnet/api/dapper.commanddefinition 'Dapper\.CommandDefinition')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
@@ -67,4 +73,4 @@ The open connection of the session, and the command to run on it\.
 #### Exceptions
 
 [System\.ArgumentNullException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentnullexception 'System\.ArgumentNullException')  
-Thrown when [session](CatDbSessionExtensions.PrepareAsync.XEAZ0FVE7R9S1QI3R4YUKHV7.md#Cat.Dapper.CatDbSessionExtensions.PrepareAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken).session 'Cat\.Dapper\.CatDbSessionExtensions\.PrepareAsync\(this Cat\.Dapper\.Abstractions\.ICatDbSession, string, object, System\.Threading\.CancellationToken\)\.session') or [sql](CatDbSessionExtensions.PrepareAsync.XEAZ0FVE7R9S1QI3R4YUKHV7.md#Cat.Dapper.CatDbSessionExtensions.PrepareAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken).sql 'Cat\.Dapper\.CatDbSessionExtensions\.PrepareAsync\(this Cat\.Dapper\.Abstractions\.ICatDbSession, string, object, System\.Threading\.CancellationToken\)\.sql') is `null`\.
+Thrown when [session](CatDbSessionExtensions.PrepareAsync.75ZLLF0G5AAALCMKQ7BSFURM9.md#Cat.Dapper.CatDbSessionExtensions.PrepareAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken,System.Nullable_int_).session 'Cat\.Dapper\.CatDbSessionExtensions\.PrepareAsync\(this Cat\.Dapper\.Abstractions\.ICatDbSession, string, object, System\.Threading\.CancellationToken, System\.Nullable\<int\>\)\.session') or [sql](CatDbSessionExtensions.PrepareAsync.75ZLLF0G5AAALCMKQ7BSFURM9.md#Cat.Dapper.CatDbSessionExtensions.PrepareAsync(thisCat.Dapper.Abstractions.ICatDbSession,string,object,System.Threading.CancellationToken,System.Nullable_int_).sql 'Cat\.Dapper\.CatDbSessionExtensions\.PrepareAsync\(this Cat\.Dapper\.Abstractions\.ICatDbSession, string, object, System\.Threading\.CancellationToken, System\.Nullable\<int\>\)\.sql') is `null`\.
