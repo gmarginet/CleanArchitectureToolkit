@@ -32,6 +32,7 @@
         <!-- The same tests run on SQL Server and on PostgreSQL. Each project adds its own database part. -->
         <Compile Include="..\Shared\EfCoreStoreIntegrationTests.cs" Link="Shared\EfCoreStoreIntegrationTests.cs" />
         <Compile Include="..\Shared\ReceiverInboxIntegrationTests.cs" Link="Shared\ReceiverInboxIntegrationTests.cs" />
+        <Compile Include="..\Shared\DapperSharedTransactionIntegrationTests.cs" Link="Shared\DapperSharedTransactionIntegrationTests.cs" />
         <Compile Include="..\Shared\InboxEndpointIntegrationTests.cs" Link="Shared\InboxEndpointIntegrationTests.cs" />
         <Compile Include="..\Shared\InboxWorkIntegrationTests.cs" Link="Shared\InboxWorkIntegrationTests.cs" />
         <Compile Include="..\Shared\TranslationIntegrationTests.cs" Link="Shared\TranslationIntegrationTests.cs" />
@@ -57,6 +58,8 @@
     <ItemGroup>
       <ProjectReference Include="..\..\modules\Cat.Db.Errors\Cat.Db.Errors.SqlServer\Cat.Db.Errors.SqlServer.csproj" />
       <ProjectReference Include="..\..\modules\Cat.Commands\Cat.Commands\Cat.Commands.csproj" />
+      <ProjectReference Include="..\..\modules\Cat.Dapper\Cat.Dapper.EFCore\Cat.Dapper.EFCore.csproj" />
+      <ProjectReference Include="..\..\modules\Cat.Dapper\Cat.Dapper.SqlServer\Cat.Dapper.SqlServer.csproj" />
       <ProjectReference Include="..\..\modules\Cat.EventProcessor\Cat.EventProcessor\Cat.EventProcessor.csproj" />
       <ProjectReference Include="..\..\modules\Cat.EFCore\Cat.EFCore.Entities.SqlServer\Cat.EFCore.Entities.SqlServer.csproj" />
       <ProjectReference Include="..\..\modules\Cat.EFCore\Cat.EFCore.Extensions.SqlServer\Cat.EFCore.Extensions.SqlServer.csproj" />
