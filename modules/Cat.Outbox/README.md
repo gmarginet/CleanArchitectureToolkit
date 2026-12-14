@@ -125,7 +125,7 @@ What to know:
 With the outbox on, `ICatMessageSender` only adds a row to the context. The row reaches the table with the next `SaveChanges` of the same scope. So send before the last `SaveChanges` of the scope, not after it.
 
 - **A command handler on EF Core.** Send the message, then save. The command handler of `Cat.EFCore` saves at the end, so a send in the handler is safe.
-- **A handler on Dapper, or a handler that only publishes.** Nothing saves the context, so the message is never stored and never sent. Call `SaveChangesAsync` on the context of the outbox after the send, or send without the outbox.
+- **A handler on Dapper, or a handler that only publishes.** Nothing saves the context, so the message is never stored and never sent. Call `SaveChangesAsync` on the context of the outbox after the send, or send without the outbox. A Dapper handler can also save its work and the message in one transaction, see [Use the outbox and the inbox](../Cat.Dapper/README.md#use-the-outbox-and-the-inbox) of `Cat.Dapper`.
 - **Code that runs after the save.** A message sent there waits for a save that never comes.
 - **A handler that saves more than once.** The first `SaveChanges` after the send stores the row. When a later save fails, the message still goes out for work that only half happened. Save once, or wrap the saves in one transaction.
 

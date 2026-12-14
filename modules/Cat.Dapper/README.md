@@ -62,6 +62,7 @@ A handler asks a session for the connection, runs a statement and returns a resp
 |---------|------|---------|---------|-----------|
 | [Cat.Dapper.Abstractions](https://www.nuget.org/packages/gmarginet.Cat.Dapper.Abstractions/) | Contracts | netstandard2.0 | `dotnet add package gmarginet.Cat.Dapper.Abstractions` | [![NuGet Downloads](https://img.shields.io/nuget/dt/gmarginet.Cat.Dapper.Abstractions)](https://www.nuget.org/packages/gmarginet.Cat.Dapper.Abstractions/) |
 | [Cat.Dapper](https://www.nuget.org/packages/gmarginet.Cat.Dapper/) | Implementation | netstandard2.0 | `dotnet add package gmarginet.Cat.Dapper` | [![NuGet Downloads](https://img.shields.io/nuget/dt/gmarginet.Cat.Dapper)](https://www.nuget.org/packages/gmarginet.Cat.Dapper/) |
+| [Cat.Dapper.EFCore](https://www.nuget.org/packages/gmarginet.Cat.Dapper.EFCore/) | Optional bridge to Entity Framework Core | net10.0, net11.0 | `dotnet add package gmarginet.Cat.Dapper.EFCore` | [![NuGet Downloads](https://img.shields.io/nuget/dt/gmarginet.Cat.Dapper.EFCore)](https://www.nuget.org/packages/gmarginet.Cat.Dapper.EFCore/) |
 | [Cat.Dapper.MySql](https://www.nuget.org/packages/gmarginet.Cat.Dapper.MySql/) | MySQL support | netstandard2.0 | `dotnet add package gmarginet.Cat.Dapper.MySql` | [![NuGet Downloads](https://img.shields.io/nuget/dt/gmarginet.Cat.Dapper.MySql)](https://www.nuget.org/packages/gmarginet.Cat.Dapper.MySql/) |
 | [Cat.Dapper.PostgreSQL](https://www.nuget.org/packages/gmarginet.Cat.Dapper.PostgreSQL/) | PostgreSQL support | net10.0, net11.0 | `dotnet add package gmarginet.Cat.Dapper.PostgreSQL` | [![NuGet Downloads](https://img.shields.io/nuget/dt/gmarginet.Cat.Dapper.PostgreSQL)](https://www.nuget.org/packages/gmarginet.Cat.Dapper.PostgreSQL/) |
 | [Cat.Dapper.SqlFiles](https://www.nuget.org/packages/gmarginet.Cat.Dapper.SqlFiles/) | Optional source generator | netstandard2.0 | `dotnet add package gmarginet.Cat.Dapper.SqlFiles` | [![NuGet Downloads](https://img.shields.io/nuget/dt/gmarginet.Cat.Dapper.SqlFiles)](https://www.nuget.org/packages/gmarginet.Cat.Dapper.SqlFiles/) |
@@ -76,6 +77,7 @@ A handler asks a session for the connection, runs a statement and returns a resp
 |-----------|---------------|
 | [Cat.Dapper.Abstractions](namespaces/Cat.Dapper.Abstractions/index.md) | The factory that creates connections and the session that holds one connection and its transaction. |
 | [Cat.Dapper](namespaces/Cat.Dapper/index.md) | The session, the base classes for query and command handlers and the extension methods that run SQL with Dapper. |
+| [Cat.Dapper.EFCore](namespaces/Cat.Dapper.EFCore/index.md) | One transaction for the work of a session and the rows of Entity Framework Core, such as those of the outbox and the inbox. |
 | [Cat.Dapper.MySql](namespaces/Cat.Dapper.MySql/index.md) | The MySQL connection factory and a paging helper that returns an `ICatPagedList`. |
 | [Cat.Dapper.PostgreSQL](namespaces/Cat.Dapper.PostgreSQL/index.md) | The PostgreSQL connection factory, a paging helper that returns an `ICatPagedList` and the bulk operations. |
 | [Cat.Dapper.SqlFiles](namespaces/Cat.Dapper.SqlFiles/index.md) | The source generator that turns the `.sql` files next to a handler into constants of that handler. |
@@ -90,7 +92,7 @@ A handler asks a session for the connection, runs a statement and returns a resp
 |--------|-------------------------|
 | [Cat.Queries](../Cat.Queries/README.md) | The query handler base class implements the handler interface of `Cat.Queries.Abstractions`. |
 | [Cat.Commands](../Cat.Commands/README.md) | The command handler base classes implement the handler interfaces of `Cat.Commands.Abstractions`. |
-| [Cat.Responses](../Cat.Responses/README.md) | Handlers return a response, and the paging helper returns an `ICatPagedList`. |
+| [Cat.Responses](../Cat.Responses/README.md) | Handlers return a response, the paging helper returns an `ICatPagedList`, and `ExecuteWithSessionAsync` commits on a succeeded response. |
 | [Cat.Db.Errors](../Cat.Db.Errors/README.md) | `Cat.Dapper.SqlServer`, `Cat.Dapper.MySql` and `Cat.Dapper.PostgreSQL` use the error checks of their database, so the handler can tell a unique key violation from a deadlock. |
 
 <!-- region end: Dependencies-->
@@ -259,12 +261,42 @@ public class StockMoveCommandHandler : CatDapperCommandHandlerBase<StockMoveComm
 The session is not thread safe. Do not share it between tasks that run at the same time.
 
 ### Use the outbox and the inbox
-The outbox and the inbox keep their rows in a `DbContext` of Entity Framework Core. A Dapper handler writes through the session, so its work is saved apart from those rows.
+The outbox and the inbox keep their rows in a `DbContext` of Entity Framework Core. A Dapper handler writes through the session. Without help its work is saved apart from those rows.
 
-- **Outbox.** `ICatMessageSender` only adds the message to the context. Nothing saves that context, so the message is never stored and never sent, unless the handler calls `SaveChangesAsync` on it.
+- **Outbox.** `ICatMessageSender` only adds the message to the context. Nothing saves that context, so the message is never stored and never sent, unless something calls `SaveChangesAsync` on it.
 - **Inbox.** The mark of the inbox is saved with that context too, not with the work of the session.
 
-Use this order:
+The optional package `gmarginet.Cat.Dapper.EFCore` puts all of it in one transaction. Call `ExecuteWithSessionAsync` on the context that holds the outbox and inbox tables, and do the work inside it.
+
+```csharp
+using Cat.Dapper.EFCore;
+
+// In the command handler. The context and the sender are injected next to the session.
+public override Task<ICatResponse> HandleAsync(StockReserveCommand command, CancellationToken cancellationToken = default) =>
+    _dbContext.ExecuteWithSessionAsync(Session, async token =>
+    {
+        var changed = await Session.ExecuteAsync(ReserveSql, new { command.Isbn, command.Quantity }, token);
+        if (changed == 0)
+        {
+            return CatResponse.Conflict(/* your error */);
+        }
+
+        await _sender.PublishAsync(new StockReserved(command.Isbn), cancellationToken: token);
+        return CatResponse.Ok();
+    }, cancellationToken);
+```
+
+The helper starts a transaction on the context and hands it to the session. After a succeeded response it saves the context and commits, so the work, the message and the mark of the inbox are there together or not at all. A failed response or an exception rolls everything back. Do not call `SaveChangesAsync` or start a transaction yourself.
+
+- **One call for each handler.** The context may not track anything at the call, or the helper throws. Load entities inside the block, or without tracking. After a call that saved something, a second call in the same scope throws.
+- **Behind the inbox filter of an endpoint.** The context of the request tracks the claim of the inbox, so send a command from the endpoint and call the helper in its handler, which gets a context of its own.
+- **Make the work safe to run twice.** The helper works with the retries of Entity Framework Core, such as `EnableRetryOnFailure`, which the Aspire integration for SQL Server turns on. A retry runs the whole block again. A connection that drops during a commit can also run it twice.
+- **A write before the call** is not part of the transaction. The session runs on the connection of the context during the call, and on its own connection again after it.
+- **Isolation level.** Pass `isolationLevel` when the default of the database is not enough.
+- **A session of your own** works too when it implements `ICatDbTransactionReceiver`. With a context that you manage yourself, `Session.UseTransaction(transaction)` hands over its transaction until you dispose the result. Save the context before you commit, or the mark of the inbox is saved apart from the work.
+
+#### Without the helper <!-- omit in toc -->
+MySQL has no outbox or inbox stores, and a service that does not want the extra package can keep the two apart. Use this order:
 1. Do the work on the session, and commit its transaction.
 2. Send the message, and call `SaveChangesAsync` on the context of the outbox and the inbox.
 
@@ -377,4 +409,6 @@ The developer handles the mapping. The module has no helpers for it, because Dap
 The module has unit tests, and integration tests that run the bulk operations and the paging on a real SQL Server, PostgreSQL and MySQL, with the containers of [Cat.IntegrationTesting](../Cat.IntegrationTesting/README.md). Test your own SQL the same way, against a real database.
 
 A handler can still be unit tested in the service that owns it. The core of the service only knows the query and command abstractions, so test the code that sends them with the fakes of `Cat.UnitTesting`.
+
+Test a handler that calls `ExecuteWithSessionAsync` against a real database too. A substitute for `ICatDbSession` alone makes the helper throw, because it has to implement `ICatDbTransactionReceiver` as well. The in-memory provider of Entity Framework Core [throws on a transaction](https://learn.microsoft.com/ef/core/testing/testing-without-the-database#transactions) by default.
 <!-- region end: Usage-->

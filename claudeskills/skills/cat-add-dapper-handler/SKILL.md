@@ -18,7 +18,7 @@ A Dapper handler runs SQL with the session of the scope. The SQL lives in a `.sq
 3. Run `dotnet new cat-dapper-query --help` or `dotnet new cat-dapper-command --help`, then run the template. It writes the query or command, its partial handler and its `.sql` file.
 4. Write the SQL in the file. Pass values as parameters. Never build the SQL with string concatenation.
 5. A command that changes several tables uses the transaction of the chapter "Write a command handler with a transaction".
-   A handler that sends a message or runs behind the inbox follows "Use the outbox and the inbox": commit the Dapper work first, then send and call `SaveChangesAsync` on the context, and make the handler safe to run twice. Tell the developer that the work, the message and the mark are not atomic.
+   A handler that sends a message or runs behind the inbox follows "Use the outbox and the inbox". On SQL Server and PostgreSQL, ask whether to add `Cat.Dapper.EFCore`, which saves the work, the message and the mark in one transaction with `ExecuteWithSessionAsync`. Without it, commit the Dapper work first, then send and call `SaveChangesAsync` on the context, and tell the developer that the three are not atomic. Either way the handler has to be safe to run twice.
 6. Add a test as "Test the handlers" shows. A real database test is worth it for SQL.
 7. Run `dotnet build` and `dotnet test`. Fix what fails.
 
