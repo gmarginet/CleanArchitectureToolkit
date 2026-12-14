@@ -1,8 +1,17 @@
 ../../../Cat.Dapper/namespaces/Cat.Dapper.Abstractions/
-M:Cat.Dapper.Abstractions.ICatDbConnectionFactory.CreateConnection|ICatDbConnectionFactory.CreateConnection().md|CreateConnection()
+M:Cat.Dapper.Abstractions.CatDbSessionTransactionExtensions.UseTransaction(Cat.Dapper.Abstractions.ICatDbSession,System.Data.Common.DbTransaction)|CatDbSessionTransactionExtensions.UseTransaction.JAUZL1M6545AF582VDB7TMTG9.md|UseTransaction(this ICatDbSession, DbTransaction)
 N:Cat.Dapper.Abstractions|Cat.Dapper.Abstractions.md|Cat.Dapper.Abstractions
+T:Cat.Dapper.Abstractions.CatDbSessionTransactionExtensions|CatDbSessionTransactionExtensions.md|CatDbSessionTransactionExtensions
+M:Cat.Dapper.Abstractions.ICatDbConnectionFactory.CreateConnection|ICatDbConnectionFactory.CreateConnection().md|CreateConnection()
 T:Cat.Dapper.Abstractions.ICatDbConnectionFactory|ICatDbConnectionFactory.md|ICatDbConnectionFactory
 P:Cat.Dapper.Abstractions.ICatDbSession.Transaction|ICatDbSession.Transaction.md|Transaction
 M:Cat.Dapper.Abstractions.ICatDbSession.GetConnectionAsync(System.Threading.CancellationToken)|ICatDbSession.GetConnectionAsync.91NMK6W9ZQIM09GF15NP83IY3.md|GetConnectionAsync(CancellationToken)
 M:Cat.Dapper.Abstractions.ICatDbSession.BeginTransactionAsync(System.Data.IsolationLevel,System.Threading.CancellationToken)|ICatDbSession.BeginTransactionAsync.7WSCUI08F08O8F33PVKR3F9O5.md|BeginTransactionAsync(IsolationLevel, CancellationToken)
 T:Cat.Dapper.Abstractions.ICatDbSession|ICatDbSession.md|ICatDbSession
+M:Cat.Dapper.Abstractions.ICatDbTransactionReceiver.UseTransaction(System.Data.Common.DbTransaction)|ICatDbTransactionReceiver.UseTransaction.X55UR3QIGFNOL3N1ZZ03HW0G.md|UseTransaction(DbTransaction)
+M:Cat.Dapper.Abstractions.ICatDbTransactionReceiver.ReleaseTransaction|ICatDbTransactionReceiver.ReleaseTransaction().md|ReleaseTransaction()
+T:Cat.Dapper.Abstractions.ICatDbTransactionReceiver|ICatDbTransactionReceiver.md|ICatDbTransactionReceiver
+F:Cat.Dapper.Abstractions.CatDbSessionTransactionExtensions.Handover._receiver|CatDbSessionTransactionExtensions.Handover._receiver.md|_receiver
+M:Cat.Dapper.Abstractions.CatDbSessionTransactionExtensions.Handover.#ctor(Cat.Dapper.Abstractions.ICatDbTransactionReceiver)|CatDbSessionTransactionExtensions.Handover..ctor.AF687729OILBFV7K18N9NSKE.md|Handover(ICatDbTransactionReceiver)
+M:Cat.Dapper.Abstractions.CatDbSessionTransactionExtensions.Handover.Dispose|CatDbSessionTransactionExtensions.Handover.Dispose().md|Dispose()
+T:Cat.Dapper.Abstractions.CatDbSessionTransactionExtensions.Handover|CatDbSessionTransactionExtensions.Handover.md|Handover

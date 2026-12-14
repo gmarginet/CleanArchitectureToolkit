@@ -31,7 +31,13 @@
 Defines the contracts for database access with plain SQL: the factory that creates connections
 and the session that holds one connection and its transaction for the length of a scope\.
 
+| Classes | |
+| :--- | :--- |
+| [CatDbSessionTransactionExtensions](CatDbSessionTransactionExtensions.md 'Cat\.Dapper\.Abstractions\.CatDbSessionTransactionExtensions') | Runs a [ICatDbSession](ICatDbSession.md 'Cat\.Dapper\.Abstractions\.ICatDbSession') on a transaction that someone else started\. |
+| [CatDbSessionTransactionExtensions\.Handover](CatDbSessionTransactionExtensions.Handover.md 'Cat\.Dapper\.Abstractions\.CatDbSessionTransactionExtensions\.Handover') | Releases the transaction of the session on dispose\. |
+
 | Interfaces | |
 | :--- | :--- |
 | [ICatDbConnectionFactory](ICatDbConnectionFactory.md 'Cat\.Dapper\.Abstractions\.ICatDbConnectionFactory') | Creates database connections\. A database project registers one factory, as a singleton, with the connection string\. |
 | [ICatDbSession](ICatDbSession.md 'Cat\.Dapper\.Abstractions\.ICatDbSession') | One database connection for the length of one scope, such as one request or one message\. The session takes the connection from [ICatDbConnectionFactory](ICatDbConnectionFactory.md 'Cat\.Dapper\.Abstractions\.ICatDbConnectionFactory') and opens it on first use, so a handler never opens or closes a connection\. A session is not thread safe\. |
+| [ICatDbTransactionReceiver](ICatDbTransactionReceiver.md 'Cat\.Dapper\.Abstractions\.ICatDbTransactionReceiver') | A session that can run on a transaction that someone else started, such as the one of Entity Framework Core\. The session of `Cat.Dapper` implements it\. Implement it on a session of your own to use it with the same helpers\. |

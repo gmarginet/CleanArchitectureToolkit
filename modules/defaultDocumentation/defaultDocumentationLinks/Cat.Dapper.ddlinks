@@ -77,11 +77,17 @@ T:Cat.Dapper.CatDapperQueryHandlerBase`2|CatDapperQueryHandlerBase_TQuery,TQuery
 F:Cat.Dapper.CatDbSession._connectionFactory|CatDbSession._connectionFactory.md|_connectionFactory
 F:Cat.Dapper.CatDbSession._connection|CatDbSession._connection.md|_connection
 F:Cat.Dapper.CatDbSession._transaction|CatDbSession._transaction.md|_transaction
+F:Cat.Dapper.CatDbSession._borrowedTransaction|CatDbSession._borrowedTransaction.md|_borrowedTransaction
+F:Cat.Dapper.CatDbSession._borrowedConnection|CatDbSession._borrowedConnection.md|_borrowedConnection
 F:Cat.Dapper.CatDbSession._disposed|CatDbSession._disposed.md|_disposed
 P:Cat.Dapper.CatDbSession.Transaction|CatDbSession.Transaction.md|Transaction
 M:Cat.Dapper.CatDbSession.#ctor(Cat.Dapper.Abstractions.ICatDbConnectionFactory)|CatDbSession..ctor.CE9UN3B5T6D6ESZ0I7Q4NXY12.md|CatDbSession(ICatDbConnectionFactory)
+M:Cat.Dapper.CatDbSession.Running(System.Data.Common.DbTransaction)|CatDbSession.Running.RI43TU1QZYLZDG3YZOWL8PGS3.md|Running(DbTransaction)
 M:Cat.Dapper.CatDbSession.GetConnectionAsync(System.Threading.CancellationToken)|CatDbSession.GetConnectionAsync.G4XSLBLZO3TR4VK38J5KJ7Q73.md|GetConnectionAsync(CancellationToken)
 M:Cat.Dapper.CatDbSession.BeginTransactionAsync(System.Data.IsolationLevel,System.Threading.CancellationToken)|CatDbSession.BeginTransactionAsync.1QSXZ67SA4YOZCJ1JQ75AWSDC.md|BeginTransactionAsync(IsolationLevel, CancellationToken)
+M:Cat.Dapper.CatDbSession.Cat#Dapper#Abstractions#ICatDbTransactionReceiver#UseTransaction(System.Data.Common.DbTransaction)|CatDbSession.Cat.Dapper.Abstractions.ICatDbTransactionReceiver.UseTransaction.NWFCG7YTOYODD2BA5ETBKEVT9.md|Cat.Dapper.Abstractions.ICatDbTransactionReceiver.UseTransaction(DbTransaction)
+M:Cat.Dapper.CatDbSession.Cat#Dapper#Abstractions#ICatDbTransactionReceiver#ReleaseTransaction|CatDbSession.Cat.Dapper.Abstractions.ICatDbTransactionReceiver.ReleaseTransaction().md|Cat.Dapper.Abstractions.ICatDbTransactionReceiver.ReleaseTransaction()
+M:Cat.Dapper.CatDbSession.ReleaseBorrowed|CatDbSession.ReleaseBorrowed().md|ReleaseBorrowed()
 M:Cat.Dapper.CatDbSession.Dispose|CatDbSession.Dispose().md|Dispose()
 M:Cat.Dapper.CatDbSession.ThrowIfDisposed|CatDbSession.ThrowIfDisposed().md|ThrowIfDisposed()
 T:Cat.Dapper.CatDbSession|CatDbSession.md|CatDbSession
